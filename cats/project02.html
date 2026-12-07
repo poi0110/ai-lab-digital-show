@@ -553,7 +553,7 @@
   window.addEventListener("orientationchange", updateLayoutMode, { passive: true });
 })();
 </script>
-</head>
+<link rel="stylesheet" href="../responsive-performance.css"><link rel="stylesheet" href="../site-navigation.css"><script defer src="../site-navigation.js" data-lab-return data-parent="../cat-works.html" data-label="返回流浪猫作品集" data-home-tab="ai-code"></script></head>
 <body>
 <div class="portfolio-return-bar"><a class="portfolio-back-link" href="../cat-works.html" data-portfolio-back>← 返回流浪猫标记项目作品集</a></div>
   <div class="app">
@@ -950,7 +950,7 @@
       [...cats, ...cats].forEach(cat => {
         const item = document.createElement("article");
         item.className = "cat-item";
-        item.innerHTML = `<img src="${cat.photo}" alt="${escapeHTML(cat.name)}的真实猫咪照片" loading="lazy" draggable="false">
+        item.innerHTML = `<img decoding="async" src="${cat.photo}" alt="${escapeHTML(cat.name)}的真实猫咪照片" loading="lazy" draggable="false">
           <div class="cat-caption"><strong>${escapeHTML(cat.name)}</strong><br>${escapeHTML(cat.place)}</div>`;
         rail.appendChild(item);
       });

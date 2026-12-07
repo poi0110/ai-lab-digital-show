@@ -1776,7 +1776,7 @@
   window.addEventListener("orientationchange", updateLayoutMode, { passive: true });
 })();
 </script>
-</head>
+<link rel="stylesheet" href="../responsive-performance.css"><link rel="stylesheet" href="../site-navigation.css"><script defer src="../site-navigation.js" data-lab-return data-parent="../security-works.html" data-label="返回物业保安作品集" data-home-tab="ai-code"></script></head>
 <body>
   <div class="portfolio-return-bar"><a class="portfolio-back" href="../security-works.html" data-portfolio-back>← 返回物业保安作品集</a></div>
   <!-- 保安个人账号登录：未登录时遮住全部业务页面 -->
@@ -2961,7 +2961,7 @@
         <div class="detail-block"><h4>任务要求</h4><p>${escapeHtml(task.requirement)}</p></div>
         <div class="detail-block"><h4>完成要求</h4><p>必须拍摄保安本人人脸与当前巡检环境同框照片。系统检查时间、巡检码和历史重复情况，管理端核对人脸与环境内容。</p></div>
         ${task.status === "canceled" ? `<div class="detail-block"><h4>取消记录</h4><p>此任务已由管理端取消，本次无需执行。${task.canceledAt ? `\n取消时间：${escapeHtml(new Date(task.canceledAt).toLocaleString("zh-CN", { hour12: false }))}` : ""}</p></div>` : ""}
-        ${task.evidenceNote ? `<div class="detail-block"><h4>完成记录</h4><p>${escapeHtml(task.evidenceNote)}\n提交时间：${escapeHtml(new Date(task.completedAt).toLocaleString("zh-CN", { hour12: false }))}</p>${photoVerificationHtml(task)}${task.evidenceImage ? `<img class="evidence-image" src="${task.evidenceImage}" alt="带现场验证水印的完成照片">` : ""}</div>` : ""}
+        ${task.evidenceNote ? `<div class="detail-block"><h4>完成记录</h4><p>${escapeHtml(task.evidenceNote)}\n提交时间：${escapeHtml(new Date(task.completedAt).toLocaleString("zh-CN", { hour12: false }))}</p>${photoVerificationHtml(task)}${task.evidenceImage ? `<img decoding="async" class="evidence-image" src="${task.evidenceImage}" alt="带现场验证水印的完成照片">` : ""}</div>` : ""}
       `;
 
       const actions = [];
@@ -3688,7 +3688,7 @@
           review: ["⚠️", "需要管理端人工复核", "review"],
           failed: ["❌", "验证未通过，请重新拍摄", "failed"]
         }[status];
-        preview.innerHTML = `<img src="${completionImage}" alt="带验证水印的照片预览"><span><strong>${display[0]} ${display[1]}</strong><br>${escapeHtml(message)}</span>`;
+        preview.innerHTML = `<img decoding="async" src="${completionImage}" alt="带验证水印的照片预览"><span><strong>${display[0]} ${display[1]}</strong><br>${escapeHtml(message)}</span>`;
         preview.className = `file-preview show verification-result ${display[2]}`;
         preview.classList.add("show");
       } catch (error) {

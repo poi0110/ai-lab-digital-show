@@ -235,7 +235,7 @@ button,input,select,textarea{font:inherit}button{border:0;cursor:pointer}.hidden
   window.addEventListener("orientationchange", updateLayoutMode, { passive: true });
 })();
 </script>
-</head>
+<link rel="stylesheet" href="../responsive-performance.css"><link rel="stylesheet" href="../site-navigation.css"><script defer src="../site-navigation.js" data-lab-return data-parent="../cat-works.html" data-label="返回流浪猫作品集" data-home-tab="ai-code"></script></head>
 <body>
 <div class="portfolio-return-bar"><a class="portfolio-back-link" href="../cat-works.html" data-portfolio-back>← 返回流浪猫标记项目作品集</a></div>
 <!-- ==================== 修改内容：首页题目统一为“寻找流浪猫” ==================== -->
@@ -737,7 +737,7 @@ function renderOptions(selected="single"){
 }
 function openSheet(sheet){mask.classList.add("show");sheet.classList.add("show")}
 function closeSheets(){mask.classList.remove("show");editSheet.classList.remove("show");detailSheet.classList.remove("show")}
-function preview(){$("photoPreview").innerHTML=photoData?`<img src="${photoData}" alt="现场照片">`:"📷"}
+function preview(){$("photoPreview").innerHTML=photoData?`<img decoding="async" src="${photoData}" alt="现场照片">`:"📷"}
 function openEdit(place=null){
   editingId=place?place.id:null;photoData=place?place.photo:"";$("editTitle").textContent=place?"编辑流浪猫信息":"添加流浪猫标记";renderOptions(place?place.type:"single");
   $("titleInput").value=place?place.title:"";$("countInput").value=place?place.count:"1";$("healthInput").value=place?place.health:"看起来正常";$("temperInput").value=place?place.temper:"不确定";$("seenInput").value=place?place.lastSeen:new Date(Date.now()-new Date().getTimezoneOffset()*60000).toISOString().slice(0,16);$("noteInput").value=place?place.note:"";preview();
@@ -768,7 +768,7 @@ function formatDate(value){
 }
 window.openDetail=id=>{
   const place=places.find(item=>item.id===id);if(!place)return;currentId=id;communityMap.centerOn(place.lat,place.lng,1.7);
-  $("detailBody").innerHTML=`${place.photo?`<img class="detail-image" src="${place.photo}" alt="现场照片">`:`<div class="empty">📷 暂无现场照片</div>`}<div class="meta" style="margin-top:10px"><span class="tag">${TYPES[place.type].emoji} ${TYPES[place.type].label}</span><span class="tag ${V[place.status].cls}">${V[place.status].label}</span></div><h2 style="margin:10px 0 0;font-size:18px">${esc(place.title)}</h2><div class="detail-grid"><div class="detail-box"><span>猫咪数量</span><b>${esc(place.count)}只</b></div><div class="detail-box"><span>健康情况</span><b>${esc(place.health)}</b></div><div class="detail-box"><span>亲人程度</span><b>${esc(place.temper)}</b></div><div class="detail-box"><span>最后出现</span><b>${esc(formatDate(place.lastSeen))}</b></div><div class="detail-box"><span>确认次数</span><b>${place.confirmations}</b></div><div class="detail-box"><span>存疑次数</span><b>${place.doubts}</b></div></div><div class="detail-note">${esc(place.note||"没有填写备注")}</div><div class="review-actions"><button class="confirm" onclick="vote('${place.id}','confirm')">我已现场确认</button><button class="doubt" onclick="vote('${place.id}','doubt')">信息可能不准</button></div><button onclick="removePlace('${place.id}')" style="width:100%;min-height:40px;margin-top:9px;border-radius:12px;background:#fff0f0;color:#e65757;font-weight:750">删除标记</button>`;
+  $("detailBody").innerHTML=`${place.photo?`<img decoding="async" class="detail-image" src="${place.photo}" alt="现场照片">`:`<div class="empty">📷 暂无现场照片</div>`}<div class="meta" style="margin-top:10px"><span class="tag">${TYPES[place.type].emoji} ${TYPES[place.type].label}</span><span class="tag ${V[place.status].cls}">${V[place.status].label}</span></div><h2 style="margin:10px 0 0;font-size:18px">${esc(place.title)}</h2><div class="detail-grid"><div class="detail-box"><span>猫咪数量</span><b>${esc(place.count)}只</b></div><div class="detail-box"><span>健康情况</span><b>${esc(place.health)}</b></div><div class="detail-box"><span>亲人程度</span><b>${esc(place.temper)}</b></div><div class="detail-box"><span>最后出现</span><b>${esc(formatDate(place.lastSeen))}</b></div><div class="detail-box"><span>确认次数</span><b>${place.confirmations}</b></div><div class="detail-box"><span>存疑次数</span><b>${place.doubts}</b></div></div><div class="detail-note">${esc(place.note||"没有填写备注")}</div><div class="review-actions"><button class="confirm" onclick="vote('${place.id}','confirm')">我已现场确认</button><button class="doubt" onclick="vote('${place.id}','doubt')">信息可能不准</button></div><button onclick="removePlace('${place.id}')" style="width:100%;min-height:40px;margin-top:9px;border-radius:12px;background:#fff0f0;color:#e65757;font-weight:750">删除标记</button>`;
   openSheet(detailSheet)
 };
 window.vote=(id,action)=>{

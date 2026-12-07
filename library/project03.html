@@ -388,13 +388,7 @@ a { color: inherit; }
   *, *::before, *::after { scroll-behavior: auto !important; animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
 }
 </style>
-<style id="portfolio-return-style">
-  body { padding-top: 54px !important; }
-  .topbar, .app-header, .site-header { top: 54px !important; }
-  .portfolio-return-bar { position: fixed; inset: 0 0 auto 0; z-index: 2147483647; min-height: 54px; display: flex; align-items: center; padding: 8px 14px; background: rgba(255,255,255,.96); border-bottom: 1px solid rgba(23,59,104,.14); box-shadow: 0 5px 18px rgba(28,45,78,.08); backdrop-filter: blur(12px); }
-  .portfolio-back { display: inline-flex; min-height: 38px; align-items: center; gap: 7px; padding: 7px 13px; border: 1px solid rgba(23,59,104,.16); border-radius: 999px; color: #173b68 !important; background: #fff; font: 700 14px/1.2 "Microsoft YaHei","PingFang SC",system-ui,sans-serif; text-decoration: none !important; box-shadow: 0 3px 10px rgba(23,59,104,.07); }
-  .portfolio-back:hover { transform: translateY(-1px); }
-</style>
+
 <style id="ai-lab-responsive-v2">
   /* 全站响应式增强：宽屏保持网页版，移动设备自动切换 H5。 */
   html, body { max-width: 100%; }
@@ -509,7 +503,7 @@ a { color: inherit; }
   window.addEventListener("orientationchange", updateLayoutMode, { passive: true });
 })();
 </script>
-</head>
+<link rel="stylesheet" href="../responsive-performance.css"><link rel="stylesheet" href="../site-navigation.css"><script defer src="../site-navigation.js" data-lab-return data-parent="../library-works.html" data-label="返回图书馆作品集" data-home-tab="ai-code"></script></head>
 <body>
 <div class="portfolio-return-bar"><a class="portfolio-back" href="../library-works.html" data-portfolio-back>← 返回图书馆借阅作品集</a></div>
   <div class="app-shell">
