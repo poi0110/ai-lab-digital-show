@@ -1362,7 +1362,7 @@
   window.addEventListener("orientationchange", updateLayoutMode, { passive: true });
 })();
 </script>
-</head>
+<link rel="stylesheet" href="../responsive-performance.css"><link rel="stylesheet" href="../site-navigation.css"><script defer src="../site-navigation.js" data-lab-return data-parent="../cleaning-works.html" data-label="返回物业保洁作品集" data-home-tab="ai-code"></script></head>
 <body>
 <div class="portfolio-return-bar"><a class="portfolio-back-link" href="../cleaning-works.html" data-portfolio-back>← 返回物业保洁作品集</a></div>
   <!-- 修改内容：首次进入时选择一次身份，保存后不再重复显示 -->
@@ -2197,8 +2197,8 @@
       const actions = role === "manager" ? managerTaskActions(task) : cleanerTaskActions(task);
       const photoBlock = (task.beforeImage || task.afterImage) ? `
         <div class="photo-pair">
-          <div class="photo-box">${task.beforeImage ? `<img src="${task.beforeImage}" alt="清洁前照片">` : "未上传清洁前照片"}<span class="photo-label">清洁前</span></div>
-          <div class="photo-box">${task.afterImage ? `<img src="${task.afterImage}" alt="整改完成照片">` : "等待上传整改图"}<span class="photo-label">整改后</span></div>
+          <div class="photo-box">${task.beforeImage ? `<img decoding="async" src="${task.beforeImage}" alt="清洁前照片">` : "未上传清洁前照片"}<span class="photo-label">清洁前</span></div>
+          <div class="photo-box">${task.afterImage ? `<img decoding="async" src="${task.afterImage}" alt="整改完成照片">` : "等待上传整改图"}<span class="photo-label">整改后</span></div>
         </div>` : "";
 
       return `
@@ -2466,7 +2466,7 @@
       const media = attendance.evidenceData
         ? attendance.evidenceType === "video"
           ? `<video class="attendance-media" src="${attendance.evidenceData}" controls playsinline></video>`
-          : `<img class="attendance-media" src="${attendance.evidenceData}" alt="${escapeHTML(cleaner.name)}的打卡照片">`
+          : `<img decoding="async" class="attendance-media" src="${attendance.evidenceData}" alt="${escapeHTML(cleaner.name)}的打卡照片">`
         : `<div class="empty"><span class="empty-icon">📭</span><strong>旧版打卡没有保存凭证</strong><span>从优化版开始，打卡必须上传照片或视频。</span></div>`;
       openModal(`
         <div class="modal-head"><div><h3>${escapeHTML(cleaner.name)}的今日打卡</h3><p class="modal-sub">工号 ${escapeHTML(cleaner.employeeNo)} · ${attendance.time} · ${attendanceStatusText(attendance)}</p></div><button class="icon-btn" data-close-modal type="button" aria-label="关闭">✕</button></div>

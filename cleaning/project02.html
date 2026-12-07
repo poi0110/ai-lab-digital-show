@@ -1519,7 +1519,7 @@
   window.addEventListener("orientationchange", updateLayoutMode, { passive: true });
 })();
 </script>
-</head>
+<link rel="stylesheet" href="../responsive-performance.css"><link rel="stylesheet" href="../site-navigation.css"><script defer src="../site-navigation.js" data-lab-return data-parent="../cleaning-works.html" data-label="返回物业保洁作品集" data-home-tab="ai-code"></script></head>
 
 <body>
 <div class="portfolio-return-bar"><a class="portfolio-back-link" href="../cleaning-works.html" data-portfolio-back>← 返回物业保洁作品集</a></div>
@@ -1647,7 +1647,7 @@
                   <strong>点击拍照或选择图片</strong>
                   <small>图片会自动压缩并保存在当前设备</small>
                 </span>
-                <img class="photo-preview hidden" id="beforePreview" alt="待发布的卫生问题照片">
+                <img decoding="async" class="photo-preview hidden" id="beforePreview" alt="待发布的卫生问题照片">
                 <span class="photo-change hidden" id="beforeChange">重新选择</span>
               </label>
             </div>
@@ -2005,7 +2005,7 @@
         ? `
           <div class="feedback-box"><strong>保洁反馈：</strong>${safeFeedback || "已完成清洁"}</div>
           <div class="after-photo-strip">
-            <img src="${task.afterImage}" alt="${safeLocation}打扫干净后的照片" data-lightbox="${task.id}-after">
+            <img decoding="async" src="${task.afterImage}" alt="${safeLocation}打扫干净后的照片" data-lightbox="${task.id}-after">
             <div>
               <strong>已上传清洁照片</strong>
               <small>${escapeHTML(formatDateTime(task.completedAt))} 完成</small>
@@ -2022,7 +2022,7 @@
       return `
         <article class="task-card" data-task-id="${task.id}">
           <div class="task-photo">
-            <img src="${task.beforeImage}" alt="${safeLocation}的卫生问题照片" data-lightbox="${task.id}-before">
+            <img decoding="async" src="${task.beforeImage}" alt="${safeLocation}的卫生问题照片" data-lightbox="${task.id}-before">
             <span class="photo-label">问题照片</span>
           </div>
           <div class="task-content">
@@ -2298,7 +2298,7 @@
                     <strong>拍下打扫干净的地方</strong>
                     <small>这张照片会反馈给管理层</small>
                   </span>
-                  <img class="photo-preview hidden" id="afterPreview" alt="打扫后的照片预览">
+                  <img decoding="async" class="photo-preview hidden" id="afterPreview" alt="打扫后的照片预览">
                   <span class="photo-change hidden" id="afterChange">重新选择</span>
                 </label>
               </div>
@@ -2474,7 +2474,7 @@
       elements.modalRoot.innerHTML = `
         <div class="lightbox" role="dialog" aria-modal="true" aria-label="查看大图">
           <button class="lightbox-close" type="button" data-close-modal aria-label="关闭大图">×</button>
-          <img src="${imageSource}" alt="${escapeHTML(altText)}">
+          <img decoding="async" src="${imageSource}" alt="${escapeHTML(altText)}">
         </div>
       `;
       document.querySelector(".lightbox-close").focus();

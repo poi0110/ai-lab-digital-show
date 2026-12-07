@@ -554,7 +554,7 @@
   window.addEventListener("orientationchange", updateLayoutMode, { passive: true });
 })();
 </script>
-</head>
+<link rel="stylesheet" href="../responsive-performance.css"><link rel="stylesheet" href="../site-navigation.css"><script defer src="../site-navigation.js" data-lab-return data-parent="../cleaning-works.html" data-label="返回物业保洁作品集" data-home-tab="ai-code"></script></head>
   <body>
 <div class="portfolio-return-bar"><a class="portfolio-back-link" href="../cleaning-works.html" data-portfolio-back>← 返回物业保洁作品集</a></div>
     <div class="app-shell">
@@ -953,7 +953,7 @@
         function proofMarkup(task) {
           var photo = safePhoto(task);
           if (!photo) return "";
-          return '<div class="completion-proof"><img class="proof-image" src="' + photo + '" alt="' + esc(task.location) +
+          return '<div class="completion-proof"><img decoding="async" class="proof-image" src="' + photo + '" alt="' + esc(task.location) +
             '完工图片"><div class="proof-copy"><strong>✓ 已上传完工凭证</strong><span>' +
             (task.photoUploadedAt ? formatTime(task.photoUploadedAt) : "图片已保存在本机") + '</span></div></div>';
         }
