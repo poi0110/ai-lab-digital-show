@@ -1,0 +1,29 @@
+/* Responsive layout, proportional media and touch controls. */
+/* Shared two-column exhibition layout for all five AI programming categories. */
+html body .games-section .game-grid{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:22px!important;width:100%!important}
+html body .games-section .game-card{min-width:0!important;width:100%!important}
+@media(max-width:600px){html body .games-section .game-grid{grid-template-columns:minmax(0,1fr)!important;gap:16px!important}}
+*,*::before,*::after{box-sizing:border-box}html{-webkit-text-size-adjust:100%;scroll-padding-top:82px}body{max-width:100%;margin-inline:auto}img,video,svg{max-width:100%}img,video{height:auto}button,a,input,select,textarea{-webkit-tap-highlight-color:transparent}button,a{touch-action:manipulation}button,input,select,textarea{font:inherit}img{vertical-align:middle}iframe{border:0}a,button{overflow-wrap:normal}p,h1,h2,h3,h4{overflow-wrap:break-word}
+@media(max-width:760px){
+ img:not([width]):not(.snake-art){max-width:100%;height:auto}
+ .banner img{width:100%;height:auto!important;object-fit:contain}
+ .gallery-card-image,.workspace-card .gallery-card-image{height:auto!important;aspect-ratio:4/3;min-width:0}
+ .gallery-card-image img{width:100%!important;height:100%!important;object-fit:contain!important}
+ .wrap,.app,.container,.shell,.page,.main-content{max-width:100%!important;min-width:0!important}
+ .hero-text,.life-status,.feature-content,.card-content,.gallery-card-copy{min-width:0!important;max-width:100%}
+ .hero,.home-grid,.plan-layout,.music-layout,.read-layout{max-width:100%;min-width:0}
+ .topnav,.navlinks,.tabs,.tabbar,.subjects,.chips{max-width:100%;flex-wrap:wrap}
+ .input-row,.search-row,.creator-row{min-width:0;max-width:100%}
+ input,textarea,select{max-width:100%;min-width:0;font-size:16px}
+ .modal,.dialog,.panel-modal{max-width:calc(100vw - 24px)!important;max-height:88dvh;overflow:auto}
+ .preview-wrap iframe{max-width:none!important}
+ .program-preview{height:clamp(190px,55vw,280px)!important}
+ .game-grid,.works-grid,.gallery-masonry{min-width:0}
+ table{max-width:100%}
+ .pager,.exhibition-pager{max-width:calc(100vw - 24px)!important;flex-wrap:wrap;gap:6px}
+ .pager button,.exhibition-pager button{min-height:44px!important}
+ .portfolio-tabs{overflow-x:auto;flex-wrap:nowrap;gap:8px!important;justify-content:space-between}
+ .portfolio-tabs button{white-space:nowrap;flex-shrink:0;font-size:14px!important;min-height:48px}
+ .site-header .brand{min-width:0}.site-header .brand span{overflow-wrap:break-word}
+}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto!important}*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}

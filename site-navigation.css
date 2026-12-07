@@ -1,0 +1,6 @@
+/* One shared cross-page navigation component. */
+.portfolio-return-bar,.portfolio-back,.back-home{display:none!important}
+.lab-return-bar{position:fixed;inset:0 0 auto;z-index:2147483000;height:54px;display:flex;align-items:center;padding:6px max(12px,env(safe-area-inset-left));background:rgba(255,255,255,.96);border-bottom:1px solid #e7dff0;backdrop-filter:blur(12px);font-family:"PingFang SC","Microsoft YaHei",sans-serif}
+.lab-return-link{display:inline-flex;align-items:center;gap:7px;min-height:40px;padding:8px 16px;border:1px solid #e1d5ee;border-radius:999px;background:#f4eefb;color:#5125a9!important;text-decoration:none!important;font-size:14px;font-weight:600;line-height:1.3;box-shadow:none;white-space:nowrap;touch-action:manipulation}
+.lab-return-link:hover{background:#eae0f7}.lab-return-link:focus-visible{outline:3px solid #a38acf;outline-offset:2px}body.lab-has-return{padding-top:54px!important}body.lab-has-return>.site-header,body.lab-has-return>main>.site-header{top:54px!important}
+@media(max-width:600px){.lab-return-link{font-size:13px;padding:8px 13px;min-height:40px}.lab-return-bar{height:54px}}

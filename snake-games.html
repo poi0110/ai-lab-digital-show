@@ -120,7 +120,10 @@
   window.addEventListener("orientationchange", updateLayoutMode, { passive: true });
 })();
 </script>
-</head>
+<style id="exhibition-refresh">
+:root{--navy:#302047;--blue:#642ab4;--paper:#faf8ff;--muted:#81718e;--line:#e7dff0}body{font-family:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif!important;background:#faf8ff;color:#302047;-webkit-font-smoothing:antialiased}main{width:min(1120px,calc(100% - 40px))!important;margin:auto!important;padding-top:100px!important}.site-header{position:fixed!important;inset:0 0 auto!important;width:100%!important;min-height:70px!important;padding:12px max(24px,calc((100vw - 1120px)/2))!important;background:#ffffffee!important;border-bottom:1px solid #e7dff0!important;box-shadow:none!important;backdrop-filter:blur(12px);z-index:50!important}.site-header .brand{font-size:17px!important;font-weight:600!important}.site-header nav{display:none!important}.back-home{background:#5125a9!important;border:0!important;border-radius:22px!important;padding:10px 16px!important;color:white!important;white-space:nowrap}.games-section,.creators,.work-note{width:100%!important;max-width:none!important;margin-left:0!important;margin-right:0!important}.section-heading{align-items:end!important;gap:24px!important;margin-bottom:24px!important}.section-heading h2{font-size:clamp(25px,3vw,38px)!important;line-height:1.4!important;font-weight:600!important;letter-spacing:.02em}.eyebrow{color:#8760b0!important;letter-spacing:.1em!important;font-size:11px!important}.work-note{box-sizing:border-box!important;border:1px solid #e5d9f2!important;background:#f3edfb!important;border-radius:14px!important;padding:14px 18px!important;font-size:13px!important;line-height:1.9!important;color:#756386!important;margin-bottom:24px!important}.game-grid{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:22px!important;align-items:stretch!important}.game-card{border:1px solid #e7dff0!important;border-radius:22px!important;box-shadow:0 8px 26px #43216908!important;display:flex!important;flex-direction:column!important;overflow:hidden;background:#fff!important;transform:none!important}.game-card:hover{box-shadow:0 12px 30px #5125a918!important;border-color:#bfa8df!important}.card-content{padding:20px!important;display:flex!important;flex-direction:column!important;flex:1}.creator-row h3{font-size:21px!important;font-weight:600!important}.highlight{font-size:14px!important;line-height:1.85!important;flex:1}.card-footer{margin-top:16px!important;padding-top:16px!important;gap:10px!important;align-items:center!important}.tags{flex-wrap:wrap!important}.enter{color:#642ab4!important;white-space:nowrap}.preview-wrap{border-radius:0!important;box-shadow:none!important}.creators{box-sizing:border-box!important;border:1px solid #e3d7f0!important;border-radius:24px!important;background:linear-gradient(120deg,#f1eafa,#eefbf7)!important;margin-top:40px!important;padding:28px!important;box-shadow:none!important}.creators h2{font-size:26px!important;font-weight:600!important}.creators p{font-size:14px!important;line-height:1.9!important}.secondary-button{border:1px solid #bca3dc!important;color:#642ab4!important;background:white!important;white-space:nowrap}.exhibition-pager{display:flex;justify-content:center;align-items:center;gap:10px;padding:26px 0;position:sticky;bottom:10px;z-index:20;width:fit-content;margin:20px auto;background:#ffffffed;box-shadow:0 5px 25px #40206015;border:1px solid #e6ddef;border-radius:18px;padding:10px 14px;backdrop-filter:blur(12px)}.exhibition-pager button{font:500 14px inherit;border:1px solid #e2d6ee;background:white;color:#642ab4;border-radius:10px;min-width:42px;min-height:42px;padding:8px 12px;cursor:pointer}.exhibition-pager button[aria-current=page]{background:#5125a9;color:white}.exhibition-pager button:disabled{opacity:.35;cursor:default}.exhibition-pager span{font-size:13px;color:#81718e;padding:0 5px}[hidden]{display:none!important}
+@media(max-width:760px){main{width:calc(100% - 24px)!important;padding-top:86px!important}.site-header{padding:12px!important;min-height:64px!important}.site-header .brand{font-size:13px!important}.back-home{font-size:12px!important;padding:9px 12px!important}.game-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:12px!important}.section-heading{display:block!important}.section-heading h2{font-size:25px!important}.section-heading>p{font-size:13px!important}.card-content{padding:14px!important}.creator-row h3{font-size:18px!important}.highlight{font-size:12px!important}.card-footer{flex-wrap:wrap!important}.creators{padding:20px!important;display:block!important}.creators h2{font-size:22px!important}.creator-art{display:none!important}.exhibition-pager{gap:5px;max-width:100%;padding:8px}.exhibition-pager button{min-width:36px;padding:6px 8px}.exhibition-pager .number{display:none}}@media(max-width:480px){.game-grid{grid-template-columns:1fr!important}}
+</style><link rel="stylesheet" href="responsive-performance.css"><link rel="stylesheet" href="site-navigation.css"><script defer src="site-navigation.js" data-lab-return data-parent="index.html" data-label="返回作品展首页" data-home-tab="ai-code"></script></head>
 <body>
   <main>
     <header class="site-header">
@@ -129,10 +132,7 @@
         <span class="snake-mark" aria-hidden="true"><i></i><i></i><i></i><i></i><b>●</b></span>
         <span>AI实验室-贪吃蛇小游戏合集</span>
       </a>
-      <nav aria-label="主导航">
-        <a class="active" href="#games">全部游戏</a>
-        <a href="#creators">小小创造者</a>
-      </nav>
+      
     </header>
 
     <section class="games-section" id="games">
@@ -143,57 +143,57 @@
 
       <div class="game-grid">
         <a class="game-card blue" href="games/game01.html" aria-label="进入仔仔的蛇蛇大乱斗">
-          <div class="preview-wrap"><iframe src="games/game01.html" title="仔仔游戏预览" tabindex="-1" aria-hidden="true"></iframe><div class="preview-shade"></div><span class="preview-badge">程序页面</span><span class="play-bubble">▶</span></div>
+          <div class="preview-wrap"><iframe loading="lazy" src="games/game01.html" title="仔仔游戏预览" tabindex="-1" aria-hidden="true"></iframe><div class="preview-shade"></div><span class="preview-badge">程序页面</span><span class="play-bubble">▶</span></div>
           <div class="card-content"><div class="creator-row"><span class="creator-avatar">🏆</span><div><h3>仔仔</h3><p>蛇蛇大乱斗</p></div></div><p class="highlight">60秒限时PK，和3条电脑蛇争夺蛇王冠军。</p><div class="card-footer"><div class="tags"><span>多人竞技</span><span>实时排行</span></div><span class="enter">进入游戏 <b>→</b></span></div></div>
         </a>
 
         <a class="game-card purple" href="games/game02.html" aria-label="进入伪人的霓虹宝藏贪吃蛇">
-          <div class="preview-wrap"><iframe src="games/game02.html" title="伪人游戏预览" tabindex="-1" aria-hidden="true"></iframe><div class="preview-shade"></div><span class="preview-badge">程序页面</span><span class="play-bubble">▶</span></div>
+          <div class="preview-wrap"><iframe loading="lazy" src="games/game02.html" title="伪人游戏预览" tabindex="-1" aria-hidden="true"></iframe><div class="preview-shade"></div><span class="preview-badge">程序页面</span><span class="play-bubble">▶</span></div>
           <div class="card-content"><div class="creator-row"><span class="creator-avatar">💎</span><div><h3>伪人</h3><p>霓虹宝藏贪吃蛇</p></div></div><p class="highlight">收集8种霓虹宝藏，吃到道具还有语音和彩带庆祝。</p><div class="card-footer"><div class="tags"><span>霓虹宝藏</span><span>满屏彩带</span></div><span class="enter">进入游戏 <b>→</b></span></div></div>
         </a>
 
         <a class="game-card yellow" href="games/game03.html" aria-label="进入佐助的神光棒免疫版">
-          <div class="preview-wrap"><iframe src="games/game03.html" title="佐助游戏预览" loading="lazy" tabindex="-1" aria-hidden="true"></iframe><div class="preview-shade"></div><span class="preview-badge">程序页面</span><span class="play-bubble">▶</span></div>
+          <div class="preview-wrap"><iframe loading="lazy" src="games/game03.html" title="佐助游戏预览" loading="lazy" tabindex="-1" aria-hidden="true"></iframe><div class="preview-shade"></div><span class="preview-badge">程序页面</span><span class="play-bubble">▶</span></div>
           <div class="card-content"><div class="creator-row"><span class="creator-avatar">🔦</span><div><h3>佐助</h3><p>萌蛇吃果果·神光棒免疫版</p></div></div><p class="highlight">神光棒带来2秒免疫，怪兽还能吸引目标或切断蛇尾。</p><div class="card-footer"><div class="tags"><span>神光棒</span><span>怪兽道具</span></div><span class="enter">进入游戏 <b>→</b></span></div></div>
         </a>
 
         <a class="game-card cyan" href="games/game04.html" aria-label="进入凯文的双生神迹">
-          <div class="preview-wrap"><iframe src="games/game04.html" title="凯文游戏预览" loading="lazy" tabindex="-1" aria-hidden="true"></iframe><div class="preview-shade"></div><span class="preview-badge">程序页面</span><span class="play-bubble">▶</span></div>
+          <div class="preview-wrap"><iframe loading="lazy" src="games/game04.html" title="凯文游戏预览" loading="lazy" tabindex="-1" aria-hidden="true"></iframe><div class="preview-shade"></div><span class="preview-badge">程序页面</span><span class="play-bubble">▶</span></div>
           <div class="card-content"><div class="creator-row"><span class="creator-avatar">🌙</span><div><h3>凯文</h3><p>冷月水果蛇·双生神迹</p></div></div><p class="highlight">一套方向控制双蛇，触发神迹后可以分裂复活。</p><div class="card-footer"><div class="tags"><span>双蛇控制</span><span>神迹复活</span></div><span class="enter">进入游戏 <b>→</b></span></div></div>
         </a>
 
         <a class="game-card green" href="games/game05.html" aria-label="进入小北的像素三蛇竞技场">
-          <div class="preview-wrap"><iframe src="games/game05.html" title="小北游戏预览" loading="lazy" tabindex="-1" aria-hidden="true"></iframe><div class="preview-shade"></div><span class="preview-badge">程序页面</span><span class="play-bubble">▶</span></div>
+          <div class="preview-wrap"><iframe loading="lazy" src="games/game05.html" title="小北游戏预览" loading="lazy" tabindex="-1" aria-hidden="true"></iframe><div class="preview-shade"></div><span class="preview-badge">程序页面</span><span class="play-bubble">▶</span></div>
           <div class="card-content"><div class="creator-row"><span class="creator-avatar">🟡</span><div><h3>小北</h3><p>像素三蛇竞技场</p></div></div><p class="highlight">争抢金豆开启5秒无敌，主动追击并击败对手。</p><div class="card-footer"><div class="tags"><span>战斗竞技</span><span>无敌金豆</span></div><span class="enter">进入游戏 <b>→</b></span></div></div>
         </a>
 
         <a class="game-card coral" href="games/game06.html" aria-label="进入桐桐的闯关挑战">
-          <div class="preview-wrap"><iframe src="games/game06.html" title="桐桐游戏预览" loading="lazy" tabindex="-1" aria-hidden="true"></iframe><div class="preview-shade"></div><span class="preview-badge">程序页面</span><span class="play-bubble">▶</span></div>
+          <div class="preview-wrap"><iframe loading="lazy" src="games/game06.html" title="桐桐游戏预览" loading="lazy" tabindex="-1" aria-hidden="true"></iframe><div class="preview-shade"></div><span class="preview-badge">程序页面</span><span class="play-bubble">▶</span></div>
           <div class="card-content"><div class="creator-row"><span class="creator-avatar">🌈</span><div><h3>桐桐</h3><p>彩虹果园·闯关挑战</p></div></div><p class="highlight">限时食物、连击倍率、岩石和迷雾组成完整闯关体验。</p><div class="card-footer"><div class="tags"><span>关卡成长</span><span>三档难度</span></div><span class="enter">进入游戏 <b>→</b></span></div></div>
         </a>
 
         <a class="game-card green" href="games/game07.html" aria-label="进入矛退的粽子蛇吃饼干">
-          <div class="preview-wrap"><iframe src="games/game07.html" title="矛退游戏预览" loading="lazy" tabindex="-1" aria-hidden="true"></iframe><div class="preview-shade"></div><span class="preview-badge">程序页面</span><span class="play-bubble">▶</span></div>
+          <div class="preview-wrap"><iframe loading="lazy" src="games/game07.html" title="矛退游戏预览" loading="lazy" tabindex="-1" aria-hidden="true"></iframe><div class="preview-shade"></div><span class="preview-badge">程序页面</span><span class="play-bubble">▶</span></div>
           <div class="card-content"><div class="creator-row"><span class="creator-avatar">🥟</span><div><h3>矛退</h3><p>粽子蛇吃饼干</p></div></div><p class="highlight">粽子主题搭配原创背景音乐，还会开口说“那咋了”。</p><div class="card-footer"><div class="tags"><span>主题音乐</span><span>趣味语音</span></div><span class="enter">进入游戏 <b>→</b></span></div></div>
         </a>
 
         <a class="game-card coral" href="games/game08.html" aria-label="进入翊冰的彩虹贪吃蛇">
-          <div class="preview-wrap"><iframe src="games/game08.html" title="翊冰游戏预览" loading="lazy" tabindex="-1" aria-hidden="true"></iframe><div class="preview-shade"></div><span class="preview-badge">程序页面</span><span class="play-bubble">▶</span></div>
+          <div class="preview-wrap"><iframe loading="lazy" src="games/game08.html" title="翊冰游戏预览" loading="lazy" tabindex="-1" aria-hidden="true"></iframe><div class="preview-shade"></div><span class="preview-badge">程序页面</span><span class="play-bubble">▶</span></div>
           <div class="card-content"><div class="creator-row"><span class="creator-avatar">🍉</span><div><h3>翊冰</h3><p>彩虹贪吃蛇</p></div></div><p class="highlight">苹果和西瓜提供不同成长效果，还要避开6块石头。</p><div class="card-footer"><div class="tags"><span>彩虹蛇身</span><span>双水果</span></div><span class="enter">进入游戏 <b>→</b></span></div></div>
         </a>
 
         <a class="game-card purple" href="games/game09.html" aria-label="进入晨晨的冰火双魂">
-          <div class="preview-wrap"><iframe src="games/game09.html" title="晨晨游戏预览" loading="lazy" tabindex="-1" aria-hidden="true"></iframe><div class="preview-shade"></div><span class="preview-badge">程序页面</span><span class="play-bubble">▶</span></div>
+          <div class="preview-wrap"><iframe loading="lazy" src="games/game09.html" title="晨晨游戏预览" loading="lazy" tabindex="-1" aria-hidden="true"></iframe><div class="preview-shade"></div><span class="preview-badge">程序页面</span><span class="play-bubble">▶</span></div>
           <div class="card-content"><div class="creator-row"><span class="creator-avatar">⚔️</span><div><h3>晨晨</h3><p>冰火双魂：光弹黑洞追猎版</p></div></div><p class="highlight">冰雷枪骑与爆炎剑皇挑战30关BOSS，拥有三技能、二段跳、瞬移和装备商店。</p><div class="card-footer"><div class="tags"><span>冰火双英雄</span><span>BOSS挑战</span></div><span class="enter">进入游戏 <b>→</b></span></div></div>
         </a>
 
         <a class="game-card cyan" href="games/game10.html" aria-label="进入晓然的暗域贪吃蛇">
-          <div class="preview-wrap"><iframe src="games/game10.html" title="晓然游戏预览" loading="lazy" tabindex="-1" aria-hidden="true"></iframe><div class="preview-shade"></div><span class="preview-badge">程序页面</span><span class="play-bubble">▶</span></div>
+          <div class="preview-wrap"><iframe loading="lazy" src="games/game10.html" title="晓然游戏预览" loading="lazy" tabindex="-1" aria-hidden="true"></iframe><div class="preview-shade"></div><span class="preview-badge">程序页面</span><span class="play-bubble">▶</span></div>
           <div class="card-content"><div class="creator-row"><span class="creator-avatar">⚡</span><div><h3>晓然</h3><p>暗域贪吃蛇</p></div></div><p class="highlight">断尾核心可以自撞重生，伪装危险食物考验临场判断。</p><div class="card-footer"><div class="tags"><span>断尾重生</span><span>隐藏危险</span></div><span class="enter">进入游戏 <b>→</b></span></div></div>
         </a>
 
         <a class="game-card blue" href="games/game11.html" aria-label="进入陈艺泽的火柴人游戏">
-          <div class="preview-wrap"><iframe src="games/game11.html" title="陈艺泽-火柴人游戏预览" loading="lazy" tabindex="-1" aria-hidden="true"></iframe><div class="preview-shade"></div><span class="preview-badge">程序页面</span><span class="play-bubble">▶</span></div>
+          <div class="preview-wrap"><iframe loading="lazy" src="games/game11.html" title="陈艺泽-火柴人游戏预览" loading="lazy" tabindex="-1" aria-hidden="true"></iframe><div class="preview-shade"></div><span class="preview-badge">程序页面</span><span class="play-bubble">▶</span></div>
           <div class="card-content"><div class="creator-row"><span class="creator-avatar">🥋</span><div><h3>陈艺泽</h3><p>火柴人游戏</p></div></div><p class="highlight">用拳脚、二段跳、瞬移和能量技能挑战200关BOSS，也可进入20阶段无尽闯关。</p><div class="card-footer"><div class="tags"><span>200关BOSS</span><span>无尽闯关</span></div><span class="enter">进入游戏 <b>→</b></span></div></div>
         </a>
       </div>
@@ -234,5 +234,7 @@
       target.scrollIntoView({ behavior: 'smooth', block: 'start' });
     });
   </script>
-</body>
+<script>
+(()=>{const key='ailab-exhibit:'+location.pathname;let saved={};try{saved=JSON.parse(sessionStorage.getItem(key)||'{}')}catch(e){}let page=Number(saved.page)||0;const grid=document.querySelector('.game-grid');if(!grid)return;const cards=[...grid.querySelectorAll('.game-card')];const size=6,count=Math.ceil(cards.length/size);let pager=document.createElement('div');pager.className='exhibition-pager';pager.setAttribute('aria-label','作品翻页');grid.after(pager);function save(){try{sessionStorage.setItem(key,JSON.stringify({page,scroll:scrollY}))}catch(e){}}function show(move){page=Math.max(0,Math.min(count-1,page));cards.forEach((c,i)=>c.hidden=i<page*size||i>=(page+1)*size);pager.hidden=count<=1;pager.replaceChildren();function button(text,n,disabled,current){let b=document.createElement('button');b.textContent=text;b.disabled=disabled;if(current)b.setAttribute('aria-current','page');if(/^\d+$/.test(text))b.className='number';b.onclick=()=>{page=n;show(true);save()};pager.append(b)}button('← 上一页',page-1,page===0);for(let i=0;i<count;i++)button(String(i+1),i,false,i===page);let label=document.createElement('span');label.textContent=(page+1)+' / '+count;pager.append(label);button('下一页 →',page+1,page===count-1);if(move){grid.scrollIntoView({block:'start',behavior:'smooth'})}if(typeof fitProgramPreviews==='function')fitProgramPreviews()}show(false);window.addEventListener('pagehide',save);document.addEventListener('click',e=>{if(e.target.closest('a'))save()},true);window.addEventListener('pageshow',()=>{if(Number.isFinite(saved.scroll))requestAnimationFrame(()=>scrollTo(0,saved.scroll))});})();
+</script></body>
 </html>
