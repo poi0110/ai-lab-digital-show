@@ -1,0 +1,1577 @@
+<!DOCTYPE html>
+<html data-page-node-id="drMJenMlx5ueFtv2ONd67A" lang="zh-CN">
+<head data-page-node-id="Q9GTPxs0CIhanG6AbW6Jvx">
+<meta data-page-node-id="utaQVHDhEmPJOiaQTQ6jpt" charset="UTF-8">
+<meta data-page-node-id="CgZ6SAV5mcydpTMug9cqBf" content="width=device-width, initial-scale=1.0" name="viewport">
+<title data-page-node-id="xI1EPXmilcgiwz5ddrCKLQ" data-pnid-children="JwXYIOqB5oDc18hSCJa8lv">花花的工作台</title>
+<style data-page-node-id="72ZzyC2Nmxdj2Q7X72Vdgn" data-pnid-children="e96EgMdxjWA510c1khSd4p">
+:root {
+  --bg-top: #fdf9f0;
+  --bg-bottom: #fbeef0;
+  --card-bg: #ffffff;
+  --primary: #f0b9c4;
+  --primary-dark: #d4899a;
+  --accent: #e2c08e;
+  --accent-dark: #c69a5e;
+  --blue: #e6d3b3;
+  --mint: #f6ead2;
+  --text-main: #6d5c4c;
+  --text-soft: #a2927f;
+  --shadow: 0 8px 24px rgba(198, 154, 94, 0.18);
+  --radius: 28px;
+}
+* { margin: 0; padding: 0; box-sizing: border-box; }
+img { max-width: 100%; height: auto; }
+body {
+  font-family: "PingFang SC", "Microsoft YaHei", sans-serif;
+  background: linear-gradient(180deg, var(--bg-top), var(--bg-bottom));
+  color: var(--text-main);
+  min-height: 100vh;
+}
+.wrap { max-width: 860px; margin: 0 auto; padding: 24px 16px 60px; }
+
+/* 顶部欢迎 */
+.hero {
+  text-align: center;
+  padding: 28px 16px 8px;
+}
+.hero h1 {
+  font-size: 34px;
+  color: var(--primary-dark);
+  letter-spacing: 2px;
+}
+.hero p { margin-top: 10px; font-size: 18px; color: var(--text-soft); }
+.hero .sparkle { font-size: 24px; }
+
+/* 学宠小屋 */
+.pet-home {
+  background: var(--card-bg);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  padding: 24px;
+  margin-top: 20px;
+  text-align: center;
+  border: 3px dashed var(--accent);
+}
+.pet-home img {
+  width: 100%;
+  max-width: 100%;
+  border-radius: 28px;
+  box-shadow: 0 8px 22px rgba(0,0,0,0.14);
+}
+.pet-name {
+  margin-top: 14px;
+  font-size: 24px;
+  font-weight: bold;
+  color: var(--primary-dark);
+}
+.pet-say {
+  margin-top: 8px;
+  font-size: 18px;
+  background: var(--mint);
+  border-radius: 16px;
+  padding: 10px 16px;
+  display: inline-block;
+}
+
+/* 区块标题 */
+.section-title {
+  margin-top: 32px;
+  margin-bottom: 14px;
+  font-size: 24px;
+  color: var(--text-main);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.section-title .bar {
+  width: 10px; height: 26px;
+  background: var(--primary);
+  border-radius: 6px;
+  display: inline-block;
+}
+
+/* 规则卡 */
+
+/* 工具格 */
+.tool-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 16px;
+}
+.tool-card {
+  background: var(--card-bg);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  padding: 20px;
+  text-align: center;
+  border-bottom: 6px solid var(--blue);
+}
+.tool-card.open { border-bottom-color: var(--primary); cursor: pointer; transition: transform .15s; }
+.tool-card.open:hover { transform: translateY(-4px); }
+.tool-card .icon { font-size: 44px; }
+.tool-card h3 { margin-top: 8px; font-size: 20px; }
+.tool-card p { margin-top: 6px; font-size: 15px; color: var(--text-soft); }
+.tool-card .btn {
+  margin-top: 12px;
+  display: inline-block;
+  background: linear-gradient(135deg, var(--primary), var(--accent));
+  color: #fff;
+  font-size: 18px;
+  font-weight: bold;
+  padding: 10px 28px;
+  border-radius: 999px;
+  border: none;
+  text-decoration: none;
+}
+.tool-card.locked { opacity: .75; border-bottom-color: #ccc; }
+.tool-card.locked .badge {
+  margin-top: 12px;
+  display: inline-block;
+  background: #eee;
+  color: #999;
+  font-size: 15px;
+  padding: 8px 20px;
+  border-radius: 999px;
+}
+
+/* 画画板 */
+.draw-tool {
+  background: var(--card-bg);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  padding: 20px;
+  margin-top: 8px;
+}
+.draw-tool.hidden { display: none; }
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 14px;
+}
+.color-dot {
+  width: 38px; height: 38px;
+  border-radius: 50%;
+  border: 4px solid #fff;
+  box-shadow: 0 2px 6px rgba(0,0,0,0.2);
+  cursor: pointer;
+}
+.color-dot.active { border-color: var(--primary-dark); transform: scale(1.15); }
+.size-btn {
+  width: 38px; height: 38px;
+  border-radius: 12px;
+  border: 2px solid #ddd;
+  background: #fff;
+  cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+}
+.size-btn.active { border-color: var(--primary-dark); background: #fff0f5; }
+.size-btn span { background: var(--text-main); border-radius: 50%; display: block; }
+.tool-btn {
+  background: var(--blue);
+  color: #fff;
+  border: none;
+  font-size: 16px;
+  font-weight: bold;
+  padding: 10px 18px;
+  border-radius: 999px;
+  cursor: pointer;
+}
+.tool-btn.warn { background: var(--accent-dark); }
+.tool-btn.active { outline: 3px solid var(--primary-dark); }
+#board {
+  width: 100%;
+  height: 420px;
+  border: 4px solid var(--accent);
+  border-radius: 20px;
+  background: #fff;
+  touch-action: none;
+  cursor: crosshair;
+  display: block;
+}
+.draw-tip { text-align: center; margin-top: 10px; font-size: 15px; color: var(--text-soft); }
+
+/* 作业小帮手 */
+.hw-tool {
+  background: var(--card-bg);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  padding: 20px;
+  margin-top: 8px;
+}
+.hw-tool.hidden { display: none; }
+.hw-tip { font-size: 17px; color: var(--text-soft); text-align: center; margin-bottom: 14px; }
+#hwList { list-style: none; }
+#hwList li {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  background: var(--mint);
+  border-radius: 18px;
+  padding: 12px 16px;
+  margin-bottom: 10px;
+  font-size: 20px;
+  cursor: pointer;
+  border: 2px solid transparent;
+}
+#hwList li.done { opacity: .65; border-color: var(--accent); }
+#hwList li.done .hw-text { text-decoration: line-through; }
+#hwList .hw-circle {
+  width: 30px; height: 30px;
+  border-radius: 50%;
+  border: 3px solid var(--accent-dark);
+  background: #fff;
+  flex-shrink: 0;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 18px;
+  color: var(--primary-dark);
+}
+#hwList li.done .hw-circle::after { content: "✓"; font-weight: bold; }
+.hw-add {
+  display: flex;
+  gap: 10px;
+  margin-top: 14px;
+}
+.hw-add input {
+  flex: 1;
+  font-size: 18px;
+  padding: 12px 16px;
+  border-radius: 999px;
+  border: 3px solid var(--accent);
+  outline: none;
+  min-width: 0;
+}
+.hw-add button {
+  background: linear-gradient(135deg, var(--primary), var(--accent));
+  color: #fff;
+  font-size: 17px;
+  font-weight: bold;
+  padding: 10px 20px;
+  border-radius: 999px;
+  border: none;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.hw-msg { margin-top: 14px; text-align: center; }
+
+/* 读书小闹钟 */
+.timer-tool {
+  background: var(--card-bg);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  padding: 20px;
+  margin-top: 8px;
+  text-align: center;
+}
+.timer-tool.hidden { display: none; }
+#timerFace {
+  font-size: 64px;
+  font-weight: bold;
+  color: var(--primary-dark);
+  letter-spacing: 4px;
+  margin: 10px 0 6px;
+  font-variant-numeric: tabular-nums;
+}
+.timer-bar {
+  height: 16px;
+  background: var(--mint);
+  border-radius: 999px;
+  overflow: hidden;
+  margin: 8px auto 16px;
+  max-width: 420px;
+}
+.timer-bar .fill {
+  height: 100%;
+  width: 0%;
+  background: linear-gradient(90deg, var(--accent), var(--primary));
+  transition: width 1s linear;
+}
+.timer-btns {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  justify-content: center;
+}
+.timer-btns .tool-btn { font-size: 18px; padding: 12px 24px; }
+.tool-btn:disabled { opacity: .5; cursor: not-allowed; }
+.read-days {
+  margin-top: 16px;
+  font-size: 19px;
+  color: var(--text-main);
+  font-weight: bold;
+}
+
+/* 画袋小管家 */
+.bag-tool {
+  background: var(--card-bg);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  padding: 20px;
+  margin-top: 8px;
+  text-align: center;
+}
+.bag-tool.hidden { display: none; }
+.bag-count { font-size: 20px; font-weight: bold; color: var(--primary-dark); margin: 10px 0 14px; }
+.bag-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+  gap: 12px;
+}
+.bag-item {
+  position: relative;
+  background: var(--mint);
+  border-radius: 16px;
+  padding: 8px;
+}
+.bag-item img {
+  width: 100%;
+  height: 110px;
+  object-fit: cover;
+  border-radius: 10px;
+  display: block;
+}
+.bag-item .bag-date { font-size: 13px; color: var(--text-soft); margin-top: 6px; }
+.bag-item .bag-del {
+  position: absolute;
+  top: 2px; right: 2px;
+  width: 26px; height: 26px;
+  border-radius: 50%;
+  border: none;
+  background: rgba(0,0,0,0.45);
+  color: #fff;
+  font-size: 14px;
+  cursor: pointer;
+  line-height: 1;
+}
+.bag-empty {
+  background: var(--mint);
+  border-radius: 16px;
+  padding: 22px;
+  font-size: 17px;
+  color: var(--text-soft);
+}
+
+/* 拼豆模式 */
+.bead-tool {
+  background: var(--card-bg);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  padding: 20px;
+  margin-top: 8px;
+  text-align: center;
+}
+.bead-tool.hidden { display: none; }
+.bead-palette {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  justify-content: center;
+  align-items: center;
+  margin-bottom: 14px;
+}
+.bead-color {
+  width: 36px; height: 36px;
+  border-radius: 50%;
+  border: 3px solid #fff;
+  box-shadow: 0 2px 6px rgba(0,0,0,.2);
+  cursor: pointer;
+}
+.bead-color.active { border-color: var(--primary-dark); transform: scale(1.15); }
+.bead-count { font-size: 18px; font-weight: bold; color: var(--primary-dark); margin: 10px 0 12px; }
+.bead-board {
+  display: grid;
+  grid-template-columns: repeat(16, 1fr);
+  background: #f9f1e2;
+  border: 4px solid var(--accent);
+  border-radius: 16px;
+  padding: 8px;
+  width: 100%;
+  max-width: 480px;
+  margin: 0 auto;
+}
+.bead-cell { aspect-ratio: 1; position: relative; cursor: pointer; }
+.bead-cell::after {
+  content: "";
+  position: absolute;
+  inset: 24%;
+  border-radius: 50%;
+  background: rgba(0,0,0,0.07);
+}
+.bead-cell.filled::after {
+  inset: 7%;
+  background: var(--bead);
+  box-shadow: inset -2px -3px 3px rgba(0,0,0,.22), inset 2px 3px 3px rgba(255,255,255,.65);
+}
+.bead-board-wrap {
+  position: relative;
+  width: 100%;
+  max-width: 480px;
+  margin: 0 auto;
+}
+.bead-board-wrap .bead-board { width: 100%; }
+.iron-overlay {
+  display: none;
+  position: absolute;
+  top: 38%;
+  left: 0;
+  z-index: 5;
+  font-size: 42px;
+  pointer-events: none;
+  filter: drop-shadow(0 3px 4px rgba(0,0,0,.3));
+}
+.iron-overlay.run { display: block; animation: ironMove 1.8s ease-in-out; }
+@keyframes ironMove {
+  0% { left: 0; transform: rotate(-12deg); }
+  25% { left: 80%; }
+  50% { left: 0; }
+  75% { left: 80%; }
+  100% { left: 0; transform: rotate(-12deg); }
+}
+.bead-board.fused { background: #f2e6d2; border-color: var(--primary); }
+.bead-board.fused .bead-cell.filled::after {
+  inset: 2%;
+  border-radius: 4px;
+  box-shadow: inset 0 0 0 1px rgba(0,0,0,.18), inset 2px 2px 4px rgba(255,255,255,.5);
+}
+
+/* 飞飞导航台 */
+.nav-title {
+  margin-top: 16px;
+  font-size: 18px;
+  font-weight: bold;
+  color: var(--primary-dark);
+}
+.pet-nav {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(96px, 1fr));
+  gap: 10px;
+  margin-top: 10px;
+}
+.nav-tile {
+  background: var(--mint);
+  border: 3px solid var(--accent);
+  border-radius: 18px;
+  padding: 12px 6px;
+  cursor: pointer;
+  transition: transform .15s;
+}
+.nav-tile:hover { transform: translateY(-3px); }
+.nav-tile .nav-emoji { font-size: 32px; display: block; line-height: 1.2; }
+.nav-tile .nav-label { display: block; margin-top: 4px; font-size: 16px; font-weight: bold; color: var(--text-main); }
+
+/* 左下角小飞飞 */
+.fab-pet {
+  position: fixed;
+  left: 14px;
+  bottom: 14px;
+  z-index: 50;
+  width: 76px;
+  height: 76px;
+  border-radius: 50%;
+  border: 4px solid #fff;
+  box-shadow: 0 6px 16px rgba(0,0,0,.25);
+  cursor: pointer;
+  padding: 0;
+  background: none;
+}
+.fab-pet img {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  object-fit: cover;
+  object-position: center 30%;
+  display: block;
+}
+.fab-bubble {
+  position: fixed;
+  left: 100px;
+  bottom: 30px;
+  z-index: 50;
+  max-width: 240px;
+  background: #fff;
+  border: 3px solid var(--accent);
+  border-radius: 16px;
+  padding: 10px 14px;
+  font-size: 16px;
+  color: var(--text-main);
+  box-shadow: var(--shadow);
+  display: none;
+}
+.fab-bubble.show { display: block; animation: bubbleIn .2s; }
+@keyframes bubbleIn { from { transform: scale(.6); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+
+/* 脆皮捏捏 */
+.squish-zone { margin-top: 18px; text-align: center; }
+.squish-title { font-size: 18px; font-weight: bold; color: var(--primary-dark); margin-bottom: 10px; }
+.squishy-wrap { display: flex; justify-content: center; }
+.squishy {
+  width: 150px;
+  height: 132px;
+  background: radial-gradient(circle at 35% 30%, #ffe3ec, #ff8fab 72%);
+  border-radius: 46% 54% 48% 52% / 55% 50% 50% 45%;
+  box-shadow: 0 12px 22px rgba(224, 92, 130, .25), inset -6px -8px 12px rgba(0,0,0,.08), inset 6px 8px 12px rgba(255,255,255,.75);
+  position: relative;
+  cursor: pointer;
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: none;
+  transform-origin: 50% 100%;
+  transition: transform .45s cubic-bezier(.2, 1.8, .4, 1);
+}
+.squishy.pressed { transform: scaleY(.5) scaleX(1.3); transition: transform .1s ease-out; }
+.squishy .eye {
+  position: absolute; top: 32%; width: 15px; height: 15px;
+  background: var(--text-main); border-radius: 50%;
+  transition: all .1s;
+}
+.squishy .eye.l { left: 31%; }
+.squishy .eye.r { right: 31%; }
+.squishy .eye.closed { height: 4px; top: 42%; border-radius: 3px; }
+.squishy .mouth {
+  position: absolute; left: 50%; transform: translateX(-50%); top: 54%;
+  width: 26px; height: 13px;
+  border: 3px solid var(--text-main); border-top: none;
+  border-radius: 0 0 22px 22px;
+}
+.squishy.pressed .mouth { width: 18px; height: 7px; border-radius: 50%; border-top: 3px solid var(--text-main); top: 60%; }
+.squishy .blush { position: absolute; top: 50%; width: 18px; height: 9px; background: rgba(255,120,150,.45); border-radius: 50%; }
+.squishy .blush.l { left: 16%; }
+.squishy .blush.r { right: 16%; }
+.squishy .crack { position: absolute; width: 26px; height: 3px; background: rgba(255,255,255,.85); border-radius: 2px; opacity: 0; transition: opacity .1s; }
+.squishy.pressed .crack { opacity: 1; }
+.squishy .crack.c1 { top: 28%; left: 22%; transform: rotate(-18deg); }
+.squishy .crack.c2 { top: 62%; left: 55%; transform: rotate(24deg); width: 20px; }
+.squishy .crack.c3 { top: 44%; left: 40%; transform: rotate(-5deg); width: 16px; }
+.squish-count { margin-top: 12px; font-size: 16px; color: var(--text-soft); }
+
+/* 喂饼干：飞飞嚼动 */
+  to { transform: scale(1.06) rotate(2.5deg); }
+}
+
+/* 底部 */
+.footer {
+  margin-top: 40px;
+  text-align: center;
+  font-size: 15px;
+  color: var(--text-soft);
+}
+</style>
+<link rel="stylesheet" href="../../responsive-performance.css"><link rel="stylesheet" href="../../site-navigation.css"><script defer src="../../site-navigation.js" data-lab-return data-parent="../../index.html" data-label="返回学习工作台" data-home-tab="workspaces"></script></head>
+<body data-page-node-id="zqKwXhjHJtiGSa8v5GQAWF">
+<div data-page-node-id="w7j9GzKUHZLx6qNW8VV13X" class="wrap">
+
+  <!--pnid:5LVjAXtz1zy7jIduE6xny8--><!-- 首页欢迎 -->
+  <div data-page-node-id="3L3L5kiWk5oQ3UHEBpgwsQ" class="hero">
+    <h1 data-page-node-id="aK0priD37jfH2vast1G19r"><!--pnid:34KgVrvg5nYKg0EnZshAof-->🌈 花花的工作台</h1>
+    <p data-page-node-id="tMzVdp2sCFrAQpXQOY72iY"><!--pnid:p4MqjxQdZDDYqRkBNUGEDT-->朵朵，欢迎回来！调皮的飞飞正在等你哦～</p>
+    <div data-page-node-id="E8Avm4dpXdRRpd7UFAGJLY" class="sparkle"><!--pnid:2VLOGoTIsdQclu0dvMwEkV-->✨ 🌟 ✨</div>
+  </div>
+
+  <!--pnid:i3X5y9qlPzvkfrImMeUejH--><!-- 学宠小屋 -->
+  <div data-page-node-id="65ktoICrHhUnQ0FTyoMzMi" class="pet-home">
+    <img decoding="async" data-page-node-id="sWlFHUpmLUoRwQfW0H5B8B" alt="朵朵的学宠飞飞：长着天使翅膀的小猫" src="assets/df86f298e24c1b82de23.png">
+    <div data-page-node-id="260GUXPBzPNayjpuy5kh7O" class="pet-name"><!--pnid:HmV9KeOcld1DYi7CkxiUSr-->🐾 飞飞（调皮的小天使）</div>
+  </div>
+
+  <!--pnid:xnndp2VMAM4N9Wolh5BVYI--><!-- 我的工具 -->
+  <div data-page-node-id="bdVD7FQ6Nkh7pyJbAoYm3F" class="section-title"><span data-page-node-id="fRYigkW2hdigI1EmElsybL" class="bar"></span><!--pnid:NQtnCzvwfBS6RxwA4qjIWU-->🧰 我的工具</div>
+  <div data-page-node-id="kzb3ymMBWkTPg3ZRBwHN06" class="tool-grid">
+    <div data-page-node-id="RtDbJqu48K7waBnqsDY0Kz" class="tool-card open" id="hwCard" onclick="openHw()">
+      <div data-page-node-id="LKHhwGWaq4zRWK6JYa0nR1" class="icon"><!--pnid:CGnvBsgrgz5qzrpIa1mCom-->✅</div>
+      <h3 data-page-node-id="g1oATKutFYErd46a5txpuZ"><!--pnid:FTQYzLaMAV5Me7gAFlVJNg-->作业小帮手</h3>
+      <p data-page-node-id="O1lPVy7ehJGLN3lBPRN867"><!--pnid:XgeXibCs3fgDcFu4030mZq-->写完一样打一个勾，飞飞来检查！</p>
+      <button data-page-node-id="epw8cfOAbjlYwOqhdaGNFA" class="btn"><!--pnid:5Z4OnTP6AaqL8UBT5W0mWn-->打开看看</button>
+    </div>
+    <div data-page-node-id="jNEC9YyB97Owc2C4zVdlBH" class="tool-card open" id="drawCard" onclick="openDraw()">
+      <div data-page-node-id="9hAuELErPPIx7VxkUFXsV6" class="icon"><!--pnid:ByMngVCA3LUbOYQRkMRoce-->🎨</div>
+      <h3 data-page-node-id="054kOLzajPyDfxlMEvBBIf"><!--pnid:cW4ckCOcSdJGVv3mFIcXG8-->画画小画板</h3>
+      <p data-page-node-id="5iUIEKJhDFzdIRc9jvooYO"><!--pnid:2FH3NY3saRyuXQOvqdeJRK-->画出你心里最美的画，给飞飞看！</p>
+      <button data-page-node-id="p5cCAEz5mmToUzt2cta3J8" class="btn"><!--pnid:2MsVcOyifYixnMOD3bkBxG-->开始画</button>
+    </div>
+    <div data-page-node-id="Whh2SArqeKEHNNLCzjKg8U" class="tool-card open" id="timerCard" onclick="openTimer()">
+      <div data-page-node-id="abt3UABvSC7uY3BxCPUP8l" class="icon"><!--pnid:EOwFCwSP65bgsRSv3GoVhR-->📖</div>
+      <h3 data-page-node-id="WDMsST5msaG5bQjolJr8Tn"><!--pnid:ig9hKMD8oQ5uY76I5vZE6g-->读书小闹钟</h3>
+      <p data-page-node-id="PnvaCxZypKhddwue9OsBSM"><!--pnid:zR8pKB3dSwWUCKZWLvdb5F-->读书 20 分钟，时间到飞飞叫你！</p>
+      <button data-page-node-id="6uEPBNivhuEardfD5NjC44" class="btn"><!--pnid:7w1uosTE6UXW2YiYmXiBgY-->开始读</button>
+    </div>
+    <div data-page-node-id="clscehEU5BgZsA6h13gABb" class="tool-card open" id="bagCard" onclick="openBag()">
+      <div data-page-node-id="FCWrD0pzKGJUumCiJTpvk9" class="icon"><!--pnid:Bx5NAgw6aYpuRw9FA8TIoy-->🎒</div>
+      <h3 data-page-node-id="Mi2XcMHFyFXqJp9mSTRQMr"><!--pnid:XneTzqsZm2EluGSRpr28Y2-->画袋小管家</h3>
+      <p data-page-node-id="DUJ9HWi3IzQVb9MYGE8l4D"><!--pnid:H1iDXpKOkkXeZkCzx2j3HW-->画放进画袋后，拍照跟飞飞报备！</p>
+      <button data-page-node-id="grsoz4BlomwLTAg9QLFViC" class="btn"><!--pnid:NPOzA2cdfcAcTbvSCJsOUl-->打开看看</button>
+    </div>
+    <div data-page-node-id="lxwuYspr3IHHAPRuCPcztf" class="tool-card open" id="beadCard" onclick="openBeads()">
+      <div data-page-node-id="pc5AaAl65RP0HCsv3IhNer" class="icon"><!--pnid:dKbEREtXHBF3vhyMiqrqEZ-->🧩</div>
+      <h3 data-page-node-id="migxWbzjFpognZPQKZAMzo"><!--pnid:reRZCJGpllIX36Ssj28EY0-->拼豆模式</h3>
+      <p data-page-node-id="ExEtJI6AtYxs62Pd1uHYpt"><!--pnid:OqSaFs3kFzRzJtcV2hi3IF-->一颗一颗放豆豆，拼出像素小图案！</p>
+      <button data-page-node-id="DGNrUqGaZPcp3tlutcEew4" class="btn"><!--pnid:XaRMgT3kMCHb9Xt88CpB1v-->开始拼</button>
+    </div>
+    <div data-page-node-id="OnPoSr26pIYPwyUVUwe9JM" class="tool-card locked">
+      <div data-page-node-id="SIFm5nGvIENPuoJEn0GYt2" class="icon"><!--pnid:GIOftnm369W9w386mU5jHU-->🎁</div>
+      <h3 data-page-node-id="uQIb4S1LifW9BTMDLuvSvc"><!--pnid:NDCvf0AM2JlQfwh69duFHM-->下一个工具</h3>
+      <p data-page-node-id="mNRsdVLOTt9BUZeFlZguTo"><!--pnid:JkIAx3VwFhM5bhSsVkLTJL-->等朵朵想好了，我们再变出新朋友～</p>
+      <span data-page-node-id="TNzJrq3pTVbljuaOfJvkmH" class="badge"><!--pnid:T2RgyroQ9YMCjOsckVMSdr-->敬请期待</span>
+    </div>
+  </div>
+
+  <!--pnid:CqsvaggFnx4HlTvNMhQ1OK--><!-- 作业小帮手工具 -->
+  <div data-page-node-id="1ZjagBtRVVNhEUFc44nkzO" class="hw-tool hidden" id="hwTool">
+    <div data-page-node-id="wgQz9yCrhhiPSBtwuTTuIU" class="section-title" style="margin-top:4px"><span data-page-node-id="RWYnVKNur3M1LVEPHX88f2" class="bar"></span><!--pnid:y3otP3ehvOX7GwyqkfYjiz-->✅ 作业小帮手</div>
+    <div data-page-node-id="OOIV2L9tXU1csCInOqjAnR" class="hw-tip"><!--pnid:L5xaTF9LAWzYNMQGNZ6dSa-->做完一样，就点一下它前面的圆圈，让飞飞检查！</div>
+    <ul data-page-node-id="5IN3HVuZtrwMOvQisbqoJI" id="hwList"></ul>
+    <div data-page-node-id="ritUfmB9G72AUoCcpeXMJI" class="hw-add">
+      <input data-page-node-id="kBBtsOw7oGecDbo8eYgWfN" id="hwInput" placeholder="还有别的作业？请爸爸或妈妈帮你写在这里" type="text">
+      <button data-page-node-id="hr7jKeJSotMHWiub6O5U0x" onclick="addHw()"><!--pnid:w7PRkp02S675pHcDRJ7PZC-->➕ 加一项</button>
+    </div>
+    <div data-page-node-id="g61bl57Izvbc990XpRGogr" class="hw-msg"><div data-page-node-id="9xPbWFWzTIYG1WiGCFF8Yg" class="pet-say" id="hwMsg"><!--pnid:Rdr6sfzicvlur9LpNbtD3R-->飞飞说：“快开始吧，我盯着你哦～ 😜”</div></div>
+  </div>
+
+  <!--pnid:zaj1z1HjIgPeVLTU1AaOl6--><!-- 读书小闹钟工具 -->
+  <div data-page-node-id="2BtkFpZw23AQZjLDTzGiHB" class="timer-tool hidden" id="timerTool">
+    <div data-page-node-id="9cxh2GhuhC3pFkAifs40EX" class="section-title" style="margin-top:4px; justify-content:center"><span data-page-node-id="1hthFhhYgmzI82hsmevPvQ" class="bar"></span><!--pnid:EvvMRGaHt3E5y8fVAEhNka-->📖 读书小闹钟</div>
+    <div data-page-node-id="PCTT8IjkuNXgbKaOHr5zX1" class="hw-tip"><!--pnid:aptE4MJjKTaoH0YIasIeST-->按下开始，读书 20 分钟，时间一到飞飞大声叫你！</div>
+    <div data-page-node-id="eHpT5ZaDIYlY2zHGfujDeF" id="timerFace"><!--pnid:0cu1O0PNpWWJ0OgHNYbTRu-->20:00</div>
+    <div data-page-node-id="RXlGGAANhmUUNtvRqxWIlz" class="timer-bar"><div data-page-node-id="bZPOGn9W3MynTixKoR2t2K" class="fill" id="timerFill"></div></div>
+    <div data-page-node-id="JqNNhRNVm2CW6btOxTLnca" class="timer-btns">
+      <button data-page-node-id="CFTiOWwZk8plD6Ek7GSgSq" class="tool-btn" id="timerStartBtn" onclick="startTimer()"><!--pnid:PggVY9Z5blqR6lUL0wbfLk-->▶️ 开始读书</button>
+      <button data-page-node-id="sasK47L5bGZq2zKdxqpaes" class="tool-btn warn" onclick="resetTimer()"><!--pnid:AVMdVJMmbEKRfSpOtxtFIq-->🔄 重新来</button>
+      <button data-page-node-id="KS7OrzXLfoRVESRsPyeZeB" class="tool-btn" disabled id="checkinBtn" onclick="checkinRead()"><!--pnid:LwUychgWQVv2WZGpQbjIjx-->✅ 今天打卡</button>
+    </div>
+    <div data-page-node-id="sds16YGaOkQfR1pbCKrm5x" class="read-days" id="readDays"></div>
+    <div data-page-node-id="jVmZOYyFE5yJAmWbeVnuec" class="hw-msg"><div data-page-node-id="PXbMky2pxTCKhXos7k4DeC" class="pet-say" id="timerMsg"><!--pnid:QSCJuCQKo6N4kZE8h09FYK-->飞飞说：“读完 20 分钟，我就是你的小闹钟！⏰”</div></div>
+  </div>
+
+  <!--pnid:2ACIJbaATX5S2G3tF3hk07--><!-- 画袋小管家工具 -->
+  <div data-page-node-id="afptSiORVyYR6CLhWweLtJ" class="bag-tool hidden" id="bagTool">
+    <div data-page-node-id="25r6D2B5RA81RtbeTLXGXX" class="section-title" style="margin-top:4px; justify-content:center"><span data-page-node-id="HtVa4fm4qJOTvu5ni7TxC5" class="bar"></span><!--pnid:jIc6cbnKS09WNRG1ubZrFk-->🎒 画袋小管家</div>
+    <div data-page-node-id="ddLWEZaaaPt7rVzA4PXwC8" class="hw-tip"><!--pnid:kXbYJtFTehXfpf9CF4tV2W-->把画完的作品放进画袋，然后拍一张照片，跟飞飞报备！📸</div>
+    <div data-page-node-id="YbQGhy9YHlIrP7YWJzH349" class="bag-count" id="bagCount"></div>
+    <div data-page-node-id="an3lZi6IUPssapXBNJ93hw" class="bag-grid" id="bagGrid"></div>
+    <div data-page-node-id="X4cemE3WJF6W9l18Iy4Tn4" style="margin-top:14px">
+      <button data-page-node-id="oYV2NkVu5AvmzX92iAq1b6" class="tool-btn" onclick="document.getElementById('bagPhotoInput').click()" style="font-size:18px; padding:12px 26px; background:linear-gradient(135deg, var(--primary), var(--accent))"><!--pnid:xkBuollxuV5OXxw7QuusuW-->📸 拍照报备</button>
+    </div>
+    <input data-page-node-id="APXy3bOsp8xhuCDXWuiCFg" accept="image/*" id="bagPhotoInput" onchange="addBagPhoto(this)" type="file" style="display:none">
+    <div data-page-node-id="bRMwLCnPTopy8GuHBwelbg" class="hw-msg"><div data-page-node-id="6iv4DKE10bE9Ip9PDZIwUs" class="pet-say" id="bagMsg"><!--pnid:HgtPw204d0MBfZNhEFXcWO-->飞飞说：“画袋里目前还没有画，等你来报备哦～ 🎨”</div></div>
+  </div>
+
+  <!--pnid:mWqKtUqPkOTpMI605Jxhvn--><!-- 画画工具 -->
+  <div data-page-node-id="7c8VR4y13PwVvV05GxG6OT" class="draw-tool hidden" id="drawTool">
+    <div data-page-node-id="d2XwCPigsj9VsXGZJBXroA" class="section-title" style="margin-top:4px"><span data-page-node-id="LN4oAkI9b8nwkXzTGdyJDd" class="bar"></span><!--pnid:YhuxmKd3uA7v0c9ZRMQZoY-->🎨 画画小画板</div>
+    <div data-page-node-id="vxGAPmunrzKGd5gUaSG1oC" class="toolbar">
+      <div data-page-node-id="D8wXmmoCUmphYYRRd3Xqfm" class="color-dot active" data-color="#ff6b81" onclick="pickColor(this)" style="background:#ff6b81"></div>
+      <div data-page-node-id="XdIvKK2KLtcid1OIaypMTL" class="color-dot" data-color="#ffb703" onclick="pickColor(this)" style="background:#ffb703"></div>
+      <div data-page-node-id="MCDLSBkiI0TNcQJbhhSlLh" class="color-dot" data-color="#ffd90f" onclick="pickColor(this)" style="background:#ffd90f"></div>
+      <div data-page-node-id="1YzJtXZitLGofVJG9M47n1" class="color-dot" data-color="#57cc99" onclick="pickColor(this)" style="background:#57cc99"></div>
+      <div data-page-node-id="iGKUfCKdRi2hk51QijOxUI" class="color-dot" data-color="#4ea8de" onclick="pickColor(this)" style="background:#4ea8de"></div>
+      <div data-page-node-id="W3gy5eVgz7v0hNAzVzNaSI" class="color-dot" data-color="#9b5de5" onclick="pickColor(this)" style="background:#9b5de5"></div>
+      <div data-page-node-id="w3WK55EEX6fgvm1e8FDlGj" class="color-dot" data-color="#5b4636" onclick="pickColor(this)" style="background:#5b4636"></div>
+      <button data-page-node-id="7znoQcjvq73r6YcJmSEVrb" class="size-btn active" data-size="4" onclick="pickSize(this)"><span data-page-node-id="2GcyqNwjZjjmbKOUBRE9r0" style="width:6px; height:6px"></span></button>
+      <button data-page-node-id="LX6DUbdti1FVyCdIXrDRvZ" class="size-btn" data-size="10" onclick="pickSize(this)"><span data-page-node-id="NF69DosmlzzuA0ZS9QYvOI" style="width:12px; height:12px"></span></button>
+      <button data-page-node-id="JvLHDkEQ1bdcCAbkDKfm3S" class="size-btn" data-size="20" onclick="pickSize(this)"><span data-page-node-id="Hfh29jbOkjWSMVXWq42Stf" style="width:20px; height:20px"></span></button>
+      <button data-page-node-id="4EIeFDfhRnW5LneQPhhIez" class="tool-btn" id="eraserBtn" onclick="toggleEraser()"><!--pnid:z1vj8zCQe7Lqs7YmUbjEsW-->🧽 橡皮擦</button>
+      <button data-page-node-id="OrHl0rHLxqBnEyypEFTZoB" class="tool-btn" id="undoBtn" onclick="undoStroke()"><!--pnid:XgQnxpCQwqWbDf4J5yfMSK-->↩️ 撤回</button>
+      <button data-page-node-id="LJDgqbP3bWKfK9oe8c46OP" class="tool-btn warn" onclick="clearBoard()"><!--pnid:sv9LBY8l3AIrdDoV3zcbpg-->🗑️ 全部擦掉</button>
+      <button data-page-node-id="jmHkxMRMPVUJ0cqLsfFO9A" class="tool-btn" onclick="saveDrawing()" style="background:linear-gradient(135deg, var(--primary), var(--accent))"><!--pnid:5s3AdgG47EdrOzjX5pRP1t-->💾 保存图画</button>
+    </div>
+    <canvas data-page-node-id="BPHe3dWvkXBEOmBDPVW44K" id="board"></canvas>
+    <div data-page-node-id="zjxneihDVKJjtPDuG9q49G" class="draw-tip" id="drawTip"><!--pnid:M1p4PkDYro4R8SLIbc0hH4-->👆 用小手指或鼠标在白纸上画画吧！</div>
+  </div>
+
+  <!--pnid:zEkkTUEgxHw0gNekI0G320--><!-- 拼豆模式工具 -->
+  <div data-page-node-id="iHdqbf32xNNiFcKPGwZtYr" class="bead-tool hidden" id="beadTool">
+    <div data-page-node-id="GVn3p3vGwHop9GaYus3bPJ" class="section-title" style="margin-top:4px; justify-content:center"><span data-page-node-id="Fr0CNCbTnGzMcKu0ohWB4r" class="bar"></span><!--pnid:scGpFXAgqs5vOwvNAAM1rx-->🧩 拼豆模式</div>
+    <div data-page-node-id="BK27kofO0DDxB1H6IZAME5" class="hw-tip"><!--pnid:fvluZLJx5ZswMDPbHBbj48-->先选一颗豆豆的颜色，再点小圆板上的格子放豆豆；选 🧹 就能把豆豆拿起来。</div>
+    <div data-page-node-id="ORztykYZeWsrppcIqdb0xc" class="bead-palette" id="beadPalette">
+      <div data-page-node-id="Gz9DxfcsZA9y1fN0Ak9azV" class="bead-color active" data-bead="#e5484d" onclick="pickBead(this)" style="background:#e5484d"></div>
+      <div data-page-node-id="Kz8nNFX7M86ya2JfrS3r1U" class="bead-color" data-bead="#f76b15" onclick="pickBead(this)" style="background:#f76b15"></div>
+      <div data-page-node-id="sU1MDDoymxeKDNrjb5OksJ" class="bead-color" data-bead="#ffd90f" onclick="pickBead(this)" style="background:#ffd90f"></div>
+      <div data-page-node-id="V3Lk1fXm27Oud0mNmohfLl" class="bead-color" data-bead="#57cc99" onclick="pickBead(this)" style="background:#57cc99"></div>
+      <div data-page-node-id="RWhQkiXFc0N1diJJxJhtex" class="bead-color" data-bead="#4ea8de" onclick="pickBead(this)" style="background:#4ea8de"></div>
+      <div data-page-node-id="THBYcKMw7IhShJW2EN0Iy3" class="bead-color" data-bead="#9b5de5" onclick="pickBead(this)" style="background:#9b5de5"></div>
+      <div data-page-node-id="1WfPufQy3GpW2DdQLX0Y8d" class="bead-color" data-bead="#ff8fab" onclick="pickBead(this)" style="background:#ff8fab"></div>
+      <div data-page-node-id="IdheSSPJOoGBdwl7l41WSI" class="bead-color" data-bead="#ffffff" onclick="pickBead(this)" style="background:#ffffff"></div>
+      <div data-page-node-id="ttCpdOM2R7vz6c5bKiGkQF" class="bead-color" data-bead="#8b5e34" onclick="pickBead(this)" style="background:#8b5e34"></div>
+      <div data-page-node-id="E74tZw4kcFTuDCvwVyp2HS" class="bead-color" data-bead="#333333" onclick="pickBead(this)" style="background:#333333"></div>
+      <button data-page-node-id="k90zyr4wyUZl89p7JArCDa" class="tool-btn" id="beadPickBtn" onclick="toggleBeadPick()"><!--pnid:yPBOG0ZyCTNre7bQtHrLym-->🧹 拿起豆豆</button>
+    </div>
+    <div data-page-node-id="sTd3mIR5phKiXxwMFrtaqv" class="bead-count" id="beadCount"></div>
+    <div data-page-node-id="jLxFuHoWubstkatYhPPqsR" class="bead-board-wrap">
+      <div data-page-node-id="58ezzVgPK5jbrHEVka6bBD" class="iron-overlay" id="ironOverlay"><!--pnid:xpugkp9Qahjt0NrzzLPoFS-->♨️</div>
+      <div data-page-node-id="BzeRYa4KAtupObdz6eUV87" class="bead-board" id="beadBoard"></div>
+    </div>
+    <div data-page-node-id="Go8HoQABJhe3tOGqdWTDHm" style="margin-top:14px; display:flex; flex-wrap:wrap; gap:10px; justify-content:center">
+      <button data-page-node-id="Do8jeyrMRfBY29X9UaCYZi" class="tool-btn" id="ironBtn" onclick="ironBeads()" style="background:linear-gradient(135deg, #ff9f1c, #f76b15)"><!--pnid:liveRmq8XL4koKf8p8t3Ay-->♨️ 烫豆</button>
+      <button data-page-node-id="cyNxOa1YU1RDurh30UIWK2" class="tool-btn" onclick="demoHeart()"><!--pnid:xsUuyUiiAQ9kAZNH2HWVEi-->💗 拼一颗爱心</button>
+      <button data-page-node-id="7VgUTTTyLCXnbjd9S7xXOa" class="tool-btn warn" onclick="clearBeads()"><!--pnid:uSKe7eEwDQOQ7Mdxr8TYsD-->🗑️ 全部拿掉</button>
+      <button data-page-node-id="dZLy73GS5AlVmXX5rawZLI" class="tool-btn" onclick="saveBeadArt()" style="background:linear-gradient(135deg, var(--primary), var(--accent))"><!--pnid:rX0FdYQbg1sYC28757rMQl-->💾 保存作品</button>
+    </div>
+    <div data-page-node-id="N5NAJ5KlpLZHMaRu0oBYef" class="hw-msg"><div data-page-node-id="199FgA3ourmwLj4wn01p7G" class="pet-say" id="beadMsg"><!--pnid:simMN7GNLZsgmMSGBy5pTA-->飞飞说：“一颗一颗慢慢拼，你会拼出大惊喜！🧩”</div></div>
+    <div data-page-node-id="nhb5EN9LUDhRmsdBLZu8cF" class="hw-tip" style="margin-top:10px; margin-bottom:0"><!--pnid:1rcuA52Wprpv7O9hne54jg-->⚠️ 真的熨斗很烫，只能请妈妈帮忙！这里是飞飞帮你“假烫”，安全又好玩～</div>
+  </div>
+
+  <!--pnid:vccnp4D1Jsl6MEvVmIeD4H--><!-- 左下角小飞飞：点一下就说话 -->
+  <button data-page-node-id="rKdiRk3No4XN4h40ajPVJI" aria-label="点我，飞飞跟你说话" class="fab-pet" onclick="fabTalk()">
+    <img decoding="async" data-page-node-id="ehjiCNPwT0FDdlSK3I9klm" alt="小小飞飞" src="assets/df86f298e24c1b82de23.png">
+  </button>
+  <div data-page-node-id="HFxKygOenXfKE52Jl3G87a" class="fab-bubble" id="fabBubble"></div>
+
+  <div data-page-node-id="zfKIovn3a6DOyn5FQHYb59" class="nav-title" style="margin-top:8px"><!--pnid:Hmh7EkUVox78fKX9VwqRNA-->🚀 飞飞导航台 · 一点就到</div>
+  <div data-page-node-id="D6fvHTbXdjKWlQudpj8KoB" class="pet-nav">
+    <div data-page-node-id="W5vbF1A3OxDOQxws9U8iA2" class="nav-tile" onclick="navGo('read')"><span data-page-node-id="K20IVjhVM6CJF5JdWOFs7P" class="nav-emoji"><!--pnid:uicKLlQgT8L3b2FVXVtSKh-->📖</span><span data-page-node-id="Q7Wn6P9CNmy5owKGcN54Fb" class="nav-label"><!--pnid:0YsCSAC6K5PM8fvI0isbCr-->读书</span></div>
+    <div data-page-node-id="UCrjiP8qjD2bJwVZkHHqWQ" class="nav-tile" onclick="navGo('hw')"><span data-page-node-id="hHY7NKai3qAeLIKYScdHH8" class="nav-emoji"><!--pnid:Bws1aSIPqJ7K4c3iz4eEWB-->✅</span><span data-page-node-id="lP2r6c46ZU5wPTmfEg814U" class="nav-label"><!--pnid:mmbkXPpLGb5BmsLmLY5pNV-->作业</span></div>
+    <div data-page-node-id="3cQbbpqqNgEFYE2I3ieufF" class="nav-tile" onclick="navGo('draw')"><span data-page-node-id="6JOQ3KihQKr9I4Mp2au40d" class="nav-emoji"><!--pnid:oTpCiGuDIFr41PkH6bDDlD-->🎨</span><span data-page-node-id="3cBO5QdMszQ94LlPwE3sra" class="nav-label"><!--pnid:AjXG49QWgSFzCNpQTlyQr4-->画画</span></div>
+    <div data-page-node-id="bIZEzrFutOUCp0ZvrGGEgb" class="nav-tile" onclick="navGo('bead')"><span data-page-node-id="ml9NoiZHNexvbwflpWzB1T" class="nav-emoji"><!--pnid:jNWKvwijXcClTuOJGVckOU-->🧩</span><span data-page-node-id="1ObfTtd5szadtFZLJTUmPh" class="nav-label"><!--pnid:1ZemkzWXlDwfi175jnXLWV-->拼豆</span></div>
+    <div data-page-node-id="nefqKTviV9NHttxDd8Vige" class="nav-tile" onclick="navGo('bag')"><span data-page-node-id="DAESusYubWV8cKGbTScwRn" class="nav-emoji"><!--pnid:QRIBv0kbvRnmfDXwowBrLX-->🎒</span><span data-page-node-id="PFeHM2AiaXA0ncSdQTjyZ3" class="nav-label"><!--pnid:uEwymH5gBnVdTwAj1ZBFSo-->画袋</span></div>
+  </div>
+
+  <div data-page-node-id="y4l7GsnQeTF1G1x4yOL3D1" class="squish-zone" id="squishZone" style="margin-top:22px; background:var(--card-bg); border-radius:var(--radius); box-shadow:var(--shadow); border:3px dashed var(--accent); padding:22px">
+    <div data-page-node-id="rX2n2ypkBv7jSECaByWx0k" class="squishy-wrap">
+      <div data-page-node-id="d6qBB0r8PHwJCXlcmXbLxc" class="squishy" id="squishy">
+        <span data-page-node-id="EyALy5nnFtmMaHlMfVHZXe" class="eye l"></span><span data-page-node-id="MI4YyBxj6zTdQgCAKBThjT" class="eye r"></span>
+        <span data-page-node-id="GcRf2JTmZF7JOW617i5UeI" class="blush l"></span><span data-page-node-id="RF28OQx5io2B5lYQBJulNq" class="blush r"></span>
+        <span data-page-node-id="hbd5xNSF3eWhGlLAJIetMX" class="mouth"></span>
+        <span data-page-node-id="nPdzzH7yuGxR8dtukSPDcB" class="crack c1"></span><span data-page-node-id="nFNsm3UZKeInKhKKz1GkzE" class="crack c2"></span><span data-page-node-id="7ymfvCBovDLXeuKCGnK8fE" class="crack c3"></span>
+      </div>
+    </div>
+    <div data-page-node-id="5E4yZ4yRhc4TOLo2JAec6V" class="squish-count" id="squishCount"></div>
+    <div data-page-node-id="1e8r3xtpgzG493SCiu5DJq" class="pet-say" id="squishMsg" style="margin-top:10px"><!--pnid:PaC9VFTCA7LOu9bU5bfn1p-->飞飞捏捏说：“捏我捏我！一碰就像捏碎薄薄的蜡皮，咔啦咔啦～ 🕯️”</div>
+  </div>
+
+  <div data-page-node-id="hJsQe76mg9EKHVDioklQcD" class="footer"><!--pnid:CC1icwa6tGq5XXvoafApOJ-->✨ 这是花花的工作台 · 飞飞会陪着朵朵，以后还会长出新工具哦 ✨</div>
+</div>
+
+<script data-page-node-id="4d63ioRfHiYAv59mxvHhet" data-pnid-children="KhWn2Q1YrxIM3vy3OBW7QX">
+// ===== 作业小帮手 =====
+var HW_KEY = 'feifei_hw_list';
+var hwItems = [
+  { t: '📝 写字作业', d: false },
+  { t: '🔢 数学作业', d: false },
+  { t: '📖 读课文', d: false }
+];
+var hwCheer = 0;
+
+function loadHw() {
+  try {
+    var s = localStorage.getItem(HW_KEY);
+    if (s) {
+      var saved = JSON.parse(s);
+      if (saved && saved.length) hwItems = saved;
+    }
+  } catch (e) {}
+}
+function saveHw() {
+  try { localStorage.setItem(HW_KEY, JSON.stringify(hwItems)); } catch (e) {}
+}
+function renderHw() {
+  var ul = document.getElementById('hwList');
+  ul.innerHTML = '';
+  for (var i = 0; i < hwItems.length; i++) {
+    (function(idx) {
+      var li = document.createElement('li');
+      if (hwItems[idx].d) li.className = 'done';
+      var circle = document.createElement('span');
+      circle.className = 'hw-circle';
+      var text = document.createElement('span');
+      text.className = 'hw-text';
+      text.textContent = hwItems[idx].t;
+      li.appendChild(circle);
+      li.appendChild(text);
+      li.onclick = function() { toggleHw(idx); };
+      ul.appendChild(li);
+    })(i);
+  }
+  var done = 0;
+  for (var j = 0; j < hwItems.length; j++) if (hwItems[j].d) done++;
+  var msg = document.getElementById('hwMsg');
+  if (hwItems.length > 0 && done === hwItems.length) {
+    var words = [
+      '飞飞说：“哇！作业全部完成，朵朵太棒啦！看我翻跟头——🤸 咚！记得喂我魔法饼干哦～ 😋”',
+      '飞飞说：“又全部做完啦！朵朵是超级小学生！🎉 我再翻一个跟头——🤸 咚！”',
+      '飞飞说：“朵朵好厉害，飞飞佩服！🌟 今天也要开开心心哦～”'
+    ];
+    msg.textContent = words[hwCheer % words.length];
+  } else {
+    var left = hwItems.length - done;
+    if (done === 0) {
+      msg.textContent = '飞飞说：“快开始吧，我盯着你哦～ 😜”';
+    } else {
+      msg.textContent = '飞飞说：“已经完成 ' + done + ' 个啦，还剩 ' + left + ' 个，加油！💪”';
+    }
+  }
+}
+function toggleHw(idx) {
+  hwItems[idx].d = !hwItems[idx].d;
+  if (hwItems[idx].d) hwCheer++;
+  saveHw();
+  renderHw();
+}
+function addHw() {
+  var input = document.getElementById('hwInput');
+  var v = input.value.replace(/^\s+|\s+$/g, '');
+  if (!v) return;
+  hwItems.push({ t: v, d: false });
+  input.value = '';
+  saveHw();
+  renderHw();
+}
+function openHw() {
+  var t = document.getElementById('hwTool');
+  t.classList.remove('hidden');
+  t.scrollIntoView({ behavior: 'smooth' });
+}
+
+// ===== 读书小闹钟 =====
+var READ_KEY = 'feifei_read_days';
+var TOTAL_SECS = 20 * 60;
+var leftSecs = TOTAL_SECS;
+var timerId = null;
+var timerDone = false;
+
+function todayStr() {
+  var d = new Date();
+  var m = d.getMonth() + 1;
+  var day = d.getDate();
+  return d.getFullYear() + '-' + (m < 10 ? '0' + m : m) + '-' + (day < 10 ? '0' + day : day);
+}
+function loadReadDays() {
+  try {
+    var s = localStorage.getItem(READ_KEY);
+    if (s) return JSON.parse(s);
+  } catch (e) {}
+  return [];
+}
+function saveReadDays(arr) {
+  try { localStorage.setItem(READ_KEY, JSON.stringify(arr)); } catch (e) {}
+}
+function fmtTime(s) {
+  var m = Math.floor(s / 60);
+  var ss = s % 60;
+  return (m < 10 ? '0' + m : m) + ':' + (ss < 10 ? '0' + ss : ss);
+}
+function renderTimer() {
+  document.getElementById('timerFace').textContent = fmtTime(leftSecs);
+  document.getElementById('timerFill').style.width =
+    Math.round((TOTAL_SECS - leftSecs) / TOTAL_SECS * 100) + '%';
+  var days = loadReadDays();
+  var today = todayStr();
+  var streak = 0;
+  var set = {};
+  for (var i = 0; i < days.length; i++) set[days[i]] = true;
+  var cur = new Date();
+  while (true) {
+    var m = cur.getMonth() + 1;
+    var dd = cur.getDate();
+    var key = cur.getFullYear() + '-' + (m < 10 ? '0' + m : m) + '-' + (dd < 10 ? '0' + dd : dd);
+    if (set[key]) { streak++; cur.setDate(cur.getDate() - 1); } else { break; }
+  }
+  var el = document.getElementById('readDays');
+  if (days.length === 0) {
+    el.textContent = '🌟 还没有打卡记录，读完 20 分钟就来打卡吧！';
+  } else if (set[today]) {
+    el.textContent = '🎉 今天已经打卡啦！连续打卡 ' + streak + ' 天，共 ' + days.length + ' 天 ⭐';
+  } else {
+    el.textContent = '📖 连续打卡 ' + streak + ' 天，共 ' + days.length + ' 天 · 今天还没打卡哦';
+  }
+}
+function beep() {
+  try {
+    var AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return;
+    var ac = new AC();
+    var times = [0, 0.45, 0.9];
+    for (var i = 0; i < times.length; i++) {
+      var o = ac.createOscillator();
+      var g = ac.createGain();
+      o.type = 'sine';
+      o.frequency.value = 880;
+      o.connect(g);
+      g.connect(ac.destination);
+      var t0 = ac.currentTime + times[i];
+      g.gain.setValueAtTime(0.001, t0);
+      g.gain.linearRampToValueAtTime(0.4, t0 + 0.03);
+      g.gain.exponentialRampToValueAtTime(0.001, t0 + 0.35);
+      o.start(t0);
+      o.stop(t0 + 0.4);
+    }
+  } catch (e) {}
+}
+function startTimer() {
+  var btn = document.getElementById('timerStartBtn');
+  if (timerId) { // 暂停
+    clearInterval(timerId);
+    timerId = null;
+    btn.textContent = '▶️ 继续读书';
+    document.getElementById('timerMsg').textContent = '飞飞说：“休息一下也可以，别忘了继续哦～ 😌”';
+    return;
+  }
+  if (timerDone) { leftSecs = TOTAL_SECS; timerDone = false; }
+  btn.textContent = '⏸️ 暂停一下';
+  document.getElementById('timerMsg').textContent = '飞飞说：“计时开始！朵朵认真读书，我不吵你～ 📖”';
+  timerId = setInterval(function() {
+    leftSecs--;
+    renderTimer();
+    if (leftSecs <= 0) {
+      clearInterval(timerId);
+      timerId = null;
+      timerDone = true;
+      document.getElementById('timerStartBtn').textContent = '▶️ 再读一次';
+      document.getElementById('checkinBtn').disabled = false;
+      beep();
+      document.getElementById('timerMsg').textContent =
+        '飞飞说：“⏰ 咚咚咚！20 分钟到啦！朵朵读完书啦，快按『今天打卡』吧！🎉”';
+    }
+  }, 1000);
+}
+function resetTimer() {
+  if (timerId) { clearInterval(timerId); timerId = null; }
+  leftSecs = TOTAL_SECS;
+  timerDone = false;
+  document.getElementById('timerStartBtn').textContent = '▶️ 开始读书';
+  document.getElementById('checkinBtn').disabled = true;
+  document.getElementById('timerMsg').textContent = '飞飞说：“重新开始，这次一定行！💪”';
+  renderTimer();
+}
+function checkinRead() {
+  var days = loadReadDays();
+  var today = todayStr();
+  for (var i = 0; i < days.length; i++) {
+    if (days[i] === today) {
+      document.getElementById('timerMsg').textContent =
+        '飞飞说：“今天已经打过卡啦！明天也要来哦～ 😜”';
+      return;
+    }
+  }
+  days.push(today);
+  days.sort();
+  saveReadDays(days);
+  renderTimer();
+  document.getElementById('timerMsg').textContent =
+    '飞飞说：“打卡成功！⭐ 朵朵坚持读书，真了不起！喂我一块魔法饼干吧～ 🍪”';
+}
+function openTimer() {
+  var t = document.getElementById('timerTool');
+  t.classList.remove('hidden');
+  t.scrollIntoView({ behavior: 'smooth' });
+}
+
+// ===== 画袋小管家 =====
+var BAG_KEY = 'feifei_bag_photos';
+
+function loadBag() {
+  try {
+    var s = localStorage.getItem(BAG_KEY);
+    if (s) return JSON.parse(s);
+  } catch (e) {}
+  return [];
+}
+function saveBag(arr) {
+  try {
+    localStorage.setItem(BAG_KEY, JSON.stringify(arr));
+    return true;
+  } catch (e) { return false; }
+}
+function renderBag() {
+  var items = loadBag();
+  var grid = document.getElementById('bagGrid');
+  grid.innerHTML = '';
+  var count = document.getElementById('bagCount');
+  var msg = document.getElementById('bagMsg');
+  count.textContent = '🎒 画袋里已经有 ' + items.length + ' 张画啦！';
+  if (items.length === 0) {
+    var empty = document.createElement('div');
+    empty.className = 'bag-empty';
+    empty.textContent = '画袋里空空的，等你把画放进来，拍第一张照片哦～ 🎨';
+    grid.appendChild(empty);
+    msg.textContent = '飞飞说：“画袋里目前还没有画，等你来报备哦～ 🎨”';
+    return;
+  }
+  for (var i = items.length - 1; i >= 0; i--) {
+    (function(idx) {
+      var div = document.createElement('div');
+      div.className = 'bag-item';
+      var img = document.createElement('img');
+      img.src = items[idx].img;
+      img.alt = '朵朵放进画袋的作品';
+      var date = document.createElement('div');
+      date.className = 'bag-date';
+      date.textContent = items[idx].date + ' 报备';
+      var del = document.createElement('button');
+      del.className = 'bag-del';
+      del.textContent = '✕';
+      del.title = '拿走这张画';
+      del.onclick = function(e) {
+        e.stopPropagation();
+        if (confirm('要把这张画从画袋里拿走吗？')) {
+          var arr = loadBag();
+          arr.splice(idx, 1);
+          saveBag(arr);
+          renderBag();
+        }
+      };
+      div.appendChild(img);
+      div.appendChild(date);
+      div.appendChild(del);
+      grid.appendChild(div);
+    })(i);
+  }
+  msg.textContent = '飞飞说：“哇！我帮朵朵保管着 ' + items.length + ' 张漂亮的画，一张都不会丢！🌟”';
+}
+function addBagPhoto(input) {
+  var file = input.files && input.files[0];
+  if (!file) return;
+  var reader = new FileReader();
+  reader.onload = function() {
+    var img = new Image();
+    img.onload = function() {
+      // 压小一点再放进画袋，免得画袋太重
+      var maxSide = 480;
+      var w = img.width, h = img.height;
+      var scale = Math.min(1, maxSide / Math.max(w, h));
+      var c = document.createElement('canvas');
+      c.width = Math.round(w * scale);
+      c.height = Math.round(h * scale);
+      c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+      var small = c.toDataURL('image/jpeg', 0.7);
+      var arr = loadBag();
+      arr.push({ img: small, date: todayStr() });
+      if (!saveBag(arr)) {
+        // 画袋太满了，拿掉最早的一张再试试
+        arr.shift();
+        if (saveBag(arr)) {
+          renderBag();
+          document.getElementById('bagMsg').textContent =
+            '飞飞说：“画袋有点满，我先收起最早的一张，给新画腾地方啦～ 😅”';
+        } else {
+          document.getElementById('bagMsg').textContent =
+            '飞飞说：“画袋太满啦，放不下了，先请爸爸妈妈帮忙清理一下画袋吧～”';
+        }
+        input.value = '';
+        return;
+      }
+      input.value = '';
+      renderBag();
+    };
+    img.src = reader.result;
+  };
+  reader.readAsDataURL(file);
+}
+function openBag() {
+  var t = document.getElementById('bagTool');
+  t.classList.remove('hidden');
+  t.scrollIntoView({ behavior: 'smooth' });
+}
+
+// 打开/收起画画板
+function openDraw() {
+  var t = document.getElementById('drawTool');
+  t.classList.remove('hidden');
+  t.scrollIntoView({ behavior: 'smooth' });
+  resizeBoard();
+}
+
+// 画板
+var canvas = document.getElementById('board');
+var ctx = canvas.getContext('2d');
+var drawing = false;
+var color = '#ff6b81';
+var size = 4;
+var erasing = false;
+
+function resizeBoard() {
+  // 保留已画内容
+  var old = document.createElement('canvas');
+  old.width = canvas.width; old.height = canvas.height;
+  if (canvas.width) old.getContext('2d').drawImage(canvas, 0, 0);
+  canvas.width = canvas.offsetWidth;
+  canvas.height = 420;
+  ctx.fillStyle = '#ffffff';
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+  if (old.width) ctx.drawImage(old, 0, 0);
+}
+window.addEventListener('resize', function() {
+  if (!document.getElementById('drawTool').classList.contains('hidden')) resizeBoard();
+});
+
+function pos(e) {
+  var r = canvas.getBoundingClientRect();
+  var t = e.touches ? e.touches[0] : e;
+  return { x: t.clientX - r.left, y: t.clientY - r.top };
+}
+function start(e) {
+  drawing = true;
+  pushHistory(); // 开新的一笔前，先记住现在的样子，方便撤回
+  var p = pos(e);
+  ctx.beginPath();
+  ctx.moveTo(p.x, p.y);
+  e.preventDefault ? e.preventDefault() : 0;
+}
+function move(e) {
+  if (!drawing) return;
+  var p = pos(e);
+  ctx.lineWidth = size;
+  ctx.lineCap = 'round';
+  ctx.lineJoin = 'round';
+  ctx.strokeStyle = erasing ? '#ffffff' : color;
+  ctx.lineTo(p.x, p.y);
+  ctx.stroke();
+  e.preventDefault ? e.preventDefault() : 0;
+}
+function end() { drawing = false; }
+canvas.addEventListener('mousedown', start);
+canvas.addEventListener('mousemove', move);
+canvas.addEventListener('mouseup', end);
+canvas.addEventListener('mouseleave', end);
+canvas.addEventListener('touchstart', start);
+canvas.addEventListener('touchmove', move);
+canvas.addEventListener('touchend', end);
+
+function pickColor(el) {
+  color = el.getAttribute('data-color');
+  erasing = false;
+  document.getElementById('eraserBtn').classList.remove('active');
+  var dots = document.querySelectorAll('.color-dot');
+  for (var i = 0; i < dots.length; i++) dots[i].classList.remove('active');
+  el.classList.add('active');
+}
+function pickSize(el) {
+  size = parseInt(el.getAttribute('data-size'), 10);
+  var btns = document.querySelectorAll('.size-btn');
+  for (var i = 0; i < btns.length; i++) btns[i].classList.remove('active');
+  el.classList.add('active');
+}
+function toggleEraser() {
+  erasing = !erasing;
+  document.getElementById('eraserBtn').classList.toggle('active', erasing);
+}
+function clearBoard() {
+  pushHistory(); // 擦掉之前也记住，万一后悔可以撤回
+  ctx.fillStyle = '#ffffff';
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+}
+
+// ===== 撤回这一笔 =====
+var drawHistory = [];
+var HISTORY_MAX = 20;
+
+function pushHistory() {
+  try {
+    drawHistory.push(canvas.toDataURL('image/png'));
+    if (drawHistory.length > HISTORY_MAX) drawHistory.shift();
+  } catch (e) {}
+}
+function undoStroke() {
+  if (drawHistory.length === 0) {
+    document.getElementById('drawTip').textContent = '飞飞说：“没有可以撤回的啦，刚才还没画新的一笔哦～ 😜”';
+    return;
+  }
+  var last = drawHistory.pop();
+  var img = new Image();
+  img.onload = function() {
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    ctx.drawImage(img, 0, 0);
+  };
+  img.src = last;
+  document.getElementById('drawTip').textContent = '飞飞说：“好嘞，把刚才那一笔变没啦！✨”';
+}
+
+// ===== 保存图画 =====
+function saveDrawing() {
+  var name = '朵朵的画_' + todayStr().replace(/-/g, '') + '.png';
+  if (canvas.toBlob) {
+    canvas.toBlob(function(blob) {
+      if (!blob) return;
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement('a');
+      a.href = url;
+      a.download = name;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(function() { URL.revokeObjectURL(url); }, 3000);
+      document.getElementById('drawTip').textContent =
+        '飞飞说：“图画保存好啦！🎨 如果手机上没看到，长按这张画也可以保存哦～”';
+    }, 'image/png');
+  } else {
+    window.open(canvas.toDataURL('image/png'));
+    document.getElementById('drawTip').textContent =
+      '飞飞说：“图画打开啦，长按它就可以保存哦～”';
+  }
+}
+
+// ===== 拼豆模式 =====
+var BEAD_KEY = 'feifei_beads';
+var BEAD_N = 16;
+var beadGrid = [];
+var beadColor = '#e5484d';
+var beadPickMode = false;
+var beadBoardBuilt = false;
+var beadFused = false;
+var FUSE_KEY = 'feifei_beads_fused';
+
+function loadBeads() {
+  beadGrid = [];
+  for (var i = 0; i < BEAD_N * BEAD_N; i++) beadGrid.push('');
+  try {
+    var s = localStorage.getItem(BEAD_KEY);
+    if (s) {
+      var saved = JSON.parse(s);
+      if (saved && saved.length === BEAD_N * BEAD_N) beadGrid = saved;
+    }
+  } catch (e) {}
+  try { beadFused = localStorage.getItem(FUSE_KEY) === '1'; } catch (e) {}
+}
+function saveBeads() {
+  try { localStorage.setItem(BEAD_KEY, JSON.stringify(beadGrid)); } catch (e) {}
+}
+function buildBeadBoard() {
+  if (beadBoardBuilt) return;
+  var board = document.getElementById('beadBoard');
+  board.innerHTML = '';
+  for (var i = 0; i < BEAD_N * BEAD_N; i++) {
+    (function(idx) {
+      var cell = document.createElement('div');
+      cell.className = 'bead-cell';
+      cell.onclick = function() { beadTap(idx); };
+      board.appendChild(cell);
+    })(i);
+  }
+  beadBoardBuilt = true;
+}
+function renderBeads() {
+  var board = document.getElementById('beadBoard');
+  if (beadFused) board.classList.add('fused');
+  else board.classList.remove('fused');
+  var ironBtn = document.getElementById('ironBtn');
+  if (ironBtn) ironBtn.textContent = beadFused ? '🔓 拆开重拼' : '♨️ 烫豆';
+  var cells = board.children;
+  var count = 0;
+  for (var i = 0; i < cells.length; i++) {
+    var c = beadGrid[i];
+    if (c) {
+      cells[i].classList.add('filled');
+      cells[i].style.setProperty('--bead', c);
+      count++;
+    } else {
+      cells[i].classList.remove('filled');
+    }
+  }
+  document.getElementById('beadCount').textContent = '🧩 已经放上 ' + count + ' 颗豆豆啦！';
+}
+function beadTap(idx) {
+  if (beadFused) {
+    beadFused = false;
+    try { localStorage.removeItem(FUSE_KEY); } catch (e) {}
+    document.getElementById('beadMsg').textContent = '飞飞说：“拆开重拼啦！想放哪里就放哪里～ 🧩”';
+    renderBeads();
+  }
+  if (beadPickMode) {
+    beadGrid[idx] = '';
+  } else {
+    beadGrid[idx] = beadColor;
+  }
+  saveBeads();
+  renderBeads();
+}
+function pickBead(el) {
+  beadColor = el.getAttribute('data-bead');
+  beadPickMode = false;
+  document.getElementById('beadPickBtn').classList.remove('active');
+  var dots = document.querySelectorAll('.bead-color');
+  for (var i = 0; i < dots.length; i++) dots[i].classList.remove('active');
+  el.classList.add('active');
+}
+function toggleBeadPick() {
+  beadPickMode = !beadPickMode;
+  document.getElementById('beadPickBtn').classList.toggle('active', beadPickMode);
+  if (beadPickMode) {
+    var dots = document.querySelectorAll('.bead-color');
+    for (var i = 0; i < dots.length; i++) dots[i].classList.remove('active');
+  }
+}
+function ironBeads() {
+  var hasBead = false;
+  for (var i = 0; i < beadGrid.length; i++) if (beadGrid[i]) { hasBead = true; break; }
+  if (!hasBead) {
+    document.getElementById('beadMsg').textContent = '飞飞说：“先放几颗豆豆，飞飞再帮你烫哦！🧩”';
+    return;
+  }
+  if (beadFused) {
+    beadFused = false;
+    try { localStorage.removeItem(FUSE_KEY); } catch (e) {}
+    renderBeads();
+    document.getElementById('beadMsg').textContent = '飞飞说：“好嘞，拆开重拼！这次想拼什么呢？🧩”';
+    return;
+  }
+  var ov = document.getElementById('ironOverlay');
+  ov.classList.remove('run');
+  void ov.offsetWidth;
+  ov.classList.add('run');
+  document.getElementById('beadMsg').textContent = '飞飞说：“滋——妈妈的小熨斗来啦，飞飞帮你烫豆豆！♨️”';
+  setTimeout(function() {
+    beadFused = true;
+    try { localStorage.setItem(FUSE_KEY, '1'); } catch (e) {}
+    renderBeads();
+    document.getElementById('beadMsg').textContent =
+      '飞飞说：“烫好啦！豆豆粘成漂亮的一整块，可以保存作品啦！✨”';
+  }, 1800);
+}
+function clearBeads() {
+  if (!confirm('要把小圆板上的豆豆全部拿掉吗？')) return;
+  beadFused = false;
+  try { localStorage.removeItem(FUSE_KEY); } catch (e) {}
+  for (var i = 0; i < beadGrid.length; i++) beadGrid[i] = '';
+  saveBeads();
+  renderBeads();
+  document.getElementById('beadMsg').textContent = '飞飞说：“圆板空空啦，我们重新拼一个！🧩”';
+}
+function demoHeart() {
+  beadFused = false;
+  try { localStorage.removeItem(FUSE_KEY); } catch (e) {}
+  var rows = [
+    '................',
+    '..XXX....XXX....',
+    '.XXXXX..XXXXX...',
+    'XXXXXXXXXXXXXX..',
+    'XXXXXXXXXXXXXX..',
+    'XXXXXXXXXXXXXX..',
+    'XXXXXXXXXXXXXX..',
+    '.XXXXXXXXXXXX...',
+    '..XXXXXXXXXX....',
+    '...XXXXXXXX.....',
+    '....XXXXXX......',
+    '.....XXXX.......',
+    '......XX........',
+    '................',
+    '................',
+    '................'
+  ];
+  for (var r = 0; r < BEAD_N; r++) {
+    for (var c = 0; c < BEAD_N; c++) {
+      beadGrid[r * BEAD_N + c] = (rows[r] && rows[r].charAt(c) === 'X') ? '#ff8fab' : '';
+    }
+  }
+  saveBeads();
+  renderBeads();
+  document.getElementById('beadMsg').textContent = '飞飞说：“一颗爱心送给你！💗 换个颜色再拼一个试试吧！”';
+}
+function saveBeadArt() {
+  var cell = 24;
+  var pad = 16;
+  var c = document.createElement('canvas');
+  c.width = BEAD_N * cell + pad * 2;
+  c.height = BEAD_N * cell + pad * 2;
+  var g = c.getContext('2d');
+  g.fillStyle = '#f9f1e2';
+  g.fillRect(0, 0, c.width, c.height);
+  for (var i = 0; i < beadGrid.length; i++) {
+    if (!beadGrid[i]) continue;
+    var r = Math.floor(i / BEAD_N);
+    var col = i % BEAD_N;
+    var cx = pad + col * cell + cell / 2;
+    var cy = pad + r * cell + cell / 2;
+    g.fillStyle = beadGrid[i];
+    if (beadFused) {
+      // 烫过的豆豆粘成方形的一小块
+      g.fillRect(pad + col * cell + 1, pad + r * cell + 1, cell - 2, cell - 2);
+    } else {
+      g.beginPath();
+      g.arc(cx, cy, cell * 0.42, 0, Math.PI * 2);
+      g.fill();
+    }
+  }
+  var name = '朵朵的拼豆_' + todayStr().replace(/-/g, '') + '.png';
+  if (c.toBlob) {
+    c.toBlob(function(blob) {
+      if (!blob) return;
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement('a');
+      a.href = url;
+      a.download = name;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(function() { URL.revokeObjectURL(url); }, 3000);
+      document.getElementById('beadMsg').textContent =
+        '飞飞说：“作品保存好啦！🧩 如果手机上没看到，长按图片也可以保存哦～”';
+    }, 'image/png');
+  } else {
+    window.open(c.toDataURL('image/png'));
+    document.getElementById('beadMsg').textContent =
+      '飞飞说：“作品打开啦，长按它就可以保存哦～”';
+  }
+}
+function openBeads() {
+  var t = document.getElementById('beadTool');
+  t.classList.remove('hidden');
+  t.scrollIntoView({ behavior: 'smooth' });
+}
+
+// ===== 飞飞导航台：一点就到 =====
+function navGo(which) {
+  var ids = ['hwTool', 'drawTool', 'timerTool', 'bagTool', 'beadTool'];
+  for (var i = 0; i < ids.length; i++) {
+    document.getElementById(ids[i]).classList.add('hidden');
+  }
+  if (which === 'read') openTimer();
+  else if (which === 'hw') openHw();
+  else if (which === 'draw') openDraw();
+  else if (which === 'bead') openBeads();
+  else if (which === 'bag') openBag();
+}
+
+// ===== 左下角小飞飞：点一下就说话 =====
+var fabLines = [
+  '朵朵你好呀！我是飞飞！😜',
+  '今天也要一起加油哦！💪',
+  '想我了吧？我就在左下角等你！✨',
+  '写完作业记得来找我玩呀！✅',
+  '我们去拼一颗爱心好不好？🧩',
+  '飞飞最喜欢朵朵啦！💖',
+  '读书 20 分钟，我陪你！📖'
+];
+var fabIdx = 0;
+var fabTimer = null;
+function speak(text) {
+  try {
+    if (!window.speechSynthesis) return;
+    speechSynthesis.cancel();
+    var u = new SpeechSynthesisUtterance(text);
+    u.lang = 'zh-CN';
+    u.pitch = 1.3;
+    u.rate = 1;
+    speechSynthesis.speak(u);
+  } catch (e) {}
+}
+function fabTalk() {
+  var b = document.getElementById('fabBubble');
+  b.textContent = '飞飞：' + fabLines[fabIdx % fabLines.length];
+  fabIdx++;
+  b.classList.add('show');
+  speak(b.textContent);
+  clearTimeout(fabTimer);
+  fabTimer = setTimeout(function() { b.classList.remove('show'); }, 6000);
+}
+
+// ===== 脆皮捏捏：按住捏扁，松手弹回 =====
+var squishEl = document.getElementById('squishy');
+var squishCount = parseInt(localStorage.getItem('feifei_squish') || '0', 10);
+var squishing = false;
+var squishSounds = ['duang～', '噗叽～', '咔嚓！', '咕叽咕叽～', '啵～', '哇哦，太痒啦！'];
+
+function renderSquish() {
+  document.getElementById('squishCount').textContent = '已经捏了 ' + squishCount + ' 下啦！';
+}
+// 脆皮捏捏专属：每碰一下就发出“捏碎薄蜡皮”的声音
+var brittleAC = null;
+// 一小块薄蜡裂开的“咔啦”声：闷闷的、软软的碎裂
+function waxCrack(ac, t, strength) {
+  var dur = 0.06 + Math.random() * 0.05;
+  var buf = ac.createBuffer(1, Math.ceil(ac.sampleRate * dur), ac.sampleRate);
+  var d = buf.getChannelData(0);
+  for (var i = 0; i < d.length; i++) {
+    var p = i / d.length;
+    var env = Math.pow(1 - p, 2.2);
+    var tremble = 0.65 + 0.35 * Math.sin(p * Math.PI * 24);
+    d[i] = (Math.random() * 2 - 1) * env * tremble;
+  }
+  var src = ac.createBufferSource(); src.buffer = buf;
+  // 蜡皮比较闷：低通滤掉太亮的高频
+  var lp = ac.createBiquadFilter();
+  lp.type = 'lowpass';
+  lp.frequency.value = 1600 + Math.random() * 1200;
+  var bp = ac.createBiquadFilter();
+  bp.type = 'bandpass';
+  bp.frequency.value = 700 + Math.random() * 900;
+  bp.Q.value = 1.1;
+  var g = ac.createGain();
+  g.gain.setValueAtTime(0.0001, t);
+  g.gain.linearRampToValueAtTime(strength, t + 0.004);
+  g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+  src.connect(lp); lp.connect(bp); bp.connect(g); g.connect(ac.destination);
+  src.start(t);
+}
+function playBrittleCrunch() {
+  try {
+    var AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return;
+    if (!brittleAC) brittleAC = new AC();
+    if (brittleAC.state === 'suspended') brittleAC.resume();
+    var ac = brittleAC;
+    var base = ac.currentTime;
+    // 第一下：“咔啦！”薄蜡皮被捏破
+    waxCrack(ac, base, 0.8);
+    // 接着一串“噼噼啪啪”碎成小蜡渣，越来越小
+    for (var k = 0; k < 9; k++) {
+      var t = base + 0.04 + k * (0.03 + Math.random() * 0.035);
+      waxCrack(ac, t, 0.5 - k * 0.04);
+    }
+    // 最后一点软软的“沙沙”蜡屑声
+    var sandDur = 0.3;
+    var sbuf = ac.createBuffer(1, Math.ceil(ac.sampleRate * sandDur), ac.sampleRate);
+    var sd = sbuf.getChannelData(0);
+    for (var j = 0; j < sd.length; j++) {
+      var p = j / sd.length;
+      sd[j] = (Math.random() * 2 - 1) * Math.pow(1 - p, 1.7);
+    }
+    var ssrc = ac.createBufferSource(); ssrc.buffer = sbuf;
+    var lp2 = ac.createBiquadFilter();
+    lp2.type = 'lowpass';
+    lp2.frequency.value = 1300;
+    var sg = ac.createGain();
+    sg.gain.setValueAtTime(0.0001, base + 0.14);
+    sg.gain.linearRampToValueAtTime(0.24, base + 0.18);
+    sg.gain.exponentialRampToValueAtTime(0.0001, base + 0.14 + sandDur);
+    ssrc.connect(lp2); lp2.connect(sg); sg.connect(ac.destination);
+    ssrc.start(base + 0.14);
+  } catch (e) {}
+}
+function squishDown(e) {
+  if (e && e.cancelable) e.preventDefault();
+  if (squishing) return;
+  squishing = true;
+  playBrittleCrunch();
+  squishEl.classList.add('pressed');
+  var eyes = squishEl.querySelectorAll('.eye');
+  for (var i = 0; i < eyes.length; i++) eyes[i].classList.add('closed');
+}
+function squishUp() {
+  if (!squishing) return;
+  squishing = false;
+  squishEl.classList.remove('pressed');
+  var eyes = squishEl.querySelectorAll('.eye');
+  for (var i = 0; i < eyes.length; i++) eyes[i].classList.remove('closed');
+  squishCount++;
+  localStorage.setItem('feifei_squish', String(squishCount));
+  renderSquish();
+  var s = squishSounds[Math.floor(Math.random() * squishSounds.length)];
+  document.getElementById('squishMsg').textContent = '飞飞捏捏喊：“' + s + ' 松手我就弹回来！”';
+  if (window.speechSynthesis) {
+    try {
+      var u = new SpeechSynthesisUtterance(s);
+      u.lang = 'zh-CN'; u.rate = 1.2; u.pitch = 1.7;
+      speechSynthesis.speak(u);
+    } catch (err) {}
+  }
+}
+squishEl.addEventListener('mousedown', squishDown);
+squishEl.addEventListener('touchstart', squishDown, { passive: false });
+document.addEventListener('mouseup', squishUp);
+document.addEventListener('touchend', squishUp);
+document.addEventListener('touchcancel', squishUp);
+
+// 页面打开时，把作业清单和画袋恢复出来
+loadHw();
+renderHw();
+renderTimer();
+renderBag();
+loadBeads();
+buildBeadBoard();
+renderBeads();
+renderSquish();
+</script>
+</body>
+</html>

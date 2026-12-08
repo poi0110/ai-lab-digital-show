@@ -1,0 +1,62 @@
+{
+  "250d4723bde9982445b6.png": {
+    "sha256": "250d4723bde9982445b6516875b2f48890a064e1b5f547b41bcbfacb17057769",
+    "bytes": 1798542,
+    "mime": "image/png",
+    "source_bytes_preserved": true
+  },
+  "78208b68ad218a60a670.png": {
+    "sha256": "78208b68ad218a60a6705bcc4b6a4aaf012b36c76bbade3b8c6bb169512b1379",
+    "bytes": 1178307,
+    "mime": "image/png",
+    "source_bytes_preserved": true
+  },
+  "2a38f3044bebfcc90a38.png": {
+    "sha256": "2a38f3044bebfcc90a386a41ee781ef438f4eafb2d6fa73e1e4d369280dbca2e",
+    "bytes": 1409275,
+    "mime": "image/png",
+    "source_bytes_preserved": true
+  },
+  "6a5c47b47d831203a9e5.png": {
+    "sha256": "6a5c47b47d831203a9e5027211ede49533c2918c806588010c0554522c3a8763",
+    "bytes": 1292093,
+    "mime": "image/png",
+    "source_bytes_preserved": true
+  },
+  "e8c192e3b20e81174718.png": {
+    "sha256": "e8c192e3b20e81174718537e67e6f95de51cdf8bc1082880e1ce41095dcc95f1",
+    "bytes": 1257488,
+    "mime": "image/png",
+    "source_bytes_preserved": true
+  },
+  "c163387f6ef5630e59f8.png": {
+    "sha256": "c163387f6ef5630e59f88d97fd0e2b47acb3a363d128629439252cef99772d3c",
+    "bytes": 1248880,
+    "mime": "image/png",
+    "source_bytes_preserved": true
+  },
+  "d01752afce150e0c5670.png": {
+    "sha256": "d01752afce150e0c5670b623a45f7631ae5c0f442605a9dc694bc4edf1140a50",
+    "bytes": 1367505,
+    "mime": "image/png",
+    "source_bytes_preserved": true
+  },
+  "b36eacbde01e9146f34e.png": {
+    "sha256": "b36eacbde01e9146f34e47891e7c303c4cc58537992b35cd7ace0fc96fbc4e3a",
+    "bytes": 1340866,
+    "mime": "image/png",
+    "source_bytes_preserved": true
+  },
+  "bdf395cad5530da4cfa3.png": {
+    "sha256": "bdf395cad5530da4cfa3c8b28afa659ad19f5456c29707ea015495244529d636",
+    "bytes": 1385471,
+    "mime": "image/png",
+    "source_bytes_preserved": true
+  },
+  "38aeb357f91818708dd4.png": {
+    "sha256": "38aeb357f91818708dd44aebf6597b2225179a647a148e9b24ca6ccc21701bfd",
+    "bytes": 2220980,
+    "mime": "image/png",
+    "source_bytes_preserved": true
+  }
+}

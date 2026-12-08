@@ -1,0 +1,1513 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>放松一下 · 优宝世界</title>
+<style>
+  :root{
+    --pink:#ffb6c9; --blue:#9ed6ff; --green:#b6e3a7; --yellow:#ffe08a;
+    --purple:#d9bfff; --ink:#4a3b52; --coin:#ffb300; --danger:#ff6b6b;
+    --card:#fffdf7; --shadow:0 6px 18px rgba(74,59,82,.15);
+  }
+  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
+  html,body{margin:0;padding:0;height:100%;font-family:"PingFang SC","Microsoft YaHei",system-ui,sans-serif;color:var(--ink);
+    background:linear-gradient(160deg,#ffeef4 0%,#e8f4ff 45%,#eaffea 100%);}
+  #app{position:relative;width:100%;height:100%;overflow:hidden;}
+  .screen{position:absolute;inset:0;display:none;flex-direction:column;overflow:auto;}
+  .screen.active{display:flex;}
+  h1,h2,h3{margin:.2em 0;}
+  button{font-family:inherit;border:none;border-radius:14px;padding:10px 16px;font-size:15px;cursor:pointer;
+    background:#fff;color:var(--ink);box-shadow:var(--shadow);transition:transform .08s;}
+  button:active{transform:scale(.94);}
+  button.primary{background:linear-gradient(135deg,#ff9db8,#ffb6c9);color:#fff;font-weight:bold;}
+  button.blue{background:linear-gradient(135deg,#7ec3ff,#9ed6ff);color:#fff;font-weight:bold;}
+  button.green{background:linear-gradient(135deg,#8fd97a,#b6e3a7);color:#fff;font-weight:bold;}
+  button.warn{background:linear-gradient(135deg,#ff8f6b,#ffb36b);color:#fff;font-weight:bold;}
+  button:disabled{opacity:.45;cursor:not-allowed;}
+  .pill{background:#fff;border-radius:999px;padding:6px 14px;box-shadow:var(--shadow);font-size:14px;font-weight:bold;}
+  .topbar{display:flex;align-items:center;gap:10px;padding:10px 14px;flex-wrap:wrap;background:rgba(255,255,255,.6);backdrop-filter:blur(6px);position:sticky;top:0;z-index:30;}
+  .topbar .grow{flex:1;}
+  .coin{color:#b97d00;}
+  .card{background:var(--card);border-radius:20px;box-shadow:var(--shadow);padding:16px;margin:10px;}
+  .grid2{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px;}
+  .petcard{text-align:center;position:relative;overflow:hidden;}
+  .petcard .face{font-size:56px;line-height:1;}
+  .petcard .nm{font-weight:bold;font-size:17px;margin:6px 0 2px;}
+  .petcard .ds{font-size:12.5px;color:#7a6b85;min-height:3em;}
+  .tag{display:inline-block;background:#fff0f5;color:#d64570;border-radius:999px;padding:2px 10px;font-size:12px;margin:2px;}
+  .tag.blue{background:#eaf4ff;color:#2b7bc9;}
+  .tag.green{background:#eefbe7;color:#3e9e2f;}
+  .tag.gold{background:#fff5da;color:#b97d00;}
+  .tag.gray{background:#f0eef3;color:#8a8194;}
+  /* 标题/存档 */
+  #screen-title{align-items:center;justify-content:center;gap:14px;}
+  .logo{font-size:52px;font-weight:900;letter-spacing:6px;color:#fff;
+    background:linear-gradient(135deg,#ff9db8,#9ed6ff,#b6e3a7);padding:22px 46px;border-radius:32px;box-shadow:var(--shadow);}
+  .sub{color:#8a8194;font-size:14px;}
+  .slots{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;width:min(880px,92vw);}
+  .slot{background:#fff;border-radius:18px;box-shadow:var(--shadow);padding:14px;text-align:center;}
+  .slot .t{font-weight:bold;margin-bottom:6px;}
+  .slot .info{font-size:12.5px;color:#8a8194;margin-bottom:10px;min-height:2.4em;}
+  /* 主菜单大方块 */
+  #screen-menu{align-items:center;justify-content:center;}
+  .bigsquare{width:min(640px,94vw);aspect-ratio:1/1;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;gap:14px;padding:14px;
+    background:#fff;border-radius:34px;box-shadow:0 12px 34px rgba(74,59,82,.2);}
+  .quad{border-radius:26px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;cursor:pointer;color:#fff;font-weight:900;font-size:22px;
+    text-shadow:0 2px 4px rgba(0,0,0,.15);transition:transform .1s;position:relative;}
+  .quad:active{transform:scale(.96);}
+  .quad .ico{font-size:52px;line-height:1;}
+  .q-pet{background:linear-gradient(135deg,#ff9db8,#ffc7d6);}
+  .q-world{background:linear-gradient(135deg,#6fc0ff,#a5dcff);}
+  .q-shop{background:linear-gradient(135deg,#ffb35c,#ffd28a);}
+  .q-mall{background:linear-gradient(135deg,#a97fff,#c9adff);}
+  .quad .badge{position:absolute;top:10px;right:12px;background:#fff;color:#d64570;border-radius:999px;font-size:12px;padding:2px 9px;box-shadow:var(--shadow);}
+  /* 世界 */
+  #stage{position:relative;flex:1;min-height:340px;overflow:hidden;background:#7ec850;}
+  #cv{position:absolute;inset:0;width:100%;height:100%;}
+  #hud{position:absolute;top:8px;left:8px;right:8px;display:flex;gap:8px;flex-wrap:wrap;pointer-events:none;z-index:10;}
+  #hud .pill{pointer-events:auto;}
+  #banner{position:absolute;top:52px;left:0;right:0;text-align:center;z-index:12;pointer-events:none;}
+  #banner .msg{display:inline-block;background:rgba(0,0,0,.65);color:#fff;border-radius:999px;padding:8px 20px;font-weight:bold;font-size:15px;animation:pop .3s;}
+  @keyframes pop{from{transform:scale(.6);opacity:0}to{transform:scale(1);opacity:1}}
+  #actions{position:absolute;bottom:96px;left:8px;right:8px;display:flex;flex-direction:column;gap:8px;align-items:flex-start;z-index:14;}
+  #actions button{background:#fff;font-weight:bold;}
+  .dpad{position:absolute;bottom:10px;right:10px;z-index:15;display:grid;grid-template-columns:repeat(3,54px);grid-template-rows:repeat(3,54px);gap:4px;opacity:.92;}
+  .dpad button{font-size:20px;border-radius:12px;background:rgba(255,255,255,.85);}
+  #hpwrap{position:absolute;bottom:14px;left:12px;z-index:15;width:min(220px,40vw);}
+  #hpbar{height:16px;background:#00000030;border-radius:999px;overflow:hidden;}
+  #hpfill{height:100%;background:linear-gradient(90deg,#ff8fa3,#ff6b6b);width:100%;transition:width .2s;}
+  /* 对话弹层 */
+  #modal{position:fixed;inset:0;background:rgba(40,20,50,.45);display:none;align-items:center;justify-content:center;z-index:99;padding:16px;}
+  #modal.on{display:flex;}
+  #modal .box{background:#fffdf7;border-radius:24px;max-width:520px;width:100%;max-height:80vh;overflow:auto;padding:20px;box-shadow:0 16px 40px rgba(0,0,0,.3);}
+  #modal .box h3{margin-top:0;}
+  /* 开场动画 */
+  #introScene{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;position:relative;background:linear-gradient(180deg,#fff3e0,#ffe3ec);overflow:hidden;}
+  .family{display:flex;align-items:center;gap:14px;}
+  .fm{width:84px;height:84px;border-radius:50%;background:#fff;display:flex;align-items:center;justify-content:center;font-size:42px;box-shadow:var(--shadow);animation:bob 1.8s ease-in-out infinite;}
+  .family .b{width:96px;height:96px;background:#fff;border-radius:50%;animation:bob2 1.2s ease-in-out infinite;position:relative;}
+  @keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+  @keyframes bob2{0%,100%{transform:translateY(0) scale(1)}50%{transform:translateY(-14px) scale(1.06)}}
+  .fheart{position:absolute;font-size:22px;animation:rise 3.2s linear infinite;opacity:.85;}
+  @keyframes rise{0%{transform:translateY(0) scale(.8);opacity:0}25%{opacity:.9}100%{transform:translateY(-190px) scale(1.25);opacity:0}}
+  #introLine{background:#fff;border-radius:22px;padding:16px 22px;font-size:17px;max-width:min(480px,88vw);text-align:center;box-shadow:var(--shadow);margin-top:26px;min-height:3.2em;}
+  /* 商店柜台 */
+  .counter{display:flex;gap:8px;background:linear-gradient(180deg,#f7e2c0,#e8c896);border-radius:14px;padding:12px;min-height:86px;align-items:center;justify-content:flex-start;flex-wrap:wrap;overflow-x:auto;}
+  .counter .slotitem{width:64px;height:64px;background:#fff;border-radius:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:26px;box-shadow:var(--shadow);position:relative;}
+  .counter .slotitem span{font-size:10px;}
+  .bp-item{display:flex;align-items:center;gap:10px;background:#fff;border-radius:14px;padding:8px 12px;box-shadow:var(--shadow);}
+  .bp-item .em{font-size:26px;}
+  .list{display:flex;flex-direction:column;gap:8px;}
+  .row{display:flex;align-items:center;gap:10px;}
+  .home-room{font-size:40px;text-align:center;cursor:pointer;}
+  .backbtn{flex-shrink:0;}
+  .flash{animation:flash .5s 3;}
+  @keyframes flash{0%,100%{filter:none}50%{filter:brightness(1.6) saturate(2)}}
+  .dead{animation:shake .3s 4;}
+  @keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+  .small{font-size:12.5px;color:#8a8194;}
+</style>
+<link rel="stylesheet" href="../../responsive-performance.css"><link rel="stylesheet" href="../../site-navigation.css"><script defer src="../../site-navigation.js" data-lab-return data-parent="../../index.html" data-label="返回学习工作台" data-home-tab="workspaces"></script></head>
+<body>
+<div id="app">
+
+  <!-- 标题 / 存档 -->
+  <div class="screen active" id="screen-title">
+    <div class="logo">放松一下</div>
+    <div class="sub">🐾 优宝世界 · 选一个存档开始吧</div>
+    <div class="slots" id="slots"></div>
+    <div class="small" style="text-align:center;margin-bottom:14px">每个存档相互独立，可以随时清空重来～</div>
+  </div>
+
+  <!-- 开场动画 -->
+  <div class="screen" id="screen-intro">
+    <div class="topbar"><div class="grow"></div><button class="warn" onclick="skipIntro()">跳过 ⏭</button></div>
+    <div id="introScene">
+      <div class="fheart" style="left:14%;bottom:18%">💗</div>
+      <div class="fheart" style="left:28%;bottom:10%;animation-delay:1.1s">⭐</div>
+      <div class="fheart" style="left:72%;bottom:14%;animation-delay:.5s">💛</div>
+      <div class="fheart" style="left:86%;bottom:20%;animation-delay:1.7s">💗</div>
+      <div class="family">
+        <div class="fm">👴</div><div class="fm">👵</div>
+        <div class="fm b"><span id="babySlot"></span><span id="bbub" style="position:absolute;top:-34px;left:50%;transform:translateX(-50%);font-size:15px;background:#ffe3ec;color:#c2466a;border-radius:12px;padding:3px 10px;white-space:nowrap;box-shadow:var(--shadow);font-weight:700">……</span></div>
+        <div class="fm">👨</div><div class="fm">👩</div>
+      </div>
+      <div id="introLine"></div>
+    </div>
+  </div>
+
+  <!-- 主菜单：大方块 -->
+  <div class="screen" id="screen-menu">
+    <div class="topbar">
+      <button class="backbtn" onclick="showScreen('screen-title')">存档</button>
+      <div class="pill">🪙 <span class="coin" id="menuCoins">0</span> 优宝币</div>
+      <div class="pill" id="menuPetPill">🐾 暂无跟随宠物</div>
+      <div class="grow"></div>
+      <button onclick="goHome()">🏠 回家</button>
+    </div>
+    <div class="grow" style="display:flex;align-items:center;justify-content:center;padding:12px;">
+      <div class="bigsquare">
+        <div class="quad q-pet" onclick="openPets()"><span class="ico">🐾</span>宠物<span class="badge" id="petBadge">领养</span></div>
+        <div class="quad q-world" onclick="enterWorld('main')"><span class="ico">🌍</span>世界<span class="badge">大草原</span></div>
+        <div class="quad q-shop" onclick="openShop()"><span class="ico">🏪</span>商店<span class="badge">买卖</span></div>
+        <div class="quad q-mall" onclick="openMall()"><span class="ico">🛍️</span>逛商场<span class="badge">购物</span></div>
+      </div>
+    </div>
+    <div class="small" style="text-align:center;padding-bottom:16px">领养宠物 → 去大世界冒险 → 靠近动物即可开战 → 遇到自然灾害变身神兽解锁专属技能！</div>
+  </div>
+
+  <!-- 宠物页 -->
+  <div class="screen" id="screen-pets">
+    <div class="topbar">
+      <button class="backbtn" onclick="openMenu()">返回</button>
+      <div class="pill">🪙 <span class="coin pets-coin">0</span></div>
+      <div class="grow"></div>
+      <div class="pill">已领养宠物：<span id="ownedCount">1</span> 只</div>
+    </div>
+    <div class="grow" style="padding:6px">
+      <div class="card">
+        <h3>🎁 开局赠送</h3>
+        <div class="grid2" id="giftArea"></div>
+        <div class="small" style="margin-top:8px">一开局免费赠送你一只猫妈妈 🐈，她会一直陪着你哦～</div>
+      </div>
+      <div class="card">
+        <h3>🐾 免费领养（只能选一只！）</h3>
+        <div class="small" style="margin-bottom:6px">选错了也没关系：点宠物卡片上的「退货」，可以退掉重新免费领养。</div>
+        <div class="small" style="margin-bottom:8px">点任意一个宠物领养后，其他宠物就不能再获得了哦。</div>
+        <div class="grid2" id="adoptArea"></div>
+      </div>
+      <div class="card">
+        <h3>✨ 特殊生物：优宝</h3>
+        <div class="grid2" id="youbaoArea"></div>
+        <div class="small" style="margin-top:8px">优宝共有四种形态：普通形态 / 红色形态 🎤 音波攻击 / 黄色形态 🎧 免疫伤害 / 绿色形态 📷 拍下所见。领养优宝后，点上面的形态卡可以切换！</div>
+      </div>
+      <div class="card">
+        <h3>⚔️ 战斗技能速查</h3>
+        <div class="small" style="margin-bottom:8px">在大世界靠近动物就会开战！普通宠物只有咬和挠（蛇会咬和放毒），变身神兽后技能大升级，每次伤害都是随机的。敌方也会随机使用技能和伤害。</div>
+        <div class="list" id="skillTable"></div>
+      </div>
+      <div class="card">
+        <h3>🐲 神兽状态一览</h3>
+        <div class="small" style="margin-bottom:8px">神兽形态不能随手切换，要在大世界遇到自然灾害，或到达特定区域（神庙）才会变形。变身后过一段时间会自动变回萌宠状态。</div>
+        <div class="list" id="divineTable"></div>
+      </div>
+      <div style="height:16px"></div>
+    </div>
+  </div>
+
+  <!-- 世界页 -->
+  <div class="screen" id="screen-world">
+    <div id="stage">
+      <canvas id="cv"></canvas>
+      <div id="hud">
+        <div class="pill" id="worldName">🌍 大草原</div>
+        <div class="pill">🪙 <span class="coin w-coin">0</span></div>
+        <div class="pill" id="ridePill">🚶 步行</div>
+        <div class="pill" id="formPill"></div>
+      </div>
+      <div id="banner"></div>
+      <div id="actions"></div>
+      <div id="hpwrap"><div style="font-size:12px;color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.4)">❤️ 生命 <span id="hpText">100</span>/100</div>
+        <div id="hpbar"><div id="hpfill"></div></div></div>
+      <div class="dpad">
+        <span></span><button data-dir="up">⬆️</button><span></span>
+        <button data-dir="left">⬅️</button><button onclick="stopMove()">🛑</button><button data-dir="right">➡️</button>
+        <span></span><button data-dir="down">⬇️</button><span></span>
+      </div>
+    </div>
+    <div class="topbar" style="position:static">
+      <button class="backbtn" onclick="openMenu()">回主页</button>
+      <button onclick="goHome()">🏠 回家</button>
+      <button class="blue" onclick="travel('main')">🌍 大草原</button>
+      <button class="blue" id="btnSky" onclick="travel('sky')">☁️ 天空世界</button>
+      <button class="blue" id="btnSea" onclick="travel('sea')">🌊 水底世界</button>
+      <div class="grow"></div>
+      <button class="warn" onclick="triggerDisaster(true)">🌪️ 祈唤灾害</button>
+    </div>
+  </div>
+
+  <!-- 商店页 -->
+  <div class="screen" id="screen-shop">
+    <div class="topbar">
+      <button class="backbtn" onclick="openMenu()">返回</button>
+      <div class="pill">🪙 <span class="coin shop-coin">0</span></div>
+      <div class="grow"></div>
+      <div class="pill">🎒 背包 <span id="bpCount">0</span> 件</div>
+    </div>
+    <div class="grow" style="padding:6px">
+      <div class="card">
+        <h3>🛒 货架 · 花优宝币购买</h3>
+        <div class="list" id="buyList"></div>
+      </div>
+      <div class="card">
+        <h3>🎒 背包 · 卖出大世界里得到的东西</h3>
+        <div class="list" id="bpList"></div>
+        <div class="small" style="margin-top:8px">去大世界捡漂亮的石头、宝箱、野果，在家拼豆做饭、拍照，都能得到可以卖的东西～</div>
+      </div>
+      <div class="card">
+        <h3>🏪 我的商店 · 摆摊赚钱</h3>
+        <div class="small" style="margin-bottom:8px">把背包里的东西摆上柜台（最多摆 10 个，摆几个柜台上就展示几个）。摆上后大约 1 分钟会有客人来买东西，卖出价比背包售价更高！</div>
+        <div class="counter" id="counter"></div>
+        <div class="row" style="margin-top:10px;flex-wrap:wrap;gap:8px">
+          <select id="putSelect" style="padding:8px;border-radius:10px;border:1px solid #ddd;font-size:14px"></select>
+          <button class="green" onclick="putOnCounter()">摆上柜台</button>
+          <button class="warn" onclick="clearCounter()">全部收回</button>
+          <div class="pill">⏱️ 客人 <span id="custTimer">--</span> 后到</div>
+        </div>
+        <div id="custMsg" class="small" style="margin-top:8px"></div>
+      </div>
+      <div style="height:16px"></div>
+    </div>
+  </div>
+
+  <!-- 商场页 -->
+  <div class="screen" id="screen-mall">
+    <div class="topbar">
+      <button class="backbtn" onclick="openMenu()">返回</button>
+      <div class="pill">🪙 <span class="coin mall-coin">0</span></div>
+      <div class="grow"></div>
+      <div class="pill">🏙️ 优宝大商场</div>
+    </div>
+    <div class="grow" style="padding:6px">
+      <div class="card">
+        <h3>🧸 萌宠杂货铺</h3>
+        <div class="list" id="mallA"></div>
+      </div>
+      <div class="card">
+        <h3>🔮 神兽占卜屋</h3>
+        <div class="row"><button class="primary" onclick="fortune()">🔮 占卜一次（10 优宝币）</button><div id="fortuneMsg" class="small"></div></div>
+      </div>
+      <div class="card">
+        <h3>🎰 扭蛋机</h3>
+        <div class="row"><button class="primary" onclick="gacha()">🎰 扭一个（30 优宝币）</button><div id="gachaMsg" class="small"></div></div>
+        <div class="small">可能扭出漂亮的石头、珍珠，甚至宝箱哦～</div>
+      </div>
+      <div style="height:16px"></div>
+    </div>
+  </div>
+
+  <!-- 家页 -->
+  <div class="screen" id="screen-home">
+    <div class="topbar">
+      <button class="backbtn" onclick="openMenu()">回主页</button>
+      <div class="pill">🪙 <span class="coin home-coin">0</span></div>
+      <div class="grow"></div>
+      <div class="pill">🏠 我的家</div>
+    </div>
+    <div class="grow" style="padding:6px">
+      <div class="card">
+        <h3>🛋️ 一楼客厅 · 想做什么？</h3>
+        <div class="grid2">
+          <div class="card home-room" onclick="doBeads()">🧩<div><b>拼豆</b></div><div class="small">点豆子拼图案，完成后得到「拼豆手作」</div></div>
+          <div class="card home-room" onclick="doCook()">🍳<div><b>做饭</b></div><div class="small">做一道家常菜，可以拿去卖</div></div>
+          <div class="card home-room" onclick="doPhone()">📱<div><b>玩手机</b></div><div class="small">刷刷视频放松一下</div></div>
+          <div class="card home-room" onclick="openMenu()">🚪<div><b>出门</b></div><div class="small">去大世界冒险</div></div>
+        </div>
+        <div id="homeMsg" class="small" style="margin-top:8px"></div>
+      </div>
+      <div class="card">
+        <h3>🐾 宠物专区</h3>
+        <div class="small" style="margin-bottom:8px">你的所有宠物都住在这里。点「放出来」它就会在家里四处溜达，点「召回」把它收回专区。</div>
+        <div class="grid2" id="petZone"></div>
+        <div id="homePetsStage" style="position:relative;height:120px;background:linear-gradient(180deg,#fdf0d5,#ffe3ec);border-radius:16px;margin-top:10px;overflow:hidden"></div>
+      </div>
+      <div style="height:16px"></div>
+    </div>
+  </div>
+
+</div>
+
+<!-- 通用弹窗 -->
+<div id="modal"><div class="box" id="modalBox"></div></div>
+
+<script>
+"use strict";
+/* ============ 萌化立绘（Q版 SVG） ============ */
+const svgWrap = inner => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">${inner}</svg>`;
+const EY = (lx,rx,y,r=4.2)=>`<circle cx="${lx}" cy="${y}" r="${r}" fill="#3b2b33"/><circle cx="${rx}" cy="${y}" r="${r}" fill="#3b2b33"/><circle cx="${lx+1.5}" cy="${y-1.5}" r="${r*0.4}" fill="#fff"/><circle cx="${rx+1.5}" cy="${y-1.5}" r="${r*0.4}" fill="#fff"/>`;
+const BL = (y=58)=>`<ellipse cx="28" cy="${y}" rx="6" ry="3.4" fill="#ff8fa3" opacity=".55"/><ellipse cx="72" cy="${y}" rx="6" ry="3.4" fill="#ff8fa3" opacity=".55"/>`;
+const MO = (y=56)=>`<path d="M45 ${y} Q50 ${y+5} 55 ${y}" stroke="#3b2b33" stroke-width="2.4" fill="none" stroke-linecap="round"/>`;
+const BELLY = (c="#fff4e6")=>`<ellipse cx="50" cy="78" rx="14" ry="10" fill="${c}"/>`;
+const PET_ART = {
+  motherCat: svgWrap(`<ellipse cx="50" cy="76" rx="24" ry="16" fill="#fff3df"/><ellipse cx="35" cy="30" rx="11" ry="12" fill="#fff3df"/><ellipse cx="65" cy="30" rx="11" ry="12" fill="#fff3df"/><path d="M29 36 L35 23 L41 36 Z" fill="#ff9db0"/><path d="M59 36 L65 23 L71 36 Z" fill="#ff9db0"/><circle cx="50" cy="45" r="26" fill="#fff3df"/><path d="M36 32 q4 8 0 13" stroke="#e8c79a" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M64 32 q-4 8 0 13" stroke="#e8c79a" stroke-width="3" fill="none" stroke-linecap="round"/><circle cx="70" cy="18" r="6" fill="#ff7fa0"/><path d="M64 18 L56 12 L56 24 Z" fill="#ff7fa0"/><path d="M76 18 L84 12 L84 24 Z" fill="#ff7fa0"/><path d="M47 51 L53 51 L50 55 Z" fill="#e88aa0"/>${EY(40,60,45)}${BL(56)}${MO(58)}${BELLY("#fffaf0")}<path d="M24 66 q-8 -6 -6 -14" stroke="#fff3df" stroke-width="7" fill="none" stroke-linecap="round"/>`),
+  cat: svgWrap(`<ellipse cx="50" cy="76" rx="24" ry="16" fill="#ffb56b"/><ellipse cx="35" cy="30" rx="11" ry="12" fill="#ffb56b"/><ellipse cx="65" cy="30" rx="11" ry="12" fill="#ffb56b"/><path d="M29 36 L35 23 L41 36 Z" fill="#ff9db0"/><path d="M59 36 L65 23 L71 36 Z" fill="#ff9db0"/><circle cx="50" cy="45" r="26" fill="#ffb56b"/><path d="M36 31 q4 8 0 14" stroke="#e8973f" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M64 31 q-4 8 0 14" stroke="#e8973f" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M47 51 L53 51 L50 55 Z" fill="#e88aa0"/>${EY(40,60,45)}${BL(56)}${MO(58)}${BELLY()}<path d="M24 66 q-8 -6 -6 -14" stroke="#ffb56b" stroke-width="7" fill="none" stroke-linecap="round"/>`),
+  dog: svgWrap(`<path d="M25 28 q-11 20 3 26 q11 -2 9 -21" fill="#8d5a33"/><path d="M75 28 q11 20 -3 26 q-11 -2 -9 -21" fill="#8d5a33"/><ellipse cx="50" cy="76" rx="24" ry="16" fill="#c98d5f"/><circle cx="50" cy="45" r="26" fill="#c98d5f"/><path d="M50 19 q5 -7 10 -1" stroke="#8d5a33" stroke-width="4" fill="none" stroke-linecap="round"/>${EY(40,60,44)}${BL(54)}<ellipse cx="50" cy="52" rx="4.5" ry="3.5" fill="#3b2b33"/><path d="M42 56 q8 6 16 0" stroke="#3b2b33" stroke-width="2.2" fill="none" stroke-linecap="round"/>${BELLY()}`),
+  bird: svgWrap(`<circle cx="50" cy="50" r="27" fill="#ffe066"/><path d="M44 24 q3 -10 10 -8 q-3 5 4 6 q-6 5 -14 2" fill="#ffd23e"/><ellipse cx="24" cy="58" rx="9" ry="15" fill="#ffd23e" transform="rotate(18 24 58)"/><path d="M44 50 L56 50 L50 59 Z" fill="#ff9f43"/>${EY(40,60,44,4.6)}${BL(56)}<path d="M42 77 l0 7 m12 -7 l0 7" stroke="#ff9f43" stroke-width="3" stroke-linecap="round"/>`),
+  turtle: svgWrap(`<ellipse cx="28" cy="72" rx="8" ry="6" fill="#a8d977"/><ellipse cx="72" cy="72" rx="8" ry="6" fill="#a8d977"/><circle cx="50" cy="38" r="18" fill="#a8d977"/>${EY(43,57,36,3.8)}${BL(44)}<path d="M46 42 Q50 45 54 42" stroke="#3b2b33" stroke-width="2" fill="none" stroke-linecap="round"/><path d="M24 76 a26 20 0 0 1 52 0 z" fill="#7bb261"/><path d="M50 58 L50 76 M36 62 L32 76 M64 62 L68 76" stroke="#5e9448" stroke-width="2.5" fill="none"/><rect x="22" y="75" width="56" height="6" rx="3" fill="#5e9448"/>`),
+  pangolin: svgWrap(`<ellipse cx="50" cy="58" rx="27" ry="29" fill="#d9a06b"/><circle cx="38" cy="52" r="8" fill="#c08a55"/><circle cx="62" cy="52" r="8" fill="#c08a55"/><circle cx="50" cy="66" r="8" fill="#c08a55"/><circle cx="50" cy="40" r="7" fill="#c08a55"/><ellipse cx="50" cy="28" rx="11" ry="8" fill="#e8b78b"/><circle cx="50" cy="26" r="2.5" fill="#8d5a33"/><path d="M35 46 q4 4 8 0" stroke="#3b2b33" stroke-width="2.4" fill="none" stroke-linecap="round"/><path d="M57 46 q4 4 8 0" stroke="#3b2b33" stroke-width="2.4" fill="none" stroke-linecap="round"/><ellipse cx="28" cy="54" rx="4" ry="2.4" fill="#ff8fa3" opacity=".5"/><ellipse cx="72" cy="54" rx="4" ry="2.4" fill="#ff8fa3" opacity=".5"/><path d="M47 58 q3 3 6 0" stroke="#3b2b33" stroke-width="2" fill="none" stroke-linecap="round"/>`),
+  snake: svgWrap(`<path d="M50 58 q-20 8 -12 18 q8 8 16 4 q10 -4 16 6" stroke="#9fdc7c" stroke-width="11" fill="none" stroke-linecap="round"/><circle cx="50" cy="38" r="19" fill="#9fdc7c"/>${EY(43,57,36,3.8)}${BL(44)}<path d="M50 57 l0 6 m-4 3 l4 -3 l4 3" stroke="#ff6b6b" stroke-width="2.2" fill="none" stroke-linecap="round"/>`),
+  youbao0: svgWrap(`<ellipse cx="50" cy="78" rx="19" ry="13" fill="#b7dcff"/><circle cx="50" cy="50" r="26" fill="#cfe8ff"/><path d="M50 24 q-1 -10 8 -13" stroke="#8bb8e8" stroke-width="3" fill="none" stroke-linecap="round"/><circle cx="60" cy="10" r="5" fill="#ffd93b"/>${EY(40,60,48,4.6)}${BL(60)}<path d="M43 56 q7 8 14 0" stroke="#3b2b33" stroke-width="2.6" fill="none" stroke-linecap="round"/>`),
+  youbao1: svgWrap(`<circle cx="46" cy="52" r="26" fill="#ff9a9a"/><path d="M50 26 q-1 -8 6 -10" stroke="#e07a7a" stroke-width="3" fill="none" stroke-linecap="round"/><circle cx="58" cy="15" r="4" fill="#fff59d"/><rect x="70" y="50" width="5" height="20" rx="2.5" fill="#5a5a66"/><circle cx="72" cy="46" r="8" fill="#45454f"/><circle cx="69" cy="43" r="2.5" fill="#7d7d8a"/>${EY(37,55,50,4.4)}${BL(60)}<path d="M40 60 q6 7 12 0" stroke="#3b2b33" stroke-width="2.4" fill="none" stroke-linecap="round"/>`),
+  youbao2: svgWrap(`<circle cx="50" cy="52" r="26" fill="#ffd93b"/><path d="M24 46 a26 26 0 0 1 52 0" stroke="#5a4632" stroke-width="6" fill="none"/><rect x="16" y="42" width="13" height="18" rx="6" fill="#5a4632"/><rect x="71" y="42" width="13" height="18" rx="6" fill="#5a4632"/>${EY(41,59,52,4.4)}${BL(62)}<path d="M44 60 q6 7 12 0" stroke="#3b2b33" stroke-width="2.4" fill="none" stroke-linecap="round"/>`),
+  youbao3: svgWrap(`<circle cx="50" cy="46" r="25" fill="#9fe0a0"/><path d="M50 21 q-1 -8 6 -10" stroke="#6fae74" stroke-width="3" fill="none" stroke-linecap="round"/><circle cx="58" cy="10" r="4" fill="#ffd93b"/>${EY(40,60,42,4.4)}${BL(50)}<path d="M44 50 q6 6 12 0" stroke="#3b2b33" stroke-width="2.4" fill="none" stroke-linecap="round"/><rect x="32" y="56" width="36" height="26" rx="6" fill="#4a4a55"/><rect x="55" y="58" width="8" height="6" rx="2" fill="#33333d"/><circle cx="50" cy="69" r="9" fill="#88bfff"/><circle cx="50" cy="69" r="4.5" fill="#dfeeff"/><circle cx="38" cy="61" r="2.5" fill="#ffd93b"/>`),
+  qilin: svgWrap(`<ellipse cx="50" cy="78" rx="23" ry="14" fill="#ffe9b3"/><circle cx="50" cy="45" r="25" fill="#ffe9b3"/><path d="M50 20 L57 34 L43 34 Z" fill="#ffc94d"/><path d="M28 30 q6 -9 13 -3" stroke="#ffb36b" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M59 27 q7 -6 13 1" stroke="#ffb36b" stroke-width="5" fill="none" stroke-linecap="round"/>${EY(41,59,46,4.4)}${BL(58)}${MO(56)}${BELLY("#fff8e1")}<rect x="30" y="88" width="10" height="6" rx="3" fill="#ffc94d"/><rect x="60" y="88" width="10" height="6" rx="3" fill="#ffc94d"/>`),
+  phoenix: svgWrap(`<ellipse cx="28" cy="76" rx="13" ry="9" fill="#ff5e5e"/><ellipse cx="72" cy="76" rx="13" ry="9" fill="#ffb347"/><path d="M22 74 q-6 -12 4 -18 q-2 10 6 12" fill="#ff8a5c"/><ellipse cx="26" cy="56" rx="9" ry="14" fill="#ff7f50" transform="rotate(20 26 56)"/><circle cx="50" cy="48" r="25" fill="#ff9a5c"/><path d="M44 22 q-2 -12 8 -16 q0 8 8 8 q-4 8 -12 10" fill="#ff5e5e"/><path d="M44 50 L58 50 L51 60 Z" fill="#ffc94d"/>${EY(40,62,44,4.4)}${BL(58)}`),
+  phoenixcat: svgWrap(`<ellipse cx="50" cy="78" rx="23" ry="14" fill="#fff3df"/><ellipse cx="20" cy="64" rx="10" ry="15" fill="#ff9a5c" transform="rotate(24 20 64)"/><ellipse cx="80" cy="64" rx="10" ry="15" fill="#ff9a5c" transform="rotate(-24 80 64)"/><ellipse cx="35" cy="30" rx="10" ry="11" fill="#fff3df"/><ellipse cx="65" cy="30" rx="10" ry="11" fill="#fff3df"/><path d="M29 35 L35 24 L41 35 Z" fill="#ff9db0"/><path d="M59 35 L65 24 L71 35 Z" fill="#ff9db0"/><circle cx="50" cy="45" r="25" fill="#fff3df"/><path d="M24 70 q-8 -4 -8 -12" stroke="#ffb347" stroke-width="6" fill="none" stroke-linecap="round"/><path d="M47 51 L53 51 L50 55 Z" fill="#e88aa0"/>${EY(40,60,45)}${BL(56)}${MO(58)}${BELLY("#fffaf0")}`),
+  xuanwu: svgWrap(`<ellipse cx="30" cy="72" rx="8" ry="6" fill="#8fb59a"/><ellipse cx="70" cy="72" rx="8" ry="6" fill="#8fb59a"/><circle cx="50" cy="38" r="17" fill="#8fb59a"/>${EY(44,56,36,3.6)}${BL(44)}<path d="M46 42 Q50 45 54 42" stroke="#3b2b33" stroke-width="2" fill="none" stroke-linecap="round"/><path d="M24 76 a26 20 0 0 1 52 0 z" fill="#4e6e5a"/><path d="M50 56 L50 76 M36 60 L32 76 M64 60 L68 76" stroke="#3c5647" stroke-width="2.5" fill="none"/><rect x="22" y="74" width="56" height="6" rx="3" fill="#3c5647"/><circle cx="80" cy="60" r="7" fill="#5f8f6a"/><circle cx="82" cy="58" r="1.5" fill="#2e3d34"/>`),
+  baihu: svgWrap(`<ellipse cx="50" cy="78" rx="23" ry="14" fill="#fdfdff" stroke="#d9d9e3" stroke-width="1.5"/><circle cx="35" cy="28" rx="10" ry="11" fill="#fdfdff" stroke="#d9d9e3" stroke-width="1.5"/><circle cx="65" cy="28" rx="10" ry="11" fill="#fdfdff" stroke="#d9d9e3" stroke-width="1.5"/><path d="M29 33 L35 23 L41 33 Z" fill="#ffc9d6"/><path d="M59 33 L65 23 L71 33 Z" fill="#ffc9d6"/><circle cx="50" cy="45" r="25" fill="#fdfdff" stroke="#d9d9e3" stroke-width="1.5"/><path d="M40 26 q3 6 0 11" stroke="#9aa0b5" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M60 26 q-3 6 0 11" stroke="#9aa0b5" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M47 51 L53 51 L50 55 Z" fill="#e88aa0"/>${EY(40,60,45)}${BL(56)}${MO(58)}${BELLY("#ffffff")}<path d="M24 68 q-8 -6 -6 -14" stroke="#fdfdff" stroke-width="7" fill="none" stroke-linecap="round"/>`),
+  qinglong: svgWrap(`<path d="M22 72 q14 -16 28 -8 q14 8 28 -6" stroke="#8fd0ff" stroke-width="13" fill="none" stroke-linecap="round"/><path d="M58 34 q-8 -6 -14 -2" stroke="#ffb36b" stroke-width="5" fill="none" stroke-linecap="round"/><circle cx="72" cy="42" r="16" fill="#a8dcff"/><path d="M64 28 l-5 -9 M70 27 l0 -10 M76 28 l5 -9" stroke="#5aa5d6" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M84 48 q9 3 7 11" stroke="#5aa5d6" stroke-width="2" fill="none" stroke-linecap="round"/><path d="M86 42 q9 0 12 -6" stroke="#5aa5d6" stroke-width="2" fill="none" stroke-linecap="round"/>${EY(66,78,40,3.4)}<ellipse cx="62" cy="47" rx="4" ry="2.4" fill="#ff8fa3" opacity=".5"/><path d="M68 50 q4 3 8 0" stroke="#3b2b33" stroke-width="2" fill="none" stroke-linecap="round"/>`),
+  kid: svgWrap(`<ellipse cx="50" cy="82" rx="16" ry="10" fill="#9ed6ff"/><circle cx="50" cy="48" r="24" fill="#ffe0c2"/><path d="M27 44 q3 -21 23 -21 q20 0 23 21 q-11 -9 -23 -9 q-12 0 -23 9" fill="#7a5230"/>${EY(41,59,50,4)}${BL(58)}<path d="M45 58 q5 6 10 0" stroke="#3b2b33" stroke-width="2.2" fill="none" stroke-linecap="round"/>`),
+};
+/* 大世界场景萌化立绘 */
+const WORLD_ART = {
+  tree: svgWrap(`<rect x="44" y="60" width="12" height="28" rx="5" fill="#a5713d"/><circle cx="50" cy="40" r="24" fill="#8fd97a"/><circle cx="31" cy="50" r="14" fill="#7bc96f"/><circle cx="69" cy="50" r="14" fill="#7bc96f"/><circle cx="42" cy="32" r="5" fill="#b6e3a7"/><circle cx="60" cy="44" r="4" fill="#b6e3a7"/>`),
+  flower: svgWrap(`<path d="M50 64 L50 88" stroke="#7bc96f" stroke-width="4" stroke-linecap="round"/><ellipse cx="58" cy="78" rx="8" ry="4" fill="#7bc96f" transform="rotate(-24 58 78)"/><circle cx="50" cy="44" r="9" fill="#ff9db8"/><circle cx="62" cy="52" r="9" fill="#ff9db8"/><circle cx="58" cy="66" r="9" fill="#ff9db8"/><circle cx="42" cy="66" r="9" fill="#ff9db8"/><circle cx="38" cy="52" r="9" fill="#ff9db8"/><circle cx="50" cy="56" r="8" fill="#ffd93b"/>`),
+  rock: svgWrap(`<ellipse cx="50" cy="66" rx="27" ry="21" fill="#c9c9d4"/><ellipse cx="40" cy="56" rx="11" ry="7" fill="#dcdce4"/>${EY(41,59,62,3.4)}${BL(68)}<path d="M46 68 Q50 71 54 68" stroke="#3b2b33" stroke-width="2" fill="none" stroke-linecap="round"/>`),
+  grass: svgWrap(`<path d="M28 88 q2 -18 9 -22 M42 88 q0 -22 8 -27 M58 88 q2 -20 9 -24 M70 88 q0 -15 7 -18" stroke="#7bc96f" stroke-width="5" fill="none" stroke-linecap="round"/>`),
+  cloud: svgWrap(`<circle cx="34" cy="60" r="16" fill="#ffffff"/><circle cx="54" cy="50" r="21" fill="#ffffff"/><circle cx="70" cy="62" r="14" fill="#f2f8ff"/><path d="M42 60 q4 4 8 0 M56 60 q4 4 8 0" stroke="#9fb8cc" stroke-width="2" fill="none" stroke-linecap="round"/><ellipse cx="40" cy="66" rx="4" ry="2.4" fill="#ff8fa3" opacity=".5"/><ellipse cx="64" cy="66" rx="4" ry="2.4" fill="#ff8fa3" opacity=".5"/>`),
+  coral: svgWrap(`<path d="M50 88 L50 58 M50 68 Q40 62 38 48 M50 74 Q60 68 62 54" stroke="#ff8fb3" stroke-width="7" fill="none" stroke-linecap="round"/><circle cx="38" cy="46" r="5" fill="#ffb3cc"/><circle cx="62" cy="52" r="5" fill="#ffb3cc"/><circle cx="50" cy="56" r="5" fill="#ffb3cc"/>`),
+  wave: svgWrap(`<path d="M12 56 q10 -11 20 0 q10 11 20 0 q10 -11 20 0 q10 11 16 3" stroke="#bfe6ff" stroke-width="6" fill="none" stroke-linecap="round"/><path d="M20 74 q10 -11 20 0 q10 11 20 0 q10 -11 20 0" stroke="#a5dcff" stroke-width="6" fill="none" stroke-linecap="round"/>`),
+  bubble: svgWrap(`<circle cx="50" cy="58" r="21" fill="#dff2ff" opacity=".9"/><circle cx="42" cy="49" r="6" fill="#ffffff"/>${EY(44,58,58,3)}${BL(66)}<path d="M47 64 Q50 67 53 64" stroke="#5a7ba0" stroke-width="1.8" fill="none" stroke-linecap="round"/>`),
+  building: svgWrap(`<rect x="26" y="22" width="48" height="66" rx="9" fill="#ffd9a8"/><rect x="19" y="82" width="62" height="10" rx="4" fill="#e8b26b"/><rect x="33" y="32" width="10" height="10" rx="3" fill="#9ed6ff"/><rect x="45" y="32" width="10" height="10" rx="3" fill="#9ed6ff"/><rect x="57" y="32" width="10" height="10" rx="3" fill="#9ed6ff"/><rect x="33" y="48" width="10" height="10" rx="3" fill="#9ed6ff"/><rect x="45" y="48" width="10" height="10" rx="3" fill="#9ed6ff"/><rect x="57" y="48" width="10" height="10" rx="3" fill="#9ed6ff"/><rect x="33" y="64" width="10" height="10" rx="3" fill="#9ed6ff"/><rect x="57" y="64" width="10" height="10" rx="3" fill="#9ed6ff"/><rect x="44" y="72" width="13" height="16" rx="4" fill="#a5713d"/>`),
+  car: svgWrap(`<path d="M16 68 q0 -13 13 -13 l6 -13 q2 -4 8 -4 h14 q6 0 8 4 l6 13 q13 0 13 13 v7 q0 6 -6 6 h-56 q-6 0 -6 -6 z" fill="#ff8f6b"/><rect x="45" y="44" width="13" height="11" rx="3" fill="#bfe6ff"/><circle cx="31" cy="82" r="9" fill="#4a4a55"/><circle cx="31" cy="82" r="4" fill="#9e9eae"/><circle cx="69" cy="82" r="9" fill="#4a4a55"/><circle cx="69" cy="82" r="4" fill="#9e9eae"/>`),
+  templeSky: svgWrap(`<rect x="30" y="40" width="9" height="48" fill="#d64545"/><rect x="61" y="40" width="9" height="48" fill="#d64545"/><rect x="22" y="44" width="56" height="7" rx="3" fill="#d64545"/><rect x="16" y="30" width="68" height="10" rx="5" fill="#e05a5a"/><path d="M10 30 q40 -18 80 0 l-5 7 q-35 -14 -70 0 z" fill="#c0392b"/>`),
+  templeSea: svgWrap(`<rect x="17" y="76" width="66" height="9" rx="4" fill="#e8e2d4"/><rect x="25" y="40" width="9" height="36" fill="#f6f1e4"/><rect x="45" y="40" width="9" height="36" fill="#f6f1e4"/><rect x="65" y="40" width="9" height="36" fill="#f6f1e4"/><path d="M12 40 L50 20 L88 40 z" fill="#cfe0d8"/>`),
+  whale: svgWrap(`<path d="M38 34 q-3 -10 -9 -12 M38 34 q3 -10 9 -12" stroke="#bfe6ff" stroke-width="4" fill="none" stroke-linecap="round"/><circle cx="29" cy="18" r="3" fill="#bfe6ff"/><circle cx="47" cy="18" r="3" fill="#bfe6ff"/><ellipse cx="48" cy="60" rx="32" ry="22" fill="#6fb3e8"/><path d="M76 52 q16 -12 14 -24 q8 14 0 24 q8 8 0 16" fill="#5a9bd0"/><ellipse cx="42" cy="72" rx="20" ry="9" fill="#a8d4f2"/><circle cx="32" cy="52" r="4" fill="#2e3d4d"/><circle cx="33" cy="51" r="1.4" fill="#fff"/><path d="M24 60 q7 6 14 3" stroke="#2e3d4d" stroke-width="2" fill="none" stroke-linecap="round"/><ellipse cx="40" cy="60" rx="5" ry="3" fill="#ff8fa3" opacity=".5"/>`),
+  npcFarmer: svgWrap(`<ellipse cx="50" cy="82" rx="16" ry="10" fill="#8fd0ff"/><circle cx="50" cy="50" r="20" fill="#ffe0c2"/><ellipse cx="50" cy="36" rx="26" ry="7" fill="#e8c876"/><path d="M37 36 a13 11 0 0 1 26 0 z" fill="#f2d48f"/>${EY(42,58,50,3.6)}${BL(58)}<path d="M45 58 Q50 62 55 58" stroke="#3b2b33" stroke-width="2" fill="none" stroke-linecap="round"/>`),
+  npcRich: svgWrap(`<ellipse cx="50" cy="82" rx="16" ry="10" fill="#4a3b52"/><circle cx="50" cy="50" r="20" fill="#ffe0c2"/><rect x="38" y="16" width="24" height="19" rx="3" fill="#2e2e38"/><rect x="31" y="33" width="38" height="6" rx="3" fill="#2e2e38"/><rect x="38" y="16" width="24" height="5" fill="#d4af37"/>${EY(42,58,48,3.6)}<circle cx="60" cy="48" r="7" fill="none" stroke="#d4af37" stroke-width="2"/><path d="M60 55 l0 6" stroke="#d4af37" stroke-width="1.5"/><path d="M41 60 q9 -6 18 0 q-9 5 -18 0" fill="#5a4632"/>`),
+  e_bear: svgWrap(`<ellipse cx="50" cy="78" rx="24" ry="16" fill="#8d6e63"/><circle cx="34" cy="26" r="9" fill="#8d6e63"/><circle cx="66" cy="26" r="9" fill="#8d6e63"/><circle cx="34" cy="26" r="4" fill="#d7ccc8"/><circle cx="66" cy="26" r="4" fill="#d7ccc8"/><circle cx="50" cy="46" r="25" fill="#8d6e63"/><ellipse cx="50" cy="55" rx="12" ry="9" fill="#d7ccc8"/><ellipse cx="50" cy="51" rx="4.5" ry="3.5" fill="#3b2b33"/><path d="M32 36 l11 4 M68 36 l-11 4" stroke="#4e342e" stroke-width="3" stroke-linecap="round"/>${EY(38,62,42,3.6)}<path d="M44 57 q6 5 12 0" stroke="#3b2b33" stroke-width="2" fill="none" stroke-linecap="round"/>`),
+  e_dog: svgWrap(`<path d="M25 28 q-11 20 3 26 q11 -2 9 -21" fill="#5f5a6e"/><path d="M75 28 q11 20 -3 26 q-11 -2 -9 -21" fill="#5f5a6e"/><ellipse cx="50" cy="76" rx="24" ry="16" fill="#9e9eae"/><circle cx="50" cy="45" r="26" fill="#9e9eae"/><path d="M32 34 l10 4 M68 34 l-10 4" stroke="#3f3a4a" stroke-width="3" stroke-linecap="round"/>${EY(40,60,42,3.8)}<ellipse cx="50" cy="52" rx="4.5" ry="3.5" fill="#3b2b33"/><path d="M42 56 q8 6 16 0" stroke="#3b2b33" stroke-width="2.2" fill="none" stroke-linecap="round"/>${BELLY("#e8e6ef")}`),
+  e_cat: svgWrap(`<ellipse cx="35" cy="30" rx="11" ry="12" fill="#b0a8bd"/><ellipse cx="65" cy="30" rx="11" ry="12" fill="#b0a8bd"/><path d="M29 36 L35 23 L41 36 Z" fill="#8a8194"/><path d="M59 36 L65 23 L71 36 Z" fill="#8a8194"/><ellipse cx="50" cy="76" rx="24" ry="16" fill="#b0a8bd"/><circle cx="50" cy="45" r="26" fill="#b0a8bd"/><path d="M36 31 q4 8 0 14 M64 31 q-4 8 0 14" stroke="#8a8194" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M32 34 l10 4 M68 34 l-10 4" stroke="#4a4454" stroke-width="3" stroke-linecap="round"/><path d="M47 51 L53 51 L50 55 Z" fill="#5a4a5e"/>${EY(40,60,45)}${MO(58)}${BELLY("#e8e6ef")}`),
+  e_bird: svgWrap(`<circle cx="50" cy="50" r="27" fill="#7ec3ff"/><path d="M44 24 q3 -10 10 -8 q-3 5 4 6 q-6 5 -14 2" fill="#5aa5d6"/><ellipse cx="24" cy="58" rx="9" ry="15" fill="#5aa5d6" transform="rotate(18 24 58)"/><path d="M44 50 L56 50 L50 59 Z" fill="#ff9f43"/><path d="M32 38 l10 4 M68 38 l-10 4" stroke="#2e5a7a" stroke-width="3" stroke-linecap="round"/>${EY(40,60,44,4.2)}${BL(56)}<path d="M42 77 l0 7 m12 -7 l0 7" stroke="#ff9f43" stroke-width="3" stroke-linecap="round"/>`),
+  e_eagle: svgWrap(`<ellipse cx="50" cy="76" rx="24" ry="16" fill="#8d6e4f"/><ellipse cx="18" cy="62" rx="10" ry="16" fill="#6e5238" transform="rotate(22 18 62)"/><ellipse cx="82" cy="62" rx="10" ry="16" fill="#6e5238" transform="rotate(-22 82 62)"/><circle cx="50" cy="42" r="21" fill="#f6f1e4"/><path d="M32 32 l11 4 M68 32 l-11 4" stroke="#5a4632" stroke-width="3" stroke-linecap="round"/><path d="M40 40 L60 40 L50 54 Q46 48 40 40 Z" fill="#ffb300"/>${EY(40,60,36,3.6)}`),
+  e_shark: svgWrap(`<ellipse cx="48" cy="58" rx="31" ry="21" fill="#7f9ab8"/><ellipse cx="46" cy="68" rx="20" ry="9" fill="#cfdcec"/><path d="M42 39 l9 -17 l10 17 z" fill="#5f7896"/><path d="M77 56 l13 -9 l-2 11 l2 10 z" fill="#5f7896"/><path d="M32 60 q13 11 26 2" stroke="#2e3d4d" stroke-width="2.4" fill="none" stroke-linecap="round"/><path d="M38 62 l3 5 l4 -4 M48 64 l3 5 l4 -4" stroke="#fff" stroke-width="2.4" fill="none" stroke-linecap="round"/><path d="M28 46 l10 4 M60 46 l-10 4" stroke="#3d5266" stroke-width="3" stroke-linecap="round"/><circle cx="36" cy="52" r="3.6" fill="#2e3d4d"/><circle cx="64" cy="52" r="3.6" fill="#2e3d4d"/>`),
+  e_puffer: svgWrap(`<path d="M50 22 l4 8 h-8 z M78 34 l-4 8 l-4 -7 z M22 34 l4 8 l4 -7 z M80 62 l-8 -2 l5 -6 z M20 62 l8 -2 l-5 -6 z M62 88 l-2 -8 l-6 5 z M38 88 l2 -8 l6 5 z" fill="#e8b04a"/><circle cx="50" cy="55" r="26" fill="#ffcf7a"/><path d="M36 48 l10 4 M64 48 l-10 4" stroke="#a5713d" stroke-width="3" stroke-linecap="round"/>${EY(40,60,52,3.8)}${BL(64)}<path d="M44 62 q6 6 12 0" stroke="#a5713d" stroke-width="2.2" fill="none" stroke-linecap="round"/>`),
+  e_badyb: svgWrap(`<circle cx="50" cy="52" r="26" fill="#b39ddb"/><path d="M50 26 q-1 -8 6 -10" stroke="#8a6ab8" stroke-width="3" fill="none" stroke-linecap="round"/><circle cx="58" cy="15" r="4" fill="#5e35b1"/><path d="M32 44 l11 4 M68 44 l-11 4" stroke="#4a2a6e" stroke-width="3" stroke-linecap="round"/>${EY(40,60,48,4.4)}${BL(62)}<path d="M43 60 q7 -5 14 0" stroke="#3b2b33" stroke-width="2.4" fill="none" stroke-linecap="round"/>`),
+  e_crab: svgWrap(`<circle cx="20" cy="46" r="10" fill="#ff6b6b"/><circle cx="80" cy="46" r="10" fill="#ff6b6b"/><path d="M28 52 q6 4 10 6 M72 52 q-6 4 -10 6" stroke="#ff6b6b" stroke-width="5" fill="none" stroke-linecap="round"/><ellipse cx="50" cy="62" rx="25" ry="19" fill="#ff6b6b"/><path d="M44 36 l-2 -10 M56 36 l2 -10" stroke="#e05252" stroke-width="3" stroke-linecap="round"/><circle cx="42" cy="24" r="6" fill="#fff"/><circle cx="58" cy="24" r="6" fill="#fff"/><circle cx="42" cy="24" r="3" fill="#3b2b33"/><circle cx="58" cy="24" r="3" fill="#3b2b33"/><path d="M40 58 l-6 6 M50 60 l0 8 M60 58 l6 6" stroke="#e05252" stroke-width="4" stroke-linecap="round"/>${BL(62)}<path d="M45 64 Q50 68 55 64" stroke="#7a2e2e" stroke-width="2" fill="none" stroke-linecap="round"/>`),
+  e_shrimp: svgWrap(`<path d="M30 72 a26 26 0 1 1 44 -16" stroke="#ff9aa8" stroke-width="17" fill="none" stroke-linecap="round"/><path d="M70 50 l12 -6 l-4 12 z" fill="#ff7f92"/><path d="M28 70 l-10 2 l8 7 z" fill="#ff7f92"/><path d="M40 24 q-8 -10 -16 -10 M46 22 q0 -12 8 -16" stroke="#ff7f92" stroke-width="3" fill="none" stroke-linecap="round"/><circle cx="56" cy="44" r="4" fill="#3b2b33"/><circle cx="57" cy="43" r="1.4" fill="#fff"/><path d="M40 40 q-4 6 0 10 M50 34 q-4 6 0 10 M60 56 q-4 5 0 9" stroke="#e8788c" stroke-width="2" fill="none"/>`),
+  e_guard: svgWrap(`<rect x="76" y="16" width="5" height="62" rx="2.5" fill="#8d6e63"/><path d="M78 8 l7 11 h-14 z" fill="#c0c8d8"/><ellipse cx="50" cy="86" rx="18" ry="8" fill="#3c4a8c"/><rect x="33" y="60" width="34" height="26" rx="9" fill="#4a5aa8"/><rect x="33" y="60" width="34" height="7" rx="3" fill="#d4af37"/><circle cx="50" cy="46" r="17" fill="#ffe0c2"/><path d="M33 42 a17 15 0 0 1 34 0 z" fill="#5a7bd0"/><circle cx="50" cy="24" r="4" fill="#ff5e5e"/>${EY(43,57,47,3.2)}<path d="M45 55 Q50 58 55 55" stroke="#3b2b33" stroke-width="1.8" fill="none" stroke-linecap="round"/>`),
+  i_stone: svgWrap(`<path d="M50 28 L73 52 L62 75 L38 75 L27 52 Z" fill="#9ed6ff"/><path d="M50 28 L50 52 L38 75 M50 52 L73 52 M50 52 L62 75" stroke="#7ec3ff" stroke-width="2" fill="none"/><path d="M22 30 l3 6 6 3 -6 3 -3 6 -3 -6 -6 -3 6 -3 z" fill="#fff59d"/>`),
+  i_wood: svgWrap(`<rect x="20" y="48" width="58" height="23" rx="11.5" fill="#a5713d"/><ellipse cx="78" cy="59.5" rx="8" ry="11.5" fill="#e0b276"/><ellipse cx="78" cy="59.5" rx="4.5" ry="6.5" fill="#c8955e"/><circle cx="78" cy="59.5" r="2" fill="#a5713d"/>`),
+  i_fruit: svgWrap(`<circle cx="50" cy="60" r="21" fill="#ff6b6b"/><circle cx="42" cy="53" r="6" fill="#ff9d9d"/><path d="M50 39 q0 -8 9 -10" stroke="#7a5230" stroke-width="3.5" fill="none" stroke-linecap="round"/><ellipse cx="63" cy="33" rx="9" ry="4.5" fill="#7bc96f" transform="rotate(-22 63 33)"/>`),
+  i_chest: svgWrap(`<rect x="23" y="50" width="54" height="32" rx="7" fill="#a5713d"/><path d="M23 50 a27 20 0 0 1 54 0 z" fill="#c8955e"/><rect x="22" y="48" width="56" height="7" rx="3" fill="#8d5a33"/><rect x="45" y="46" width="10" height="16" rx="3" fill="#ffd93b"/><circle cx="45" cy="53" r="2" fill="#a5713d"/><circle cx="16" cy="36" r="3" fill="#ffe08a"/><circle cx="84" cy="40" r="2.5" fill="#ffe08a"/>`),
+  i_shell: svgWrap(`<path d="M50 80 L28 50 a22 22 0 0 1 44 0 z" fill="#ffc9d6"/><path d="M50 80 L36 44 M50 80 L50 40 M50 80 L64 44" stroke="#e8a0b5" stroke-width="2.5" fill="none"/>`),
+  i_pearl: svgWrap(`<path d="M26 78 a24 11 0 0 1 48 0 z" fill="#ffd9a8"/><circle cx="50" cy="56" r="17" fill="#f6f9ff"/><circle cx="44" cy="50" r="5.5" fill="#ffffff"/><path d="M70 32 l2.5 5 5 2.5 -5 2.5 -2.5 5 -2.5 -5 -5 -2.5 5 -2.5 z" fill="#fff59d"/>`),
+};
+Object.assign(PET_ART, WORLD_ART);
+const MAP_ART={"🌳":"tree","🌸":"flower","🌿":"grass","🪨":"rock","☁️":"cloud","🪸":"coral","🌊":"wave","🫧":"bubble","🏢":"building","🚗":"car","⛩️":"templeSky","🏛️":"templeSea","🐋":"whale","🧑‍🌾":"npcFarmer","🎩":"npcRich","🐻":"e_bear","🐕":"e_dog","🐈":"e_cat","🐦":"e_bird","🦅":"e_eagle","🦈":"e_shark","🐡":"e_puffer","🦹":"e_badyb","🦐":"e_shrimp","🦀":"e_crab","🗡️":"e_guard","🛡️":"e_guard","💎":"i_stone","🪵":"i_wood","🍎":"i_fruit","🎁":"i_chest","🐚":"i_shell"};
+const ITEM_ART={stone:"i_stone",wood:"i_wood",fruit:"i_fruit",chest:"i_chest",shell:"i_shell",pearl:"i_pearl"};
+const ENEMY_ART={bear:"e_bear",badYoubao:"e_badyb",dog:"e_dog",cat:"e_cat",bird:"e_bird",snake:"snake",eagle:"e_eagle",shark:"e_shark",puffer:"e_puffer",guardSea:"e_crab",guardSky:"e_guard",swallow:"e_swallow"};
+const ESC=1.8;   // 大世界元素整体放大倍数
+/* 形象升级版立绘：更有辨识度的宠物与神兽 */
+const PET_ART_V2 = {
+  motherCat: svgWrap(`<path d="M26 72 q-14 -2 -12 -14 q2 -8 10 -6" stroke="#fff3df" stroke-width="8" fill="none" stroke-linecap="round"/><ellipse cx="50" cy="76" rx="24" ry="16" fill="#fff3df"/><ellipse cx="35" cy="30" rx="11" ry="12" fill="#fff3df"/><ellipse cx="65" cy="30" rx="11" ry="12" fill="#fff3df"/><path d="M29 36 L35 23 L41 36 Z" fill="#ff9db0"/><path d="M59 36 L65 23 L71 36 Z" fill="#ff9db0"/><circle cx="50" cy="45" r="26" fill="#fff3df"/><path d="M36 32 q4 8 0 13 M64 32 q-4 8 0 13" stroke="#e8c79a" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M22 50 l-10 -3 M22 55 l-10 3 M78 50 l10 -3 M78 55 l10 3" stroke="#e8c79a" stroke-width="1.6" stroke-linecap="round"/><circle cx="70" cy="16" r="6" fill="#ff7fa0"/><path d="M64 16 L56 10 L56 22 Z" fill="#ff7fa0"/><path d="M76 16 L84 10 L84 22 Z" fill="#ff7fa0"/><path d="M47 51 L53 51 L50 55 Z" fill="#e88aa0"/>${EY(40,60,45)}${BL(56)}${MO(58)}${BELLY("#fffaf0")}<path d="M40 68 q10 7 20 0" stroke="#ff9db0" stroke-width="4" fill="none" stroke-linecap="round"/>`),
+  cat: svgWrap(`<path d="M26 72 q-14 -2 -12 -14 q2 -8 10 -6" stroke="#ffb56b" stroke-width="8" fill="none" stroke-linecap="round"/><ellipse cx="50" cy="76" rx="24" ry="16" fill="#ffb56b"/><ellipse cx="35" cy="30" rx="11" ry="12" fill="#ffb56b"/><ellipse cx="65" cy="30" rx="11" ry="12" fill="#ffb56b"/><path d="M29 36 L35 23 L41 36 Z" fill="#ff9db0"/><path d="M59 36 L65 23 L71 36 Z" fill="#ff9db0"/><circle cx="50" cy="45" r="26" fill="#ffb56b"/><path d="M36 31 q4 8 0 14 M64 31 q-4 8 0 14" stroke="#e8973f" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M22 50 l-10 -3 M22 55 l-10 3 M78 50 l10 -3 M78 55 l10 3" stroke="#e8973f" stroke-width="1.6" stroke-linecap="round"/><path d="M47 51 L53 51 L50 55 Z" fill="#e88aa0"/>${EY(40,60,45)}${BL(56)}${MO(58)}${BELLY()}`),
+  dog: svgWrap(`<ellipse cx="24" cy="63" rx="10" ry="5.5" fill="#c98d5f" transform="rotate(-30 24 63)"/><path d="M25 28 q-11 20 3 26 q11 -2 9 -21" fill="#8d5a33"/><path d="M75 28 q11 20 -3 26 q-11 -2 -9 -21" fill="#8d5a33"/><ellipse cx="50" cy="76" rx="24" ry="16" fill="#c98d5f"/><circle cx="50" cy="45" r="26" fill="#c98d5f"/><path d="M50 19 q5 -7 10 -1" stroke="#8d5a33" stroke-width="4" fill="none" stroke-linecap="round"/>${EY(40,60,44)}${BL(54)}<ellipse cx="50" cy="52" rx="4.5" ry="3.5" fill="#3b2b33"/><path d="M42 56 q8 6 16 0" stroke="#3b2b33" stroke-width="2.2" fill="none" stroke-linecap="round"/><path d="M37 66 q13 8 26 0" stroke="#ff6b6b" stroke-width="6" fill="none"/><circle cx="50" cy="72" r="3.5" fill="#ffd93b"/>${BELLY()}`),
+  bird: svgWrap(`<path d="M72 58 l17 -5 l-12 11 z" fill="#ffd23e"/><circle cx="50" cy="50" r="27" fill="#ffe066"/><path d="M44 24 q3 -10 10 -8 q-3 5 4 6 q-6 5 -14 2" fill="#ffd23e"/><path d="M34 46 Q14 34 18 20 Q32 32 44 42 Z" fill="#ffd23e"/><path d="M44 50 L56 50 L50 59 Z" fill="#ff9f43"/>${EY(40,60,44,4.6)}${BL(56)}<path d="M42 77 l0 7 m12 -7 l0 7" stroke="#ff9f43" stroke-width="3" stroke-linecap="round"/>`),
+  turtle: svgWrap(`<ellipse cx="24" cy="70" rx="10" ry="6" fill="#a8d977" transform="rotate(-20 24 70)"/><ellipse cx="76" cy="70" rx="10" ry="6" fill="#a8d977" transform="rotate(20 76 70)"/><circle cx="50" cy="36" r="18" fill="#a8d977"/>${EY(43,57,34,3.8)}${BL(42)}<path d="M46 40 Q50 43 54 40" stroke="#3b2b33" stroke-width="2" fill="none" stroke-linecap="round"/><path d="M24 76 a26 21 0 0 1 52 0 z" fill="#7bb261"/><path d="M50 56 l11 7 v11 l-11 6 l-11 -6 v-11 z M50 56 l-14 7 M61 63 l12 7 M39 63 l-12 7 M39 74 l-9 4 M61 74 l9 4" stroke="#5e9448" stroke-width="2.5" fill="none"/><rect x="21" y="75" width="58" height="7" rx="3.5" fill="#5e9448"/>`),
+  pangolin: svgWrap(`<path d="M76 78 q15 -2 13 -15" stroke="#d9a06b" stroke-width="10" fill="none" stroke-linecap="round"/><ellipse cx="50" cy="58" rx="27" ry="29" fill="#d9a06b"/><circle cx="36" cy="50" r="8" fill="#c08a55"/><circle cx="60" cy="48" r="8" fill="#c08a55"/><circle cx="47" cy="62" r="8" fill="#c08a55"/><circle cx="60" cy="68" r="8" fill="#c08a55"/><circle cx="50" cy="38" r="7" fill="#c08a55"/><ellipse cx="50" cy="27" rx="11" ry="8" fill="#e8b78b"/><circle cx="50" cy="25" r="2.5" fill="#8d5a33"/><path d="M35 44 q4 4 8 0 M57 44 q4 4 8 0" stroke="#3b2b33" stroke-width="2.4" fill="none" stroke-linecap="round"/><ellipse cx="28" cy="52" rx="4" ry="2.4" fill="#ff8fa3" opacity=".5"/><ellipse cx="72" cy="52" rx="4" ry="2.4" fill="#ff8fa3" opacity=".5"/><path d="M47 56 q3 3 6 0" stroke="#3b2b33" stroke-width="2" fill="none" stroke-linecap="round"/>`),
+  snake: svgWrap(`<path d="M50 58 q-20 8 -12 18 q8 8 16 4 q10 -4 16 6" stroke="#9fdc7c" stroke-width="11" fill="none" stroke-linecap="round"/><path d="M40 66 l6 3 M50 72 l6 3" stroke="#7dbf5c" stroke-width="2" stroke-linecap="round"/><circle cx="50" cy="38" r="19" fill="#9fdc7c"/><path d="M36 46 q6 4 12 1 M52 47 q6 3 12 -1" stroke="#7dbf5c" stroke-width="2" fill="none" stroke-linecap="round"/>${EY(43,57,36,3.8)}${BL(44)}<path d="M50 57 l0 6 m-4 3 l4 -3 l4 3" stroke="#ff6b6b" stroke-width="2.2" fill="none" stroke-linecap="round"/>`),
+  phoenix: svgWrap(`<path d="M34 64 Q8 70 6 94 Q22 84 38 76 Z" fill="#ff5e5e"/><path d="M38 72 Q20 84 22 97 Q34 88 46 78 Z" fill="#ffb347"/><path d="M42 78 Q36 92 44 98 Q50 90 52 80 Z" fill="#ff8a5c"/><path d="M40 56 Q18 42 22 26 Q34 40 48 50 Z" fill="#ff7f50"/><path d="M60 54 Q82 42 78 26 Q68 38 54 46 Z" fill="#ff7f50"/><ellipse cx="50" cy="62" rx="19" ry="15" fill="#ff9a5c"/><circle cx="50" cy="34" r="17" fill="#ff9a5c"/><path d="M44 19 q-2 -11 7 -15 q0 8 9 9 q-5 9 -13 10" fill="#ff5e5e"/><path d="M50 32 L61 32 L56 41 Z" fill="#ffc94d"/>${EY(42,58,30,3.6)}<ellipse cx="39" cy="38" rx="4" ry="2.4" fill="#ff8fa3" opacity=".6"/><ellipse cx="61" cy="38" rx="4" ry="2.4" fill="#ff8fa3" opacity=".6"/>`),
+  qilin: svgWrap(`<path d="M22 76 q-13 -3 -13 -14 q7 5 12 3 q-2 6 1 11" fill="#ffc94d"/><ellipse cx="50" cy="72" rx="26" ry="16" fill="#ffe9b3"/><path d="M34 66 q6 6 12 0 M46 70 q6 6 12 0 M58 65 q6 6 12 0" stroke="#ffc94d" stroke-width="2.5" fill="none" stroke-linecap="round"/><rect x="33" y="84" width="9" height="11" rx="4" fill="#ffe9b3"/><rect x="33" y="92" width="9" height="5" rx="2" fill="#ffc94d"/><rect x="58" y="84" width="9" height="11" rx="4" fill="#ffe9b3"/><rect x="58" y="92" width="9" height="5" rx="2" fill="#ffc94d"/><circle cx="50" cy="42" r="21" fill="#ffe9b3"/><path d="M50 21 L55.5 33 L44.5 33 Z" fill="#ffc94d"/><circle cx="50" cy="19" r="3" fill="#fff59d"/><path d="M31 28 q-5 -9 1 -14 M31 23 l-7 -4 M69 28 q5 -9 -1 -14 M69 23 l7 -4" stroke="#d4af37" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M28 36 q-9 2 -11 11 q9 0 13 -5" fill="#ffb36b"/><path d="M72 36 q9 2 11 11 q-9 0 -13 -5" fill="#ffb36b"/>${EY(42,58,44)}${BL(56)}${MO(54)}${BELLY("#fff8e1")}`),
+  xuanwu: svgWrap(`<path d="M80 64 q11 3 9 12" stroke="#4a7a5a" stroke-width="6" fill="none" stroke-linecap="round"/><circle cx="89" cy="78" r="6" fill="#5f8f6a"/><circle cx="91" cy="76" r="1.5" fill="#2e3d34"/><ellipse cx="22" cy="70" rx="11" ry="6.5" fill="#7fa88b" transform="rotate(-22 22 70)"/><ellipse cx="78" cy="70" rx="11" ry="6.5" fill="#7fa88b" transform="rotate(22 78 70)"/><circle cx="50" cy="32" r="17" fill="#7fa88b"/>${EY(44,56,30,3.4)}${BL(38)}<path d="M46 36 Q50 39 54 36" stroke="#3b2b33" stroke-width="2" fill="none" stroke-linecap="round"/><path d="M20 74 a30 25 0 0 1 60 0 z" fill="#3e5e50"/><path d="M50 50 l11 7 v11 l-11 6 l-11 -6 v-11 z M50 50 l-14 7 M61 57 l13 7 M39 57 l-13 7 M39 68 l-10 5 M61 68 l10 5" stroke="#2e463c" stroke-width="2.5" fill="none"/><rect x="17" y="73" width="66" height="8" rx="4" fill="#2e463c"/>`),
+  phoenixcat: svgWrap(`<path d="M34 56 Q10 40 14 20 Q32 36 46 46 Z" fill="#ff9a5c"/><path d="M66 54 Q90 40 86 20 Q68 34 54 44 Z" fill="#ff9a5c"/><path d="M70 76 q16 0 18 -14 q4 12 -4 20 q4 5 0 11" fill="#ffb347"/><ellipse cx="48" cy="74" rx="18" ry="13" fill="#fff3df"/><ellipse cx="35" cy="28" rx="10" ry="11" fill="#fff3df"/><ellipse cx="63" cy="28" rx="10" ry="11" fill="#fff3df"/><path d="M29 33 L35 22 L41 33 Z" fill="#ff9db0"/><path d="M57 33 L63 22 L69 33 Z" fill="#ff9db0"/><circle cx="49" cy="44" r="21" fill="#fff3df"/><path d="M47 50 L53 50 L50 54 Z" fill="#e88aa0"/>${EY(40,58,44)}${BL(54)}${MO(56)}<ellipse cx="48" cy="72" rx="10" ry="7" fill="#fffaf0"/>`),
+  baihu: svgWrap(`<path d="M25 70 q-17 -4 -15 -19 q5 9 13 9" stroke="#fdfdff" stroke-width="9" fill="none" stroke-linecap="round"/><path d="M14 56 l7 3 M17 62 l7 2" stroke="#9aa0b5" stroke-width="2.5" stroke-linecap="round"/><ellipse cx="50" cy="76" rx="25" ry="16" fill="#fdfdff" stroke="#d9d9e3" stroke-width="1.5"/><path d="M40 72 q4 -8 0 -15 M56 74 q4 -8 0 -15" stroke="#9aa0b5" stroke-width="3" fill="none" stroke-linecap="round"/><circle cx="34" cy="27" r="10" fill="#fdfdff" stroke="#d9d9e3" stroke-width="1.5"/><circle cx="66" cy="27" r="10" fill="#fdfdff" stroke="#d9d9e3" stroke-width="1.5"/><path d="M28 32 L34 21 L40 32 Z" fill="#ffc9d6"/><path d="M60 32 L66 21 L72 32 Z" fill="#ffc9d6"/><circle cx="50" cy="45" r="25" fill="#fdfdff" stroke="#d9d9e3" stroke-width="1.5"/><path d="M42 26 q2 6 0 11 M50 24 q2 7 0 13 M58 26 q-2 6 0 11" stroke="#9aa0b5" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M35 37 l9 3 M65 37 l-9 3" stroke="#6e7486" stroke-width="2.5" stroke-linecap="round"/><path d="M47 51 L53 51 L50 55 Z" fill="#e88aa0"/>${EY(40,60,45)}${MO(58)}${BL(56)}<path d="M24 52 l-9 -2 M24 57 l-9 2 M76 52 l9 -2 M76 57 l9 2" stroke="#c9c9d4" stroke-width="1.6" stroke-linecap="round"/>`),
+  qinglong: svgWrap(`<path d="M24 58 l6 -13 l9 11 z" fill="#5aa5d6"/><path d="M44 47 l8 -13 l9 13 z" fill="#5aa5d6"/><path d="M64 55 l9 -11 l7 13 z" fill="#5aa5d6"/><path d="M18 74 Q30 46 50 58 Q68 69 82 52" stroke="#8fd0ff" stroke-width="16" fill="none" stroke-linecap="round"/><path d="M30 66 q5 5 10 0 M42 60 q5 5 10 0 M52 63 q5 5 10 0" stroke="#cfe8ff" stroke-width="2" fill="none" stroke-linecap="round"/><path d="M66 32 q-11 -4 -15 3 q7 2 9 7" fill="#ffb36b"/><circle cx="80" cy="40" r="17" fill="#a8dcff"/><ellipse cx="93" cy="45" rx="7" ry="5" fill="#a8dcff"/><path d="M72 25 l-4 -10 M72 21 l-6 -3 M79 24 l2 -10 M79 20 l6 -3" stroke="#5aa5d6" stroke-width="2.5" fill="none" stroke-linecap="round"/><path d="M95 49 q9 4 7 12 M93 42 q11 -2 13 -8" stroke="#5aa5d6" stroke-width="2" fill="none" stroke-linecap="round"/><circle cx="76" cy="38" r="3.6" fill="#3b2b33"/><circle cx="86" cy="38" r="3.6" fill="#3b2b33"/><circle cx="77" cy="37" r="1.3" fill="#fff"/><circle cx="87" cy="37" r="1.3" fill="#fff"/><path d="M78 47 q5 3 10 0" stroke="#3b2b33" stroke-width="2" fill="none" stroke-linecap="round"/><path d="M28 78 l-7 5 M28 78 l-1 7 M28 78 l6 5" stroke="#5aa5d6" stroke-width="2.5" stroke-linecap="round"/>`),
+  e_swallow: svgWrap(`<path d="M30 60 l-15 11 l7 -15 l-9 -3 z" fill="#3c4a8c"/><path d="M40 50 Q20 30 9 34 Q24 44 36 56 Z" fill="#5a6ac8"/><path d="M44 58 Q30 76 17 79 Q30 64 40 54 Z" fill="#3c4a8c"/><ellipse cx="50" cy="56" rx="22" ry="14" fill="#4a5aa8"/><ellipse cx="48" cy="62" rx="12" ry="7" fill="#dfe6ff"/><circle cx="62" cy="44" r="11" fill="#4a5aa8"/><path d="M72 42 l9 3 l-9 4 z" fill="#ffb300"/><circle cx="62" cy="42" r="3" fill="#fff"/><circle cx="62" cy="42" r="1.6" fill="#3b2b33"/>`),
+  tree: svgWrap(`<rect x="44" y="58" width="12" height="30" rx="5" fill="#a5713d"/><circle cx="50" cy="36" r="23" fill="#8fd97a"/><circle cx="29" cy="46" r="15" fill="#7bc96f"/><circle cx="71" cy="46" r="15" fill="#7bc96f"/><circle cx="37" cy="54" r="4.5" fill="#ff6b6b"/><circle cx="63" cy="55" r="4.5" fill="#ff6b6b"/><circle cx="44" cy="20" r="4" fill="#b6e3a7"/><path d="M38 40 q4 4 8 0 M54 40 q4 4 8 0" stroke="#3e7a3e" stroke-width="2.4" fill="none" stroke-linecap="round"/><path d="M44 46 Q50 51 56 46" stroke="#3e7a3e" stroke-width="2.4" fill="none" stroke-linecap="round"/><ellipse cx="34" cy="46" rx="4" ry="2.4" fill="#ff8fa3" opacity=".6"/><ellipse cx="66" cy="46" rx="4" ry="2.4" fill="#ff8fa3" opacity=".6"/>`),
+  flower: svgWrap(`<path d="M50 64 L50 88" stroke="#7bc96f" stroke-width="4" stroke-linecap="round"/><ellipse cx="58" cy="78" rx="8" ry="4" fill="#7bc96f" transform="rotate(-24 58 78)"/><circle cx="50" cy="44" r="9" fill="#ff9db8"/><circle cx="62" cy="52" r="9" fill="#ff9db8"/><circle cx="58" cy="66" r="9" fill="#ff9db8"/><circle cx="42" cy="66" r="9" fill="#ff9db8"/><circle cx="38" cy="52" r="9" fill="#ff9db8"/><circle cx="50" cy="56" r="8.5" fill="#ffd93b"/><path d="M46 54 q2.5 2.5 0 5 M54 54 q-2.5 2.5 0 5" stroke="#b97d00" stroke-width="1.8" fill="none" stroke-linecap="round"/><path d="M47 60 Q50 63 53 60" stroke="#b97d00" stroke-width="1.8" fill="none" stroke-linecap="round"/>`),
+};
+Object.assign(PET_ART, PET_ART_V2);
+/* 萌化加强版：大眼睛 + 吐舌 + 闪光星星 */
+const SPK=(x,y,s=5,c="#fff59d")=>`<path d="M${x} ${y-s} L${x+s*0.3} ${y-s*0.3} L${x+s} ${y} L${x+s*0.3} ${y+s*0.3} L${x} ${y+s} L${x-s*0.3} ${y+s*0.3} L${x-s} ${y} L${x-s*0.3} ${y-s*0.3} Z" fill="${c}"/>`;
+const TNG=(y=61)=>`<path d="M47 ${y} q3 6 6 0 q-1 4 -3 4 q-2 0 -3 -4" fill="#ff8fa3"/>`;
+const PET_ART_V3 = {
+  motherCat: svgWrap(`<path d="M26 72 q-14 -2 -12 -14 q2 -8 10 -6" stroke="#fff3df" stroke-width="8" fill="none" stroke-linecap="round"/><ellipse cx="50" cy="76" rx="24" ry="16" fill="#fff3df"/><ellipse cx="35" cy="30" rx="11" ry="12" fill="#fff3df"/><ellipse cx="65" cy="30" rx="11" ry="12" fill="#fff3df"/><path d="M29 36 L35 23 L41 36 Z" fill="#ff9db0"/><path d="M59 36 L65 23 L71 36 Z" fill="#ff9db0"/><circle cx="50" cy="45" r="26" fill="#fff3df"/><path d="M36 32 q4 8 0 13 M64 32 q-4 8 0 13" stroke="#e8c79a" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M22 50 l-10 -3 M22 55 l-10 3 M78 50 l10 -3 M78 55 l10 3" stroke="#e8c79a" stroke-width="1.6" stroke-linecap="round"/><circle cx="70" cy="16" r="6" fill="#ff7fa0"/><path d="M64 16 L56 10 L56 22 Z" fill="#ff7fa0"/><path d="M76 16 L84 10 L84 22 Z" fill="#ff7fa0"/><path d="M47 51 L53 51 L50 55 Z" fill="#e88aa0"/>${EY(40,60,45,5.2)}${BL(56)}${MO(58)}${TNG(62)}${BELLY("#fffaf0")}<path d="M40 68 q10 7 20 0" stroke="#ff9db0" stroke-width="4" fill="none" stroke-linecap="round"/>${SPK(14,30,4,"#ffd6e0")}`),
+  cat: svgWrap(`<path d="M26 72 q-14 -2 -12 -14 q2 -8 10 -6" stroke="#ffb56b" stroke-width="8" fill="none" stroke-linecap="round"/><ellipse cx="50" cy="76" rx="24" ry="16" fill="#ffb56b"/><ellipse cx="35" cy="30" rx="11" ry="12" fill="#ffb56b"/><ellipse cx="65" cy="30" rx="11" ry="12" fill="#ffb56b"/><path d="M29 36 L35 23 L41 36 Z" fill="#ff9db0"/><path d="M59 36 L65 23 L71 36 Z" fill="#ff9db0"/><circle cx="50" cy="45" r="26" fill="#ffb56b"/><path d="M36 31 q4 8 0 14 M64 31 q-4 8 0 14" stroke="#e8973f" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M22 50 l-10 -3 M22 55 l-10 3 M78 50 l10 -3 M78 55 l10 3" stroke="#e8973f" stroke-width="1.6" stroke-linecap="round"/><path d="M47 51 L53 51 L50 55 Z" fill="#e88aa0"/>${EY(40,60,45,5.2)}${BL(56)}${MO(58)}${TNG(62)}${BELLY()}${SPK(12,28,4)}`),
+  dog: svgWrap(`<ellipse cx="24" cy="63" rx="10" ry="5.5" fill="#c98d5f" transform="rotate(-30 24 63)"/><path d="M25 28 q-11 20 3 26 q11 -2 9 -21" fill="#8d5a33"/><path d="M75 28 q11 20 -3 26 q-11 -2 -9 -21" fill="#8d5a33"/><ellipse cx="50" cy="76" rx="24" ry="16" fill="#c98d5f"/><circle cx="50" cy="45" r="26" fill="#c98d5f"/><path d="M50 19 q5 -7 10 -1" stroke="#8d5a33" stroke-width="4" fill="none" stroke-linecap="round"/>${EY(40,60,44,5)}${BL(54)}<ellipse cx="50" cy="52" rx="4.5" ry="3.5" fill="#3b2b33"/><path d="M42 56 q8 6 16 0" stroke="#3b2b33" stroke-width="2.2" fill="none" stroke-linecap="round"/>${TNG(60)}<path d="M37 66 q13 8 26 0" stroke="#ff6b6b" stroke-width="6" fill="none"/><circle cx="50" cy="72" r="3.5" fill="#ffd93b"/>${BELLY()}${SPK(16,24,4)}`),
+  bird: svgWrap(`<path d="M72 58 l17 -5 l-12 11 z" fill="#ffd23e"/><circle cx="50" cy="50" r="27" fill="#ffe066"/><path d="M44 24 q3 -10 10 -8 q-3 5 4 6 q-6 5 -14 2" fill="#ffd23e"/><path d="M34 46 Q14 34 18 20 Q32 32 44 42 Z" fill="#ffd23e"/><path d="M44 50 L56 50 L50 59 Z" fill="#ff9f43"/>${EY(40,60,44,5.4)}${BL(56)}${TNG(59)}<path d="M42 77 l0 7 m12 -7 l0 7" stroke="#ff9f43" stroke-width="3" stroke-linecap="round"/>${SPK(74,24,4)}`),
+  turtle: svgWrap(`<ellipse cx="24" cy="70" rx="10" ry="6" fill="#a8d977" transform="rotate(-20 24 70)"/><ellipse cx="76" cy="70" rx="10" ry="6" fill="#a8d977" transform="rotate(20 76 70)"/><circle cx="50" cy="36" r="18" fill="#a8d977"/>${EY(43,57,34,4.6)}${BL(42)}<path d="M46 40 Q50 43 54 40" stroke="#3b2b33" stroke-width="2" fill="none" stroke-linecap="round"/>${TNG(42)}<path d="M24 76 a26 21 0 0 1 52 0 z" fill="#7bb261"/><path d="M50 56 l11 7 v11 l-11 6 l-11 -6 v-11 z M50 56 l-14 7 M61 63 l12 7 M39 63 l-12 7 M39 74 l-9 4 M61 74 l9 4" stroke="#5e9448" stroke-width="2.5" fill="none"/><rect x="21" y="75" width="58" height="7" rx="3.5" fill="#5e9448"/>${SPK(18,44,4,"#bfe6ff")}`),
+  pangolin: svgWrap(`<path d="M76 78 q15 -2 13 -15" stroke="#d9a06b" stroke-width="10" fill="none" stroke-linecap="round"/><ellipse cx="50" cy="58" rx="27" ry="29" fill="#d9a06b"/><circle cx="36" cy="50" r="8" fill="#c08a55"/><circle cx="60" cy="48" r="8" fill="#c08a55"/><circle cx="47" cy="62" r="8" fill="#c08a55"/><circle cx="60" cy="68" r="8" fill="#c08a55"/><circle cx="50" cy="38" r="7" fill="#c08a55"/><ellipse cx="50" cy="27" rx="11" ry="8" fill="#e8b78b"/><circle cx="50" cy="25" r="2.5" fill="#8d5a33"/><path d="M35 44 q4 4 8 0 M57 44 q4 4 8 0" stroke="#3b2b33" stroke-width="2.4" fill="none" stroke-linecap="round"/><ellipse cx="28" cy="52" rx="4" ry="2.4" fill="#ff8fa3" opacity=".5"/><ellipse cx="72" cy="52" rx="4" ry="2.4" fill="#ff8fa3" opacity=".5"/><path d="M47 56 q3 3 6 0" stroke="#3b2b33" stroke-width="2" fill="none" stroke-linecap="round"/>${SPK(66,38,4,"#ffe08a")}`),
+  snake: svgWrap(`<path d="M50 58 q-20 8 -12 18 q8 8 16 4 q10 -4 16 6" stroke="#9fdc7c" stroke-width="11" fill="none" stroke-linecap="round"/><path d="M40 66 l6 3 M50 72 l6 3" stroke="#7dbf5c" stroke-width="2" stroke-linecap="round"/><circle cx="50" cy="38" r="19" fill="#9fdc7c"/><path d="M36 46 q6 4 12 1 M52 47 q6 3 12 -1" stroke="#7dbf5c" stroke-width="2" fill="none" stroke-linecap="round"/>${EY(43,57,36,4.6)}${BL(44)}<path d="M50 57 l0 6 m-4 3 l4 -3 l4 3" stroke="#ff6b6b" stroke-width="2.2" fill="none" stroke-linecap="round"/>${SPK(22,34,4,"#d6f5c2")}`),
+  youbao0: svgWrap(`<ellipse cx="50" cy="78" rx="19" ry="13" fill="#b7dcff"/><circle cx="50" cy="50" r="26" fill="#cfe8ff"/><path d="M50 24 q-1 -10 8 -13" stroke="#8bb8e8" stroke-width="3" fill="none" stroke-linecap="round"/><circle cx="60" cy="10" r="5.5" fill="#ffd93b"/>${EY(40,60,48,5.4)}${BL(60)}<path d="M43 56 q7 8 14 0" stroke="#3b2b33" stroke-width="2.6" fill="none" stroke-linecap="round"/>${TNG(60)}${SPK(80,26,4)}`),
+  youbao1: svgWrap(`<circle cx="46" cy="52" r="26" fill="#ff9a9a"/><path d="M50 26 q-1 -8 6 -10" stroke="#e07a7a" stroke-width="3" fill="none" stroke-linecap="round"/><circle cx="58" cy="15" r="4.5" fill="#fff59d"/>${EY(37,55,50,5.2)}${BL(60)}<path d="M40 60 q6 7 12 0" stroke="#3b2b33" stroke-width="2.4" fill="none" stroke-linecap="round"/>${TNG(64)}<rect x="70" y="50" width="5" height="20" rx="2.5" fill="#5a5a66"/><circle cx="72" cy="46" r="8" fill="#45454f"/><circle cx="69" cy="43" r="2.5" fill="#7d7d8a"/>${SPK(80,32,4)}`),
+  youbao2: svgWrap(`<circle cx="50" cy="52" r="26" fill="#ffd93b"/><path d="M24 46 a26 26 0 0 1 52 0" stroke="#5a4632" stroke-width="6" fill="none"/><rect x="16" y="42" width="13" height="18" rx="6" fill="#5a4632"/><rect x="71" y="42" width="13" height="18" rx="6" fill="#5a4632"/>${EY(41,59,52,5.2)}${BL(62)}<path d="M44 60 q6 7 12 0" stroke="#3b2b33" stroke-width="2.4" fill="none" stroke-linecap="round"/>${TNG(64)}${SPK(80,26,4,"#ffe08a")}`),
+  youbao3: svgWrap(`<circle cx="50" cy="46" r="25" fill="#9fe0a0"/><path d="M50 21 q-1 -8 6 -10" stroke="#6fae74" stroke-width="3" fill="none" stroke-linecap="round"/><circle cx="58" cy="10" r="4.5" fill="#ffd93b"/>${EY(40,60,42,5.2)}${BL(50)}<path d="M44 50 q6 6 12 0" stroke="#3b2b33" stroke-width="2.4" fill="none" stroke-linecap="round"/>${TNG(54)}<rect x="32" y="56" width="36" height="26" rx="6" fill="#4a4a55"/><rect x="55" y="58" width="8" height="6" rx="2" fill="#33333d"/><circle cx="50" cy="69" r="9" fill="#88bfff"/><circle cx="50" cy="69" r="4.5" fill="#dfeeff"/><circle cx="38" cy="61" r="2.5" fill="#ffd93b"/>${SPK(78,42,4)}`),
+  kid: svgWrap(`<ellipse cx="50" cy="82" rx="16" ry="10" fill="#9ed6ff"/><circle cx="50" cy="48" r="24" fill="#ffe0c2"/><path d="M27 44 q3 -21 23 -21 q20 0 23 21 q-11 -9 -23 -9 q-12 0 -23 9" fill="#7a5230"/>${EY(41,59,50,4.8)}${BL(58)}<path d="M45 58 q5 6 10 0" stroke="#3b2b33" stroke-width="2.2" fill="none" stroke-linecap="round"/>${TNG(62)}${SPK(80,34,4)}`),
+  phoenix: svgWrap(`${SPK(14,22,5)}${SPK(88,18,4,"#ffb347")}${SPK(24,92,4,"#ffd93b")}<path d="M34 64 Q8 70 6 94 Q22 84 38 76 Z" fill="#ff5e5e"/><path d="M38 72 Q20 84 22 97 Q34 88 46 78 Z" fill="#ffb347"/><path d="M42 78 Q36 92 44 98 Q50 90 52 80 Z" fill="#ff8a5c"/><path d="M40 56 Q18 42 22 26 Q34 40 48 50 Z" fill="#ff7f50"/><path d="M60 54 Q82 42 78 26 Q68 38 54 46 Z" fill="#ff7f50"/><ellipse cx="50" cy="62" rx="19" ry="15" fill="#ff9a5c"/><circle cx="50" cy="34" r="17" fill="#ff9a5c"/><path d="M44 19 q-2 -11 7 -15 q0 8 9 9 q-5 9 -13 10" fill="#ff5e5e"/><path d="M50 32 L61 32 L56 41 Z" fill="#ffc94d"/>${EY(42,58,30,4.4)}<ellipse cx="39" cy="38" rx="4" ry="2.4" fill="#ff8fa3" opacity=".6"/><ellipse cx="61" cy="38" rx="4" ry="2.4" fill="#ff8fa3" opacity=".6"/>`),
+  qilin: svgWrap(`${SPK(14,28,5,"#ffe08a")}${SPK(86,32,4,"#ffe08a")}${SPK(50,12,4,"#fff59d")}<path d="M22 76 q-13 -3 -13 -14 q7 5 12 3 q-2 6 1 11" fill="#ffc94d"/><ellipse cx="50" cy="72" rx="26" ry="16" fill="#ffe9b3"/><path d="M34 66 q6 6 12 0 M46 70 q6 6 12 0 M58 65 q6 6 12 0" stroke="#ffc94d" stroke-width="2.5" fill="none" stroke-linecap="round"/><rect x="33" y="84" width="9" height="11" rx="4" fill="#ffe9b3"/><rect x="33" y="92" width="9" height="5" rx="2" fill="#ffc94d"/><rect x="58" y="84" width="9" height="11" rx="4" fill="#ffe9b3"/><rect x="58" y="92" width="9" height="5" rx="2" fill="#ffc94d"/><circle cx="50" cy="42" r="21" fill="#ffe9b3"/><path d="M50 21 L55.5 33 L44.5 33 Z" fill="#ffc94d"/><circle cx="50" cy="19" r="3" fill="#fff59d"/><path d="M31 28 q-5 -9 1 -14 M31 23 l-7 -4 M69 28 q5 -9 -1 -14 M69 23 l7 -4" stroke="#d4af37" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M28 36 q-9 2 -11 11 q9 0 13 -5" fill="#ffb36b"/><path d="M72 36 q9 2 11 11 q-9 0 -13 -5" fill="#ffb36b"/>${EY(42,58,44,5)}${BL(56)}${MO(54)}${TNG(58)}${BELLY("#fff8e1")}`),
+  xuanwu: svgWrap(`${SPK(14,34,4,"#bfe6ff")}${SPK(62,14,4,"#bfe6ff")}<path d="M80 64 q11 3 9 12" stroke="#4a7a5a" stroke-width="6" fill="none" stroke-linecap="round"/><circle cx="89" cy="78" r="6" fill="#5f8f6a"/><circle cx="91" cy="76" r="1.5" fill="#2e3d34"/><ellipse cx="22" cy="70" rx="11" ry="6.5" fill="#7fa88b" transform="rotate(-22 22 70)"/><ellipse cx="78" cy="70" rx="11" ry="6.5" fill="#7fa88b" transform="rotate(22 78 70)"/><circle cx="50" cy="32" r="17" fill="#7fa88b"/>${EY(44,56,30,4.2)}${BL(38)}<path d="M46 36 Q50 39 54 36" stroke="#3b2b33" stroke-width="2" fill="none" stroke-linecap="round"/><path d="M24 74 a30 25 0 0 1 60 0 z" fill="#3e5e50"/><path d="M50 50 l11 7 v11 l-11 6 l-11 -6 v-11 z M50 50 l-14 7 M61 57 l13 7 M39 57 l-13 7 M39 68 l-10 5 M61 68 l10 5" stroke="#2e463c" stroke-width="2.5" fill="none"/><rect x="17" y="73" width="66" height="8" rx="4" fill="#2e463c"/>`),
+  phoenixcat: svgWrap(`${SPK(14,20,5,"#ffcf7a")}${SPK(86,18,4,"#ffcf7a")}${SPK(80,84,4)}<path d="M50 88 q-9 2 -8 12 q4 -3 5 1 q2 -5 4 0 q2 -5 4 0 q1 -4 5 -1 q1 -10 -10 -12z" fill="#ffb347"/><ellipse cx="30" cy="86" rx="6" ry="10" fill="#ff5e5e" transform="rotate(16 30 86)"/><ellipse cx="70" cy="86" rx="6" ry="10" fill="#ff5e5e" transform="rotate(-16 70 86)"/><path d="M42 52 Q12 38 8 12 Q30 24 46 44 Z" fill="#ff5e5e"/><path d="M44 56 Q22 44 18 26 Q34 36 50 48 Z" fill="#ff8a5c"/><path d="M58 52 Q88 38 92 12 Q70 24 54 44 Z" fill="#ff5e5e"/><path d="M56 56 Q78 44 82 26 Q66 36 50 48 Z" fill="#ff8a5c"/><ellipse cx="50" cy="72" rx="21" ry="15" fill="#ff9a5c"/><ellipse cx="50" cy="76" rx="12" ry="8" fill="#ffd9a8"/><circle cx="50" cy="48" r="25" fill="#ff9a5c"/><path d="M50 22 q-3 -12 6 -16 q0 7 7 8 q-5 7 -13 8z" fill="#ff5e5e"/><path d="M27 34 L33 20 L41 33 Z" fill="#ff8a5c"/><path d="M73 34 L67 20 L59 33 Z" fill="#ff8a5c"/><path d="M30 32 L34.5 24.5 L39 32 Z" fill="#ff9db0"/><path d="M70 32 L65.5 24.5 L61 32 Z" fill="#ff9db0"/>${EY(41,59,46,4.8)}${BL(56)}<path d="M22 50 l-11 -3 M22 55 l-11 2 M78 50 l11 -3 M78 55 l11 2" stroke="#c26a3a" stroke-width="1.6" stroke-linecap="round"/><path d="M47 53 L53 53 L50 57 Z" fill="#e8788c"/><path d="M44 58 q3 4 6 0 q3 4 6 0" stroke="#3b2b33" stroke-width="2.2" fill="none" stroke-linecap="round"/>${TNG(59)}`),
+  baihu: svgWrap(`${SPK(16,18,4,"#dfe6ff")}${SPK(86,22,4)}<path d="M25 70 q-17 -4 -15 -19 q5 9 13 9" stroke="#fdfdff" stroke-width="9" fill="none" stroke-linecap="round"/><path d="M14 56 l7 3 M17 62 l7 2" stroke="#9aa0b5" stroke-width="2.5" stroke-linecap="round"/><ellipse cx="50" cy="76" rx="25" ry="16" fill="#fdfdff" stroke="#d9d9e3" stroke-width="1.5"/><path d="M40 72 q4 -8 0 -15 M56 74 q4 -8 0 -15" stroke="#9aa0b5" stroke-width="3" fill="none" stroke-linecap="round"/><circle cx="34" cy="27" r="10" fill="#fdfdff" stroke="#d9d9e3" stroke-width="1.5"/><circle cx="66" cy="27" r="10" fill="#fdfdff" stroke="#d9d9e3" stroke-width="1.5"/><path d="M28 32 L34 21 L40 32 Z" fill="#ffc9d6"/><path d="M60 32 L66 21 L72 32 Z" fill="#ffc9d6"/><circle cx="50" cy="45" r="25" fill="#fdfdff" stroke="#d9d9e3" stroke-width="1.5"/><path d="M42 26 q2 6 0 11 M50 24 q2 7 0 13 M58 26 q-2 6 0 11" stroke="#9aa0b5" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M35 37 l9 3 M65 37 l-9 3" stroke="#6e7486" stroke-width="2.5" stroke-linecap="round"/><path d="M47 51 L53 51 L50 55 Z" fill="#e88aa0"/>${EY(40,60,45,5)}${MO(58)}${TNG(62)}${BL(56)}<path d="M24 52 l-9 -2 M24 57 l-9 2 M76 52 l9 -2 M76 57 l9 2" stroke="#c9c9d4" stroke-width="1.6" stroke-linecap="round"/>`),
+  qinglong: svgWrap(`${SPK(20,40,4,"#bfe6ff")}${SPK(58,24,4,"#bfe6ff")}<path d="M24 58 l6 -13 l9 11 z" fill="#5aa5d6"/><path d="M44 47 l8 -13 l9 13 z" fill="#5aa5d6"/><path d="M64 55 l9 -11 l7 13 z" fill="#5aa5d6"/><path d="M18 74 Q30 46 50 58 Q68 69 82 52" stroke="#8fd0ff" stroke-width="16" fill="none" stroke-linecap="round"/><path d="M30 66 q5 5 10 0 M42 60 q5 5 10 0 M52 63 q5 5 10 0" stroke="#cfe8ff" stroke-width="2" fill="none" stroke-linecap="round"/><path d="M66 32 q-11 -4 -15 3 q7 2 9 7" fill="#ffb36b"/><circle cx="80" cy="40" r="17" fill="#a8dcff"/><ellipse cx="93" cy="45" rx="7" ry="5" fill="#a8dcff"/><path d="M72 25 l-4 -10 M72 21 l-6 -3 M79 24 l2 -10 M79 20 l6 -3" stroke="#5aa5d6" stroke-width="2.5" fill="none" stroke-linecap="round"/><path d="M95 49 q9 4 7 12 M93 42 q11 -2 13 -8" stroke="#5aa5d6" stroke-width="2" fill="none" stroke-linecap="round"/><circle cx="76" cy="38" r="4.2" fill="#3b2b33"/><circle cx="86" cy="38" r="4.2" fill="#3b2b33"/><circle cx="77" cy="37" r="1.5" fill="#fff"/><circle cx="87" cy="37" r="1.5" fill="#fff"/><path d="M78 47 q5 3 10 0" stroke="#3b2b33" stroke-width="2" fill="none" stroke-linecap="round"/><path d="M28 78 l-7 5 M28 78 l-1 7 M28 78 l6 5" stroke="#5aa5d6" stroke-width="2.5" stroke-linecap="round"/>`),
+  tree: svgWrap(`<rect x="44" y="58" width="12" height="30" rx="5" fill="#a5713d"/><circle cx="50" cy="36" r="23" fill="#8fd97a"/><circle cx="29" cy="46" r="15" fill="#7bc96f"/><circle cx="71" cy="46" r="15" fill="#7bc96f"/><circle cx="37" cy="54" r="4.5" fill="#ff6b6b"/><circle cx="63" cy="55" r="4.5" fill="#ff6b6b"/><circle cx="44" cy="20" r="4" fill="#b6e3a7"/><path d="M38 40 q4 4 8 0 M54 40 q4 4 8 0" stroke="#3e7a3e" stroke-width="2.4" fill="none" stroke-linecap="round"/><path d="M44 46 Q50 51 56 46" stroke="#3e7a3e" stroke-width="2.4" fill="none" stroke-linecap="round"/><ellipse cx="34" cy="46" rx="4" ry="2.4" fill="#ff8fa3" opacity=".6"/><ellipse cx="66" cy="46" rx="4" ry="2.4" fill="#ff8fa3" opacity=".6"/>${SPK(24,26,4)}`),
+  npcFarmer: svgWrap(`<ellipse cx="50" cy="82" rx="16" ry="10" fill="#8fd0ff"/><circle cx="50" cy="50" r="20" fill="#ffe0c2"/><ellipse cx="50" cy="36" rx="26" ry="7" fill="#e8c876"/><path d="M37 36 a13 11 0 0 1 26 0 z" fill="#f2d48f"/>${EY(42,58,50,4.6)}${BL(58)}<path d="M45 58 Q50 62 55 58" stroke="#3b2b33" stroke-width="2" fill="none" stroke-linecap="round"/>${TNG(62)}`),
+};
+Object.assign(PET_ART, PET_ART_V3);
+/* 场景立绘 V4：与神兽列表同款精绘水准（大眼睛/腮红/吐舌/闪光），覆盖全部大世界元素 */
+const WORLD_ART_V4 = {
+  tree: svgWrap(`<rect x="44" y="58" width="12" height="30" rx="5" fill="#9a6435"/><path d="M47 62 l0 20 M53 60 l0 22" stroke="#8a5a2e" stroke-width="1.6" opacity=".5"/><circle cx="50" cy="34" r="24" fill="#83d26e"/><circle cx="28" cy="46" r="15" fill="#6fbd5c"/><circle cx="72" cy="46" r="15" fill="#6fbd5c"/><circle cx="42" cy="22" r="9" fill="#a7e594" opacity=".8"/><circle cx="37" cy="54" r="5" fill="#ff6b6b"/><circle cx="63" cy="55" r="5" fill="#ff6b6b"/><circle cx="50" cy="60" r="4.5" fill="#ff6b6b"/><circle cx="36" cy="52.5" r="1.5" fill="#fff" opacity=".8"/><circle cx="62" cy="53.5" r="1.5" fill="#fff" opacity=".8"/><path d="M40 38 q4 4 8 0 M52 38 q4 4 8 0" stroke="#2f6e2f" stroke-width="2.6" fill="none" stroke-linecap="round"/><path d="M44 44 Q50 49 56 44" stroke="#2f6e2f" stroke-width="2.6" fill="none" stroke-linecap="round"/>${BL(42)}<path d="M28 74 a10 4 0 0 1 10 -5" stroke="#6fbd5c" stroke-width="3" fill="none"/>${SPK(20,22,5)}${SPK(80,26,4,"#ffd93b")}`),
+  flower: svgWrap(`<path d="M50 64 L50 88" stroke="#6fbd5c" stroke-width="4.5" stroke-linecap="round"/><path d="M50 76 Q58 72 62 76" stroke="#6fbd5c" stroke-width="3" fill="none"/><ellipse cx="60" cy="78" rx="9" ry="4.5" fill="#7bc96f" transform="rotate(-22 60 78)"/><circle cx="50" cy="42" r="10" fill="#ff9db8"/><circle cx="63" cy="50" r="10" fill="#ffa5be"/><circle cx="59" cy="65" r="10" fill="#ff9db8"/><circle cx="41" cy="65" r="10" fill="#ffa5be"/><circle cx="37" cy="50" r="10" fill="#ff9db8"/><circle cx="50" cy="54" r="10" fill="#ffd93b"/>${EY(46,54,51,2.8)}<path d="M47 57 Q50 60 53 57" stroke="#a5720a" stroke-width="2" fill="none" stroke-linecap="round"/><ellipse cx="43" cy="56" rx="2.6" ry="1.6" fill="#ff8fa3" opacity=".6"/><ellipse cx="57" cy="56" rx="2.6" ry="1.6" fill="#ff8fa3" opacity=".6"/>${SPK(72,34,4)}`),
+  rock: svgWrap(`<ellipse cx="50" cy="64" rx="28" ry="22" fill="#c3c8d6"/><ellipse cx="38" cy="52" rx="12" ry="8" fill="#dde2ec"/>${EY(41,59,60,3.8)}${BL(66)}<path d="M46 66 Q50 70 54 66" stroke="#3b2b33" stroke-width="2.2" fill="none" stroke-linecap="round"/>${TNG(67)}<ellipse cx="74" cy="80" rx="9" ry="6" fill="#a9aeba"/>${SPK(24,38,4)}`),
+  grass: svgWrap(`<path d="M26 88 q2 -18 9 -22 M40 88 q0 -22 8 -27 M56 88 q2 -20 9 -24 M70 88 q0 -15 7 -18" stroke="#6fbd5c" stroke-width="5.5" fill="none" stroke-linecap="round"/><circle cx="18" cy="66" r="5" fill="#ffdf7e"/><circle cx="84" cy="70" r="5" fill="#ff9db8"/>${SPK(40,50,3.5)}`),
+  cloud: svgWrap(`<circle cx="33" cy="60" r="17" fill="#ffffff"/><circle cx="53" cy="48" r="22" fill="#ffffff"/><circle cx="72" cy="61" r="15" fill="#f4f9ff"/><ellipse cx="50" cy="66" rx="26" ry="12" fill="#ffffff"/>${EY(42,60,58,3.8)}${BL(64)}<path d="M45 63 Q50 68 55 63" stroke="#8fb0c8" stroke-width="2.2" fill="none" stroke-linecap="round"/>${TNG(64)}${SPK(82,40,4)}`),
+  coral: svgWrap(`<path d="M50 88 L50 56 M50 68 Q38 62 36 46 M50 74 Q62 68 64 52 M50 60 Q44 54 44 44" stroke="#ff8fb3" stroke-width="8" fill="none" stroke-linecap="round"/><circle cx="36" cy="44" r="6" fill="#ffb3cc"/><circle cx="64" cy="50" r="6" fill="#ffb3cc"/><circle cx="44" cy="42" r="5" fill="#ffc9db"/><circle cx="50" cy="54" r="6" fill="#ffb3cc"/><circle cx="36" cy="44" r="2" fill="#fff" opacity=".7"/><circle cx="64" cy="50" r="2" fill="#fff" opacity=".7"/><circle cx="76" cy="30" r="4" fill="#dff2ff" opacity=".9"/><circle cx="24" cy="34" r="3" fill="#dff2ff" opacity=".9"/>`),
+  wave: svgWrap(`<path d="M10 52 q10 -12 20 0 q10 12 20 0 q10 -12 20 0 q10 12 18 2" stroke="#a5dcff" stroke-width="7" fill="none" stroke-linecap="round"/><path d="M18 70 q10 -12 20 0 q10 12 20 0 q10 -12 20 0" stroke="#8ecfff" stroke-width="7" fill="none" stroke-linecap="round"/><circle cx="30" cy="46" r="3" fill="#fff"/><circle cx="58" cy="46" r="3" fill="#fff"/><circle cx="46" cy="64" r="3" fill="#fff"/>`),
+  bubble: svgWrap(`<circle cx="50" cy="56" r="23" fill="#dff2ff" opacity=".92"/><circle cx="41" cy="46" r="7" fill="#ffffff"/>${EY(43,57,56,3.4)}${BL(62)}<path d="M47 61 Q50 64 53 61" stroke="#5a7ba0" stroke-width="2" fill="none" stroke-linecap="round"/>${TNG(62)}<circle cx="66" cy="34" r="3" fill="#dff2ff" opacity=".8"/>`),
+  building: svgWrap(`<rect x="24" y="14" width="52" height="74" rx="10" fill="#ffd9a8"/><rect x="24" y="14" width="52" height="16" rx="10" fill="#ffc98a"/><rect x="17" y="84" width="66" height="10" rx="4" fill="#e8b26b"/><rect x="31" y="24" width="11" height="11" rx="3" fill="#bfe6ff"/><rect x="45" y="24" width="11" height="11" rx="3" fill="#bfe6ff"/><rect x="59" y="24" width="11" height="11" rx="3" fill="#bfe6ff"/><rect x="31" y="40" width="11" height="11" rx="3" fill="#bfe6ff"/><rect x="45" y="40" width="11" height="11" rx="3" fill="#ffe08a"/><rect x="59" y="40" width="11" height="11" rx="3" fill="#bfe6ff"/><rect x="31" y="56" width="11" height="11" rx="3" fill="#bfe6ff"/><rect x="59" y="56" width="11" height="11" rx="3" fill="#bfe6ff"/><rect x="42" y="70" width="17" height="18" rx="4" fill="#a5713d"/><circle cx="55" cy="79" r="1.8" fill="#ffd93b"/><path d="M37 79 l0 -6" stroke="#8fd0ff" stroke-width="2"/><rect x="27" y="6" width="8" height="6" rx="2" fill="#9e9eae"/><rect x="66" y="6" width="8" height="6" rx="2" fill="#9e9eae"/>`),
+  car: svgWrap(`<path d="M14 68 q0 -14 14 -14 l6 -14 q2 -4 9 -4 h14 q7 0 9 4 l6 14 q14 0 14 14 v7 q0 6 -6 6 h-60 q-6 0 -6 -6 z" fill="#ff8f6b"/><path d="M38 44 l5 -8 q1 -2 4 -2 h10 q3 0 4 2 l5 8 z" fill="#bfe6ff"/>${EY(40,54,58,3.4)}<path d="M43 63 Q48 67 53 63" stroke="#a5502e" stroke-width="2.2" fill="none" stroke-linecap="round"/><ellipse cx="34" cy="63" rx="3.6" ry="2.2" fill="#ff8fa3" opacity=".55"/><ellipse cx="62" cy="63" rx="3.6" ry="2.2" fill="#ff8fa3" opacity=".55"/><circle cx="29" cy="82" r="10" fill="#3c3c46"/><circle cx="29" cy="82" r="4.5" fill="#c3c8d6"/><circle cx="71" cy="82" r="10" fill="#3c3c46"/><circle cx="71" cy="82" r="4.5" fill="#c3c8d6"/><circle cx="88" cy="62" r="4" fill="#ffe08a"/>`),
+  templeSky: svgWrap(`<path d="M8 28 q42 -20 84 0 l-6 9 q-36 -16 -72 0 z" fill="#c0392b"/><rect x="14" y="37" width="72" height="9" rx="4" fill="#e05a5a"/><rect x="28" y="46" width="10" height="46" rx="2" fill="#d64545"/><rect x="62" y="46" width="10" height="46" rx="2" fill="#d64545"/><rect x="26" y="44" width="48" height="6" fill="#b03a3a"/><circle cx="18" cy="56" r="6" fill="#ffd93b"/><circle cx="82" cy="56" r="6" fill="#ffd93b"/><path d="M18 62 l0 6 M82 62 l0 6" stroke="#c9a227" stroke-width="1.6"/>${SPK(20,20,5)}${SPK(78,16,4,"#ffd6e0")}${SPK(50,10,3.5)}`),
+  templeSea: svgWrap(`<path d="M10 38 L50 16 L90 38 z" fill="#b8d4c8"/><rect x="23" y="38" width="10" height="40" fill="#f6f1e4"/><rect x="45" y="38" width="10" height="40" fill="#f6f1e4"/><rect x="67" y="38" width="10" height="40" fill="#f6f1e4"/><rect x="15" y="78" width="70" height="9" rx="4" fill="#e8e2d4"/><circle cx="28" cy="46" r="1.8" fill="#b8c8bf"/><circle cx="50" cy="46" r="1.8" fill="#b8c8bf"/><circle cx="72" cy="46" r="1.8" fill="#b8c8bf"/><path d="M12 88 q-4 -14 4 -20 M90 88 q4 -14 -4 -20" stroke="#6fbd5c" stroke-width="4" fill="none" stroke-linecap="round"/><circle cx="94" cy="26" r="4" fill="#fff" opacity=".8"/><circle cx="8" cy="30" r="3" fill="#fff" opacity=".8"/>${SPK(50,8,4)}`),
+  whale: svgWrap(`<path d="M40 30 q-4 -12 -11 -14 M40 30 q4 -12 11 -14" stroke="#bfe6ff" stroke-width="4.5" fill="none" stroke-linecap="round"/><circle cx="28" cy="13" r="3.5" fill="#bfe6ff"/><circle cx="52" cy="13" r="3.5" fill="#bfe6ff"/><path d="M78 50 q17 -13 15 -26 q9 15 0 26 q9 9 0 18 l-15 2" fill="#5a9bd0"/><ellipse cx="46" cy="58" rx="33" ry="23" fill="#6fb3e8"/><ellipse cx="40" cy="72" rx="21" ry="9" fill="#a8d4f2"/>${EY(32,52,50,4)}<ellipse cx="37" cy="55" rx="5" ry="3" fill="#ff8fa3" opacity=".55"/><ellipse cx="57" cy="55" rx="5" ry="3" fill="#ff8fa3" opacity=".55"/><path d="M34 62 q12 8 24 1" stroke="#2e3d4d" stroke-width="2.4" fill="none" stroke-linecap="round"/>${TNG(63)}${SPK(12,34,4)}${SPK(84,40,4)}`),
+  npcFarmer: svgWrap(`<ellipse cx="50" cy="82" rx="17" ry="10" fill="#6fbd5c"/><rect x="40" y="64" width="20" height="14" rx="4" fill="#4a8ac2"/><circle cx="50" cy="50" r="20" fill="#ffe0c2"/><ellipse cx="50" cy="34" rx="27" ry="7" fill="#e8c876"/><path d="M36 34 a14 12 0 0 1 28 0 z" fill="#f2d48f"/><path d="M50 20 l0 14" stroke="#d9b45e" stroke-width="2"/>${EY(43,57,50,4.6)}${BL(56)}${TNG(58)}<path d="M30 72 l-8 6 M70 72 l8 6" stroke="#ffe0c2" stroke-width="6" stroke-linecap="round"/>${SPK(76,30,4)}`),
+  npcRich: svgWrap(`<ellipse cx="50" cy="82" rx="17" ry="10" fill="#2e2e38"/><rect x="36" y="62" width="28" height="16" rx="5" fill="#3c3c4a"/><path d="M44 62 l6 -8 l6 8 z" fill="#d4af37"/><circle cx="50" cy="50" r="20" fill="#ffe0c2"/><rect x="37" y="15" width="26" height="18" rx="3" fill="#2e2e38"/><rect x="31" y="31" width="38" height="7" rx="3" fill="#2e2e38"/><rect x="37" y="15" width="26" height="6" fill="#d4af37"/>${EY(43,57,48,4.4)}${BL(54)}<circle cx="62" cy="46" r="7" fill="none" stroke="#d4af37" stroke-width="2"/><path d="M62 53 l0 6" stroke="#d4af37" stroke-width="1.6"/><path d="M45 56 q5 5 10 0" stroke="#3b2b33" stroke-width="2" fill="none" stroke-linecap="round"/><path d="M41 62 q9 -6 18 0 q-9 5 -18 0" fill="#5a4632"/>${SPK(20,42,4,"#ffd93b")}`),
+  e_bear: svgWrap(`<ellipse cx="50" cy="78" rx="25" ry="16" fill="#8d6e63"/><circle cx="33" cy="25" r="10" fill="#8d6e63"/><circle cx="67" cy="25" r="10" fill="#8d6e63"/><circle cx="33" cy="25" r="4.5" fill="#d7ccc8"/><circle cx="67" cy="25" r="4.5" fill="#d7ccc8"/><circle cx="50" cy="46" r="26" fill="#8d6e63"/><ellipse cx="50" cy="56" rx="13" ry="9" fill="#d7ccc8"/><ellipse cx="50" cy="52" rx="4.5" ry="3.5" fill="#3b2b33"/><path d="M30 36 l13 5 M70 36 l-13 5" stroke="#4e342e" stroke-width="3.4" stroke-linecap="round"/>${EY(38,62,42,4.6)}${BL(50)}<path d="M44 58 q6 5 12 0" stroke="#3b2b33" stroke-width="2.2" fill="none" stroke-linecap="round"/>${TNG(59)}${SPK(16,20,4)}`),
+  e_dog: svgWrap(`<path d="M24 28 q-12 20 3 27 q12 -2 9 -22" fill="#5f5a6e"/><path d="M76 28 q12 20 -3 27 q-12 -2 -9 -22" fill="#5f5a6e"/><ellipse cx="50" cy="76" rx="24" ry="16" fill="#9e9eae"/><circle cx="50" cy="45" r="26" fill="#9e9eae"/><path d="M30 34 l11 4 M70 34 l-11 4" stroke="#3f3a4a" stroke-width="3.2" stroke-linecap="round"/>${EY(40,60,42,4.4)}${BL(48)}<ellipse cx="50" cy="52" rx="4.5" ry="3.5" fill="#3b2b33"/><path d="M42 56 q8 6 16 0" stroke="#3b2b33" stroke-width="2.2" fill="none" stroke-linecap="round"/>${TNG(57)}${BELLY("#e8e6ef")}<path d="M25 64 q-8 6 -4 14" stroke="#9e9eae" stroke-width="6" fill="none" stroke-linecap="round"/>${SPK(80,22,4)}`),
+  e_cat: svgWrap(`<ellipse cx="35" cy="29" rx="11" ry="12" fill="#b0a8bd"/><ellipse cx="65" cy="29" rx="11" ry="12" fill="#b0a8bd"/><path d="M28 35 L35 22 L41 36 Z" fill="#8a8194"/><path d="M59 35 L65 22 L71 36 Z" fill="#8a8194"/><ellipse cx="50" cy="76" rx="24" ry="16" fill="#b0a8bd"/><circle cx="50" cy="45" r="26" fill="#b0a8bd"/><path d="M36 30 q4 8 0 14 M64 30 q-4 8 0 14" stroke="#8a8194" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M22 48 l-10 -3 M22 53 l-10 3 M78 48 l10 -3 M78 53 l10 3" stroke="#5a5266" stroke-width="1.6" stroke-linecap="round"/><path d="M32 34 l10 4 M68 34 l-10 4" stroke="#4a4454" stroke-width="3" stroke-linecap="round"/><path d="M47 51 L53 51 L50 55 Z" fill="#4a3f52"/>${EY(40,60,45,4.6)}${BL(51)}${MO(58)}${TNG(59)}${BELLY("#e8e6ef")}<path d="M26 70 q-10 -4 -8 -14" stroke="#b0a8bd" stroke-width="7" fill="none" stroke-linecap="round"/>${SPK(82,24,4)}`),
+  e_bird: svgWrap(`<path d="M72 58 l18 -5 l-13 11 z" fill="#5aa5d6"/><circle cx="50" cy="50" r="27" fill="#7ec3ff"/><path d="M43 23 q3 -10 11 -8 q-3 5 4 6 q-6 5 -15 2" fill="#5aa5d6"/><path d="M33 46 Q12 34 17 19 Q31 31 44 42 Z" fill="#5aa5d6"/>${EY(40,60,44,4.8)}${BL(50)}<path d="M43 50 L57 50 L50 60 Z" fill="#ff9f43"/><path d="M46 53 L50 56 L54 53" stroke="#c26a1a" stroke-width="1.6" fill="none"/>${TNG(62)}<path d="M42 77 l0 7 m12 -7 l0 7" stroke="#ff9f43" stroke-width="3.4" stroke-linecap="round"/>${SPK(78,26,4)}`),
+  e_eagle: svgWrap(`<ellipse cx="50" cy="76" rx="24" ry="16" fill="#8d6e4f"/><ellipse cx="17" cy="62" rx="10" ry="17" fill="#6e5238" transform="rotate(22 17 62)"/><ellipse cx="83" cy="62" rx="10" ry="17" fill="#6e5238" transform="rotate(-22 83 62)"/><circle cx="50" cy="42" r="21" fill="#f6f1e4"/><path d="M31 30 l11 5 M69 30 l-11 5" stroke="#5a4632" stroke-width="3.2" stroke-linecap="round"/><path d="M40 40 L60 40 L50 54 Q46 48 40 40 Z" fill="#ffb300"/>${EY(41,59,34,4)}${BL(44)}<path d="M44 58 q6 4 12 0" stroke="#5a4632" stroke-width="2" fill="none" stroke-linecap="round"/>${SPK(18,24,4)}`),
+  e_shark: svgWrap(`<ellipse cx="48" cy="58" rx="31" ry="21" fill="#7f9ab8"/><ellipse cx="46" cy="69" rx="21" ry="9" fill="#cfdcec"/><path d="M42 39 l9 -18 l10 18 z" fill="#5f7896"/><path d="M77 56 l14 -10 l-2 11 l2 11 z" fill="#5f7896"/><circle cx="35" cy="52" r="4" fill="#2e3d4d"/><circle cx="63" cy="52" r="4" fill="#2e3d4d"/><circle cx="36.5" cy="50.5" r="1.4" fill="#fff"/><circle cx="64.5" cy="50.5" r="1.4" fill="#fff"/><ellipse cx="31" cy="58" rx="4.6" ry="2.8" fill="#ff8fa3" opacity=".5"/><ellipse cx="67" cy="58" rx="4.6" ry="2.8" fill="#ff8fa3" opacity=".5"/><path d="M30 62 q14 12 28 2" stroke="#2e3d4d" stroke-width="2.4" fill="none" stroke-linecap="round"/><path d="M36 64 l3 5 l4 -4 M48 66 l3 5 l4 -4" stroke="#fff" stroke-width="2.6" fill="none" stroke-linecap="round"/>${SPK(16,40,4,"#bfe6ff")}`),
+  e_puffer: svgWrap(`<path d="M50 20 l4 9 h-8 z M79 33 l-4 8 l-4 -7 z M21 33 l4 8 l4 -7 z M81 61 l-8 -2 l5 -6 z M19 61 l8 -2 l-5 -6 z M63 90 l-2 -8 l-6 5 z M37 90 l2 -8 l6 5 z" fill="#e8b04a"/><circle cx="50" cy="55" r="27" fill="#ffcf7a"/>${EY(40,60,50,4.4)}${BL(58)}<path d="M44 60 q6 6 12 0" stroke="#a5713d" stroke-width="2.4" fill="none" stroke-linecap="round"/>${TNG(61)}${SPK(80,38,4)}`),
+  e_badyb: svgWrap(`<circle cx="50" cy="52" r="27" fill="#b39ddb"/><path d="M50 25 q-1 -9 7 -11" stroke="#8a6ab8" stroke-width="3.2" fill="none" stroke-linecap="round"/><circle cx="59" cy="13" r="4.5" fill="#5e35b1"/>${EY(40,60,48,5)}${BL(56)}<path d="M32 42 l12 5 M68 42 l-12 5" stroke="#4a2a6e" stroke-width="3.2" stroke-linecap="round"/><path d="M43 61 q7 -6 14 0" stroke="#3b2b33" stroke-width="2.6" fill="none" stroke-linecap="round"/>${SPK(80,30,4,"#d1b3f0")}`),
+  e_crab: svgWrap(`<circle cx="18" cy="44" r="11" fill="#ff6b6b"/><circle cx="82" cy="44" r="11" fill="#ff6b6b"/><path d="M14 40 l-5 -5 M14 40 l-6 3 M86 40 l5 -5 M86 40 l6 3" stroke="#e05252" stroke-width="3" stroke-linecap="round"/><path d="M27 50 q7 5 11 7 M73 50 q-7 5 -11 7" stroke="#ff6b6b" stroke-width="5.5" fill="none" stroke-linecap="round"/><ellipse cx="50" cy="62" rx="26" ry="20" fill="#ff6b6b"/><path d="M44 36 l-2 -11 M56 36 l2 -11" stroke="#e05252" stroke-width="3.2" stroke-linecap="round"/><circle cx="41" cy="22" r="6.5" fill="#fff"/><circle cx="59" cy="22" r="6.5" fill="#fff"/><circle cx="41" cy="23" r="3.4" fill="#3b2b33"/><circle cx="59" cy="23" r="3.4" fill="#3b2b33"/>${BL(60)}<path d="M40 60 l-6 7 M50 62 l0 8 M60 60 l6 7" stroke="#e05252" stroke-width="4" stroke-linecap="round"/><path d="M45 64 Q50 68 55 64" stroke="#7a2e2e" stroke-width="2.2" fill="none" stroke-linecap="round"/>${TNG(65)}${SPK(84,60,4)}`),
+  e_shrimp: svgWrap(`<path d="M30 72 a26 26 0 1 1 44 -16" stroke="#ff9aa8" stroke-width="17" fill="none" stroke-linecap="round"/><path d="M70 50 l13 -6 l-4 12 z" fill="#ff7f92"/><path d="M28 70 l-10 2 l8 7 z" fill="#ff7f92"/><path d="M40 24 q-8 -10 -16 -10 M46 22 q0 -12 8 -16" stroke="#ff7f92" stroke-width="3" fill="none" stroke-linecap="round"/><circle cx="56" cy="44" r="4.6" fill="#3b2b33"/><circle cx="57" cy="43" r="1.6" fill="#fff"/><ellipse cx="48" cy="52" rx="3.6" ry="2.2" fill="#ff8fa3" opacity=".6"/><path d="M40 40 q-4 6 0 10 M50 34 q-4 6 0 10 M60 56 q-4 5 0 9" stroke="#e8788c" stroke-width="2" fill="none"/>${SPK(20,34,4)}`),
+  e_guard: svgWrap(`<rect x="76" y="14" width="5" height="64" rx="2.5" fill="#8d6e63"/><path d="M78 6 l8 12 h-16 z" fill="#c0c8d8"/><ellipse cx="50" cy="86" rx="18" ry="8" fill="#3c4a8c"/><rect x="32" y="60" width="36" height="26" rx="9" fill="#4a5aa8"/><path d="M32 66 q18 8 36 0" stroke="#d4af37" stroke-width="3" fill="none"/><circle cx="50" cy="46" r="17" fill="#ffe0c2"/><path d="M32 42 a18 16 0 0 1 36 0 z" fill="#5a7bd0"/><circle cx="50" cy="23" r="4.5" fill="#ff5e5e"/>${EY(43,57,47,3.8)}${BL(52)}<path d="M45 55 Q50 58 55 55" stroke="#3b2b33" stroke-width="1.9" fill="none" stroke-linecap="round"/>${TNG(56)}${SPK(20,34,4)}`),
+  e_swallow: svgWrap(`<path d="M30 60 l-16 12 l7 -16 l-10 -3 z" fill="#3c4a8c"/><path d="M40 50 Q19 29 8 33 Q24 44 36 56 Z" fill="#5a6ac8"/><path d="M44 58 Q29 77 16 80 Q30 64 40 54 Z" fill="#3c4a8c"/><ellipse cx="50" cy="56" rx="22" ry="14" fill="#4a5aa8"/><ellipse cx="48" cy="63" rx="12" ry="7" fill="#dfe6ff"/><circle cx="63" cy="44" r="11.5" fill="#4a5aa8"/><circle cx="61" cy="42" r="3.4" fill="#3b2b33"/><circle cx="62.4" cy="40.6" r="1.3" fill="#fff"/>${BL(52)}<path d="M71 42 l10 3 l-10 5 z" fill="#ffb300"/><path d="M66 50 q4 3 8 0" stroke="#262e5c" stroke-width="1.8" fill="none" stroke-linecap="round"/>${SPK(84,24,4)}`),
+  i_stone: svgWrap(`<path d="M50 24 L74 52 L62 76 L38 76 L26 52 Z" fill="#8fd0ff"/><path d="M50 24 L50 52 L38 76 M50 52 L74 52 M50 52 L62 76" stroke="#6fb3e8" stroke-width="2.2" fill="none"/><path d="M38 40 L50 24 L58 34" stroke="#cfe8ff" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M20 32 l3 6 6 3 -6 3 -3 6 -3 -6 -6 -3 6 -3 z" fill="#fff59d"/>${SPK(80,66,4)}`),
+  i_wood: svgWrap(`<rect x="18" y="47" width="60" height="24" rx="12" fill="#a5713d"/><path d="M30 47 q4 12 0 24 M44 47 q-3 12 0 24" stroke="#8a5a2e" stroke-width="2" fill="none" opacity=".5"/><ellipse cx="78" cy="59" rx="8.5" ry="12" fill="#e0b276"/><ellipse cx="78" cy="59" rx="4.8" ry="7" fill="#c8955e"/><circle cx="78" cy="59" r="2" fill="#a5713d"/><ellipse cx="24" cy="36" rx="10" ry="5" fill="#7bc96f" transform="rotate(-24 24 36)"/>${SPK(14,52,4)}`),
+  i_fruit: svgWrap(`<circle cx="50" cy="60" r="22" fill="#ff6b6b"/><path d="M50 44 q-2 -12 -14 -12 q6 8 12 10" fill="#ff8a8a"/><circle cx="42" cy="52" r="6.5" fill="#ff9d9d" opacity=".85"/><path d="M50 38 q0 -9 10 -11" stroke="#7a5230" stroke-width="3.6" fill="none" stroke-linecap="round"/><ellipse cx="64" cy="30" rx="10" ry="5" fill="#7bc96f" transform="rotate(-22 64 30)"/>${SPK(24,44,4)}${SPK(74,70,3.5)}`),
+  i_chest: svgWrap(`<rect x="21" y="48" width="58" height="34" rx="7" fill="#a5713d"/><path d="M21 48 a29 21 0 0 1 58 0 z" fill="#c8955e"/><rect x="20" y="46" width="60" height="8" rx="4" fill="#8d5a33"/><rect x="44" y="44" width="12" height="18" rx="3" fill="#ffd93b"/><circle cx="44" cy="53" r="2.2" fill="#a5713d"/><path d="M28 62 q6 4 12 0 M60 62 q6 4 12 0" stroke="#8d5a33" stroke-width="2" fill="none"/><circle cx="14" cy="34" r="3.5" fill="#ffe08a"/><circle cx="86" cy="30" r="3" fill="#ffe08a"/>${SPK(78,20,5)}${SPK(24,18,4)}`),
+  i_shell: svgWrap(`<path d="M50 82 L27 50 a23 23 0 0 1 46 0 z" fill="#ffc9d6"/><path d="M50 82 L35 44 M50 82 L50 38 M50 82 L65 44" stroke="#e8a0b5" stroke-width="2.6" fill="none"/><path d="M38 48 a15 13 0 0 1 24 0" stroke="#ffe0ea" stroke-width="2.4" fill="none"/><circle cx="50" cy="52" r="6" fill="#f6f9ff"/>${SPK(72,36,4)}`),
+  i_pearl: svgWrap(`<path d="M24 78 a26 12 0 0 1 52 0 z" fill="#ffd9a8"/><circle cx="50" cy="55" r="18" fill="#f6f9ff"/><circle cx="43" cy="48" r="6" fill="#ffffff"/><circle cx="56" cy="62" r="3" fill="#dfeeff" opacity=".8"/>${SPK(74,32,5)}${SPK(26,40,4)}`),
+  dove: svgWrap(`<ellipse cx="26" cy="66" rx="14" ry="8" fill="#eef1f6"/><circle cx="62" cy="42" r="16" fill="#ffffff"/><path d="M56 30 q4 -8 10 -4 q-3 4 2 6 q-6 4 -12 0" fill="#d9dee8"/><path d="M52 40 Q36 34 34 22 Q46 30 56 38 Z" fill="#eef1f6"/><path d="M74 40 l10 3 l-9 4 z" fill="#ffb300"/>${EY(58,66,40,2.8)}${BL(56)}<path d="M52 52 l0 8 m8 -8 l0 8" stroke="#ffb300" stroke-width="3" stroke-linecap="round"/>${SPK(80,22,4)}`),
+  fish: svgWrap(`<ellipse cx="46" cy="55" rx="26" ry="18" fill="#ff9f43"/><path d="M64 42 l16 -10 l-3 12 l3 12 z" fill="#ff8a2a"/><path d="M42 40 q-8 -10 -2 -16 q8 4 10 12" fill="#ff8a2a"/><path d="M30 42 q4 6 0 12 M44 38 q5 8 0 16 M58 42 q4 7 0 13" stroke="#ffcf7a" stroke-width="4" fill="none" stroke-linecap="round"/><circle cx="32" cy="50" r="3.8" fill="#3b2b33"/><circle cx="33.4" cy="48.6" r="1.4" fill="#fff"/><ellipse cx="26" cy="58" rx="4" ry="2.4" fill="#ff8fa3" opacity=".6"/><path d="M24 56 q6 5 12 1" stroke="#c26a1a" stroke-width="2" fill="none" stroke-linecap="round"/><circle cx="72" cy="30" r="3.5" fill="#dff2ff" opacity=".9"/>`),
+  door: svgWrap(`<rect x="28" y="20" width="44" height="68" rx="7" fill="#a5713d"/><rect x="34" y="27" width="32" height="61" rx="5" fill="#c8955e"/><circle cx="50" cy="52" r="11" fill="#e8d9a8" opacity=".7"/><rect x="44" y="52" width="12" height="36" rx="3" fill="#8d5a33" opacity=".25"/><circle cx="40" cy="70" r="3.5" fill="#ffd93b"/><path d="M28 20 q22 -12 44 0" stroke="#8d5a33" stroke-width="4" fill="none"/>${SPK(22,26,4)}`),
+  toolbox: svgWrap(`<rect x="24" y="42" width="52" height="36" rx="5" fill="#a5713d"/><path d="M24 42 a26 16 0 0 1 52 0 z" fill="#c8955e"/><path d="M34 42 q4 -8 8 0 M58 42 q4 -8 8 0" stroke="#8d5a33" stroke-width="3" fill="none"/><rect x="44" y="40" width="12" height="16" rx="3" fill="#ffd93b"/><circle cx="44" cy="48" r="2" fill="#a5713d"/><circle cx="30" cy="30" r="3" fill="#ffe08a"/><circle cx="72" cy="26" r="3" fill="#ffe08a"/><ellipse cx="70" cy="14" rx="8" ry="4" fill="#7bc96f" transform="rotate(-20 70 14)"/>${SPK(20,20,4)}`),
+};
+Object.assign(PET_ART, WORLD_ART_V4);
+Object.assign(MAP_ART,{"🕊️":"dove","🐠":"fish","🚪":"door","🧰":"toolbox"});
+const DIVINE_ART = {motherCat:"phoenixcat", cat:"phoenix", bird:"phoenix", dog:"qilin", turtle:"xuanwu", pangolin:"baihu", snake:"qinglong"};
+const DIVINE_NAME_ART = {"麒麟":"qilin","凤凰":"phoenix","凤凰猫":"phoenixcat","玄武":"xuanwu","白虎":"baihu","青龙":"qinglong"};
+const _artImgs = {};
+function artURL(id){ return "data:image/svg+xml;charset=utf-8,"+encodeURIComponent(PET_ART[id]||PET_ART.youbao0); }
+function artImage(id){
+  if(!_artImgs[id]){ const img=new Image(); img.src=artURL(id); _artImgs[id]=img; }
+  return _artImgs[id];
+}
+function artImgHTML(id,size=64,extra=""){ return `<img decoding="async" src="${artURL(id)}" width="${size}" height="${size}" style="vertical-align:middle;${extra}" alt="">`; }
+function drawArt(id,x,y,size){
+  const img=artImage(id);
+  if(img.complete && img.naturalWidth){ ctx.drawImage(img, x-size/2, y-size/2, size, size); }
+  else { ctx.font=size+"px serif"; ctx.fillText("🐾", x, y); }
+}
+
+/* ============ 战斗技能与敌人 ============ */
+const rnd = (a,b)=>a+Math.floor(Math.random()*(b-a+1));
+const SKILL_SETS = {
+  normal:     [{name:"咬",min:6,max:12},{name:"挠",min:5,max:11}],
+  snake:      [{name:"咬",min:6,max:12},{name:"放毒",min:8,max:14,poison:true}],
+  youbao:     [{name:"音波攻击",min:12,max:24},{name:"能量冲击",min:10,max:20}],
+  phoenix:    [{name:"凤凰蛋",min:18,max:32},{name:"七彩火焰",min:22,max:38}],
+  qilin:      [{name:"闪电攻击",min:20,max:34},{name:"晴天霹雳",min:28,max:46}],
+  xuanwu:     [{name:"超级水弹",min:18,max:32},{name:"湖底暴击",min:26,max:44}],
+  phoenixcat: [{name:"喵喵火焰弹",min:18,max:32},{name:"喵喵爪击",min:14,max:28}],
+  qinglong:   [{name:"龙吼",min:20,max:36},{name:"龙角击",min:24,max:42}],
+  baihu:      [{name:"虎啸",min:18,max:34},{name:"白虎扑击",min:22,max:38}],
+};
+const ENEMY_KINDS = {
+  bear:      {e:"🐻",name:"大黑熊",hp:100,skills:[{name:"熊掌拍击",min:25,max:45},{name:"怒吼冲撞",min:18,max:35}]},
+  badYoubao: {e:"🦹",name:"暗黑优宝",hp:80,skills:[{name:"暗黑音波",min:15,max:30},{name:"能量冲击",min:12,max:26}]},
+  dog:       {e:"🐕",name:"野狗",hp:45,skills:[{name:"撕咬",min:8,max:16},{name:"扑咬",min:10,max:18}]},
+  cat:       {e:"🐈",name:"野猫",hp:40,skills:[{name:"挠",min:6,max:14},{name:"咬",min:7,max:15}]},
+  bird:      {e:"🐦",name:"啄人鸟",hp:35,skills:[{name:"啄",min:8,max:15},{name:"俯冲",min:10,max:18}]},
+  snake:     {e:"🐍",name:"野蛇",hp:50,skills:[{name:"咬",min:8,max:16},{name:"放毒",min:10,max:18}]},
+  eagle:     {e:"🦅",name:"老鹰",hp:60,skills:[{name:"利爪撕裂",min:14,max:26},{name:"高空俯冲",min:16,max:28}]},
+  shark:     {e:"🦈",name:"大鲨鱼",hp:90,skills:[{name:"血盆大口",min:20,max:35},{name:"尾鳍横扫",min:15,max:28}]},
+  puffer:    {e:"🐡",name:"河豚",hp:40,skills:[{name:"毒刺",min:10,max:18},{name:"膨胀撞击",min:8,max:16}]},
+  guardSea:  {e:"🦀",name:"虾兵蟹将",hp:55,skills:[{name:"钳击",min:12,max:22},{name:"泡泡冲击",min:10,max:20}]},
+  guardSky:  {e:"🗡️",name:"天兵天将",hp:65,skills:[{name:"天兵斩",min:14,max:24},{name:"天将突击",min:16,max:26}]},
+  swallow:   {e:"🐦",name:"疾风燕",hp:45,skills:[{name:"风刃",min:12,max:22},{name:"俯冲掠袭",min:14,max:24}]},
+};
+function mkEnemy(kind,x,y,s,spd,extra={}){
+  const k=ENEMY_KINDS[kind];
+  return Object.assign({t:"enemy",e:k.e,x,y,s,spd,name:k.name,kind,hpMax:k.hp,hp:k.hp},extra);
+}
+function enemyKindOf(en){
+  if(en.kind && ENEMY_KINDS[en.kind]) return en.kind;
+  const byE={"🐻":"bear","🐦":"bird","🐕":"dog","🐈":"cat","🦅":"eagle","🦈":"shark","🐡":"puffer","🦐":"guardSea","🦀":"guardSea","🗡️":"guardSky","🛡️":"guardSky"};
+  return byE[en.e]||"bear";
+}
+function playerSkills(){
+  const pid=currentPetId();
+  if(!pid) return SKILL_SETS.normal;
+  const d=S.divine[pid];
+  if(d){
+    const map={"凤凰":"phoenix","凤凰猫":"phoenixcat","麒麟":"qilin","玄武":"xuanwu","青龙":"qinglong","白虎":"baihu"};
+    return SKILL_SETS[map[d.name]]||SKILL_SETS.normal;
+  }
+  if(pid==="snake") return SKILL_SETS.snake;
+  if(pid==="youbao") return SKILL_SETS.youbao;
+  return SKILL_SETS.normal;
+}
+
+/* ============ 数据定义 ============ */
+const ITEMS = {
+  stone:{name:"漂亮的石头",emoji:"💎",price:50},
+  wood:{name:"木材",emoji:"🪵",price:8},
+  fruit:{name:"野果",emoji:"🍎",price:6},
+  shell:{name:"贝壳",emoji:"🐚",price:15},
+  pearl:{name:"珍珠",emoji:"🫧",price:35},
+  chest:{name:"宝箱",emoji:"🎁",price:30},
+  wing:{name:"飞行翅膀",emoji:"🪽",price:120},
+  apple:{name:"苹果",emoji:"🍏",price:10},
+  toy:{name:"玩具球",emoji:"🥎",price:15},
+  beadArt:{name:"拼豆手作",emoji:"🧩",price:30},
+  dish:{name:"家常菜",emoji:"🍳",price:20},
+  photo:{name:"照片",emoji:"📷",price:12},
+};
+const PETS = {
+  motherCat:{name:"猫妈妈",emoji:"🐈",divine:"凤凰猫",divineEmoji:"🐈‍⬛",ride:"fly",divineDesc:"火山喷发 / 台风 / 神庙，可骑乘飞行"},
+  cat:{name:"小猫",emoji:"🐱",divine:"凤凰",divineEmoji:"🐦‍🔥",ride:"fly",divineDesc:"火山喷发 / 台风 / 神庙，可骑乘飞行",adopt:true},
+  dog:{name:"小狗",emoji:"🐶",divine:"麒麟",divineEmoji:"🦄",ride:"run",divineDesc:"地震触发，可骑着飞速奔跑",adopt:true},
+  bird:{name:"小鸟",emoji:"🐤",divine:"凤凰",divineEmoji:"🐦‍🔥",ride:"fly",divineDesc:"火山喷发 / 台风触发，可骑乘飞行",adopt:true},
+  turtle:{name:"小乌龟",emoji:"🐢",divine:"玄武",divineEmoji:"🐢",ride:"dive",divineDesc:"洪水触发，可骑着潜入水底世界",adopt:true},
+  pangolin:{name:"穿山甲",emoji:"🦔",divine:"白虎",divineEmoji:"🐯",ride:"run",divineDesc:"到达神庙区域触发，可骑着快速奔跑",adopt:true},
+  snake:{name:"小蛇",emoji:"🐍",divine:"青龙",divineEmoji:"🐲",ride:"dive",divineDesc:"洪水触发（大世界可遇到野蛇并收服）",adopt:true},
+  youbao:{name:"优宝",emoji:"👶",special:true,ride:"none",divineDesc:"特殊生物，拥有四种形态",adopt:true},
+};
+const YOUBAO_FORMS = ["普通形态","红色形态","黄色形态","绿色形态"];
+const DISASTERS = {
+  volcano:{name:"🌋 火山喷发",turn:["bird","cat","motherCat"]},
+  quake:{name:"🫨 地震",turn:["dog"]},
+  flood:{name:"🌊 洪水",turn:["turtle","snake"]},
+  typhoon:{name:"🌪️ 台风",turn:["bird","cat","motherCat"]},
+};
+const WORLD_CFG = {
+  main:{name:"🌍 大草原",bg:"#7ec850",w:2200,h:1500},
+  sky:{name:"☁️ 天空世界",bg:"#9ed6ff",w:2200,h:1500},
+  sea:{name:"🌊 水底世界",bg:"#1b6fb8",w:2200,h:1500},
+  palaceSea:{name:"🏛️ 海洋神殿",bg:"#134f8a",w:1000,h:700},
+  palaceSky:{name:"⛩️ 天空神殿",bg:"#cfe6ff",w:1000,h:700},
+};
+
+/* ============ 状态与存档 ============ */
+let S = null;              // 当前存档状态
+let curSlot = -1;
+const SLOT_KEY = i => "fangsong_save_" + i;
+
+function freshSave(){
+  return {
+    coins:100, pets:["motherCat"], adopted:false,
+    youbaoForm:0, backpack:{}, counter:[], // counter: [{id}]
+    divine:{},            // petId -> {name,emoji,until}
+    pos:{x:1100,y:750}, scene:"main",
+    hp:100, released:[],  // 在家放出来的宠物
+    introSeen:false, stats:{steps:0,sold:0},
+  };
+}
+function saveNow(){
+  if(curSlot>=0 && S){ try{ localStorage.setItem(SLOT_KEY(curSlot), JSON.stringify(S)); }catch(e){} }
+}
+function loadSlot(i){
+  try{ const raw = localStorage.getItem(SLOT_KEY(i)); return raw?JSON.parse(raw):null; }catch(e){ return null; }
+}
+function renderSlots(){
+  const el = document.getElementById("slots");
+  el.innerHTML = "";
+  for(let i=0;i<5;i++){
+    const d = loadSlot(i);
+    const div = document.createElement("div");
+    div.className = "slot";
+    div.innerHTML = `<div class="t">存档 ${i+1}</div>
+      <div class="info">${d ? `🪙 ${d.coins} 优宝币 · 🐾 ${d.pets.length} 只宠物` : "空存档，点击开始新游戏"}</div>
+      <button class="primary" onclick="startGame(${i})">${d?"继续游戏":"开始游戏"}</button>
+      ${d?`<div style="margin-top:8px"><button class="warn" style="font-size:12px;padding:6px 10px" onclick="clearSlot(${i})">清空存档</button></div>`:""}`;
+    el.appendChild(div);
+  }
+}
+function clearSlot(i){
+  if(!confirm(`确定要清空存档 ${i+1} 里的所有东西吗？此操作不可恢复！`)) return;
+  localStorage.removeItem(SLOT_KEY(i));
+  renderSlots();
+}
+function startGame(i){
+  curSlot = i;
+  S = loadSlot(i) || freshSave();
+  if(!S.introSeen){ showScreen("screen-intro"); playIntro(); }
+  else { openMenu(); }
+}
+
+/* ============ 屏幕切换 ============ */
+function showScreen(id){
+  document.querySelectorAll(".screen").forEach(s=>s.classList.remove("active"));
+  document.getElementById(id).classList.add("active");
+  stopMove();
+}
+function openMenu(){ saveNow(); syncCoins(); showScreen("screen-menu"); }
+function syncCoins(){
+  if(!S) return;
+  document.getElementById("menuCoins").textContent = S.coins;
+  document.querySelectorAll(".coin").forEach(e=>e.textContent=S.coins);
+  const pet = currentPetId() ? PETS[currentPetId()] : null;
+  document.getElementById("menuPetPill").textContent = pet ? ("🐾 "+pet.emoji+" "+pet.name+" 跟着你") : "🐾 暂无跟随宠物";
+  document.getElementById("petBadge").textContent = S.adopted ? "已领养" : "领养";
+}
+function addItem(id,n=1){ S.backpack[id]=(S.backpack[id]||0)+n; }
+function delItem(id,n=1){ S.backpack[id]=(S.backpack[id]||0)-n; if(S.backpack[id]<=0) delete S.backpack[id]; }
+function gainCoins(n){ S.coins+=n; syncCoins(); saveNow(); }
+
+/* ============ 开场动画 ============ */
+const INTRO_LINES = [
+  "👩 妈妈：宝宝要乖乖的，出去玩要小心哦～",
+  "👴👵 爷爷奶奶：给你装了满满一口袋优宝币！",
+  "🤗 一家人微笑着看你迈出第一步……大世界，我来啦！",
+];
+let introTimer = null;
+function playIntro(){
+  document.getElementById("babySlot").innerHTML = artImgHTML("kid",58);
+  let i = 0;
+  const line = document.getElementById("introLine");
+  const bub = document.getElementById("bbub");
+  function next(){
+    if(i>=INTRO_LINES.length){ skipIntro(); return; }
+    line.textContent = INTRO_LINES[i];
+    bub.textContent = ["乖乖哒～","谢谢奶奶！","世界我来啦！"][i]||"……";
+    i++;
+    introTimer = setTimeout(next, 2400);
+  }
+  next();
+}
+function skipIntro(){
+  clearTimeout(introTimer);
+  if(S){ S.introSeen = true; saveNow(); }
+  openMenu();
+}
+
+/* ============ 宠物逻辑 ============ */
+function currentPetId(){
+  if(!S||!S.pets.length) return null;
+  // 优先优宝？跟随最后领养的，但猫妈妈默认第一只
+  return S.pets[S.pets.length-1];
+}
+function petDisplay(petId){
+  const d = S.divine[petId];
+  if(d) return {emoji:d.emoji, name:d.name, divine:true, art:DIVINE_ART[petId]};
+  const p = PETS[petId];
+  if(petId==="youbao"){
+    const f = S.youbaoForm;
+    const em = ["👶","🎤👶","🎧👶","📷👶"][f] || "👶";
+    const nm = ["优宝","红色优宝","黄色优宝","绿色优宝"][f] || "优宝";
+    return {emoji:em, name:nm, divine:false, art:"youbao"+f};
+  }
+  return {emoji:p.emoji, name:p.name, divine:false, art:petId};
+}
+function openPets(){
+  syncCoins();
+  renderPets();
+  showScreen("screen-pets");
+}
+function renderPets(){
+  // 开局赠送
+  const gift = document.getElementById("giftArea");
+  const owned = S.pets.includes("motherCat");
+  gift.innerHTML = petCardHTML("motherCat", owned);
+  // 领养
+  const adopt = document.getElementById("adoptArea");
+  adopt.innerHTML = "";
+  Object.keys(PETS).forEach(id=>{
+    if(!PETS[id].adopt) return;
+    adopt.insertAdjacentHTML("beforeend", petCardHTML(id, S.pets.includes(id)));
+  });
+  renderYoubao();
+  renderDivineTable();
+  const skillNames={normal:"普通宠物（咬 / 挠）",snake:"小蛇",youbao:"优宝",phoenix:"凤凰",qilin:"麒麟",xuanwu:"玄武",phoenixcat:"凤凰猫",qinglong:"青龙",baihu:"白虎"};
+  document.getElementById("skillTable").innerHTML=Object.keys(SKILL_SETS).map(k=>
+    `<div class="bp-item"><div style="flex:1"><b>${skillNames[k]}</b><div class="small">${SKILL_SETS[k].map(s=>`${s.name}（${s.min}-${s.max}${s.poison?"，附带中毒":""}）`).join(" · ")}</div></div></div>`).join("");
+  document.getElementById("ownedCount").textContent = S.pets.length;
+}
+function petCardHTML(id, owned){
+  const p = PETS[id];
+  let btn;
+  if(id==="motherCat"){
+    btn = owned ? `<button disabled>已拥有 ✓</button><button class="warn" onclick="refundPet('${id}')">退货</button>` : "";
+  } else if(owned){
+    btn = `<button disabled>已拥有 ✓</button><button class="warn" onclick="refundPet('${id}')">退货</button>`;
+  } else if(S.adopted){
+    btn = `<button disabled title="只能领养一只">🔒 其他宠物不能获得</button>`;
+  } else {
+    btn = `<button class="primary" onclick="adopt('${id}')">免费领养</button>`;
+  }
+  const tags = p.special ? `<span class="tag gold">特殊生物</span>` : "";
+  return `<div class="card petcard"><div class="face">${artImgHTML(id==="youbao"?"youbao0":id,78)}</div><div class="nm">${p.name}</div>
+    <div class="ds">${p.special ? "神秘的小生物，会跟着你一起冒险。" : "萌宠状态 · 神兽状态："+p.divine+" "+p.divineEmoji}</div>
+    <div>${tags}</div><div style="display:flex;gap:6px;justify-content:center">${btn}</div></div>`;
+}
+function adopt(id){
+  if(S.adopted){ alert("你已经领养过一只宠物啦，其他宠物不能获得哦～"); return; }
+  if(S.pets.includes(id)) return;
+  S.pets.push(id);
+  S.adopted = true;
+  saveNow(); syncCoins(); renderPets();
+  showBanner(`🎉 恭喜领养 ${PETS[id].name}！从今以后只能选择它了～`, 3000);
+}
+function refundPet(id){
+  if(!S.pets.includes(id)) return;
+  if(!confirm(`确定要退货 ${PETS[id].name} 吗？\n\n退货后它会回到领养所，神兽变身状态也会消失，之后你可以重新免费领养一只新宠物。`)) return;
+  S.pets = S.pets.filter(x=>x!==id);
+  delete S.divine[id];
+  S.adopted = false;
+  if(id==="youbao"){ S.youbaoForm = 0; }
+  // 如果正骑着它，落地
+  if(ridingState){ ridingState=false; }
+  saveNow(); syncCoins(); renderPets();
+  showBanner(`📦 ${PETS[id].name} 已退货，可以重新免费领养啦！`, 3000);
+}
+function renderYoubao(){
+  const area = document.getElementById("youbaoArea");
+  const owned = S.pets.includes("youbao");
+  const forms = [
+    {f:0, em:"👶", nm:"普通形态", ds:"软软的小家伙，跟着你到处跑。"},
+    {f:1, em:"🎤", nm:"红色优宝", ds:"拿着话筒，可以发出音波攻击，震伤附近的敌人！"},
+    {f:2, em:"🎧", nm:"黄色优宝", ds:"戴着耳机，可以免疫所有伤害！"},
+    {f:3, em:"📷", nm:"绿色优宝", ds:"拿着摄像机，可以拍下他看到的东西（得到照片）。"},
+  ];
+  area.innerHTML = forms.map(o=>{
+    const active = S.youbaoForm===o.f;
+    const canUse = owned && active;
+    return `<div class="card petcard" style="${active?'outline:3px solid #ffb6c9':''}">
+      <div class="face">${artImgHTML("youbao"+o.f,78)}</div><div class="nm">${o.nm}</div><div class="ds">${o.ds}</div>
+      ${owned ? `<button class="${canUse?'green':'blue'}" onclick="setYoubaoForm(${o.f})">${canUse?'当前形态 ✓':'切换此形态'}</button>` : `<span class="tag gray">领养优宝后解锁</span>`}
+    </div>`;
+  }).join("");
+}
+function setYoubaoForm(f){ S.youbaoForm=f; saveNow(); renderYoubao(); syncCoins(); showBanner("优宝切换成了"+YOUBAO_FORMS[f]+"！",1800); }
+function renderDivineTable(){
+  const el = document.getElementById("divineTable");
+  const rows = Object.keys(PETS).filter(k=>!PETS[k].special).map(k=>{
+    const p = PETS[k];
+    const now = S.divine[k] ? `<span class="tag gold">当前：神兽状态！</span>` : `<span class="tag gray">当前：萌宠状态</span>`;
+    const mine = S.pets.includes(k) ? "" : `<span class="tag">未获得</span>`;
+    return `<div class="bp-item"><div class="em">${artImgHTML(DIVINE_NAME_ART[p.divine]||"youbao0",40)}</div>
+      <div style="flex:1"><b>${p.name} → ${p.divine}</b>
+      <div class="small">触发条件：${p.divineDesc}</div></div>${now}${mine}</div>`;
+  });
+  rows.push(`<div class="bp-item"><div class="em">${artImgHTML("qinglong",40)}</div><div style="flex:1"><b>蛇 → 青龙</b><div class="small">大世界里会遇到野蛇，洪水降临后小蛇可变身青龙。</div></div></div>`);
+  el.innerHTML = rows.join("");
+}
+
+/* ============ 世界引擎 ============ */
+const cv = document.getElementById("cv");
+const ctx = cv.getContext("2d");
+let keys = {}, moveDir = null, camX=0, camY=0, lastT=0;
+let world = null;       // 当前世界实体 {scene, ents:[], player:{x,y}, pet:{x,y}}
+let entityClock = 0;
+let custInterval = null, divineTick = null;
+
+function ensureWorldEnts(scene){
+  const WVER=4;
+  if(S.worldVer!==WVER){ S.worldEnts=null; S.worldVer=WVER; }
+  if(S.worldEnts && S.worldEnts[scene]) return S.worldEnts[scene];
+  const ents = [];
+  const R = (a,b)=>a+Math.random()*(b-a);
+  // 各世界主题化的动物（靠近即可开战）
+  const landSet=[{k:"bear",s:54,spd:.38},{k:"badYoubao",s:36,spd:.6},{k:"dog",s:30,spd:.72},{k:"dog",s:30,spd:.72},{k:"cat",s:28,spd:.72},{k:"snake",s:30,spd:.6},{k:"bird",s:26,spd:.95}];
+  const skySet=[{k:"eagle",s:40,spd:1.0},{k:"eagle",s:40,spd:1.0},{k:"bird",s:26,spd:.95},{k:"bird",s:26,spd:.95},{k:"swallow",s:30,spd:1.15},{k:"swallow",s:30,spd:1.15},{k:"badYoubao",s:36,spd:.65}];
+  const seaSet=[{k:"shark",s:46,spd:.85},{k:"shark",s:46,spd:.85},{k:"puffer",s:28,spd:.78},{k:"puffer",s:28,spd:.78},{k:"snake",s:30,spd:.65},{k:"badYoubao",s:36,spd:.6}];
+  const addSet=(set)=>set.forEach(o=>ents.push(mkEnemy(o.k,R(200,2000),R(200,1400),o.s,o.spd)));
+  if(scene==="main"){
+    for(let i=0;i<40;i++) ents.push({t:"deco",e:["🌳","🌸","🌿","🪨"][i%4],x:R(60,2140),y:R(60,1440),s:R(22,34)});
+    // 城市（右上）
+    for(let i=0;i<4;i++) ents.push({t:"building",e:"🏢",x:1750+i*110,y:250,s:64,name:"高楼"+(i+1),floors:5});
+    ents.push({t:"deco",e:"🚗",x:1690,y:420,s:40,car:true});
+    // 村庄（左下）
+    for(let i=0;i<4;i++) ents.push({t:"npc",e:"🧑‍🌾",x:280+i*90,y:1150,s:36,villager:true,line:["今天天气真好呀！","听说洪水能让小乌龟变成玄武呢～","神庙里藏着宝箱哦！","小心大熊，它拍人可疼了！"][i]});
+    ents.push({t:"npc",e:"🎩",x:600,y:1200,s:40,rich:true,line:"哼，别挡着我的路！"});
+    // 大草原：大黑熊、野狗、野猫、野蛇、啄人鸟、暗黑优宝等陆地动物
+    addSet(landSet);
+    ents.push({t:"wild",e:"🐍",x:R(400,1800),y:R(600,1300),s:30,name:"野蛇",catchable:true});
+    // 拾取物
+    for(let i=0;i<8;i++) ents.push({t:"pickup",e:"💎",x:R(80,2100),y:R(80,1420),s:22,item:"stone"});
+    for(let i=0;i<8;i++) ents.push({t:"pickup",e:"🪵",x:R(80,2100),y:R(80,1420),s:24,item:"wood"});
+    for(let i=0;i<8;i++) ents.push({t:"pickup",e:"🍎",x:R(80,2100),y:R(80,1420),s:22,item:"fruit"});
+    ents.push({t:"pickup",e:"🎁",x:R(200,2000),y:R(200,1400),s:30,item:"chest"});
+  } else if(scene==="sky"){
+    for(let i=0;i<26;i++) ents.push({t:"deco",e:"☁️",x:R(60,2140),y:R(60,1440),s:R(30,60)});
+    // 天空世界：老鹰、疾风燕、飞鸟等空中生物
+    addSet(skySet);
+    for(let i=0;i<5;i++) ents.push({t:"deco",e:"🕊️",x:R(100,2100),y:R(100,1400),s:26});
+    ents.push({t:"temple",e:"⛩️",x:1100,y:300,s:80,kind:"sky"});
+    for(let i=0;i<6;i++) ents.push({t:"pickup",e:"💎",x:R(100,2100),y:R(100,1400),s:22,item:"stone"});
+    for(let i=0;i<4;i++) ents.push({t:"pickup",e:"🫧",x:R(100,2100),y:R(100,1400),s:22,item:"pearl"});
+    ents.push({t:"pickup",e:"🎁",x:R(200,2000),y:R(200,1300),s:30,item:"chest"});
+  } else if(scene==="sea"){
+    for(let i=0;i<20;i++) ents.push({t:"deco",e:["🌿","🪸","🫧","🌊"][i%4],x:R(60,2140),y:R(60,1440),s:R(22,36)});
+    // 水底世界：大鲨鱼、河豚等海洋生物
+    addSet(seaSet);
+    ents.push({t:"deco",e:"🐋",x:R(400,1800),y:R(400,1200),s:70,whale:true,name:"鲸鱼"});
+    for(let i=0;i<5;i++) ents.push({t:"deco",e:"🐠",x:R(100,2100),y:R(100,1400),s:22});
+    ents.push({t:"temple",e:"🏛️",x:1100,y:1100,s:80,kind:"sea"});
+    for(let i=0;i<6;i++) ents.push({t:"pickup",e:"🐚",x:R(100,2100),y:R(100,1400),s:22,item:"shell"});
+    for(let i=0;i<4;i++) ents.push({t:"pickup",e:"🫧",x:R(100,2100),y:R(100,1400),s:22,item:"pearl"});
+    ents.push({t:"pickup",e:"🎁",x:R(200,2000),y:R(200,1300),s:30,item:"chest"});
+  } else if(scene==="palaceSea"){
+    ents.push({t:"exit",e:"🚪",x:500,y:640,s:40,back:"sea",label:"离开海洋神殿"});
+    ents.push({t:"chestInside",e:"🧰",x:250,y:250,s:36});
+    ents.push({t:"chestInside",e:"🧰",x:750,y:400,s:36});
+    ents.push({t:"chestInside",e:"🧰",x:500,y:150,s:36});
+    for(let i=0;i<6;i++) ents.push(mkEnemy("guardSea",R(120,880),R(120,600),30,1.4,{e:i%2?"🦐":"🦀",name:i%2?"虾兵":"蟹将",guard:true}));
+  } else if(scene==="palaceSky"){
+    ents.push({t:"exit",e:"🚪",x:500,y:640,s:40,back:"sky",label:"离开天空神殿"});
+    ents.push({t:"chestInside",e:"🧰",x:300,y:250,s:36});
+    ents.push({t:"chestInside",e:"🧰",x:700,y:300,s:36});
+    for(let i=0;i<6;i++) ents.push(mkEnemy("guardSky",R(120,880),R(120,600),30,1.3,{e:i%2?"🛡️":"🗡️",name:i%2?"天将":"天兵",guard:true}));
+  }
+  if(!S.worldEnts) S.worldEnts = {};
+  S.worldEnts[scene] = ents;
+  return ents;
+}
+function enterWorld(scene){
+  if(!S) { showScreen("screen-title"); return; }
+  if(scene==="sky" && !canFly()){ alert("天空世界只有骑着凤凰 / 凤凰猫，或戴上飞行翅膀才能到达哦！"); return; }
+  if(scene==="sea" && !canDive()){ alert("水底世界只有骑着玄武才能下去哦！"); return; }
+  if(scene==="main") travel('main'); else travel(scene);
+}
+function travel(scene){
+  if(scene!=="main"){
+    if(scene==="sky" && !canFly()){ alert("需要骑乘凤凰 / 凤凰猫 或 装备飞行翅膀！"); return; }
+    if(scene==="sea" && !canDive()){ alert("需要骑乘玄武！"); return; }
+    if(S.scene.startsWith("palace")){ alert("先离开神殿吧！"); return; }
+    S.scene = scene;
+  } else {
+    S.scene = "main";
+  }
+  S.pos = {x:1100,y:750};
+  showScreen("screen-world");
+  ensureWorldEnts(S.scene);
+  resizeCanvas();
+  lastT = performance.now();
+  if(!world) world = {alive:true};
+  requestAnimationFrame(loop);
+  showBanner("来到了"+WORLD_CFG[S.scene].name,2000);
+  syncWorldUI();
+}
+function syncWorldUI(){
+  document.getElementById("worldName").textContent = WORLD_CFG[S.scene].name;
+  document.getElementById("btnSky").disabled = !canFly();
+  document.getElementById("btnSea").disabled = !canDive();
+  const riding = isRiding();
+  document.getElementById("ridePill").textContent = riding ? "🐎 骑乘中（速度提升）" : "🚶 步行";
+  const petId = currentPetId();
+  const d = petId ? S.divine[petId] : null;
+  const fp = document.getElementById("formPill");
+  fp.style.display = d ? "" : "none";
+  fp.textContent = d ? ("✨ "+petId+" 已变身 "+d.name) : "";
+  syncCoins();
+}
+function canFly(){
+  const petId = currentPetId();
+  if(petId && S.divine[petId] && PETS[petId].ride==="fly") return true;
+  if(petId==="cat" && S.divine["cat"]) return true;
+  return (S.backpack["wing"]||0)>0;
+}
+function canDive(){
+  const petId = currentPetId();
+  if(petId && S.divine[petId] && PETS[petId].ride==="dive") return true;
+  return false;
+}
+function isRiding(){ return ridingState; }
+let ridingState = false;
+
+/* 骑乘 / 神兽 */
+function toggleRide(){
+  const petId = currentPetId();
+  if(!petId || !S.divine[petId]){ alert("还没有可骑乘的神兽状态哦～需要先遇到自然灾害变身！"); return; }
+  const p = PETS[petId];
+  if(p.ride==="none"){ alert(p.name+" 不能骑乘哦～"); return; }
+  ridingState = !ridingState;
+  showBanner(ridingState?("骑上了"+S.divine[petId].name+" "+p.divineEmoji+"！"):"下来了～",1800);
+  syncWorldUI();
+}
+function sonicWave(){
+  const petId = currentPetId();
+  if(petId!=="youbao" || S.youbaoForm!==1){ alert("只有红色优宝（拿着话筒 🎤）能发出音波攻击！"); return; }
+  showBanner("📣 音波攻击！",1200);
+  document.getElementById("stage").classList.add("flash");
+  setTimeout(()=>document.getElementById("stage").classList.remove("flash"),1600);
+  const ents = ensureWorldEnts(S.scene);
+  let hit=0;
+  ents.forEach(en=>{
+    if(en.t==="enemy" && dist(en,worldPlayer())<160){ en.hp=(en.hp||30)-20; hit++; if(en.hp<=0){ ents.splice(ents.indexOf(en),1); gainCoins(5); showBanner("击败了"+en.name+"！+5 优宝币",1600); } }
+  });
+  if(!hit) showBanner("附近没有敌人……",1500);
+}
+function takePhoto(){
+  const petId = currentPetId();
+  if(petId!=="youbao" || S.youbaoForm!==3){ alert("只有绿色优宝（拿着摄像机 📷）能拍下看到的东西！"); return; }
+  addItem("photo"); saveNow();
+  showBanner("📷 拍下了一张照片，放进背包了！",2000);
+}
+function worldPlayer(){ return {x:S.pos.x, y:S.pos.y}; }
+function dist(a,b){ return Math.hypot(a.x-b.x, a.y-b.y); }
+
+/* 灾害 */
+function triggerDisaster(manual){
+  const keysD = Object.keys(DISASTERS);
+  const k = keysD[Math.floor(Math.random()*keysD.length)];
+  const d = DISASTERS[k];
+  showBanner(d.name+" 来袭！！",3000);
+  document.getElementById("stage").classList.add("flash");
+  setTimeout(()=>document.getElementById("stage").classList.remove("flash"),1800);
+  let any=false;
+  d.turn.forEach(pid=>{
+    if(S.pets.includes(pid) && !S.divine[pid]){
+      const p = PETS[pid];
+      S.divine[pid] = {name:p.divine, emoji:p.divineEmoji, until:Date.now()+60000};
+      any=true;
+      showBanner(`${p.emoji} ${p.name} 变成了 ${p.divine} ${p.divineEmoji}！60 秒后恢复萌宠状态`,3500);
+    }
+  });
+  if(k==="flood" && !S.pets.includes("snake")){
+    // 洪水带来野蛇收服机会提示
+    showBanner("🌊 洪水中似乎有野蛇出没……",2500);
+  }
+  if(manual && !any) showBanner("可惜你还没有对应的宠物可以变身……",2500);
+  saveNow(); syncWorldUI();
+}
+function checkDivineExpiry(){
+  let changed=false;
+  Object.keys(S.divine).forEach(pid=>{
+    if(S.divine[pid].until < Date.now()){
+      showBanner(`${PETS[pid].divineEmoji} ${S.divine[pid].name} 变回了萌宠状态 ${PETS[pid].emoji}`,2200);
+      delete S.divine[pid]; changed=true;
+    }
+  });
+  if(changed){ ridingState=false; saveNow(); syncWorldUI(); }
+}
+
+/* 主循环 */
+function resizeCanvas(){
+  const st = document.getElementById("stage");
+  cv.width = st.clientWidth; cv.height = st.clientHeight;
+}
+window.addEventListener("resize", resizeCanvas);
+function loop(t){
+  if(!document.getElementById("screen-world").classList.contains("active")) return;
+  const dt = Math.min(50, t-lastT)/16.7; lastT=t;
+  update(dt); draw();
+  requestAnimationFrame(loop);
+}
+function update(dt){
+  if(BT){ updateHUD(); return; }  // 战斗期间冻结世界
+  const cfg = WORLD_CFG[S.scene];
+  const spd = (ridingState?4.4:2.6)*dt;
+  let dx=0,dy=0;
+  if(moveDir==="up") dy-=spd; if(moveDir==="down") dy+=spd;
+  if(moveDir==="left") dx-=spd; if(moveDir==="right") dx+=spd;
+  if(keys["ArrowUp"]||keys["w"]) dy-=spd;
+  if(keys["ArrowDown"]||keys["s"]) dy+=spd;
+  if(keys["ArrowLeft"]||keys["a"]) dx-=spd;
+  if(keys["ArrowRight"]||keys["d"]) dx+=spd;
+  if(S.scene.startsWith("palace")){
+    S.pos.x=Math.max(30,Math.min(cfg.w-30,S.pos.x+dx));
+    S.pos.y=Math.max(30,Math.min(cfg.h-30,S.pos.y+dy));
+  } else {
+    S.pos.x=Math.max(20,Math.min(cfg.w-20,S.pos.x+dx));
+    S.pos.y=Math.max(20,Math.min(cfg.h-20,S.pos.y+dy));
+  }
+  S.stats.steps++;
+  entityClock+=dt;
+  if(entityClock>30){ entityClock=0; checkDivineExpiry(); maybeDisaster(); }
+  updateEnemies(dt);
+  renderActions();
+  updateHUD();
+}
+function maybeDisaster(){
+  if(S.scene!=="main") return;
+  if(Math.random()<0.02) triggerDisaster(false);
+}
+function updateEnemies(dt){
+  const ents = ensureWorldEnts(S.scene);
+  const me = worldPlayer();
+  const protectedByRide = (S.scene==="palaceSea" && isRiding() && canDive() && currentPetId() && S.divine[currentPetId()]?.name==="玄武")
+                        || (S.scene==="palaceSky" && isRiding() && currentPetId() && S.divine[currentPetId()] && (S.divine[currentPetId()].name==="凤凰"||S.divine[currentPetId()].name==="凤凰猫"));
+  ents.forEach(en=>{
+    if(en.t!=="enemy") return;
+    const d = dist(en,me);
+    if(d<280 && d>56){
+      const s = en.spd*dt*1.0;
+      en.x += (me.x-en.x)/d*s; en.y += (me.y-en.y)/d*s;
+    }
+    // 来到动物身边即开始战斗（骑对应神兽进神殿时卫兵不主动开战）
+    if(d<64 && !BT && !(en.fleeCd && en.fleeCd>Date.now())
+       && !(en.guard && (S.scene==="palaceSea"||S.scene==="palaceSky") && protectedByRide)){
+      startBattle(en);
+      return;
+    }
+  });
+}
+function die(by){
+  BT=null; closeModal();
+  alert(`你被 ${by} 打死了……好在猫妈妈把你抱回了家 🐈`);
+  S.hp=100; S.pos={x:1100,y:750}; ridingState=false;
+  travel("main"); saveNow();
+}
+function updateHUD(){
+  document.getElementById("hpText").textContent = Math.max(0,Math.round(S.hp));
+  document.getElementById("hpfill").style.width = Math.max(0,S.hp)+"%";
+}
+function draw(){
+  const cfg = WORLD_CFG[S.scene];
+  ctx.fillStyle = cfg.bg; ctx.fillRect(0,0,cv.width,cv.height);
+  camX = S.pos.x - cv.width/2; camY = S.pos.y - cv.height/2;
+  camX = Math.max(0, Math.min(cfg.w-cv.width, camX)); camY = Math.max(0, Math.min(cfg.h-cv.height, camY));
+  if(cfg.w<cv.width) camX = (cfg.w-cv.width)/2;
+  if(cfg.h<cv.height) camY = (cfg.h-cv.height)/2;
+  ctx.save(); ctx.translate(-camX,-camY);
+  // 边界提示
+  ctx.strokeStyle="rgba(0,0,0,.15)"; ctx.lineWidth=6; ctx.strokeRect(0,0,cfg.w,cfg.h);
+  const ents = ensureWorldEnts(S.scene);
+  ents.forEach(en=>{
+    if(en.x<camX-140||en.x>camX+cv.width+140||en.y<camY-140||en.y>camY+cv.height+140) return;
+    const mul = en.t==="deco" ? 3.2 : (en.t==="building"||en.t==="temple") ? 2.2 : (en.t==="npc") ? 2.4 : (en.t==="pickup") ? 1.9 : ESC;
+    const sz=en.s*mul;
+    const wob = Math.sin(Date.now()/400+en.x)*2;
+    const art = en.t==="pickup" ? ITEM_ART[en.item] : (en.t==="wild" ? "snake" : MAP_ART[en.e]);
+    if(art){ drawArt(art, en.x, en.y+wob, sz); }
+    else {
+      ctx.font = sz+"px serif"; ctx.textAlign="center"; ctx.textBaseline="middle";
+      ctx.fillText(en.e, en.x, en.y + wob);
+    }
+    if(en.t==="enemy"||en.t==="temple"||en.t==="npc"||en.t==="building"||en.t==="wild"){
+      ctx.font="13px sans-serif"; ctx.fillStyle="rgba(0,0,0,.55)";
+      ctx.fillText(en.name||en.label||"", en.x, en.y+sz/2+13);
+    }
+  });
+  // 宠物跟随（骑乘时宠物就是坐骑本体，不再重复显示）
+  const petId = currentPetId();
+  if(petId && !ridingState){
+    const pd = petDisplay(petId);
+    world.petX = world.petX===undefined?S.pos.x-40:world.petX;
+    world.petY = world.petY===undefined?S.pos.y:world.petY;
+    const tx = S.pos.x-42, ty = S.pos.y+8;
+    world.petX += (tx-world.petX)*0.06; world.petY += (ty-world.petY)*0.06;
+    drawArt(pd.art, world.petX, world.petY, 66);
+    ctx.font="13px sans-serif"; ctx.textAlign="center"; ctx.textBaseline="middle"; ctx.fillStyle="rgba(0,0,0,.5)";
+    ctx.fillText(pd.name, world.petX, world.petY+40);
+  }
+  // 玩家
+  if(ridingState && petId && S.divine[petId]){
+    drawArt(DIVINE_ART[petId], S.pos.x, S.pos.y, 104);
+    drawArt("kid", S.pos.x, S.pos.y-42, 44);
+  } else {
+    drawArt("kid", S.pos.x, S.pos.y, 70);
+  }
+  ctx.restore();
+}
+/* 邻近交互 */
+function renderActions(){
+  const box = document.getElementById("actions");
+  const ents = ensureWorldEnts(S.scene);
+  const me = worldPlayer();
+  const acts = [];
+  ents.forEach(en=>{
+    const d = dist(en,me);
+    if(en.t==="building" && d<112) acts.push({txt:"🛗 进入"+en.name+"乘电梯", fn:()=>elevator(en)});
+    if(en.t==="npc" && d<98) acts.push(en.rich?{txt:"😳 撞他一下（损失 20 优宝币）",fn:()=>bumpRich(en)}:{txt:"💬 和"+(en.name||"村民")+"说话",fn:()=>talkVillager(en)});
+    if(en.t==="temple" && d<140) acts.push({txt:"⛩️ 进入"+(en.kind==="sea"?"海洋神庙":"天空神庙"),fn:()=>enterTemple(en)});
+    if(en.t==="exit" && d<98) acts.push({txt:"🚪 "+en.label,fn:()=>leaveTemple(en)});
+    if(en.t==="chestInside" && d<84) acts.push({txt:"🧰 打开神殿宝箱",fn:()=>openTempleChest(en)});
+    if(en.t==="pickup" && d<56) acts.push({txt:"捡起 "+en.e,fn:()=>pick(en)});
+    if(en.t==="wild" && en.catchable && d<70) acts.push({txt:"🐍 收服野蛇成为宠物",fn:()=>catchSnake(en)});
+    if(en.t==="deco" && en.car && d<98) acts.push({txt:"🚗 开车进入大世界（加速）",fn:()=>driveCar()});
+    if(en.t==="deco" && en.whale && d<140) acts.push({txt:"🐋 和鲸鱼打个招呼",fn:()=>showBanner("鲸鱼喷出一道大水花，好像在对你笑～",2000)});
+  });
+  if(currentPetId() && S.divine[currentPetId()] && PETS[currentPetId()].ride!=="none")
+    acts.unshift({txt:isRiding()?"下来步行":"🐎 骑乘神兽", fn:toggleRide});
+  if(currentPetId()==="youbao" && S.youbaoForm===1) acts.push({txt:"🎤 音波攻击",fn:sonicWave});
+  if(currentPetId()==="youbao" && S.youbaoForm===3) acts.push({txt:"📷 拍下看到的东西",fn:takePhoto});
+  const sig = acts.map(a=>a.txt).join("|");
+  if(sig!==box.dataset.sig){ box.dataset.sig=sig; box.innerHTML=""; acts.slice(0,5).forEach(a=>{ const b=document.createElement("button"); b.textContent=a.txt; b.onclick=a.fn; box.appendChild(b); }); }
+}
+function pick(en){
+  const ents = ensureWorldEnts(S.scene);
+  ents.splice(ents.indexOf(en),1);
+  addItem(en.item);
+  const it = ITEMS[en.item];
+  showBanner(`捡到了 ${it.emoji} ${it.name}！`,1600);
+  saveNow();
+}
+function catchSnake(en){
+  if(S.adopted && !S.pets.includes("snake")){ showBanner("你已经领养过宠物，不能再收服野蛇了……",2200); return; }
+  const ents = ensureWorldEnts(S.scene);
+  ents.splice(ents.indexOf(en),1);
+  if(!S.pets.includes("snake")){ S.pets.push("snake"); S.adopted=true; showBanner("🐍 收服了野蛇！它现在跟着你了（领养名额已使用）",2600); }
+  else showBanner("你已经有一只蛇啦！",1800);
+  saveNow(); syncWorldUI();
+}
+function elevator(b){
+  openModal(`<h3>🛗 ${b.name} · 电梯</h3><p class="small">每层楼都不一样，可以乘到不同的楼层，也可以随时出去。</p><div class="list">
+    ${[1,2,3,4,5].map(f=>`<button class="blue" onclick="floorEvent(${f})">${f} 层</button>`).join("")}
+  </div><div style="margin-top:10px"><button onclick="closeModal()">出去</button></div>`);
+}
+function floorEvent(f){
+  const ev = [
+    {msg:"🎁 你在楼道发现一个被遗忘的包裹！",fn:()=>{addItem("toy");}},
+    {msg:"🪙 楼下保安叔叔给了你 10 优宝币小费！",fn:()=>gainCoins(10)},
+    {msg:" vista：这一层可以俯瞰整个大草原，风景超棒！",fn:()=>{}},
+    {msg:"🍎 白领小姐姐送了你一个苹果。",fn:()=>addItem("apple")},
+    {msg:"🪽 商店里在促销：你花 0 优宝币抽到了……一张优惠券（什么也没换来）",fn:()=>{}},
+    {msg:"💎 装修工人大叔捡到漂亮的石头送给了你！",fn:()=>addItem("stone")},
+  ][Math.floor(Math.random()*6)];
+  ev.fn(); saveNow();
+  openModal(`<h3>${f} 层</h3><p>${ev.msg}</p><button class="blue" onclick="floorEvent(${f})">再逛逛</button> <button onclick="elevator({name:'高楼',floors:5})">回电梯</button> <button onclick="closeModal()">离开大楼</button>`);
+}
+function talkVillager(npc){
+  openModal(`<h3>${npc.e} 村民</h3><p>「${npc.line}」</p>
+  <p class="small">和村里的人聊聊天，心情会放松下来～</p>
+  <button class="primary" onclick="gainCoins(2);this.textContent='爷爷塞给你 2 优宝币糖果钱';this.disabled=true">向长辈问好（+2 优宝币）</button>
+  <button onclick="closeModal()">再见</button>`);
+}
+function bumpRich(rich){
+  gainCoins(-20);
+  openModal(`<h3>🎩 富贵人士</h3><p>你不小心撞了他一下……他低头看了看衣服：</p><p>「哎呀！我这可是限量版！——赔 20 优宝币！」</p>
+  <p class="danger" style="color:#d64570">🪙 损失了 20 优宝币（当前 ${S.coins}）</p><button onclick="closeModal()">尴尬地跑走</button>`);
+}
+function driveCar(){ showBanner("🚗 你开上了小汽车，脚下的路都变快了！（骑乘速度 +）",2200); ridingState=true; syncWorldUI(); setTimeout(()=>{ridingState=false;syncWorldUI();},15000); }
+function enterTemple(t){
+  const inside = t.kind==="sea"?"palaceSea":"palaceSky";
+  S.pos = {x:500,y:600};
+  S.scene = inside;
+  ensureWorldEnts(inside);
+  resizeCanvas();
+  showBanner("来到了"+WORLD_CFG[inside].name+"！里面似乎潜伏着卫兵……",2600);
+  // 神庙区域触发穿山甲变身
+  if(S.pets.includes("pangolin") && !S.divine["pangolin"]){
+    S.divine["pangolin"]={name:"白虎",emoji:"🐯",until:Date.now()+60000};
+    showBanner("🦔 穿山甲在神庙的神力下变成了白虎 🐯！",3000);
+  }
+  const riding = isRiding();
+  if(inside==="palaceSea" && currentPetId() && S.divine[currentPetId()]?.name==="玄武" && riding)
+    showBanner("🐢 你骑着玄武进入海洋神殿，虾兵蟹将不会攻击你，还可能获得宝箱和优宝币！",3500);
+  if(inside==="palaceSky" && currentPetId() && S.divine[currentPetId()] && (S.divine[currentPetId()].name==="凤凰"||S.divine[currentPetId()].name==="凤凰猫") && riding)
+    showBanner("🐦‍🔥 你骑着凤凰/凤凰猫进入天空神殿，天兵天将不会攻击你！",3500);
+  syncWorldUI();
+}
+function leaveTemple(ex){
+  S.scene = ex.back; S.pos={x:1100,y:800};
+  ensureWorldEnts(S.scene); resizeCanvas(); syncWorldUI();
+  showBanner("离开了神殿",1500);
+}
+function openTempleChest(c){
+  const ents = ensureWorldEnts(S.scene);
+  ents.splice(ents.indexOf(c),1);
+  const roll = Math.random();
+  if(roll<0.5){ const g=10+Math.floor(Math.random()*40); gainCoins(g); showBanner(`🪙 宝箱里有 ${g} 优宝币！`,2200); }
+  else if(roll<0.8){ addItem("chest"); showBanner("🎁 你把宝箱整个搬回了背包！",2200); }
+  else { addItem("pearl"); addItem("stone"); showBanner("💎 宝箱里有珍珠和漂亮的石头！",2200); }
+  saveNow();
+}
+/* 输入 */
+document.querySelectorAll(".dpad button[data-dir]").forEach(b=>{
+  const dir=b.dataset.dir;
+  const on=e=>{e.preventDefault(); moveDir=dir;};
+  const off=e=>{e.preventDefault(); if(moveDir===dir) moveDir=null;};
+  b.addEventListener("touchstart",on); b.addEventListener("touchend",off);
+  b.addEventListener("mousedown",on); b.addEventListener("mouseup",off); b.addEventListener("mouseleave",off);
+});
+function stopMove(){ moveDir=null; }
+window.addEventListener("keydown",e=>{ keys[e.key]=true; });
+window.addEventListener("keyup",e=>{ keys[e.key]=false; });
+
+/* 横幅 */
+let bannerTimer=null;
+function showBanner(msg,ms=2000){
+  const b=document.getElementById("banner");
+  b.innerHTML=`<div class="msg">${msg}</div>`;
+  clearTimeout(bannerTimer);
+  bannerTimer=setTimeout(()=>b.innerHTML="",ms);
+}
+
+/* ============ 商店 ============ */
+function openShop(){ syncCoins(); renderShop(); showScreen("screen-shop"); startCustTimer(); }
+function renderShop(){
+  const buy = document.getElementById("buyList");
+  const goods = ["stone","wing","apple","toy"];
+  buy.innerHTML = goods.map(id=>{
+    const it=ITEMS[id];
+    return `<div class="bp-item"><div class="em">${it.emoji}</div><div style="flex:1"><b>${it.name}</b><div class="small">售价 ${it.price} 优宝币${id==="wing"?" · 戴上它也可以来到天空世界！":""}</div></div>
+      <button class="primary" onclick="buyItem('${id}')">购买</button></div>`;
+  }).join("");
+  const bp = document.getElementById("bpList");
+  const ids = Object.keys(S.backpack);
+  document.getElementById("bpCount").textContent = ids.reduce((a,k)=>a+S.backpack[k],0);
+  bp.innerHTML = ids.length? ids.map(id=>{
+    const it=ITEMS[id];
+    return `<div class="bp-item"><div class="em">${it.emoji}</div><div style="flex:1"><b>${it.name}</b> ×${S.backpack[id]}<div class="small">可卖 ${it.price} 优宝币/个</div></div>
+      <button class="warn" onclick="sellItem('${id}')">卖出 1 个</button></div>`;
+  }).join("") : `<div class="small">背包空空的，快去大世界冒险吧～</div>`;
+  const sel=document.getElementById("putSelect");
+  sel.innerHTML = ids.length? ids.map(id=>`<option value="${id}">${ITEMS[id].emoji} ${ITEMS[id].name} ×${S.backpack[id]}</option>`).join("") : `<option value="">背包为空</option>`;
+  renderCounter();
+}
+function buyItem(id){
+  const it=ITEMS[id];
+  if(S.coins<it.price){ alert("优宝币不够啦！"); return; }
+  gainCoins(-it.price); addItem(id); saveNow(); renderShop();
+  showBanner(`买到了 ${it.emoji} ${it.name}！`,1600);
+}
+function sellItem(id){
+  if(!S.backpack[id]) return;
+  delItem(id); gainCoins(ITEMS[id].price); saveNow(); renderShop();
+  showBanner(`卖出了 ${ITEMS[id].emoji} ${ITEMS[id].name}，+${ITEMS[id].price} 优宝币`,1600);
+}
+function renderCounter(){
+  const c=document.getElementById("counter");
+  c.innerHTML = S.counter.length? S.counter.map((it,i)=>`<div class="slotitem" title="点击收回">${ITEMS[it.id].emoji}<span>${ITEMS[it.id].name}</span></div>`).join("")
+    : `<div class="small">柜台空空的，摆上点东西吧～</div>`;
+}
+function putOnCounter(){
+  const id=document.getElementById("putSelect").value;
+  if(!id){ alert("背包里没有东西可以摆上柜台～"); return; }
+  if(S.counter.length>=10){ alert("柜台最多摆 10 个物品哦！"); return; }
+  delItem(id); S.counter.push({id}); saveNow(); renderShop();
+  showBanner("摆上柜台了！大约 1 分钟后会有客人来～",2200);
+}
+function clearCounter(){
+  S.counter.forEach(it=>addItem(it.id));
+  S.counter=[]; saveNow(); renderShop();
+  showBanner("全部收回背包了",1500);
+}
+function startCustTimer(){
+  clearInterval(custInterval);
+  custInterval=setInterval(()=>{
+    if(!S) return;
+    const el=document.getElementById("custTimer");
+    if(!document.getElementById("screen-shop").classList.contains("active")) return;
+    if(!S.counter.length){ el.textContent="--"; document.getElementById("custMsg").textContent=""; return; }
+    if(!S.custAt) S.custAt=Date.now()+60000;
+    const left=Math.ceil((S.custAt-Date.now())/1000);
+    if(left<=0){
+      customerVisit();
+      S.custAt=Date.now()+60000;
+    } else el.textContent=left+" 秒";
+  },1000);
+}
+function customerVisit(){
+  if(!S.counter.length) return;
+  const guests=["🧑","👩","🧓","👦","👧","🧔"];
+  const g=guests[Math.floor(Math.random()*guests.length)];
+  const idx=Math.floor(Math.random()*S.counter.length);
+  const it=S.counter[idx];
+  const pay=Math.round(ITEMS[it.id].price*1.5);
+  S.counter.splice(idx,1);
+  gainCoins(pay); S.stats.sold++;
+  document.getElementById("custMsg").innerHTML=`${g} 客人买走了 ${ITEMS[it.id].emoji} ${ITEMS[it.id].name}，付给你 <b>${pay}</b> 优宝币！`;
+  saveNow(); syncCoins(); renderShop();
+}
+
+/* ============ 商场 ============ */
+function openMall(){ syncCoins(); renderMall(); showScreen("screen-mall"); }
+function renderMall(){
+  const goods=["pearl","apple","toy","shell"];
+  document.getElementById("mallA").innerHTML=goods.map(id=>{
+    const it=ITEMS[id];
+    const p=Math.round(it.price*1.2);
+    return `<div class="bp-item"><div class="em">${it.emoji}</div><div style="flex:1"><b>${it.name}</b><div class="small">商场价 ${p} 优宝币（比商店贵一点点）</div></div>
+    <button class="primary" onclick="mallBuy('${id}',${p})">购买</button></div>`;
+  }).join("");
+}
+function mallBuy(id,p){
+  if(S.coins<p){ alert("优宝币不够啦！"); return; }
+  gainCoins(-p); addItem(id); saveNow(); syncCoins();
+  showBanner(`在商场买到了 ${ITEMS[id].emoji} ${ITEMS[id].name}`,1600);
+}
+function fortune(){
+  if(S.coins<10){ alert("优宝币不够啦（10 枚）！"); return; }
+  gainCoins(-10);
+  const lines=["你的小狗最近想地震一下……也许麒麟就要来了！","玄武托梦：洪水将至，准备好下水了吗？","凤凰说：多晒太阳，台风天小心出行。","优宝今天心情很好，音波会更响亮哦！","白虎在神庙等你很久了，去看看吧～"];
+  document.getElementById("fortuneMsg").textContent="🔮 "+lines[Math.floor(Math.random()*lines.length)];
+}
+function gacha(){
+  if(S.coins<30){ alert("优宝币不够啦（30 枚）！"); return; }
+  gainCoins(-30);
+  const r=Math.random();
+  let msg;
+  if(r<0.35){ addItem("stone"); msg="💎 扭到了漂亮的石头！"; }
+  else if(r<0.6){ addItem("apple"); msg="🍏 扭到了苹果！"; }
+  else if(r<0.8){ addItem("pearl"); msg="🫧 扭到了珍珠！赚到了！"; }
+  else if(r<0.92){ addItem("shell"); msg="🐚 扭到了贝壳～"; }
+  else { addItem("chest"); msg="🎁 居然扭到了宝箱！欧皇！"; }
+  document.getElementById("gachaMsg").textContent=msg;
+  saveNow();
+}
+
+/* ============ 家 ============ */
+function goHome(){
+  if(!S){ showScreen("screen-title"); return; }
+  renderHome(); showScreen("screen-home"); saveNow();
+}
+function doBeads(){
+  openModal(`<h3>🧩 拼豆</h3><p class="small">点下面的豆子盘，凑满 8 颗就能完成一个「拼豆手作」！</p>
+  <div id="beadArea" style="display:flex;gap:8px;flex-wrap:wrap;margin:10px 0">
+    ${["🔴","🟡","🔵","🟢","🟣","🟠"].map(c=>`<button style="font-size:24px" onclick="beadPick('${c}',this)">${c}</button>`).join("")}
+  </div><div id="beadCount" class="small">已完成 0 / 8 颗</div>
+  <button onclick="closeModal()">收工</button>`);
+  window._beads=0;
+}
+function beadPick(c,btn){
+  window._beads++;
+  document.getElementById("beadCount").textContent=`已完成 ${window._beads} / 8 颗`;
+  btn.remove();
+  if(window._beads>=8){ addItem("beadArt"); saveNow(); syncCoins();
+    document.getElementById("beadCount").textContent="🎉 完成！「拼豆手作」已放入背包，可以拿去卖或者摆上柜台！";
+  }
+}
+function doCook(){
+  const dishes=["🍳 番茄炒蛋","🍲 蔬菜汤","🍜 热汤面","🍤 煎蛋饺"];
+  const d=dishes[Math.floor(Math.random()*dishes.length)];
+  addItem("dish"); saveNow(); syncCoins();
+  document.getElementById("homeMsg").textContent=`🍳 你做了${d}！香味飘满屋子，「家常菜」已放入背包。`;
+}
+function doPhone(){
+  const ev=[
+    "刷到了神兽科普视频：原来麒麟跑起来比白虎还快！",
+    "看到凤凰猫的视频，你家的猫妈妈害羞地把脸转开了。",
+    "随手拍了段宠物日常，居然有 3 个赞！",
+    "水底世界的直播好治愈，鲸鱼在打盹～",
+  ];
+  document.getElementById("homeMsg").textContent="📱 "+ev[Math.floor(Math.random()*ev.length)];
+  if(Math.random()<0.3){ gainCoins(3); document.getElementById("homeMsg").textContent+=" （视频奖金 +3 优宝币）"; }
+}
+function renderHome(){
+  syncCoins();
+  const zone=document.getElementById("petZone");
+  zone.innerHTML = S.pets.length? S.pets.map(pid=>{
+    const p=PETS[pid]; const pd=petDisplay(pid);
+    const rel=S.released.includes(pid);
+    return `<div class="card petcard"><div class="face">${artImgHTML(pd.art,72)}</div><div class="nm">${pd.name}${rel?'（在外面溜达）':''}</div>
+      <div class="ds">${p.divine?"神兽状态："+p.divine:p.special?"特殊生物 · 四种形态":"萌宠状态"}</div>
+      <button class="${rel?'warn':'green'}" onclick="toggleRelease('${pid}')">${rel?'召回专区':'放出来玩'}</button></div>`;
+  }).join("") : `<div class="small">还没有宠物，快去领养吧～</div>`;
+  const stage=document.getElementById("homePetsStage");
+  stage.innerHTML = S.released.map(pid=>{
+    const pd=petDisplay(pid);
+    return `<img decoding="async" src="${artURL(pd.art)}" width="36" height="36" style="position:absolute;left:${10+Math.random()*80}%;top:${10+Math.random()*50}%;transition:all 3s" data-pet="${pid}" alt="">`;
+  }).join("");
+  // 溜达动画
+  clearInterval(window._wander);
+  window._wander=setInterval(()=>{
+    if(!document.getElementById("screen-home").classList.contains("active")) return;
+    stage.querySelectorAll("[data-pet]").forEach(sp=>{
+      sp.style.left=(5+Math.random()*85)+"%";
+      sp.style.top=(5+Math.random()*55)+"%";
+    });
+  },3000);
+}
+function toggleRelease(pid){
+  if(S.released.includes(pid)) S.released=S.released.filter(x=>x!==pid);
+  else S.released.push(pid);
+  saveNow(); renderHome();
+  showBanner(S.released.includes(pid)?`${PETS[pid].emoji} ${PETS[pid].name} 在家里四处溜达啦！`:`${PETS[pid].name} 回到了宠物专区`,1800);
+}
+
+/* ============ 战斗系统 ============ */
+let BT = null;   // 当前战斗 {en, kind, hp, max, log, busy, poison}
+function startBattle(en){
+  if(BT || document.getElementById("modal").classList.contains("on")) return;
+  stopMove();
+  const kind = enemyKindOf(en);
+  const k = ENEMY_KINDS[kind];
+  if(!en.hpMax || en.hpMax<1){ en.hpMax=k.hp; en.hp=k.hp; }
+  if(en.hp===undefined || en.hp<=0) en.hp=en.hpMax;
+  BT = {en, kind, hp:en.hp, max:en.hpMax, log:[], busy:false, poison:0};
+  BT.log.push(`🆚 ${petDisplay(currentPetId()).name} 遇到了 ${k.name}！`);
+  BT.log.push("选择技能，和对方轮流出招吧～");
+  renderBattle();
+}
+function renderBattle(){
+  if(!BT) return;
+  const k=ENEMY_KINDS[BT.kind];
+  const pd=petDisplay(currentPetId());
+  const skills=playerSkills();
+  const hpPct=Math.max(0,Math.round(S.hp));
+  const ePct=Math.max(0,Math.round(BT.hp/BT.max*100));
+  const logs=BT.log.slice(-5).map(x=>`<div>${x}</div>`).join("");
+  openModal(`<h3>⚔️ 战斗 · ${pd.name} VS ${k.name}</h3>
+    <div style="display:flex;gap:10px;align-items:center">
+      <div style="flex:1;text-align:center">${artImgHTML(pd.art,58)}<div><b>${pd.name}</b></div>
+        <div class="small">❤️ ${hpPct} / 100</div>
+        <div style="height:10px;background:#eee;border-radius:9px;overflow:hidden"><div style="height:100%;width:${hpPct}%;background:#ff6b6b"></div></div></div>
+      <div style="font-size:20px;font-weight:bold">VS</div>
+      <div style="flex:1;text-align:center">${artImgHTML(ENEMY_ART[BT.kind]||"youbao0",66)}<div><b>${k.name}</b></div>
+        <div class="small">💚 ${Math.max(0,Math.round(BT.hp))} / ${BT.max}</div>
+        <div style="height:10px;background:#eee;border-radius:9px;overflow:hidden"><div style="height:100%;width:${ePct}%;background:#6ec46a"></div></div></div>
+    </div>
+    <div style="background:#f7f2ff;border-radius:12px;padding:8px 12px;margin:12px 0;font-size:13px;min-height:72px">${logs}</div>
+    <div class="list">${skills.map((sk,i)=>`<button class="primary" onclick="playerSkill(${i})" ${BT.busy?"disabled":""}>${sk.name}</button>`).join("")}</div>
+    <div style="margin-top:10px"><button onclick="fleeBattle()" ${BT.busy?"disabled":""}>🏃 逃跑</button></div>`);
+}
+function playerSkill(i){
+  if(!BT||BT.busy) return;
+  const sk=playerSkills()[i];
+  if(!sk) return;
+  const dmg=rnd(sk.min,sk.max);
+  BT.hp-=dmg;
+  BT.log.push(`${petDisplay(currentPetId()).name} 使出「${sk.name}」，造成 ${dmg} 点伤害！`);
+  if(sk.poison){ BT.poison=2; BT.log.push("☠️ 对方中毒了，接下来几回合会持续掉血！"); }
+  if(BT.hp<=0){ winBattle(); return; }
+  BT.busy=true; renderBattle();
+  setTimeout(enemyTurn,750);
+}
+function enemyTurn(){
+  if(!BT) return;
+  const k=ENEMY_KINDS[BT.kind];
+  if(BT.poison>0){
+    BT.poison--; BT.hp-=5;
+    BT.log.push(`☠️ 毒发！${k.name} 受到 5 点伤害`);
+    if(BT.hp<=0){ BT.log.push(`${k.name} 被毒倒了！`); winBattle(); return; }
+  }
+  const sk=k.skills[Math.floor(Math.random()*k.skills.length)];  // 敌方随机技能
+  const dmg=rnd(sk.min,sk.max);                                   // 敌方随机伤害
+  if(currentPetId()==="youbao" && S.youbaoForm===2){
+    BT.log.push(`🎧 黄色优宝戴着耳机，「${sk.name}」被完全免疫了！`);
+    BT.busy=false; renderBattle(); return;
+  }
+  S.hp-=dmg;
+  BT.log.push(`${k.name} 随机使出「${sk.name}」，造成 ${dmg} 点伤害！`);
+  updateHUD();
+  if(S.hp<=0){ loseBattle(); return; }
+  BT.busy=false; renderBattle();
+}
+function winBattle(){
+  const en=BT.en, k=ENEMY_KINDS[BT.kind];
+  const ents=ensureWorldEnts(S.scene);
+  const idx=ents.indexOf(en);
+  if(idx>=0) ents.splice(idx,1);
+  const reward=rnd(8,28);
+  gainCoins(reward);
+  let extra="";
+  if(Math.random()<0.35){ addItem("fruit"); extra=" 还捡到了野果 🍎"; }
+  saveNow();
+  BT=null;
+  openModal(`<h3>🎉 战斗胜利！</h3><p>你击败了 ${k.name}！获得 <b>${reward}</b> 优宝币${extra}。</p>
+    <p class="small">胜利后对方从这片区域消失，继续冒险吧～</p>
+    <button class="primary" onclick="closeModal()">继续冒险</button>`);
+  syncCoins();
+}
+function loseBattle(){
+  const by=ENEMY_KINDS[BT.kind].name;
+  BT=null; closeModal();
+  die(by);
+}
+function fleeBattle(){
+  if(!BT||BT.busy) return;
+  BT.en.fleeCd=Date.now()+6000;
+  BT=null; closeModal();
+  showBanner("🏃 你成功逃走了，短时间内它不会再追你～",2000);
+}
+
+/* ============ 弹窗 ============ */
+function openModal(html){ document.getElementById("modalBox").innerHTML=html; document.getElementById("modal").classList.add("on"); }
+function closeModal(){ document.getElementById("modal").classList.remove("on"); }
+document.getElementById("modal").addEventListener("click",e=>{ if(e.target.id==="modal") closeModal(); });
+
+/* 页面隐藏时自动存档 */
+window.addEventListener("beforeunload", saveNow);
+document.addEventListener("visibilitychange", ()=>{ if(document.hidden) saveNow(); });
+
+/* 启动 */
+renderSlots();
+</script>
+</body>
+</html>
