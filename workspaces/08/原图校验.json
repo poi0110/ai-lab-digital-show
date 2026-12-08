@@ -1,0 +1,22 @@
+[
+  {
+    "path": "assets/67daa54c719e394d0a1d.jpg",
+    "sha256": "67daa54c719e394d0a1d7fe451c23e1c5bf52eba3f8310e137ffe1a91eccdcef",
+    "bytes": 15857
+  },
+  {
+    "path": "assets/8a77f198e4271c36b006.jpg",
+    "sha256": "8a77f198e4271c36b0066ac0b8d8bbea76b9ce04937007b38b3df9a054183231",
+    "bytes": 16320
+  },
+  {
+    "path": "assets/40239b0b4c5534a4dfdf.jpg",
+    "sha256": "40239b0b4c5534a4dfdf649dfc202085a41eb052d9e8ce5486dfb7b12f486a41",
+    "bytes": 15888
+  },
+  {
+    "path": "assets/213f8e83f5760d0b88e9.jpg",
+    "sha256": "213f8e83f5760d0b88e95da051e98b1142fbd7889e98d26ca1b0e49bdfd3bcc4",
+    "bytes": 16022
+  }
+]

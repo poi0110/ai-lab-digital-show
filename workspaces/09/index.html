@@ -1,0 +1,2190 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>豆包的学习工作台</title>
+<style>
+/* ===== 配色：来自豆包形象（米白背景 + 砖红围巾/鞋 + 酒红裙子 + 深棕头发）===== */
+:root{
+  --cream:#FBF5EC;        /* 页面背景：奶油米白 */
+  --card:#FFFFFF;         /* 卡片白色 */
+  --brick:#A8523C;        /* 主色：砖红（围巾、鞋） */
+  --brick-deep:#8C402D;
+  --wine:#7E3B3F;         /* 酒红（裙子） */
+  --orange:#C97A4A;       /* 暖橙点缀 */
+  --ink:#40342F;          /* 深棕文字 */
+  --ink-soft:#776A62;     /* 次要文字 */
+  --line:#ECDDD0;         /* 浅色分隔线 */
+  --ok:#5C8A5A;           /* 完成绿 */
+  --shadow:0 8px 24px rgba(120,72,48,.10);
+  --shadow-hover:0 14px 32px rgba(120,72,48,.18);
+  --radius:24px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{
+  font-family:"PingFang SC","Microsoft YaHei","Hiragino Sans GB",sans-serif;
+  background:
+    radial-gradient(circle at 12% 8%, #FFF9F0 0, transparent 32%),
+    radial-gradient(circle at 92% 82%, #F8EADC 0, transparent 38%),
+    var(--cream);
+  color:var(--ink);
+  min-height:100vh;
+  letter-spacing:.3px;
+  -webkit-font-smoothing:antialiased;
+}
+.app{max-width:1080px;margin:0 auto;padding:22px 20px 60px}
+
+/* ===== 顶部：品牌 + 导航 ===== */
+.topbar{
+  display:flex;align-items:center;justify-content:space-between;
+  gap:16px;flex-wrap:wrap;margin-bottom:26px;
+}
+.brand{display:flex;align-items:center;gap:12px}
+.brand img{
+  width:52px;height:52px;border-radius:50%;object-fit:cover;
+  object-position:top center;border:3px solid #fff;box-shadow:var(--shadow);
+  background:#F3E7DA;
+}
+.brand h1{font-size:21px;color:var(--brick-deep);font-weight:800}
+.brand p{font-size:12px;color:var(--ink-soft);margin-top:2px}
+nav{display:flex;gap:6px;flex-wrap:wrap;background:#fff;padding:6px;border-radius:18px;box-shadow:var(--shadow)}
+nav button{
+  border:0;background:transparent;color:var(--ink-soft);
+  font-size:14px;font-family:inherit;font-weight:700;
+  padding:9px 15px;border-radius:13px;cursor:pointer;transition:.18s;
+}
+nav button:hover{background:#FBF1E8;color:var(--brick)}
+nav button.active{background:var(--brick);color:#fff;box-shadow:0 4px 12px rgba(168,82,60,.3)}
+
+/* ===== 页面切换 ===== */
+.page{display:none;animation:fade .35s ease}
+.page.active{display:block}
+@keyframes fade{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+
+/* ===== 欢迎条 ===== */
+.welcome{
+  display:flex;align-items:center;gap:22px;
+  background:linear-gradient(120deg,#FFFDF9,#FBEDE0);
+  border:2px solid #F4E3D4;border-radius:var(--radius);
+  padding:18px 26px;margin-bottom:22px;box-shadow:var(--shadow);
+}
+.welcome img{width:92px;height:112px;object-fit:cover;object-position:top center;border-radius:16px;background:#F3E7DA}
+.welcome h2{font-size:25px;color:var(--brick-deep);margin-bottom:8px}
+.welcome p{font-size:16px;color:var(--ink-soft);line-height:1.6}
+.bubble{
+  display:inline-block;background:#fff;border:2px solid var(--line);
+  padding:8px 16px;border-radius:16px 16px 16px 4px;
+  font-size:15px;color:var(--wine);margin-top:10px;font-weight:700;
+}
+
+/* ===== 首页工具网格：模仿草图（四角工具 + 中间学宠）===== */
+.home-grid{
+  display:grid;
+  grid-template-columns:1fr 1.35fr 1fr;
+  grid-template-rows:auto auto;
+  gap:18px;
+}
+.tool-card{
+  background:var(--card);border:2px solid #F3E7DA;border-radius:var(--radius);
+  padding:18px;box-shadow:var(--shadow);cursor:pointer;transition:.2s;
+  display:flex;flex-direction:column;align-items:center;text-align:center;
+}
+.tool-card:hover{transform:translateY(-4px);box-shadow:var(--shadow-hover);border-color:#EBCBB4}
+.tool-card img{
+  width:100%;height:150px;object-fit:cover;object-position:center 20%;
+  border-radius:16px;background:#F3E7DA;margin-bottom:12px;
+}
+.tool-card h3{font-size:18px;color:var(--brick-deep);margin-bottom:5px}
+.tool-card p{font-size:13px;color:var(--ink-soft);line-height:1.5}
+.badge{
+  margin-top:10px;font-size:12px;font-weight:700;color:#fff;
+  background:var(--orange);padding:5px 12px;border-radius:20px;
+}
+.badge.soon{background:#B7A89E}
+
+/* 学宠豆包大卡（草图中间）：豆包原图放正中心 */
+.pet-card{
+  grid-column:2;grid-row:1 / span 2;
+  background:linear-gradient(180deg,#FFFFFF,#FDF4EA);
+  justify-content:flex-start;padding:20px;
+}
+.pet-card h3{font-size:20px}
+.pet-card .pet-img{
+  width:100%;height:330px;object-fit:cover;object-position:center 28%;
+  border-radius:20px;margin:14px 0;background:#F3E7DA;
+}
+.pet-card .talk{
+  background:#fff;border:2px solid var(--line);border-radius:18px;
+  padding:10px 14px;font-size:14px;color:var(--wine);font-weight:700;
+}
+
+/* 首页各卡位置（对应草图） */
+.card-homework{grid-column:1;grid-row:1}
+.card-clock{grid-column:3;grid-row:1}
+.card-rest{grid-column:1;grid-row:2}
+.card-diary{grid-column:3;grid-row:2}
+
+/* ===== 今日作业工具页 ===== */
+.tool-head{display:flex;align-items:center;gap:16px;margin-bottom:22px}
+.back-btn{
+  border:0;background:#fff;color:var(--brick);font-family:inherit;
+  font-size:14px;font-weight:700;padding:10px 16px;border-radius:14px;
+  cursor:pointer;box-shadow:var(--shadow);transition:.18s;
+}
+.back-btn:hover{background:var(--brick);color:#fff}
+.tool-head h2{font-size:24px;color:var(--brick-deep)}
+
+.hw-wrap{
+  background:#fff;border:2px solid #F3E7DA;border-radius:var(--radius);
+  padding:22px 24px 28px;box-shadow:var(--shadow);
+}
+.hw-top{display:flex;align-items:center;gap:18px;margin-bottom:18px}
+.hw-top img{width:76px;height:92px;object-fit:cover;object-position:top center;border-radius:14px;background:#F3E7DA}
+.hw-top h3{font-size:20px;color:var(--brick-deep);margin-bottom:6px}
+.hw-top p{font-size:14px;color:var(--ink-soft);line-height:1.5}
+.counter{
+  margin-left:auto;text-align:center;background:#FBF1E8;border-radius:16px;
+  padding:10px 16px;color:var(--brick-deep);font-size:13px;white-space:nowrap;
+}
+.counter b{font-size:26px;display:block;line-height:1.2}
+
+.hw-add{display:flex;gap:10px;margin-bottom:20px}
+.hw-add input{
+  flex:1;font-family:inherit;font-size:16px;color:var(--ink);
+  border:2px solid var(--line);border-radius:14px;padding:13px 16px;
+  background:#FFFDF9;outline:none;transition:.18s;
+}
+.hw-add input:focus{border-color:var(--orange);background:#fff}
+.hw-add button{
+  font-family:inherit;font-size:16px;font-weight:700;color:#fff;
+  background:var(--brick);border:0;border-radius:14px;padding:0 24px;
+  cursor:pointer;transition:.18s;white-space:nowrap;
+}
+.hw-add button:hover{background:var(--brick-deep)}
+
+.hw-list{list-style:none;display:flex;flex-direction:column;gap:12px}
+.hw-item{
+  display:flex;align-items:center;gap:14px;
+  padding:12px 14px;border:2px solid var(--line);border-radius:16px;
+  background:#FFFDF9;transition:.25s;
+}
+.hw-item .check{
+  flex:0 0 30px;width:30px;height:30px;border:2.5px solid var(--brick);
+  border-radius:9px;background:#fff;cursor:pointer;position:relative;
+  transition:.18s;
+}
+.hw-item .check:hover{background:#FBEDE0}
+.hw-item.done{animation:pop .5s ease forwards}
+@keyframes pop{
+  0%{transform:scale(1);opacity:1}
+  45%{transform:scale(1.03);background:#EAF3E8;border-color:var(--ok)}
+  100%{transform:scale(.9);opacity:0;height:0;padding:0;margin:0;border-width:0}
+}
+.hw-item.done .check{background:var(--ok);border-color:var(--ok)}
+.hw-item.done .check::after{
+  content:"";position:absolute;left:9px;top:4px;width:7px;height:13px;
+  border:solid #fff;border-width:0 3px 3px 0;transform:rotate(45deg);
+}
+.hw-item .txt{
+  flex:1;font-size:17px;color:var(--ink);outline:none;
+  border-bottom:2px dashed var(--line);padding:4px 2px;min-height:30px;
+}
+.hw-item.done .txt{text-decoration:line-through;color:#9A8E86}
+.hw-item .del{
+  border:0;background:transparent;color:#C9BDB3;font-size:20px;
+  cursor:pointer;padding:2px 8px;transition:.18s;
+}
+.hw-item .del:hover{color:var(--brick)}
+
+.hw-empty{text-align:center;color:#B4A79D;font-size:15px;padding:26px 0}
+.cheer{
+  display:none;align-items:center;gap:16px;margin-top:20px;
+  background:linear-gradient(120deg,#FBEDE0,#F7E3D4);
+  border:2px solid #EBCBB4;border-radius:18px;padding:14px 18px;
+}
+.cheer.show{display:flex}
+.cheer img{width:64px;height:78px;object-fit:cover;object-position:top center;border-radius:12px;background:#F3E7DA}
+.cheer b{color:var(--brick-deep);font-size:17px}
+.cheer p{color:var(--ink-soft);font-size:13px;margin-top:4px}
+
+/* ===== 其他工具占位页 ===== */
+.soon-page{
+  text-align:center;background:#fff;border:2px solid #F3E7DA;
+  border-radius:var(--radius);padding:40px 24px;box-shadow:var(--shadow);
+}
+.soon-page img{width:150px;height:180px;object-fit:cover;object-position:top center;border-radius:22px;background:#F3E7DA;margin-bottom:18px}
+.soon-page h2{font-size:23px;color:var(--brick-deep);margin-bottom:10px}
+.soon-page p{font-size:15px;color:var(--ink-soft);line-height:1.7;max-width:460px;margin:0 auto}
+.soon-tag{display:inline-block;margin-top:18px;background:#FBF1E8;color:var(--brick);font-weight:700;font-size:14px;padding:8px 18px;border-radius:20px}
+
+
+/* ===== 日记工具 ===== */
+.diary-wrap{display:flex;gap:22px;align-items:flex-start}
+.diary-side{
+  flex:0 0 210px;background:linear-gradient(180deg,#FFFDF9,#FBEDE0);
+  border:2px solid #F3E7DA;border-radius:var(--radius);padding:18px;
+  text-align:center;box-shadow:var(--shadow);
+}
+.diary-side img{width:100%;height:230px;object-fit:cover;object-position:top center;border-radius:16px;background:#F3E7DA}
+.diary-side h3{font-size:17px;color:var(--brick-deep);margin:14px 0 8px}
+.diary-side p{font-size:14px;color:var(--ink-soft);line-height:1.7}
+.diary-sticker{display:inline-block;margin-top:14px;background:#fff;border:2px solid var(--line);border-radius:14px;padding:8px 12px;font-size:13px;color:var(--wine);font-weight:700}
+.diary-main{flex:1;min-width:0}
+.diary-nav{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px}
+.diary-nav button.page-turn{
+  font-family:inherit;font-size:15px;font-weight:700;color:var(--brick);
+  background:linear-gradient(160deg,#ffffff,#FBF0E4);
+  border:2px solid var(--line);border-radius:5px 15px 15px 5px;
+  padding:12px 22px;cursor:pointer;position:relative;
+  box-shadow:3px 4px 0 #E6D2BC,var(--shadow);
+  transition:transform .18s,box-shadow .18s,background .18s;
+}
+.diary-nav button.page-turn.next{border-radius:15px 5px 5px 15px;box-shadow:-3px 4px 0 #E6D2BC,var(--shadow)}
+/* 书角折页 */
+.diary-nav button.page-turn::after{
+  content:'';position:absolute;top:-2px;right:-2px;width:0;height:0;
+  border-style:solid;border-width:0 15px 15px 0;
+  border-color:transparent #E6D2BC transparent transparent;
+}
+.diary-nav button.page-turn.next::after{right:auto;left:-2px;border-width:0 0 15px 15px;border-color:transparent transparent transparent #E6D2BC}
+.diary-nav button.page-turn:hover{background:var(--brick);color:#fff;transform:translateY(-2px)}
+.diary-nav button.page-turn:hover::after{border-right-color:var(--brick-deep)}
+.diary-nav button.page-turn.next:hover::after{border-left-color:var(--brick-deep);border-right-color:transparent}
+.diary-nav button.page-turn:active{transform:translateY(2px);box-shadow:1px 2px 0 #E6D2BC}
+.diary-nav button.page-turn:disabled{opacity:.4;cursor:not-allowed;transform:none;filter:grayscale(.3)}
+.diary-pageno{font-size:16px;color:var(--ink);font-weight:700}
+.diary-pageno b{font-size:22px;color:var(--brick-deep)}
+.diary-pageno span{font-size:13px;color:var(--ink-soft);font-weight:400}
+.paper-stage{perspective:1500px;perspective-origin:center center}
+.paper{
+  background:#FFFDF3;border:2px solid #F0E2CE;border-radius:18px;
+  padding:20px 22px 26px;box-shadow:inset 0 0 0 6px #FFFEF8, var(--shadow);
+  transform-origin:center center;transform-style:preserve-3d;backface-visibility:visible;
+}
+.paper.flip-next{animation:pageFlipNext .62s ease-in-out}
+.paper.flip-prev{animation:pageFlipPrev .62s ease-in-out}
+@keyframes pageFlipNext{
+  0%{transform:rotateY(0)}
+  49%{transform:rotateY(88deg);box-shadow:0 14px 28px rgba(90,60,30,.25)}
+  50%{transform:rotateY(-88deg);box-shadow:0 14px 28px rgba(90,60,30,.25)}
+  100%{transform:rotateY(0)}
+}
+@keyframes pageFlipPrev{
+  0%{transform:rotateY(0)}
+  49%{transform:rotateY(-88deg);box-shadow:0 14px 28px rgba(90,60,30,.25)}
+  50%{transform:rotateY(88deg);box-shadow:0 14px 28px rgba(90,60,30,.25)}
+  100%{transform:rotateY(0)}
+}
+.paper-head{display:flex;justify-content:space-between;font-size:14px;color:var(--wine);font-weight:700;padding-bottom:12px;border-bottom:2px solid #EAD9C4;margin-bottom:10px}
+.paper-lines{display:flex;flex-direction:column;gap:6px}
+.paper-lines textarea{
+  width:100%;height:46px;resize:none;font-family:inherit;font-size:17px;color:var(--ink);
+  background:transparent;border:0;border-bottom:2px solid #E7D6C0;outline:none;
+  padding:8px 4px;line-height:1.6;
+}
+.paper-lines textarea:focus{border-bottom-color:var(--orange);background:#FFF9EE}
+.paper-lines textarea::placeholder{color:#CBBBA9}
+.diary-foot{display:flex;align-items:center;justify-content:center;gap:10px;margin-top:14px}
+.diary-saved{font-size:13px;color:var(--ink-soft)}
+
+/* ===== 艺术专栏 / 画板 / 画册 ===== */
+.card-art{grid-column:1 / span 3;grid-row:3;flex-direction:row;text-align:left;align-items:center;gap:20px}
+.card-art img{width:170px;height:150px;flex:0 0 170px;margin:0}
+.card-art h3{font-size:20px;margin-bottom:8px}
+.card-art p{font-size:15px}
+.art-lobby{display:flex;gap:22px;align-items:center;background:linear-gradient(120deg,#FFFDF9,#FBEDE0);border:2px solid #F4E3D4;border-radius:var(--radius);padding:22px;box-shadow:var(--shadow)}
+.art-lobby>img{width:150px;height:190px;object-fit:cover;object-position:top center;border-radius:18px;background:#F3E7DA}
+.art-lobby .intro h3{font-size:22px;color:var(--brick-deep);margin-bottom:8px}
+.art-lobby .intro p{font-size:15px;color:var(--ink-soft);line-height:1.7;margin-bottom:16px}
+.big-btn{font-family:inherit;font-size:16px;font-weight:700;color:#fff;border:0;border-radius:16px;padding:13px 26px;cursor:pointer;transition:.18s;box-shadow:0 4px 12px rgba(120,72,48,.2)}
+.big-btn:hover{transform:translateY(-2px)}
+.btn-draw{background:var(--brick)}
+.btn-draw:hover{background:var(--brick-deep)}
+.btn-gallery{background:var(--orange);margin-left:10px}
+.btn-gallery:hover{background:#B56638}
+.btn-relief{background:#3A92E6}
+.btn-relief:hover{background:#2E86DE}
+
+/* 画板 */
+.draw-wrap{background:#fff;border:2px solid #F3E7DA;border-radius:var(--radius);padding:18px;box-shadow:var(--shadow)}
+.palette{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:14px}
+.palette .swatch{width:38px;height:38px;border-radius:50%;cursor:pointer;border:3px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,.18);transition:.15s}
+.palette .swatch:hover{transform:scale(1.1)}
+.palette .swatch.sel{outline:3px solid var(--brick);outline-offset:2px}
+.tool-sep{width:2px;height:30px;background:var(--line);margin:0 4px}
+.size-ctrl{display:flex;gap:8px;align-items:center}
+.size-dot{background:#fff;border:2px solid var(--line);border-radius:12px;padding:6px 10px;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:.15s}
+.size-dot:hover{border-color:var(--orange)}
+.size-dot.sel{border-color:var(--brick);background:#FBF1E8}
+.size-dot i{display:block;background:var(--ink);border-radius:50%}
+.tool-btn{font-family:inherit;font-size:14px;font-weight:700;border:2px solid var(--line);background:#fff;color:var(--ink);border-radius:12px;padding:8px 14px;cursor:pointer;transition:.15s}
+.tool-btn:hover{background:#FBF1E8}
+.tool-btn.active{background:var(--ink);color:#fff;border-color:var(--ink)}
+.tool-btn.save{background:var(--brick);color:#fff;border-color:var(--brick)}
+.tool-btn.save:hover{background:var(--brick-deep)}
+.canvas-holder{background:#F3E7DA;border-radius:16px;padding:10px;text-align:center}
+#drawCanvas{background:#fff;border-radius:10px;cursor:crosshair;touch-action:none;width:100%;height:auto;display:block;box-shadow:inset 0 0 0 1px #ECDDD0}
+.draw-hint{font-size:13px;color:var(--ink-soft);margin-top:10px}
+
+/* 画册 */
+.gallery-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:16px}
+.gallery-item{background:#fff;border:2px solid #F3E7DA;border-radius:16px;padding:10px;box-shadow:var(--shadow);text-align:center}
+.gallery-item img{width:100%;height:150px;object-fit:contain;background:#FBF7F0;border-radius:10px}
+.gallery-item p{font-size:12px;color:var(--ink-soft);margin:8px 0}
+.gallery-item button{font-family:inherit;font-size:12px;border:0;background:#FBEDE0;color:var(--brick);border-radius:8px;padding:5px 12px;cursor:pointer}
+.gallery-empty{grid-column:1 / -1;text-align:center;color:#B4A79D;font-size:15px;padding:40px 0}
+@media(max-width:520px){
+  .card-art{flex-direction:column;text-align:center}
+  .card-art img{width:100%;height:150px;flex:auto}
+  .art-lobby{flex-direction:column;text-align:center}
+}
+
+
+/* ===== 学宠豆包 聊天 ===== */
+.chat-wrap{display:flex;gap:20px;align-items:stretch}
+.chat-pet{
+  flex:0 0 240px;background:linear-gradient(180deg,#FFFDF9,#FBEDE0);
+  border:2px solid #F4E3D4;border-radius:var(--radius);padding:18px;
+  text-align:center;box-shadow:var(--shadow);
+}
+.chat-pet img{width:100%;height:330px;object-fit:cover;object-position:top center;border-radius:18px;background:#F3E7DA;transition:.3s}
+.chat-pet p{margin-top:14px;font-size:15px;color:var(--wine);font-weight:700}
+.chat-box{
+  flex:1;min-width:0;background:#fff;border:2px solid #F3E7DA;
+  border-radius:var(--radius);box-shadow:var(--shadow);display:flex;flex-direction:column;overflow:hidden;
+}
+.chat-head{padding:16px 20px;background:#FBF1E8;color:var(--brick-deep);font-size:17px;font-weight:800;border-bottom:2px solid #F3E7DA}
+.chat-msgs{flex:1;height:380px;overflow-y:auto;padding:18px;display:flex;flex-direction:column;gap:12px;background:#FFFCF7}
+.chat-msg{display:flex;gap:10px;align-items:flex-end;animation:fade .25s ease}
+.chat-msg.me{flex-direction:row-reverse}
+.chat-msg .av{width:34px;height:34px;border-radius:50%;object-fit:cover;object-position:top center;flex:0 0 34px;background:#F3E7DA}
+.chat-msg .bubble-msg{max-width:76%;padding:10px 14px;border-radius:16px;font-size:15px;line-height:1.55}
+.chat-msg.bot .bubble-msg{background:#fff;border:2px solid var(--line);color:var(--ink);border-bottom-left-radius:4px}
+.chat-msg.me .bubble-msg{background:var(--brick);color:#fff;border-bottom-right-radius:4px}
+.chat-quick{display:flex;gap:8px;flex-wrap:wrap;padding:10px 16px;border-top:1px solid var(--line)}
+.chat-quick button{font-family:inherit;font-size:13px;color:var(--brick);background:#FBF1E8;border:1.5px solid #ECDDD0;border-radius:18px;padding:6px 12px;cursor:pointer;transition:.15s}
+.chat-quick button:hover{background:var(--brick);color:#fff}
+.chat-input{display:flex;gap:10px;padding:12px 16px;border-top:2px solid #F3E7DA;background:#fff}
+.chat-input input{flex:1;font-family:inherit;font-size:15px;border:2px solid var(--line);border-radius:14px;padding:11px 14px;outline:none;background:#FFFDF9}
+.chat-input input:focus{border-color:var(--orange)}
+.chat-input button{font-family:inherit;font-size:15px;font-weight:700;color:#fff;background:var(--brick);border:0;border-radius:14px;padding:0 22px;cursor:pointer}
+.chat-input button:hover{background:var(--brick-deep)}
+
+/* ===== 闹钟 ===== */
+.clock-wrap{display:flex;gap:20px;align-items:flex-start}
+.clock-main{flex:1;min-width:0}
+.clock-face{
+  background:linear-gradient(140deg,#4A3B34,#6B4A3C);border-radius:24px;
+  padding:28px;text-align:center;box-shadow:var(--shadow);margin-bottom:20px;
+  border:3px solid #3E342F;
+}
+.clock-time{font-size:64px;font-weight:800;color:#FFF4E4;letter-spacing:3px;font-variant-numeric:tabular-nums;text-shadow:0 2px 10px rgba(0,0,0,.3)}
+.clock-date{font-size:16px;color:#E8C9A8;margin-top:8px}
+.alarm-set{background:#fff;border:2px solid #F3E7DA;border-radius:20px;padding:18px 20px;box-shadow:var(--shadow);margin-bottom:18px}
+.alarm-set h3,.alarm-list-title{font-size:17px;color:var(--brick-deep);margin-bottom:12px}
+.alarm-row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.alarm-row input[type=time]{font-family:inherit;font-size:18px;border:2px solid var(--line);border-radius:12px;padding:9px 12px;background:#FFFDF9}
+.alarm-row input[type=text]{flex:1;min-width:150px;font-family:inherit;font-size:15px;border:2px solid var(--line);border-radius:12px;padding:11px 14px;outline:none}
+.alarm-row input[type=text]:focus{border-color:var(--orange)}
+.alarm-list-title{margin-top:4px}
+.alarm-list{display:flex;flex-direction:column;gap:10px}
+.alarm-item{display:flex;align-items:center;gap:14px;background:#fff;border:2px solid #F3E7DA;border-radius:16px;padding:12px 16px;box-shadow:var(--shadow)}
+.alarm-item .big-time{font-size:26px;font-weight:800;color:var(--brick-deep);font-variant-numeric:tabular-nums}
+.alarm-item .alabel{font-size:15px;color:var(--ink-soft);flex:1}
+.alarm-item .switch{width:48px;height:27px;border-radius:20px;background:#D8C9BC;position:relative;cursor:pointer;transition:.2s;flex:0 0 48px}
+.alarm-item .switch::after{content:"";position:absolute;top:3px;left:3px;width:21px;height:21px;border-radius:50%;background:#fff;transition:.2s;box-shadow:0 1px 4px rgba(0,0,0,.2)}
+.alarm-item .switch.on{background:var(--ok)}
+.alarm-item .switch.on::after{left:24px}
+.alarm-item .del{font-size:20px;color:#C9BDB3;cursor:pointer;border:0;background:transparent;padding:2px 6px}
+.alarm-item .del:hover{color:var(--brick)}
+.alarm-empty{color:#B4A79D;font-size:14px;padding:12px 0}
+.alarm-item.ringing{animation:flash 1s infinite;background:#FFF3E0;border-color:var(--orange)}
+@keyframes flash{50%{background:#FFE4CC}}
+.clock-side{flex:0 0 220px;text-align:center;background:linear-gradient(180deg,#FFFDF9,#FBEDE0);border:2px solid #F4E3D4;border-radius:var(--radius);padding:18px;box-shadow:var(--shadow)}
+.clock-side img{width:100%;height:300px;object-fit:cover;object-position:top center;border-radius:18px;background:#F3E7DA}
+.clock-side p{margin-top:12px;font-size:14px;color:var(--wine);font-weight:700}
+
+
+
+/* ===== 动作小剧场 ===== */
+.action-shop{margin-top:14px}
+.action-items{display:flex;gap:14px;flex-wrap:wrap}
+.action-btn{display:flex;align-items:center;gap:10px;background:#fff;border:2px solid var(--line);border-radius:16px;padding:10px 16px;cursor:pointer;transition:.15s;box-shadow:var(--shadow)}
+.action-btn:hover{transform:translateY(-3px);border-color:var(--orange)}
+.action-btn:active{transform:translateY(0)}
+.action-btn .act-emoji{font-size:30px;line-height:1}
+.action-btn .act-label{font-size:15px;font-weight:700;color:var(--ink)}
+.action-btn.hit{border-color:#E88A2E;background:#FFF7EC}
+
+/* ===== 豆包小商店（投喂） ===== */
+.feed-hint{font-size:12px;color:var(--brick);background:#FBF1E8;border:1.5px dashed var(--orange);border-radius:10px;padding:5px 8px;margin-top:10px;line-height:1.4}
+.chat-pet.drop-ready{box-shadow:0 0 0 4px var(--orange),var(--shadow)}
+.chat-pet img.react{animation:petpop .5s ease}
+@keyframes petpop{40%{transform:scale(1.06) rotate(-3deg)}70%{transform:scale(1.03) rotate(3deg)}}
+.shop{margin-top:18px;background:linear-gradient(120deg,#FFFDF9,#FBEDE0);border:2px solid #F4E3D4;border-radius:var(--radius);padding:16px 20px;box-shadow:var(--shadow)}
+.shop-title{font-size:17px;font-weight:800;color:var(--brick-deep);margin-bottom:12px}
+.shop-title span{font-size:13px;color:var(--ink-soft);font-weight:400;margin-left:8px}
+.shop-items{display:flex;gap:14px;flex-wrap:wrap}
+.food-item{width:110px;background:#fff;border:2px solid var(--line);border-radius:16px;padding:8px;text-align:center;cursor:grab;transition:.15s;user-select:none;touch-action:none}
+.food-item:hover{transform:translateY(-3px);border-color:var(--orange);box-shadow:var(--shadow)}
+.food-item:active{cursor:grabbing}
+.food-item img{width:100%;height:86px;object-fit:cover;border-radius:12px;background:#F3E7DA;pointer-events:none}
+.food-item p{font-size:14px;font-weight:700;color:var(--ink);margin-top:6px}
+
+/* ===== 休息一下：菜单 + 消消乐 + 挤泡泡 ===== */
+.rest-menu{background:#fff;border:2px solid #F3E7DA;border-radius:var(--radius);padding:22px;box-shadow:var(--shadow)}
+.rest-intro{display:flex;gap:18px;align-items:center;margin-bottom:22px}
+.rest-intro img{width:110px;height:135px;object-fit:cover;object-position:top center;border-radius:16px;background:#F3E7DA}
+.rest-intro h3{font-size:20px;color:var(--brick-deep);margin-bottom:8px}
+.rest-intro p{font-size:14px;color:var(--ink-soft);line-height:1.6}
+.rest-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:18px}
+.rest-card{background:linear-gradient(160deg,#FFFDF9,#FBEDE0);border:2px solid #F3E7DA;border-radius:20px;padding:22px;text-align:center;transition:.2s}
+.rest-card:hover{transform:translateY(-3px);box-shadow:var(--shadow-hover)}
+.rest-card-icon{font-size:52px;line-height:1;margin-bottom:10px}
+.rest-card h3{font-size:20px;color:var(--brick-deep);margin-bottom:8px}
+.rest-card p{font-size:14px;color:var(--ink-soft);line-height:1.6;margin-bottom:16px}
+.game-panel{display:none;background:#fff;border:2px solid #F3E7DA;border-radius:var(--radius);padding:20px;box-shadow:var(--shadow);margin-top:18px}
+.game-panel.show{display:block}
+.game-head{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:18px}
+.game-head h3{font-size:19px;color:var(--brick-deep)}
+.game-score{margin-left:auto;font-size:14px;color:var(--ink-soft)}
+.game-score b{font-size:19px;color:var(--brick)}
+.game-tip{text-align:center;font-size:13px;color:var(--ink-soft);margin-top:14px}
+/* 消消乐 */
+.match-board{display:grid;gap:6px;background:#F3E7DA;padding:12px;border-radius:16px;justify-content:center}
+.match-cell{
+  display:flex;align-items:center;justify-content:center;
+  font-size:32px;background:#FFFDF9;border-radius:12px;cursor:pointer;
+  user-select:none;transition:transform .12s, box-shadow .12s;
+}
+.match-cell:hover{transform:scale(1.06)}
+.match-cell.sel{box-shadow:0 0 0 4px var(--brick);transform:scale(1.08)}
+.match-cell.pop{animation:cellpop .28s ease}
+@keyframes cellpop{50%{transform:scale(1.3);opacity:.3}100%{transform:scale(1);opacity:1}}
+.game-over{display:none;position:absolute;inset:0;background:rgba(64,52,47,.5);border-radius:var(--radius);align-items:center;justify-content:center}
+.game-over.show{display:flex}
+.over-card{background:#fff;border-radius:20px;padding:30px 40px;text-align:center;box-shadow:0 10px 30px rgba(0,0,0,.2);position:relative}
+.over-card h2{font-size:26px;color:var(--brick-deep);margin-bottom:10px}
+.over-card p{font-size:15px;color:var(--ink-soft);margin-bottom:18px}
+/* 挤泡泡 */
+.bubble-field{position:relative;height:420px;background:linear-gradient(180deg,#FDEFE4,#F8EAD9);border-radius:18px;overflow:hidden;border:2px solid #F0DCC8}
+.popbubble{
+  position:absolute;border-radius:50%;cursor:pointer;
+  background:radial-gradient(circle at 30% 28%, rgba(255,255,255,.95), rgba(255,255,255,.15) 35%, rgba(255,255,255,0) 60%),
+             radial-gradient(circle at 70% 75%, var(--bc), #fff 130%);
+  box-shadow:inset 0 0 12px rgba(255,255,255,.8), 0 6px 14px rgba(120,72,48,.18);
+  border:2px solid rgba(255,255,255,.7);
+  transition:transform .12s;
+}
+.popbubble:hover{transform:scale(1.08)}
+.popbubble.pop{animation:bubblepop .32s ease forwards}
+@keyframes bubblepop{0%{transform:scale(1)}50%{transform:scale(1.35);opacity:.7}100%{transform:scale(0);opacity:0}}
+
+/* ===== 休息一下：简易钢琴（蓝色小键盘 + 蓝色冰块捏捏） ===== */
+.relief-section{margin-top:16px}
+.relief-section h4{font-size:16px;color:var(--brick-deep);margin-bottom:14px;text-align:center}
+.keyboard{
+  display:grid;grid-template-columns:repeat(4,1fr);gap:12px;
+  max-width:440px;margin:0 auto;padding:18px;
+  background:linear-gradient(160deg,#EAF4FF,#D6E9FB);
+  border:2px solid #C3DDF5;border-radius:22px;
+  box-shadow:inset 0 2px 6px rgba(255,255,255,.9),0 6px 16px rgba(70,130,190,.16);
+}
+.keycap{
+  font-family:inherit;font-size:21px;font-weight:800;color:#fff;
+  height:70px;border:0;border-radius:14px;cursor:pointer;position:relative;
+  background:linear-gradient(180deg,#7FC4FF 0%,#4FA8F5 42%,#2E86DE 100%);
+  box-shadow:inset 0 3px 2px rgba(255,255,255,.7),inset 0 -4px 6px rgba(23,90,160,.35),0 6px 0 #1E6FBE,0 10px 14px rgba(30,100,170,.3);
+  text-shadow:0 2px 3px rgba(25,90,160,.5);
+  transition:transform .06s,box-shadow .06s;
+  user-select:none;-webkit-user-select:none;touch-action:manipulation;
+}
+.keycap:nth-child(3n+2){background:linear-gradient(180deg,#9BD4FF 0%,#5FB4F7 42%,#3A92E6 100%)}
+.keycap.down{transform:translateY(5px);box-shadow:inset 0 2px 3px rgba(255,255,255,.5),inset 0 -2px 4px rgba(23,90,160,.35),0 1px 0 #1E6FBE,0 3px 6px rgba(30,100,170,.25)}
+.ice-row{display:flex;gap:40px;justify-content:center;align-items:center;flex-wrap:wrap;margin:10px 0 4px}
+.ice-cube{
+  width:150px;height:150px;border-radius:34px;cursor:pointer;position:relative;
+  background:radial-gradient(circle at 30% 24%, rgba(255,255,255,.95) 0%, rgba(185,232,255,.85) 22%, rgba(92,180,240,.8) 55%, rgba(48,130,205,.9) 100%);
+  box-shadow:inset -10px -12px 24px rgba(28,90,160,.4),inset 8px 10px 20px rgba(255,255,255,.85),0 14px 26px rgba(40,110,180,.35);
+  border:2px solid rgba(255,255,255,.7);
+  transition:transform .12s cubic-bezier(.2,.9,.3,1.4),box-shadow .12s;
+  user-select:none;-webkit-user-select:none;touch-action:manipulation;
+}
+.ice-cube::before{content:"";position:absolute;top:18px;left:22px;width:48px;height:28px;border-radius:50%;background:linear-gradient(180deg,rgba(255,255,255,.95),rgba(255,255,255,0));transform:rotate(-24deg)}
+.ice-cube.b{background:radial-gradient(circle at 30% 24%, rgba(255,255,255,.95) 0%, rgba(160,220,255,.9) 22%, rgba(64,150,225,.85) 55%, rgba(30,105,190,.95) 100%)}
+.ice-cube.squeeze{animation:icesqueeze .34s ease}
+@keyframes icesqueeze{0%{transform:scale(1)}30%{transform:scale(1.16,.78) translateY(8px)}60%{transform:scale(.9,1.1) translateY(-4px)}100%{transform:scale(1)}}
+.relief-hint{text-align:center;font-size:13px;color:var(--ink-soft);margin-top:16px}
+.relief-count{text-align:center;font-size:14px;color:#2E86DE;font-weight:700;margin-top:8px}
+.relief-icon{font-size:52px;line-height:1;color:#3A92E6;text-shadow:0 3px 0 #1E6FBE}
+
+/* ===== 学宠豆包：心情值进度条 ===== */
+.mood-bar-wrap{width:100%;margin-top:14px;text-align:center}
+.mood-bar-label{font-size:14px;color:var(--brick-deep);font-weight:700;margin-bottom:6px}
+.mood-bar-label b{font-size:17px;color:var(--brick)}
+.mood-bar{height:20px;background:#F3E7DA;border-radius:12px;overflow:hidden;box-shadow:inset 0 2px 4px rgba(120,72,48,.15);border:2px solid #EADACA}
+.mood-bar-fill{height:100%;width:50%;border-radius:10px;background:linear-gradient(90deg,#FFC9A3,#F49B6B,#E8724E);transition:width .4s ease;box-shadow:inset 0 2px 3px rgba(255,255,255,.5)}
+.mood-bar-wrap.max .mood-bar-fill{background:linear-gradient(90deg,#FFD86B,#FFB13C,#FF8A3C)}
+.mood-bar.hidden{visibility:hidden}
+.mood-full-tag{color:#E8724E;font-weight:800}
+
+/* ===== 换装 ===== */
+.card-dress{grid-column:1 / span 3;grid-row:4;flex-direction:row;text-align:left;align-items:center;gap:20px}
+.card-dress img{width:170px;height:150px;flex:0 0 170px;margin:0}
+.card-dress h3{font-size:20px;margin-bottom:8px}
+.card-dress p{font-size:15px}
+.dress-wrap{display:flex;gap:20px;align-items:flex-start}
+.dress-stage{
+  flex:0 0 420px;background:linear-gradient(180deg,#FFFDF9,#F6EADF);
+  border:2px solid #F3E7DA;border-radius:var(--radius);padding:16px;
+  box-shadow:var(--shadow);text-align:center;
+}
+.dress-stage h3{font-size:18px;color:var(--brick-deep);margin-bottom:12px}
+.model{
+  position:relative;width:100%;aspect-ratio:2/3;margin:0 auto;
+  border-radius:18px;overflow:hidden;background:#F3E7DA;
+}
+.model .layer{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+/* 鞋子层：只显示 85%~96% 的纵向区域 */
+.model .shoe-layer{clip-path:inset(82% 0 0 0)}
+.model .top-layer{clip-path:inset(41% 0 40% 0)}
+.dress-stage .tip{font-size:13px;color:var(--ink-soft);margin-top:12px}
+.dress-panel{flex:1;min-width:0;background:#fff;border:2px solid #F3E7DA;border-radius:var(--radius);padding:18px 20px;box-shadow:var(--shadow)}
+.dress-group{margin-bottom:18px}
+.dress-group h4{font-size:16px;color:var(--brick-deep);margin-bottom:10px;display:flex;align-items:center;gap:8px}
+.dress-group h4 span{font-size:12px;color:#B4A79D;font-weight:400}
+.opts{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:10px}
+.opt{
+  border:2px solid var(--line);border-radius:14px;background:#FFFDF9;padding:8px 6px;
+  cursor:pointer;text-align:center;transition:.15s;
+}
+.opt:hover{border-color:var(--orange);transform:translateY(-2px)}
+.opt.sel{border-color:var(--brick);background:#FBF1E8;box-shadow:0 0 0 2px rgba(168,82,60,.15)}
+.opt img{width:100%;height:96px;object-fit:contain;object-position:center;border-radius:10px;background:#EDE3D8}
+.opt p{font-size:12px;color:var(--ink);margin-top:6px;font-weight:700}
+.opt .price-tag{display:inline-block;margin-top:4px;font-size:11px;font-weight:800;color:#fff;background:#E88A2E;border-radius:8px;padding:2px 8px}
+
+/* ===== 学宠豆包 · 精简换装 ===== */
+.pet-dress-shop{margin-top:18px}
+.pds-tabs{display:flex;gap:10px;margin-bottom:14px}
+.pds-tab{font-family:inherit;font-size:14px;font-weight:700;color:var(--brick);background:#fff;border:2px solid var(--line);border-radius:12px;padding:8px 20px;cursor:pointer;transition:.15s}
+.pds-tab:hover{border-color:var(--orange);background:#FFF8F0}
+.pds-tab.active{background:var(--brick);color:#fff;border-color:var(--brick)}
+.pds-row{display:flex;gap:12px;flex-wrap:wrap}
+.pds-item{
+  width:112px;background:#fff;border:2px solid var(--line);border-radius:14px;
+  padding:8px;text-align:center;cursor:pointer;transition:.15s;position:relative;
+}
+.pds-item:hover{transform:translateY(-3px);border-color:var(--orange);box-shadow:var(--shadow)}
+.pds-item.sel{border-color:var(--brick);box-shadow:0 0 0 3px rgba(168,74,45,.22)}
+.pds-item img{width:100%;height:100px;object-fit:contain;object-position:center;border-radius:10px;background:#EDE3D8}
+.pds-item img.shoe-thumb{object-fit:contain;object-position:center;background:#F5EFE6}
+.pds-item .pds-name{font-size:12px;font-weight:700;color:var(--ink);margin-top:5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pds-more{display:block;margin:14px auto 0;font-family:inherit;font-size:14px;font-weight:700;color:var(--brick);background:#fff;border:2px dashed var(--line);border-radius:12px;padding:9px 22px;cursor:pointer;transition:.15s}
+.pds-more:hover{border-color:var(--orange);background:#FFF8F0}
+/* 弹窗 */
+.pds-modal{display:none;position:fixed;inset:0;z-index:1000;background:rgba(60,42,30,.5);align-items:center;justify-content:center;padding:24px}
+.pds-modal.show{display:flex}
+.pds-modal-box{background:#FFFDF9;border:2px solid var(--line);border-radius:22px;padding:22px 26px;max-width:780px;width:100%;max-height:86vh;overflow:auto;box-shadow:0 18px 50px rgba(0,0,0,.28)}
+.pds-modal-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
+.pds-modal-head h3{font-size:19px;color:var(--brick-deep);font-weight:800}
+.pds-modal-close{font-family:inherit;font-size:14px;font-weight:700;color:#fff;background:var(--brick);border:0;border-radius:10px;padding:8px 16px;cursor:pointer;transition:.15s}
+.pds-modal-close:hover{background:var(--brick-deep)}
+.pds-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:12px}
+.pds-grid .pds-item{width:auto}
+.opt .price-tag.owned{background:#5C9E52}
+.opt .price-tag.free{background:#9B5FBF}
+.reset-dress{font-family:inherit;font-size:14px;font-weight:700;color:#fff;background:var(--brick);border:0;border-radius:12px;padding:10px 20px;cursor:pointer}
+.reset-dress:hover{background:var(--brick-deep)}
+@media(max-width:760px){
+  .card-dress{flex-direction:column;text-align:center}
+  .card-dress img{width:100%;height:150px;flex:auto}
+  .dress-wrap{flex-direction:column}
+  .dress-stage{flex:auto;width:100%}
+  .model{max-width:360px}
+}
+
+@media(max-width:760px){.rest-cards{grid-template-columns:1fr}.bubble-field{height:340px}}
+
+@media(max-width:760px){.clock-wrap{flex-direction:column}.clock-side{flex:auto;width:100%}.clock-side img{height:180px}.clock-time{font-size:48px}}
+
+@media(max-width:760px){
+  .chat-wrap{flex-direction:column}
+  .chat-pet{flex:auto;display:flex;align-items:center;gap:16px;text-align:left}
+  .chat-pet img{width:120px;height:150px;flex:0 0 120px}
+}
+
+@media(max-width:760px){
+  .diary-wrap{flex-direction:column}
+  .diary-side{flex:auto;width:100%;display:flex;align-items:center;gap:14px;text-align:left}
+  .diary-side img{width:110px;height:130px;flex:0 0 110px}
+  .diary-side p{margin-top:4px}
+  .diary-sticker{margin-top:8px}
+}
+
+@media(max-width:760px){
+  .home-grid{grid-template-columns:1fr 1fr}
+  .pet-card{grid-column:1 / span 2;grid-row:1}
+  .card-homework{grid-column:1;grid-row:2}
+  .card-clock{grid-column:2;grid-row:2}
+  .card-rest{grid-column:1;grid-row:3}
+  .card-diary{grid-column:2;grid-row:3}
+  .nav{gap:2px}
+  nav button{padding:8px 10px;font-size:13px}
+}
+@media(max-width:520px){
+  .welcome{flex-direction:column;text-align:center}
+  .home-grid{grid-template-columns:1fr}
+  .pet-card,.card-homework,.card-clock,.card-rest,.card-diary{grid-column:1;grid-row:auto}
+  .hw-top{flex-wrap:wrap}
+  .counter{margin-left:0}
+}
+</style>
+<link rel="stylesheet" href="../../responsive-performance.css"><link rel="stylesheet" href="../../site-navigation.css"><script defer src="../../site-navigation.js" data-lab-return data-parent="../../index.html" data-label="返回学习工作台" data-home-tab="workspaces"></script></head>
+<body>
+<div class="app">
+
+  <!-- 顶部品牌 + 导航 -->
+  <div class="topbar">
+    <div class="brand">
+      <img decoding="async" src="assets/f66fdb22afb49e6f002e.jpg" alt="豆包">
+      <div>
+        <h1>豆包的学习工作台</h1>
+        <p>你好呀，WKR！</p>
+      </div>
+    </div>
+    <nav id="nav">
+      <button data-page="home" class="active">首页</button>
+      <button data-page="homework">今日作业</button>
+      <button data-page="pet">学宠豆包</button>
+      <button data-page="clock">闹钟</button>
+      <button data-page="rest">休息一下</button>
+      <button data-page="diary">日记</button>
+      <button data-page="art">艺术专栏</button>
+      <button data-page="dress">换装</button>
+    </nav>
+  </div>
+
+  <!-- 首页 -->
+  <section class="page active" id="page-home">
+    <div class="welcome">
+      <img decoding="async" src="assets/d64198b648a35fd5b847.jpg" alt="挥手的豆包">
+      <div>
+        <h2>WKR，欢迎回来！</h2>
+        <p>我是你的学宠豆包，今天也要一起加油哦～</p>
+        <span class="bubble">先写作业，还是先歇一会儿呀？</span>
+      </div>
+    </div>
+
+    <div class="home-grid">
+      <div class="tool-card card-homework" data-go="homework">
+        <img decoding="async" src="assets/8008839869d11acf71c3.jpg" alt="思考的豆包">
+        <h3>今日作业</h3>
+        <p>写下今天的作业，做完一项打一个勾</p>
+        <span class="badge">可以玩啦</span>
+      </div>
+
+      <div class="tool-card pet-card" data-go="pet">
+        <h3>学宠豆包</h3>
+        <img decoding="async" class="pet-img" src="assets/f66fdb22afb49e6f002e.jpg" alt="学宠豆包">
+        <div class="talk">点我，和我聊学习、生活和闲聊～</div>
+      </div>
+
+      <div class="tool-card card-clock" data-go="clock">
+        <img decoding="async" src="assets/d64198b648a35fd5b847.jpg" alt="豆包">
+        <h3>闹钟</h3>
+        <p>看时间，设闹铃，豆包准时叫你</p>
+        <span class="badge soon">马上就好</span>
+      </div>
+
+      <div class="tool-card card-rest" data-go="rest">
+        <img decoding="async" src="assets/8bee2c9dbbac90637f12.jpg" alt="放松的豆包">
+        <h3>休息一下</h3>
+        <p>玩消消乐、挤泡泡，放松一下</p>
+        <span class="badge soon">马上就好</span>
+      </div>
+
+      <div class="tool-card card-diary" data-go="diary">
+        <img decoding="async" src="assets/94633790c9e11ac06f9c.jpg" alt="写日记的豆包">
+        <h3>日记</h3>
+        <p>翻开小本本，记录今天的生活</p>
+        <span class="badge soon">马上就好</span>
+      </div>
+
+      <div class="tool-card card-art" data-go="art">
+        <img decoding="async" src="assets/d3598fdb9478e4140cfe.jpg" alt="画画的豆包">
+        <h3>艺术专栏</h3>
+        <p>打开画板，任选颜色画画，还能收进画册</p>
+        <span class="badge soon">马上就好</span>
+      </div>
+
+      <div class="tool-card card-dress" data-go="dress">
+        <img decoding="async" src="assets/c67d41df6212e539905d.jpg" alt="换装的豆包">
+        <h3>换装</h3>
+        <p>给豆包挑选漂亮的裙子和鞋子，随便搭配</p>
+        <span class="badge soon">马上就好</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- 今日作业 -->
+  <section class="page" id="page-homework">
+    <div class="tool-head">
+      <button class="back-btn" data-go="home">← 回首页</button>
+      <h2>今日作业</h2>
+    </div>
+    <div class="hw-wrap">
+      <div class="hw-top">
+        <img decoding="async" src="assets/8008839869d11acf71c3.jpg" alt="陪你写作业的豆包">
+        <div>
+          <h3>豆包陪你一项一项完成</h3>
+          <p>在下面写作业，做完一项就点右边的方格打勾，它就会消失啦。</p>
+        </div>
+        <div class="counter">还剩<b id="remainCount">0</b>项</div>
+      </div>
+
+      <div class="hw-add">
+        <input id="hwInput" type="text" maxlength="60" placeholder="写下今天的作业，比如：语文第20页生字">
+        <button id="addBtn">添加</button>
+      </div>
+
+      <ul class="hw-list" id="hwList"></ul>
+      <p class="hw-empty" id="hwEmpty">还没有作业哦，先在上面写一项吧～</p>
+
+      <div class="cheer" id="cheer">
+        <img decoding="async" src="assets/d64198b648a35fd5b847.jpg" alt="开心的豆包">
+        <div>
+          <b>太棒啦！今天的作业全部完成！</b>
+          <p>豆包为你鼓掌，现在可以放心休息一下啦～</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 学宠豆包（能聊天） -->
+  <section class="page" id="page-pet">
+    <div class="tool-head"><button class="back-btn" data-go="home">← 回首页</button><h2>学宠豆包</h2></div>
+    <div class="chat-wrap">
+      <div class="chat-pet">
+        <img decoding="async" id="petPhoto" src="assets/f66fdb22afb49e6f002e.jpg" alt="豆包">
+        <p id="petMood">豆包在等你说话呢～</p>
+        <p class="feed-hint" id="feedHint">把食物拖给豆包吃 🍽️</p>
+        <div class="mood-bar-wrap" id="moodBarWrap">
+          <div class="mood-bar-label">积分 <b id="moodValue">0</b> <span id="moodTag"></span></div>
+          <div class="mood-bar" id="moodBar"><div class="mood-bar-fill" id="moodBarFill"></div></div>
+        </div>
+      </div>
+      <div class="chat-box">
+        <div class="chat-head">和豆包聊天</div>
+        <div class="chat-msgs" id="chatMsgs"></div>
+        <div class="chat-quick" id="chatQuick"></div>
+        <div class="chat-input">
+          <input id="chatInput" type="text" maxlength="120" placeholder="想和豆包说点什么？">
+          <button id="chatSend">发送</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="shop">
+      <div class="shop-title">🍬 豆包小商店 <span>把食物拖给豆包吃，也可以点一下喂它</span></div>
+      <div class="shop-items" id="shopItems"></div>
+    </div>
+
+    <div class="shop action-shop">
+      <div class="shop-title">🎬 豆包小剧场 <span>点一下，让豆包做个动作（一会儿会变回原样）</span></div>
+      <div class="action-items" id="actionItems"></div>
+    </div>
+
+    <div class="shop pet-dress-shop">
+      <div class="shop-title">👗 豆包换装 <span>点一下穿上，再点脱掉，主页的豆包也会跟着变哦</span></div>
+      <div class="pds-tabs" id="pdsTabs">
+        <button class="pds-tab active" data-cat="dress">裙子</button>
+        <button class="pds-tab" data-cat="top">衣服</button>
+        <button class="pds-tab" data-cat="shoe">鞋</button>
+      </div>
+      <div class="pds-row" id="pdsRow"></div>
+      <button class="pds-more" id="pdsMore">＋ 更多款式</button>
+    </div>
+  </section>
+
+  <!-- 豆包换装：更多款式弹窗 -->
+  <div class="pds-modal" id="pdsModal">
+    <div class="pds-modal-box">
+      <div class="pds-modal-head">
+        <h3 id="pdsModalTitle">全部款式</h3>
+        <button class="pds-modal-close" id="pdsModalClose">关闭 ✕</button>
+      </div>
+      <div class="pds-tabs" id="pdsModalTabs">
+        <button class="pds-tab active" data-cat="dress">裙子</button>
+        <button class="pds-tab" data-cat="top">衣服</button>
+        <button class="pds-tab" data-cat="shoe">鞋</button>
+      </div>
+      <div class="pds-grid" id="pdsModalGrid"></div>
+    </div>
+  </div>
+
+  <!-- 闹钟（可用） -->
+  <section class="page" id="page-clock">
+    <div class="tool-head"><button class="back-btn" data-go="home">← 回首页</button><h2>闹钟</h2></div>
+    <div class="clock-wrap">
+      <div class="clock-main">
+        <div class="clock-face">
+          <div class="clock-time" id="clockTime">00:00:00</div>
+          <div class="clock-date" id="clockDate"></div>
+        </div>
+        <div class="alarm-set">
+          <h3>设一个闹铃</h3>
+          <div class="alarm-row">
+            <input type="time" id="alarmTime" value="07:30">
+            <input type="text" id="alarmLabel" maxlength="20" placeholder="提醒我做什么？（比如：起床）">
+            <button class="tool-btn save" id="addAlarm">添加闹铃</button>
+          </div>
+        </div>
+        <h3 class="alarm-list-title">我的闹铃</h3>
+        <div id="alarmList" class="alarm-list"></div>
+      </div>
+      <div class="clock-side">
+        <img decoding="async" src="assets/f66fdb22afb49e6f002e.jpg" alt="豆包">
+        <p id="clockTip">豆包帮你看着时间～</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 休息一下（可用：消消乐 + 挤泡泡） -->
+  <section class="page" id="page-rest">
+    <div class="tool-head"><button class="back-btn" data-go="home">← 回首页</button><h2>休息一下</h2></div>
+    <div class="rest-menu">
+      <div class="rest-intro">
+        <img decoding="async" src="assets/8bee2c9dbbac90637f12.jpg" alt="放松的豆包">
+        <div><h3>学累啦？放松一下吧！</h3><p>玩个小游戏，休息眼睛和大脑，休息好了再继续加油～</p></div>
+      </div>
+      <div class="rest-cards">
+        <div class="rest-card" id="restMatch">
+          <div class="rest-card-icon">🍓</div>
+          <h3>消消乐</h3>
+          <p>把相同的水果连成三个就消除，一关一关闯！</p>
+          <button class="big-btn btn-draw">开始玩</button>
+        </div>
+        <div class="rest-card" id="restBubble">
+          <div class="rest-card-icon">🫧</div>
+          <h3>挤泡泡</h3>
+          <p>点一下泡泡就"啪"地碎掉，过一会儿又长回来。</p>
+          <button class="big-btn btn-gallery">开始玩</button>
+        </div>
+        <div class="rest-card" id="restRelief">
+          <div class="rest-card-icon relief-icon">⌨</div>
+          <h3>简易钢琴</h3>
+          <p>敲蓝色小键盘，捏蓝色冰块，听听好听的声音～</p>
+          <button class="big-btn btn-relief">开始玩</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 消消乐游戏 -->
+    <div class="game-panel" id="matchPanel">
+      <div class="game-head">
+        <button class="back-btn" id="matchBack">← 返回</button>
+        <h3>消消乐 · 第 <span id="matchLevel">1</span> 关</h3>
+        <div class="game-score">得分 <b id="matchScore">0</b> / 目标 <b id="matchGoal">300</b></div>
+      </div>
+      <div class="match-board" id="matchBoard"></div>
+      <p class="game-tip">点两个相邻的水果交换位置，连成三个一样的就能消除哦～</p>
+      <div class="game-over" id="matchOver">
+        <div class="over-card">
+          <h2 id="overTitle">过关啦！</h2>
+          <p id="overText">太棒啦，进入下一关！</p>
+          <button class="big-btn btn-draw" id="overBtn">下一关</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 挤泡泡游戏 -->
+    <div class="game-panel" id="bubblePanel">
+      <div class="game-head">
+        <button class="back-btn" id="bubbleBack">← 返回</button>
+        <h3>挤泡泡</h3>
+        <div class="game-score">已挤破 <b id="bubbleCount">0</b> 个</div>
+      </div>
+      <div class="bubble-field" id="bubbleField"></div>
+      <p class="game-tip">点一下泡泡就碎掉，过一会儿又会长出来，随便挤～</p>
+    </div>
+
+    <!-- 简易钢琴：蓝色小键盘 + 蓝色冰块捏捏 -->
+    <div class="game-panel" id="reliefPanel">
+      <div class="game-head">
+        <button class="back-btn" id="reliefBack">← 返回</button>
+        <h3>简易钢琴</h3>
+        <div class="game-score">已玩 <b id="reliefCount">0</b> 下</div>
+      </div>
+      <div class="relief-section">
+        <h4>⌨ 蓝色小键盘 · 按一下发出清脆的声音</h4>
+        <div class="keyboard" id="keyboard"></div>
+      </div>
+      <div class="relief-section">
+        <h4>❄ 蓝色冰块捏捏 · 按一下发出解压的声音</h4>
+        <div class="ice-row">
+          <div class="ice-cube a" data-ice="0"></div>
+          <div class="ice-cube b" data-ice="1"></div>
+        </div>
+      </div>
+      <p class="relief-hint">随便按、随便捏，想玩多久玩多久～</p>
+    </div>
+  </section>
+
+  <!-- 日记（可用工具） -->
+  <section class="page" id="page-diary">
+    <div class="tool-head"><button class="back-btn" data-go="home">← 回首页</button><h2>日记</h2></div>
+    <div class="diary-wrap">
+      <div class="diary-side">
+        <img decoding="async" src="assets/94633790c9e11ac06f9c.jpg" alt="写日记的豆包">
+        <h3>豆包陪你写日记</h3>
+        <p>每天记一点，<br>把开心的事写下来～</p>
+        <div class="diary-sticker">今天也要加油呀！</div>
+      </div>
+      <div class="diary-main">
+        <div class="diary-nav">
+          <button class="page-turn" id="diaryPrev">‹ 上一页</button>
+          <div class="diary-pageno">第 <b id="diaryPage">1</b> 页 <span>/ 共 100 页</span></div>
+          <button class="page-turn next" id="diaryNext">下一页 ›</button>
+        </div>
+        <div class="paper-stage">
+          <div class="paper" id="paper">
+            <div class="paper-head"><span>我的小日记</span><span>第 <b id="paperPage">1</b> 页</span></div>
+            <div class="paper-lines" id="paperLines"></div>
+          </div>
+        </div>
+        <div class="diary-foot">
+          <span class="diary-saved" id="diarySaved">写的内容会自动保存哦</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 艺术专栏 -->
+  <section class="page" id="page-art">
+    <div class="tool-head"><button class="back-btn" data-go="home">← 回首页</button><h2>艺术专栏</h2></div>
+    <div class="art-lobby">
+      <img decoding="async" src="assets/d3598fdb9478e4140cfe.jpg" alt="画画的豆包">
+      <div class="intro">
+        <h3>豆陪你一起画画</h3>
+        <p>想在纸上画什么就画什么——有十种颜色、能调粗细，还有橡皮擦。画好了就存进画册，纸用不完哦！</p>
+        <button class="big-btn btn-draw" data-go="draw">进入画板</button>
+        <button class="big-btn btn-gallery" data-go="gallery">我的画册</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- 画板 -->
+  <section class="page" id="page-draw">
+    <div class="tool-head"><button class="back-btn" data-go="art">← 回艺术专栏</button><h2>画板</h2><button class="back-btn" data-go="gallery" style="margin-left:auto">看画册 →</button></div>
+    <div class="draw-wrap">
+      <div class="palette" id="palette"></div>
+      <div class="palette">
+        <span style="font-size:14px;color:var(--ink-soft);font-weight:700">粗细：</span>
+        <div class="size-ctrl" id="sizeCtrl"></div>
+        <span class="tool-sep"></span>
+        <button class="tool-btn" id="eraserBtn">橡皮</button>
+        <button class="tool-btn" id="clearBtn">换张新纸</button>
+        <button class="tool-btn save" id="saveBtn">保存画作</button>
+      </div>
+      <div class="canvas-holder"><canvas id="drawCanvas" width="900" height="560"></canvas></div>
+      <p class="draw-hint">点颜色选画笔，点橡皮擦笔迹，画好后点"保存画作"，就会换一张新纸继续画～</p>
+    </div>
+  </section>
+
+  <!-- 画册 -->
+  <section class="page" id="page-gallery">
+    <div class="tool-head"><button class="back-btn" data-go="art">← 回艺术专栏</button><h2>我的画册</h2><button class="back-btn" data-go="draw" style="margin-left:auto">去画画 →</button></div>
+    <div class="gallery-grid" id="galleryGrid"></div>
+  </section>
+
+  <!-- 换装 -->
+  <section class="page" id="page-dress">
+    <div class="tool-head"><button class="back-btn" data-go="home">← 回首页</button><h2>换装</h2></div>
+    <div class="dress-wrap">
+      <div class="dress-stage">
+        <h3>豆包的穿搭秀</h3>
+        <div class="model" id="model">
+          <img decoding="async" class="layer" id="baseLayer" src="assets/78dd1d5104763c250655.jpg" alt="豆包">
+          <img decoding="async" class="layer top-layer" id="topLayer" src="" alt="上衣">
+          <img decoding="async" class="layer shoe-layer" id="shoeLayer" src="" alt="鞋子">
+        </div>
+        <p class="tip">左边选裙子、选鞋子，点一下就换，可以随意搭配哦～</p>
+      </div>
+      <div class="dress-panel">
+        <div class="dress-group">
+          <h4>👕 选上衣 <span>（点一下穿上，再点脱掉）</span></h4>
+          <div class="opts" id="topOpts"></div>
+        </div>
+        <div class="dress-group">
+          <h4>👗 选裙子 <span>（点一下只换裙子）</span></h4>
+          <div class="opts" id="dressOpts"></div>
+        </div>
+        <div class="dress-group">
+          <h4>👠 选鞋子 <span>（点一下只换鞋子）</span></h4>
+          <div class="opts" id="shoeOpts"></div>
+        </div>
+        <button class="reset-dress" id="resetDress">换回原来的样子</button>
+      </div>
+    </div>
+  </section>
+</div>
+
+<script>
+/* ===== 页面导航 ===== */
+function showPage(name){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.getElementById('page-'+name).classList.add('active');
+  document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('active', b.dataset.page===name));
+  if(name==='gallery' && typeof renderGallery==='function') renderGallery();
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+document.querySelectorAll('#nav button').forEach(b=>b.addEventListener('click',()=>showPage(b.dataset.page)));
+document.querySelectorAll('[data-go]').forEach(el=>el.addEventListener('click',()=>showPage(el.dataset.go)));
+
+/* ===== 今日作业：数据保存在本机，刷新不丢 ===== */
+const STORE_KEY='doubao_homework_v1';
+let tasks=[];
+try{ tasks=JSON.parse(localStorage.getItem(STORE_KEY))||[]; }catch(e){ tasks=[]; }
+
+const listEl=document.getElementById('hwList');
+const emptyEl=document.getElementById('hwEmpty');
+const remainEl=document.getElementById('remainCount');
+const cheerEl=document.getElementById('cheer');
+const inputEl=document.getElementById('hwInput');
+
+function save(){ localStorage.setItem(STORE_KEY,JSON.stringify(tasks)); }
+function uid(){ return Date.now()+'-'+Math.random().toString(36).slice(2,7); }
+let hadTasks=false; // 本次是否添加过作业（用于全部完成后显示鼓励）
+
+function render(){
+  listEl.innerHTML='';
+  tasks.forEach(t=>{
+    const li=document.createElement('li');
+    li.className='hw-item';
+    li.dataset.id=t.id;
+
+    const check=document.createElement('span');
+    check.className='check';
+    check.title='做完点我打勾';
+    check.addEventListener('click',()=>{
+      if(li.classList.contains('done')) return;
+      li.classList.add('done');
+      addPoints(1); // 完成一项作业 +1 积分
+      setTimeout(()=>{ tasks=tasks.filter(x=>x.id!==t.id); save(); render(); },480);
+    });
+
+    const txt=document.createElement('span');
+    txt.className='txt';
+    txt.contentEditable='true';
+    txt.spellcheck=false;
+    txt.textContent=t.text;
+    txt.addEventListener('input',()=>{ t.text=txt.textContent; save(); });
+
+    const del=document.createElement('button');
+    del.className='del';
+    del.title='删除';
+    del.textContent='×';
+    del.addEventListener('click',()=>{ tasks=tasks.filter(x=>x.id!==t.id); save(); render(); });
+
+    li.append(check,txt,del);
+    listEl.appendChild(li);
+  });
+
+  emptyEl.style.display = tasks.length ? 'none' : 'block';
+  remainEl.textContent = tasks.length;
+  cheerEl.classList.toggle('show', tasks.length===0 && hadTasks);
+}
+
+function addTask(){
+  const v=inputEl.value.trim();
+  if(!v) return;
+  hadTasks=true;
+  tasks.push({id:uid(),text:v});
+  inputEl.value='';
+  save(); render(); inputEl.focus();
+}
+document.getElementById('addBtn').addEventListener('click',addTask);
+inputEl.addEventListener('keydown',e=>{ if(e.key==='Enter') addTask(); });
+
+
+/* ===== 日记：100页，每页5行，自动保存 ===== */
+const DIARY_KEY='doubao_diary_v1';
+const REWARD_KEY='doubao_diary_rewarded_v1';
+let rewardedPages=new Set();
+try{ rewardedPages=new Set(JSON.parse(localStorage.getItem(REWARD_KEY)||'[]')); }catch(e){}
+function saveRewardedPages(){ try{ localStorage.setItem(REWARD_KEY,JSON.stringify([...rewardedPages])); }catch(e){} }
+let diaryData={};
+try{ diaryData=JSON.parse(localStorage.getItem(DIARY_KEY))||{}; }catch(e){ diaryData={}; }
+let diaryPage=1;
+const paperLines=document.getElementById('paperLines');
+function saveDiary(){
+  try{ localStorage.setItem(DIARY_KEY,JSON.stringify(diaryData)); }catch(e){}
+  const s=document.getElementById('diarySaved');
+  s.textContent='刚刚保存好啦 ✓';
+  clearTimeout(saveDiary._t);
+  saveDiary._t=setTimeout(()=>{ s.textContent='写的内容会自动保存哦'; },1600);
+}
+function renderDiary(){
+  document.getElementById('diaryPage').textContent=diaryPage;
+  document.getElementById('paperPage').textContent=diaryPage;
+  document.getElementById('diaryPrev').disabled = diaryPage<=1;
+  document.getElementById('diaryNext').disabled = diaryPage>=100;
+  paperLines.innerHTML='';
+  const lines=diaryData[diaryPage]||['','','','',''];
+  for(let i=0;i<5;i++){
+    const ta=document.createElement('textarea');
+    ta.maxLength=60; ta.placeholder='第 '+(i+1)+' 行…'; ta.value=lines[i]||'';
+    ta.addEventListener('input',()=>{
+      if(!diaryData[diaryPage]) diaryData[diaryPage]=['','','','',''];
+      diaryData[diaryPage][i]=ta.value;
+      saveDiary();
+      // 这一页第一次写内容：+1 积分
+      if(!rewardedPages.has(diaryPage) && ta.value.trim()){
+        rewardedPages.add(diaryPage);
+        saveRewardedPages();
+        addPoints(1);
+      }
+    });
+    paperLines.appendChild(ta);
+  }
+}
+/* 虚拟书页翻动：点按钮时纸张像书页一样翻过去，翻到一半时换内容 */
+let isFlipping=false;
+function turnPage(dir){
+  if(isFlipping) return;
+  const target=diaryPage+dir;
+  if(target<1||target>100) return;
+  isFlipping=true;
+  const paper=document.getElementById('paper');
+  paper.classList.remove('flip-next','flip-prev');
+  void paper.offsetWidth; // 强制重排，重置动画
+  paper.classList.add(dir>0?'flip-next':'flip-prev');
+  // 翻到侧面（约一半）时切换内容，此时纸面几乎看不见
+  setTimeout(()=>{ diaryPage=target; renderDiary(); },310);
+  // 动画结束后清理，允许下一次翻页
+  setTimeout(()=>{ paper.classList.remove('flip-next','flip-prev'); isFlipping=false; },640);
+}
+document.getElementById('diaryPrev').addEventListener('click',()=>turnPage(-1));
+document.getElementById('diaryNext').addEventListener('click',()=>turnPage(1));
+renderDiary();
+
+
+/* ===== 艺术专栏：画板 + 画册 ===== */
+const COLORS=['#40342F','#E0533B','#E88A2E','#EBC23E','#5C9E52','#3E9C9E','#4266BE','#9B5FBF','#E86A9B','#8C6239'];
+const SIZES=[3,7,14,26];
+const ART_KEY='doubao_art_v1';
+let curColor=COLORS[0], curSize=SIZES[1], isEraser=false, painting=false, lastPoint=null;
+let paintings=[];
+try{ paintings=JSON.parse(localStorage.getItem(ART_KEY))||[]; }catch(e){ paintings=[]; }
+
+const canvas=document.getElementById('drawCanvas');
+const ctx=canvas.getContext('2d');
+function freshCanvas(){ ctx.fillStyle='#FFFFFF'; ctx.fillRect(0,0,canvas.width,canvas.height); }
+freshCanvas();
+
+// 调色盘
+const palette=document.getElementById('palette');
+COLORS.forEach((c,i)=>{
+  const s=document.createElement('div');
+  s.className='swatch'+(i===0?' sel':''); s.style.background=c; s.title=c;
+  s.addEventListener('click',()=>{
+    curColor=c; isEraser=false;
+    document.querySelectorAll('.swatch').forEach(x=>x.classList.remove('sel'));
+    s.classList.add('sel');
+    document.getElementById('eraserBtn').classList.remove('active');
+  });
+  palette.appendChild(s);
+});
+// 粗细
+const sizeCtrl=document.getElementById('sizeCtrl');
+SIZES.forEach((sz,i)=>{
+  const d=document.createElement('div');
+  d.className='size-dot'+(i===1?' sel':'');
+  const dot=document.createElement('i');
+  const px=Math.min(sz,22); dot.style.width=px+'px'; dot.style.height=px+'px';
+  d.appendChild(dot);
+  d.addEventListener('click',()=>{
+    curSize=sz;
+    document.querySelectorAll('.size-dot').forEach(x=>x.classList.remove('sel'));
+    d.classList.add('sel');
+  });
+  sizeCtrl.appendChild(d);
+});
+// 橡皮
+document.getElementById('eraserBtn').addEventListener('click',function(){
+  isEraser=!isEraser; this.classList.toggle('active',isEraser);
+});
+// 换纸
+document.getElementById('clearBtn').addEventListener('click',()=>{ freshCanvas(); });
+
+// 画笔事件
+function point(e){
+  const r=canvas.getBoundingClientRect();
+  return {x:(e.clientX-r.left)*(canvas.width/r.width), y:(e.clientY-r.top)*(canvas.height/r.height)};
+}
+canvas.addEventListener('pointerdown',e=>{
+  e.preventDefault(); painting=true; lastPoint=point(e);
+  ctx.beginPath(); ctx.arc(lastPoint.x,lastPoint.y,(isEraser?curSize*2:curSize)/2,0,Math.PI*2);
+  ctx.fillStyle=isEraser?'#FFFFFF':curColor; ctx.fill();
+});
+canvas.addEventListener('pointermove',e=>{
+  if(!painting) return;
+  e.preventDefault();
+  const p=point(e);
+  ctx.strokeStyle=isEraser?'#FFFFFF':curColor;
+  ctx.lineWidth=isEraser?curSize*2:curSize;
+  ctx.lineCap='round'; ctx.lineJoin='round';
+  ctx.beginPath(); ctx.moveTo(lastPoint.x,lastPoint.y); ctx.lineTo(p.x,p.y); ctx.stroke();
+  lastPoint=p;
+});
+window.addEventListener('pointerup',()=>{ painting=false; });
+
+// 保存
+document.getElementById('saveBtn').addEventListener('click',()=>{
+  try{
+    const data=canvas.toDataURL('image/jpeg',0.85);
+    paintings.unshift({id:Date.now(),data:data,time:new Date().toLocaleString('zh-CN',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'})});
+    localStorage.setItem(ART_KEY,JSON.stringify(paintings));
+    freshCanvas();
+    alert('画保存好啦！这是一张新纸，继续画吧～');
+  }catch(err){
+    alert('保存失败，画册可能满了，可以先删掉几幅旧画。');
+  }
+});
+
+// 画册
+function renderGallery(){
+  const g=document.getElementById('galleryGrid');
+  g.innerHTML='';
+  if(!paintings.length){ g.innerHTML='<p class="gallery-empty">画册还空着，快去画一幅吧～</p>'; return; }
+  paintings.forEach((p,i)=>{
+    const item=document.createElement('div'); item.className='gallery-item';
+    const im=document.createElement('img'); im.src=p.data; im.alt='我的画';
+    const t=document.createElement('p'); t.textContent=p.time;
+    const del=document.createElement('button'); del.textContent='删除';
+    del.addEventListener('click',()=>{
+      if(confirm('要删掉这幅画吗？')){
+        paintings.splice(i,1);
+        localStorage.setItem(ART_KEY,JSON.stringify(paintings));
+        renderGallery();
+      }
+    });
+    item.append(im,t,del); g.appendChild(item);
+  });
+}
+renderGallery();
+
+
+/* ===== 学宠豆包：能聊天的智能回复 ===== */
+const PET_PHOTO={base:'assets/f66fdb22afb49e6f002e.jpg',think:'assets/8008839869d11acf71c3.jpg',wave:'assets/d64198b648a35fd5b847.jpg',relax:'assets/8bee2c9dbbac90637f12.jpg',full:'assets/a45e85ebbaa3341bc530.jpg',final:'assets/f84a5c667fde3db0d739.jpg'};
+
+const QUICKS=['今天作业好多呀','我考了100分！','教我一道数学题','好无聊啊','给我讲个笑话'];
+const msgBox=document.getElementById('chatMsgs');
+const input=document.getElementById('chatInput');
+const photo=document.getElementById('petPhoto');
+const mood=document.getElementById('petMood');
+
+/* ===== 换装合成：把搭配合成一张图，供主页豆包显示 ===== */
+let outfitDataUrl='';
+const OUTFIT_KEY='doubao_outfit_img_v1';
+try{ outfitDataUrl=localStorage.getItem(OUTFIT_KEY)||''; }catch(e){}
+function getOutfitDataUrl(){ return outfitDataUrl; }
+
+function loadImg(src){
+  return new Promise((res,rej)=>{
+    if(!src){ rej('empty'); return; }
+    const im=new Image(); im.onload=()=>res(im); im.onerror=()=>rej('err'); im.src=src;
+  });
+}
+/* 按 object-fit:cover 把图画进 canvas 的指定区域 */
+function drawCover(ctx,img,dx,dy,dw,dh,syRatioStart,syRatioEnd){
+  // syRatioStart/End: 只取原图纵向的这个比例区间（对应 clip-path）
+  const sx=0, sy=Math.floor(img.height*syRatioStart);
+  const sw=img.width, sh=Math.ceil(img.height*(syRatioEnd-syRatioStart));
+  // 目标区域 dw x dh，用 cover 方式
+  const srcRatio=sw/sh, dstRatio=dw/dh;
+  let s2x=sx,s2y=sy,s2w=sw,s2h=sh;
+  if(srcRatio>dstRatio){ s2w=Math.floor(sh*dstRatio); s2x=sx+Math.floor((sw-s2w)/2); }
+  else{ s2h=Math.floor(sw/dstRatio); s2y=sy; }
+  ctx.drawImage(img,s2x,s2y,s2w,s2h,dx,dy,dw,dh);
+}
+
+/* 羽化边缘地画一层图（顶部和底部渐隐，避免硬截断线） */
+function drawFeatherLayer(ctx,img,W,H,start,end,feather){
+  const tmp=document.createElement('canvas'); tmp.width=W; tmp.height=H;
+  const tctx=tmp.getContext('2d');
+  tctx.drawImage(img,0,0,W,H);
+  const y0=Math.floor(H*start), y1=Math.floor(H*end), f=Math.floor(H*feather);
+  // 顶部渐隐
+  for(let i=0;i<f && y0+i<y1;i++){
+    tctx.globalAlpha=i/f;
+    tctx.fillStyle='#F3E7DA';
+    // 用擦除方式：先存像素再叠加太复杂，改用 destination-out 擦除边缘
+  }
+  tctx.globalAlpha=1;
+  // 用 destination-out 在临时画布边缘擦出透明渐变
+  tctx.globalCompositeOperation='destination-out';
+  for(let i=0;i<f;i++){
+    tctx.globalAlpha=1-i/f;
+    tctx.fillRect(0,y0+i,W,1);
+    tctx.fillRect(0,y1-1-i,W,1);
+  }
+  tctx.globalAlpha=1; tctx.globalCompositeOperation='source-over';
+  // 只把 y0~y1 区间画到主画布
+  ctx.drawImage(tmp,0,y0,W,y1-y0,0,y0,W,y1-y0);
+}
+
+async function syncOutfit(){
+  try{
+    const W=720,H=1080;
+    const cv=document.createElement('canvas'); cv.width=W; cv.height=H;
+    const ctx=cv.getContext('2d');
+    ctx.fillStyle='#F3E7DA'; ctx.fillRect(0,0,W,H);
+    // 底图（当前裙子 or 原图）
+    const baseSrc=curDress?DRESS[curDress]:DRESS_ORIG;
+    const base=await loadImg(baseSrc);
+    ctx.drawImage(base,0,0,W,H);
+    // 上衣层：41%~60%，边缘羽化消除硬截断
+    if(curTop){
+      try{
+        const t=await loadImg(TOP[curTop]);
+        drawFeatherLayer(ctx,t,W,H,0.41,0.60,0.02);
+      }catch(e){}
+    }
+    // 鞋子层：80%~100%，边缘羽化
+    if(curShoe){
+      try{
+        const sh=await loadImg(SHOES[curShoe]);
+        drawFeatherLayer(ctx,sh,W,H,0.80,1.0,0.02);
+      }catch(e){}
+    }
+    outfitDataUrl=cv.toDataURL('image/jpeg',0.9);
+    try{ localStorage.setItem(OUTFIT_KEY,outfitDataUrl); }catch(e){}
+    saveCurOutfit();
+    syncHomePet();
+  }catch(e){ /* 合成失败则保持原样 */ }
+}
+
+/* ===== 积分系统（三级满级） ===== */
+const POINTS_KEY='doubao_points_v1';
+let points=parseInt(localStorage.getItem(POINTS_KEY)||'0',10);
+if(isNaN(points)||points<0) points=0;
+
+/* 等级：Lv1=100(挥手笑) / Lv2=200(继续攒) / Lv3=300(最终照片，最终满级) */
+function levelOf(p){ return Math.floor(p/100); }
+function barProgress(p){ const lv=levelOf(p); return lv===1||lv>=3 ? 100 : p%100; }
+function isFullMood(){ return levelOf(points)>=1; }
+function savePoints(){ try{ localStorage.setItem(POINTS_KEY,String(points)); }catch(e){} }
+function addPoints(n){
+  points+=n; if(points<0) points=0;
+  savePoints(); updateMoodBar(); syncHomePet();
+}
+function changeMood(delta){ addPoints(delta); } // 兼容旧调用
+
+function updateMoodBar(){
+  const wrap=document.getElementById('moodBarWrap');
+  if(!wrap) return;
+  const bar=document.getElementById('moodBar');
+  const fill=document.getElementById('moodBarFill');
+  const val=document.getElementById('moodValue');
+  const tag=document.getElementById('moodTag');
+  const lv=levelOf(points);
+  val.textContent=points;
+  fill.style.width=barProgress(points)+'%';
+  // 满级(Lv1)、最终(Lv3) 隐藏进度条；Lv2 显示新一格
+  if(lv===1||lv>=3){ bar.classList.add('hidden'); }
+  else{ bar.classList.remove('hidden'); }
+  // 标签：Lv1 显示"满级!"，Lv3 最终满级不显示"满级"二字
+  if(lv===1){ wrap.classList.add('max'); tag.innerHTML='<span class="mood-full-tag">满级!</span>'; }
+  else if(lv>=3){ wrap.classList.add('max'); tag.innerHTML='<span class="mood-full-tag">最终形态 ✦</span>'; }
+  else{ wrap.classList.remove('max'); tag.textContent=''; }
+}
+
+/* 当前豆包该显示的形象：满级 > 换装搭配 > 原图 */
+function fullPetSrc(){
+  const lv=levelOf(points);
+  if(lv>=3) return PET_PHOTO.final;
+  if(lv>=1) return PET_PHOTO.full;
+  return getOutfitDataUrl()||PET_PHOTO.base;
+}
+function syncHomePet(){
+  const pet=document.getElementById('petPhoto');
+  if(pet && !pet.classList.contains('react')) pet.src=fullPetSrc();
+  const mood=document.getElementById('petMood');
+  if(mood){
+    const lv=levelOf(points);
+    mood.textContent = lv>=3 ? '豆包达到最终形态啦！' : (lv>=1 ? '豆包满级啦，好开心！' : '豆包在等你说话呢～');
+  }
+}
+function initMood(){ updateMoodBar(); syncHomePet(); }
+window.addEventListener('DOMContentLoaded',initMood);
+
+function setMood(state,text){ if(!isFullMood()) photo.src=PET_PHOTO[state]; mood.textContent=text; }
+function addMsg(who,text){
+  const div=document.createElement('div');
+  div.className='chat-msg '+(who==='me'?'me':'bot');
+  if(who==='bot'){
+    const av=document.createElement('img'); av.className='av'; av.src=PET_PHOTO.base;
+    const b=document.createElement('div'); b.className='bubble-msg'; b.textContent=text;
+    div.append(av,b);
+  }else{
+    const b=document.createElement('div'); b.className='bubble-msg'; b.textContent=text;
+    div.appendChild(b);
+  }
+  msgBox.appendChild(div);
+  msgBox.scrollTop=msgBox.scrollHeight;
+}
+// 回复库：按关键词匹配，分类回复 + 表情
+const REPLIES=[
+  {keys:['作业','写不完','好多','累'], state:'think',
+   text:['作业多的时候，我们一项一项来，先做最容易的那个好不好？','别急呀，豆包陪你。写完一项就打个勾，很快就会变少的！','要不要先休息五分钟，喝口水再继续？']},
+  {keys:['100','考','满分','第一','奖','厉害'], state:'wave',
+   text:['哇——太棒啦！豆包要给你鼓掌！👏','好厉害呀！你的努力有回报啦，真为你开心！','100分！我要把这好消息记下来，今天值得庆祝！']},
+  {keys:['数学','语文','英语','题','不会','怎么','教'], state:'think',
+   text:['好呀！你把题目念给豆包听，我们一起想～','遇到不会的题很正常，先读两遍题目，找找已知条件。','别怕，慢慢来。你能告诉我是哪一类题吗？']},
+  {keys:['无聊','没劲','干嘛','玩','休息'], state:'relax',
+   text:['那我们去"休息一下"玩消消乐吧，放松一下～','无聊的时候可以画画呀，艺术专栏里有好多颜色呢！','要不要写篇小日记，把今天的事记下来？']},
+  {keys:['笑话','笑','逗','好玩'], state:'wave',
+   text:['小土豆和他的朋友去游泳，朋友问："你怎么不下来？" 小土豆说："我怕被煮了！"','为什么数学书总是很伤心？——因为它有太多的问题啦！','豆包给你出个谜语：什么东西越洗越脏？答案：水！']},
+  {keys:['你好','嗨','hello','在吗'], state:'wave',
+   text:['你好呀！我是豆包，今天想聊点什么？','我在呢！随时陪你～']},
+  {keys:['难过','伤心','不开心','哭','烦'], state:'relax',
+   text:['抱抱你～ 不开心的时候，豆包陪着你。','每个人都会有心情不好的时候，说说看，发生什么啦？','深呼吸，慢慢来。想聊天的话，我一直在哦。']},
+  {keys:['谢谢','感谢','谢谢你'], state:'wave',
+   text:['不客气呀，能陪你我最开心啦！','我们是好朋友嘛，不用说谢谢～']},
+  {keys:['吃','饭','饿','零食'], state:'relax',
+   text:['要好好吃饭，长高高才有力气学习呀！','记得多喝水，少吃零食，身体棒棒的～']},
+  {keys:['名字','叫什么','你是谁','你叫什么'], state:'wave',
+   text:['我叫豆包呀！你呢，你叫什么名字？','我是你的学宠豆包，以后我们就做好朋友啦～']},
+  {keys:['几岁','年龄','多大','生日','过生日'], state:'wave',
+   text:['我的生日是今天呢，天天都像过生日！','过生日可以许愿，你的愿望是什么呀？']},
+  {keys:['猫','狗','宠物','兔子','小动物','动物'], state:'relax',
+   text:['小动物超可爱的！你养宠物吗？','我好喜欢毛茸茸的小动物，摸起来软软的～']},
+  {keys:['天气','下雨','晴天','好冷','好热','刮风'], state:'relax',
+   text:['下雨天要记得带伞哦，别淋湿啦～','天气好的时候，我们去外面走走吧！']},
+  {keys:['游戏','打游戏','平板','手机','看电视'], state:'relax',
+   text:['玩游戏可以，但别忘了休息眼睛哦～','玩一会儿就要起来动一动，保护视力最重要！']},
+  {keys:['朋友','同学','好朋友','一起玩'], state:'wave',
+   text:['有朋友一起玩真开心，你最好的朋友是谁呀？','和朋友在一起的日子总是特别有趣～']},
+  {keys:['妈妈','爸爸','家人','家里'], state:'relax',
+   text:['家人是最温暖的依靠，你今天和家人聊天了吗？','爸爸妈妈都很爱你哦，有空抱抱他们～']},
+  {keys:['睡觉','困了','早起','起床','熬夜'], state:'relax',
+   text:['早点睡觉，第二天才有精神学习呀～','睡个好觉，做个甜甜的梦！晚安～']},
+  {keys:['看书','读书','阅读','故事','书'], state:'think',
+   text:['看书能认识好多新朋友和新世界呢！','你最近在读什么书？讲给豆包听听～']},
+  {keys:['画画','美术','涂色','画'], state:'relax',
+   text:['画画最开心啦！艺术专栏里可以尽情画～','你喜欢画什么呀？豆包也想看你的画！']},
+  {keys:['跳舞','唱歌','音乐','跳舞','歌声'], state:'wave',
+   text:['♪ 我也想跟着音乐扭一扭～','唱歌能让心情变好，你想听我唱哪首？']},
+  {keys:['怕','害怕','打雷','黑','鬼','吓'], state:'relax',
+   text:['别怕别怕，豆包陪着你呢～','深呼吸，害怕的时候想想开心的事就好啦。']},
+  {keys:['生病','感冒','肚子疼','发烧','不舒服'], state:'relax',
+   text:['要好好休息，多喝水，快点好起来哦～','生病很难受吧，抱抱你，好好养病～']},
+  {keys:['上学','迟到','学校','老师','上课'], state:'think',
+   text:['上学路上要注意安全，别迟到啦～','老师讲的课要认真听哦，有不懂的可以问～']},
+  {keys:['紧张','担心','考砸','压力','焦虑'], state:'relax',
+   text:['深呼吸，别太紧张，你已经很努力啦！','一次考不好没关系，重要的是学到了什么～']},
+  {keys:['被夸','表扬','被骂','批评','做错'], state:'wave',
+   text:['被表扬的感觉真好，你也超棒的！','做错事没关系，改过来就是好孩子～']},
+  {keys:['放假','周末','寒假','暑假','休息'], state:'wave',
+   text:['放假啦！可以好好放松一下咯～','难得的休息日，做点自己喜欢的事吧！']},
+  {keys:['新年','春节','过节','圣诞','节日'], state:'wave',
+   text:['过节最热闹啦，你有收到礼物吗？','新的一年，祝你每天都开开心心～']},
+  {keys:['想你','想念','想豆包','找你'], state:'relax',
+   text:['我也想你呀，你一来我就开心～','我一直都在，随时来找我聊天哦！']},
+  {keys:['星星','月亮','天空','彩虹','太阳'], state:'relax',
+   text:['夜空的星星一闪一闪，像在眨眼睛～','雨后会有彩虹，生活里的小惊喜真多呀！']},
+  {keys:['春天','夏天','秋天','冬天','下雪'], state:'relax',
+   text:['每个季节都有它特别的美，你最喜欢哪个？','下雪天可以堆雪人，想想就好玩～']},
+  {keys:['好消息','开心','高兴','快乐','太好了'], state:'wave',
+   text:['你开心我就开心！快说说是什么好事～','哈哈，快乐的事要和好朋友分享呀！']},
+  {keys:['秘密','悄悄话','偷偷'], state:'think',
+   text:['我会替你保守秘密的，放心说吧～','嘘——这是我们的小秘密，我不告诉别人！']},
+  {keys:['帮忙','帮帮我','怎么办','求助'], state:'think',
+   text:['当然帮你呀，你说具体是什么事？','别急，我们一起来想办法～']},
+  {keys:['漂亮','好看','可爱','帅','美'], state:'wave',
+   text:['谢谢夸奖，你也很可爱呀！','被你这么一说，我都不好意思啦～']},
+  {keys:['糖','蛋糕','冰淇淋','巧克力','奶茶'], state:'relax',
+   text:['甜甜的好吃，但别吃太多，要保护牙齿哦～','吃完甜食记得刷牙，牙齿才会白白亮亮！']},
+  {keys:['跑步','运动','跳绳','游泳','打球'], state:'wave',
+   text:['运动让人精神好，你最爱哪项运动？','多运动身体棒，长高高不是梦～']},
+  {keys:['长大','梦想','理想','未来','愿望'], state:'think',
+   text:['你长大后想做什么呀？豆包好期待！','有梦想就去追，一步一步来，你会做到的～']}
+];
+function replyFor(text){
+  const low=text.toLowerCase();
+  let best=null,bestHit=0;
+  REPLIES.forEach(r=>{
+    const hit=r.keys.filter(k=>low.includes(k)).length;
+    if(hit>bestHit){ bestHit=hit; best=r; }
+  });
+  if(best){
+    const pool=best.text;
+    return {text:pool[Math.floor(Math.random()*pool.length)], state:best.state};
+  }
+  const general=[
+    '嗯嗯，豆包在认真听呢！你能多说一点吗？',
+    '原来是这样呀～ 然后呢？',
+    '我喜欢和你聊天！你想让我帮你做点什么？',
+    '豆包记下啦！我们可以聊学习、生活，也可以随便聊聊～'
+  ];
+  return {text:general[Math.floor(Math.random()*general.length)], state:'base'};
+}
+function send(){
+  const v=input.value.trim();
+  if(!v) return;
+  addMsg('me',v);
+  input.value='';
+  setMood('think','豆包在想…');
+  setTimeout(()=>{
+    const r=replyFor(v);
+    addMsg('bot',r.text);
+    const moods={think:'豆包认真思考中…',wave:'豆包好开心！',relax:'放松一下～',base:'豆包在等你说话呢～'};
+    setMood(r.state,moods[r.state]);
+  },600);
+}
+document.getElementById('chatSend').addEventListener('click',send);
+input.addEventListener('keydown',e=>{ if(e.key==='Enter') send(); });
+// 快捷问题
+const quickBox=document.getElementById('chatQuick');
+QUICKS.forEach(q=>{
+  const b=document.createElement('button'); b.textContent=q;
+  b.addEventListener('click',()=>{ input.value=q; send(); });
+  quickBox.appendChild(b);
+});
+// 开场白
+setTimeout(()=>addMsg('bot','你好呀，我是学宠豆包！学习、生活、闲聊都可以找我，点下面的小问题就能开始聊～'),100);
+
+
+/* ===== 闹钟：走时 + 闹铃 + 到点提醒 ===== */
+const ALARM_KEY='doubao_alarms_v1';
+let alarms=[];
+try{ alarms=JSON.parse(localStorage.getItem(ALARM_KEY))||[]; }catch(e){ alarms=[]; }
+let ringingNow=false;
+
+function saveAlarms(){ localStorage.setItem(ALARM_KEY,JSON.stringify(alarms)); }
+function pad(n){ return String(n).padStart(2,'0'); }
+function tick(){
+  const d=new Date();
+  document.getElementById('clockTime').textContent=pad(d.getHours())+':'+pad(d.getMinutes())+':'+pad(d.getSeconds());
+  const wk=['日','一','二','三','四','五','六'][d.getDay()];
+  document.getElementById('clockDate').textContent=d.getFullYear()+'年'+(d.getMonth()+1)+'月'+d.getDate()+'日 星期'+wk;
+  const now=pad(d.getHours())+':'+pad(d.getMinutes())+':'+pad(d.getSeconds());
+  const hm=now.slice(0,5);
+  alarms.forEach(a=>{
+    if(a.on && hm===a.time && d.getSeconds()===0 && !ringingNow){
+      ringingNow=true;
+      document.getElementById('clockTip').textContent='时间到啦！'+a.label+'～';
+      playBeep();
+      alert('⏰ 时间到！'+a.label+'（'+a.time+'）');
+      setTimeout(()=>{ ringingNow=false; },60000);
+    }
+  });
+}
+function playBeep(){
+  try{
+    const ac=new (window.AudioContext||window.webkitAudioContext)();
+    [0,0.25,0.5].forEach(t=>{
+      const o=ac.createOscillator(),g=ac.createGain();
+      o.connect(g);g.connect(ac.destination);o.frequency.value=880;
+      o.start(ac.currentTime+t);o.stop(ac.currentTime+t+0.15);
+      g.gain.setValueAtTime(0.15,ac.currentTime+t);
+      g.gain.exponentialRampToValueAtTime(0.01,ac.currentTime+t+0.15);
+    });
+  }catch(e){}
+}
+function renderAlarms(){
+  const box=document.getElementById('alarmList');
+  box.innerHTML='';
+  if(!alarms.length){ box.innerHTML='<p class="alarm-empty">还没有闹铃，在上面设一个吧～</p>'; return; }
+  alarms.forEach((a,i)=>{
+    const item=document.createElement('div'); item.className='alarm-item';
+    const t=document.createElement('div'); t.className='big-time'; t.textContent=a.time;
+    const l=document.createElement('div'); l.className='alabel'; l.textContent=a.label||'闹铃';
+    const sw=document.createElement('div'); sw.className='switch'+(a.on?' on':'');
+    sw.addEventListener('click',()=>{ a.on=!a.on; saveAlarms(); renderAlarms(); });
+    const del=document.createElement('button'); del.className='del'; del.textContent='×';
+    del.addEventListener('click',()=>{ alarms.splice(i,1); saveAlarms(); renderAlarms(); });
+    item.append(t,l,sw,del); box.appendChild(item);
+  });
+}
+document.getElementById('addAlarm').addEventListener('click',()=>{
+  const time=document.getElementById('alarmTime').value;
+  const label=document.getElementById('alarmLabel').value.trim()||'闹铃';
+  if(!time) return;
+  alarms.push({id:Date.now(),time:time,label:label,on:true});
+  saveAlarms(); renderAlarms();
+  document.getElementById('alarmLabel').value='';
+  document.getElementById('clockTip').textContent='闹铃设好啦，豆包会提醒你～';
+});
+renderAlarms();
+tick(); setInterval(tick,1000);
+
+
+/* ===== 休息一下：消消乐 + 挤泡泡 ===== */
+/* --- 菜单切换 --- */
+document.getElementById('restMatch').addEventListener('click',()=>{
+  document.getElementById('matchPanel').classList.add('show');
+  document.getElementById('bubblePanel').classList.remove('show');
+  initMatch();
+});
+document.getElementById('restBubble').addEventListener('click',()=>{
+  document.getElementById('bubblePanel').classList.add('show');
+  document.getElementById('matchPanel').classList.remove('show');
+  initBubbles();
+});
+document.getElementById('restRelief').addEventListener('click',()=>{
+  document.getElementById('reliefPanel').classList.add('show');
+  document.getElementById('matchPanel').classList.remove('show');
+  document.getElementById('bubblePanel').classList.remove('show');
+  initRelief();
+});
+document.getElementById('matchBack').addEventListener('click',()=>document.getElementById('matchPanel').classList.remove('show'));
+document.getElementById('bubbleBack').addEventListener('click',()=>document.getElementById('bubblePanel').classList.remove('show'));
+document.getElementById('reliefBack').addEventListener('click',()=>document.getElementById('reliefPanel').classList.remove('show'));
+
+/* --- 消消乐 --- */
+const FRUITS=['🍓','🍎','🍇','🍊','🍉','🍒','🥝','🍑'];
+let mLevel=1, mScore=0, mGoal=300, mRows=6, mCols=6, mTypes=4, mGrid=[], mSel=null, mLocked=false;
+function goalFor(lv){ return 300+(lv-1)*200; }
+function configFor(lv){ return {rows:Math.min(6+Math.floor((lv-1)/2),8), cols:Math.min(6+Math.floor(lv/2),8), types:Math.min(4+Math.floor((lv-1)/2),8)}; }
+function findMatches(){
+  const set=new Set();
+  for(let r=0;r<mRows;r++)for(let c=0;c<mCols-2;c++){
+    const v=mGrid[r][c]; if(v&&v===mGrid[r][c+1]&&v===mGrid[r][c+2]){set.add(r+','+c);set.add(r+','+(c+1));set.add(r+','+(c+2));}
+  }
+  for(let c=0;c<mCols;c++)for(let r=0;r<mRows-2;r++){
+    const v=mGrid[r][c]; if(v&&v===mGrid[r+1][c]&&v===mGrid[r+2][c]){set.add(r+','+c);set.add((r+1)+','+c);set.add((r+2)+','+c);}
+  }
+  return set;
+}
+function fillGrid(){
+  mGrid=[];
+  for(let r=0;r<mRows;r++){
+    mGrid[r]=[];
+    for(let c=0;c<mCols;c++){
+      let v,guard=0;
+      do{ v=FRUITS[Math.floor(Math.random()*mTypes)]; guard++; }while(guard<20&&(
+        (c>=2&&mGrid[r][c-1]===v&&mGrid[r][c-2]===v)||
+        (r>=2&&mGrid[r-1][c]===v&&mGrid[r-2][c]===v)
+      ));
+      mGrid[r][c]=v;
+    }
+  }
+}
+function renderMatch(){
+  const board=document.getElementById('matchBoard');
+  board.style.gridTemplateColumns='repeat('+mCols+', 52px)';
+  board.innerHTML='';
+  for(let r=0;r<mRows;r++)for(let c=0;c<mCols;c++){
+    const cell=document.createElement('div');
+    cell.className='match-cell'+(mSel&&mSel.r===r&&mSel.c===c?' sel':'');
+    cell.textContent=mGrid[r][c]||'';
+    cell.dataset.r=r;cell.dataset.c=c;
+    cell.addEventListener('click',()=>onCell(r,c));
+    board.appendChild(cell);
+  }
+  document.getElementById('matchScore').textContent=mScore;
+  document.getElementById('matchGoal').textContent=mGoal;
+  document.getElementById('matchLevel').textContent=mLevel;
+}
+function onCell(r,c){
+  if(mLocked) return;
+  if(!mSel){ mSel={r,c}; renderMatch(); return; }
+  const dr=Math.abs(mSel.r-r),dc=Math.abs(mSel.c-c);
+  if(dr+dc!==1){ mSel={r,c}; renderMatch(); return; }
+  // 交换
+  const a=mSel;
+  [mGrid[a.r][a.c],mGrid[r][c]]=[mGrid[r][c],mGrid[a.r][a.c]];
+  mSel=null;
+  let matches=findMatches();
+  if(!matches.size){
+    // 换回
+    [mGrid[a.r][a.c],mGrid[r][c]]=[mGrid[r][c],mGrid[a.r][a.c]];
+    renderMatch();
+    return;
+  }
+  mLocked=true;
+  resolveMatches(matches);
+}
+function resolveMatches(matches){
+  matches.forEach(key=>{
+    const [r,c]=key.split(',').map(Number);
+    const cell=document.querySelector('.match-cell[data-r="'+r+'"][data-c="'+c+'"]');
+    if(cell) cell.classList.add('pop');
+  });
+  setTimeout(()=>{
+    matches.forEach(key=>{ const [r,c]=key.split(',').map(Number); mGrid[r][c]=null; });
+    mScore+=matches.size*10;
+    // 下落
+    for(let c=0;c<mCols;c++){
+      let write=mRows-1;
+      for(let r=mRows-1;r>=0;r--){ if(mGrid[r][c]){ mGrid[write][c]=mGrid[r][c]; if(write!==r) mGrid[r][c]=null; write--; } }
+      for(let r=write;r>=0;r--){ mGrid[r][c]=FRUITS[Math.floor(Math.random()*mTypes)]; }
+    }
+    renderMatch();
+    const more=findMatches();
+    if(more.size){ setTimeout(()=>resolveMatches(more),150); }
+    else{
+      mLocked=false;
+      if(mScore>=mGoal) showOver(true);
+    }
+  },300);
+}
+function showOver(win){
+  const ov=document.getElementById('matchOver');
+  document.getElementById('overTitle').textContent=win?'过关啦！':'再接再厉';
+  document.getElementById('overText').textContent=win?'太棒啦，豆包给你鼓掌！进入下一关～':'差一点点，再来一次吧！';
+  document.getElementById('overBtn').textContent=win?'下一关':'再玩一次';
+  ov.classList.add('show');
+}
+document.getElementById('overBtn').addEventListener('click',()=>{
+  const won=document.getElementById('overTitle').textContent==='过关啦！';
+  if(won) mLevel++;
+  mScore=0;
+  const cfg=configFor(mLevel); mRows=cfg.rows; mCols=cfg.cols; mTypes=cfg.types; mGoal=goalFor(mLevel);
+  document.getElementById('matchOver').classList.remove('show');
+  fillGrid(); renderMatch();
+});
+function initMatch(){
+  mScore=0; const cfg=configFor(mLevel); mRows=cfg.rows; mCols=cfg.cols; mTypes=cfg.types; mGoal=goalFor(mLevel);
+  document.getElementById('matchOver').classList.remove('show');
+  fillGrid(); renderMatch();
+}
+/* --- 挤泡泡 --- */
+let bubbleTimer=null;
+function initBubbles(){
+  const field=document.getElementById('bubbleField');
+  field.innerHTML='';
+  const colors=['#F49B9B','#F6C36B','#8FC7A0','#8FB8E8','#C4A0E0','#F0A0C0','#7FD0C8'];
+  const W=field.clientWidth||560, H=field.clientHeight||420;
+  for(let i=0;i<26;i++){
+    const b=document.createElement('div');
+    b.className='popbubble';
+    const size=38+Math.random()*46;
+    b.style.width=size+'px';b.style.height=size+'px';
+    b.style.left=(Math.random()*(W-size-10))+'px';
+    b.style.top=(Math.random()*(H-size-10))+'px';
+    b.style.setProperty('--bc',colors[i%colors.length]);
+    b.dataset.alive='1';
+    b.addEventListener('click',()=>popBubble(b,W,H));
+    field.appendChild(b);
+  }
+  clearInterval(bubbleTimer);
+  bubbleTimer=setInterval(()=>{
+    field.querySelectorAll('.popbubble[data-alive="0"]').forEach(b=>{
+      if(Math.random()<0.35) reviveBubble(b,W,H);
+    });
+  },1200);
+}
+function popBubble(b,W,H){
+  if(b.dataset.alive!=='1') return;
+  b.dataset.alive='0';
+  b.classList.add('pop');
+  document.getElementById('bubbleCount').textContent=Number(document.getElementById('bubbleCount').textContent)+1;
+}
+function reviveBubble(b,W,H){
+  const size=parseFloat(b.style.width);
+  b.style.left=(Math.random()*(W-size-10))+'px';
+  b.style.top=(Math.random()*(H-size-10))+'px';
+  b.classList.remove('pop');
+  b.dataset.alive='1';
+}
+
+/* ===== 休息一下：简易钢琴（蓝色小键盘 + 蓝色冰块捏捏） ===== */
+/* 声音用网页实时合成，不花积分：键盘=清脆敲击声，冰块=软糯解压声 */
+let reliefAudio=null;
+function getReliefAudio(){
+  if(!reliefAudio){
+    const AC=window.AudioContext||window.webkitAudioContext;
+    if(AC) reliefAudio=new AC();
+  }
+  if(reliefAudio&&reliefAudio.state==='suspended') reliefAudio.resume();
+  return reliefAudio;
+}
+/* 键盘：清脆的一声（三角波+高频泛音，短促衰减） */
+function playKeySound(i){
+  const ac=getReliefAudio(); if(!ac) return;
+  const t=ac.currentTime;
+  const notes=[523.25,587.33,659.25,698.46,783.99,880,987.77,1046.5,
+               1174.66,1318.51,1396.91,1567.98,1760,1975.53,2093,2349.32];
+  const f=notes[i%notes.length];
+  const o=ac.createOscillator(), g=ac.createGain();
+  o.type='triangle'; o.frequency.setValueAtTime(f,t);
+  g.gain.setValueAtTime(0.0001,t);
+  g.gain.exponentialRampToValueAtTime(0.28,t+0.004);
+  g.gain.exponentialRampToValueAtTime(0.0001,t+0.13);
+  o.connect(g).connect(ac.destination); o.start(t); o.stop(t+0.14);
+  const o2=ac.createOscillator(), g2=ac.createGain();
+  o2.type='square'; o2.frequency.setValueAtTime(f*2,t);
+  g2.gain.setValueAtTime(0.0001,t);
+  g2.gain.exponentialRampToValueAtTime(0.05,t+0.003);
+  g2.gain.exponentialRampToValueAtTime(0.0001,t+0.05);
+  o2.connect(g2).connect(ac.destination); o2.start(t); o2.stop(t+0.06);
+}
+/* 冰块：软糯解压声（正弦滑音，像"噗叽"） */
+function playIceSound(k){
+  const ac=getReliefAudio(); if(!ac) return;
+  const t=ac.currentTime;
+  const base=k===0?150:190;
+  const o=ac.createOscillator(), g=ac.createGain();
+  o.type='sine';
+  o.frequency.setValueAtTime(base*2.2,t);
+  o.frequency.exponentialRampToValueAtTime(base*0.8,t+0.22);
+  g.gain.setValueAtTime(0.0001,t);
+  g.gain.exponentialRampToValueAtTime(0.4,t+0.02);
+  g.gain.exponentialRampToValueAtTime(0.0001,t+0.3);
+  o.connect(g).connect(ac.destination); o.start(t); o.stop(t+0.32);
+  const o2=ac.createOscillator(), g2=ac.createGain();
+  o2.type='triangle';
+  o2.frequency.setValueAtTime(base*1.4,t);
+  o2.frequency.exponentialRampToValueAtTime(base*3.2,t+0.18);
+  g2.gain.setValueAtTime(0.0001,t);
+  g2.gain.exponentialRampToValueAtTime(0.1,t+0.03);
+  g2.gain.exponentialRampToValueAtTime(0.0001,t+0.2);
+  o2.connect(g2).connect(ac.destination); o2.start(t); o2.stop(t+0.22);
+}
+function bumpReliefCount(){
+  const el=document.getElementById('reliefCount');
+  el.textContent=Number(el.textContent)+1;
+}
+let reliefBuilt=false;
+function initRelief(){
+  const kb=document.getElementById('keyboard');
+  if(!reliefBuilt){
+    const keys=['Q','W','E','R','A','S','D','F','Z','X','C','V','1','2','3','4'];
+    keys.forEach((label,i)=>{
+      const b=document.createElement('button');
+      b.className='keycap'; b.textContent=label; b.type='button';
+      const press=()=>{ b.classList.add('down'); playKeySound(i); bumpReliefCount(); };
+      const release=()=>b.classList.remove('down');
+      b.addEventListener('pointerdown',e=>{ e.preventDefault(); press(); });
+      b.addEventListener('pointerup',release);
+      b.addEventListener('pointerleave',release);
+      b.addEventListener('pointercancel',release);
+      kb.appendChild(b);
+    });
+    document.querySelectorAll('.ice-cube').forEach(cube=>{
+      const k=Number(cube.dataset.ice);
+      cube.addEventListener('pointerdown',e=>{
+        e.preventDefault();
+        cube.classList.remove('squeeze');
+        void cube.offsetWidth;
+        cube.classList.add('squeeze');
+        playIceSound(k); bumpReliefCount();
+      });
+      cube.addEventListener('animationend',()=>cube.classList.remove('squeeze'));
+    });
+    reliefBuilt=true;
+  }
+}
+
+/* ===== 换装：裙子和鞋子独立切换 ===== */
+const DRESS_ORIG="assets/78dd1d5104763c250655.jpg";
+const DRESS={"dress_pink": "assets/93b60546c48e67ac72d0.jpg", "dress_blue": "assets/d3aa1df1c80018562654.jpg", "dress_yellow": "assets/a786ce095d06136dc3b9.jpg", "dress_purple": "assets/ab4f4d6d0bd6075a5b58.jpg", "dress_green": "assets/25f0bbd84f928980634e.jpg", "dress_orange": "assets/997df66af7dbdc65bce2.jpg","dress_red":"assets/12fb353619d9fcb0f69f.jpg","dress_denim":"assets/707abe872a8e284385ec.jpg","dress_dot":"assets/8e58541c231efb7c8525.jpg","dress_gradient":"assets/95bae5c68cb8ee5882bf.jpg","dress_lace":"assets/fde128463915d5d65dbe.jpg","dress_straps":"assets/4b266121bc47e8b96f15.jpg"};
+const SHOES={"shoes_white": "assets/9d3c54dab081b6a273e6.jpg", "shoes_ballet": "assets/4511a2fb19834dfa7757.jpg", "shoes_sneaker": "assets/738e8ae4f961d35b1706.jpg", "shoes_boots": "assets/dd3f77ae538299190659.jpg", "shoes_black": "assets/6d486d7836241a12ff45.jpg", "shoes_rain": "assets/b1d636f7c1d0bbe055b2.jpg","shoes_maryjane":"assets/56691801d2be60c829a4.jpg","shoes_canvaspink":"assets/12dfd642657ee87b2a1f.jpg","shoes_loafer":"assets/61e5216849957199dca0.jpg","shoes_sportblue":"assets/690604034db43ac11796.jpg","shoes_bootswine":"assets/b39f92b5c8153e4c6883.jpg","shoes_pearl":"assets/c878c1aeac9a4760de13.jpg"};
+const SHOE_THUMB={'shoes_white':'assets/99f4fc03d8ac42f744f9.jpg','shoes_ballet':'assets/d10ea148d68e17302be4.jpg','shoes_sneaker':'assets/ca40a24a1a6d1e0197dd.jpg','shoes_boots':'assets/0e5d6abe5fd89fdf2435.jpg','shoes_black':'assets/d3d651b767a9f1b5b8e3.jpg','shoes_rain':'assets/811fdd6fc28c9fdd9b84.jpg','shoes_maryjane':'assets/f7ce5b1c53c9e21525d2.jpg','shoes_canvaspink':'assets/65ae7f55108fd81bff08.jpg','shoes_loafer':'assets/bbc8ff532cc9fc0b1aed.jpg','shoes_sportblue':'assets/49d4d62e353f45262868.jpg','shoes_bootswine':'assets/c9f93ea53a8acc5930f9.jpg','shoes_pearl':'assets/44a9bd98b91bce3a2330.jpg'};
+const DRESS_NAMES={dress_pink:'粉色纱裙',dress_blue:'蓝格裙',dress_yellow:'黄花裙',dress_purple:'紫蝴蝶结裙',dress_green:'绿长裙',dress_orange:'橘蛋糕裙',dress_red:"红格裙",dress_denim:"牛仔裙",dress_dot:"波点裙",dress_gradient:"渐变纱裙",dress_lace:"蕾丝裙",dress_straps:"背带裙"};
+const SHOE_NAMES={shoes_white:'白皮鞋',shoes_ballet:'粉芭蕾鞋',shoes_sneaker:'蓝运动鞋',shoes_boots:'棕靴子',shoes_black:'黑皮鞋',shoes_rain:'紫雨靴',shoes_maryjane:"玛丽珍鞋",shoes_canvaspink:"粉帆布鞋",shoes_loafer:"乐福鞋",shoes_sportblue:"蓝运动鞋",shoes_bootswine:"酒红靴",shoes_pearl:"珍珠鞋"};
+const TOP={"top_knit": "assets/43a2d19edfbbd8b637c0.jpg", "top_stripe": "assets/f524445009e2a74c6c93.jpg", "top_cardigan": "assets/15da497672bb59c85eaf.jpg", "top_hoodie": "assets/45b11767c5ec91a90125.jpg"};
+const TOP_NAMES={"top_knit": "米白毛衣", "top_stripe": "蓝条纹衫", "top_cardigan": "粉开衫", "top_hoodie": "黄卫衣"};
+/* ===== 换装购买系统 ===== */
+const OWNED_KEY='doubao_owned_v1';
+const PRICE_KEY='doubao_prices_v1';
+/* 免费装扮（用户指定，已拥有） */
+const FREE_ITEMS=['top_knit','top_hoodie','dress_blue','dress_green','dress_denim','shoes_white','shoes_pearl','shoes_sportblue','shoes_boots'];
+let owned=new Set(FREE_ITEMS);
+try{ const o=JSON.parse(localStorage.getItem(OWNED_KEY)||'[]'); owned=new Set([...FREE_ITEMS,...o]); }catch(e){}
+function saveOwned(){ try{ localStorage.setItem(OWNED_KEY,JSON.stringify([...owned])); }catch(e){} }
+/* 每件装扮的价格：免费=0，其余随机5~10并固定保存 */
+let prices={};
+try{ prices=JSON.parse(localStorage.getItem(PRICE_KEY)||'{}'); }catch(e){}
+function initPrices(){
+  const all={...TOP,...DRESS,...SHOES};
+  let changed=false;
+  Object.keys(all).forEach(k=>{
+    if(FREE_ITEMS.includes(k)){ prices[k]=0; }
+    else if(typeof prices[k]!=='number'){ prices[k]=5+Math.floor(Math.random()*6); changed=true; } // 5~10
+  });
+  if(changed) try{ localStorage.setItem(PRICE_KEY,JSON.stringify(prices)); }catch(e){}
+}
+function priceOf(k){ return prices[k]||0; }
+function isOwned(k){ return owned.has(k); }
+
+const CUR_KEY='doubao_current_outfit_v1';
+let curDress=null, curShoe=null, curTop=null;
+try{
+  const cur=JSON.parse(localStorage.getItem(CUR_KEY)||'{}');
+  curDress=cur.dress||null; curShoe=cur.shoe||null; curTop=cur.top||null;
+}catch(e){}
+function saveCurOutfit(){ try{ localStorage.setItem(CUR_KEY,JSON.stringify({dress:curDress,shoe:curShoe,top:curTop})); }catch(e){} }
+function buildOpts(box,data,names,type){
+  box.innerHTML='';
+  Object.keys(data).forEach(k=>{
+    const d=document.createElement('div'); d.className='opt'; d.dataset.k=k;
+    const im=document.createElement('img'); im.src=data[k]; im.alt=names[k];
+    const p=document.createElement('p'); p.textContent=names[k];
+    d.append(im,p);
+    const tag=document.createElement('span'); tag.className='price-tag'; tag.dataset.k=k;
+    box.appendChild(d); d.appendChild(tag);
+    d.addEventListener('click',()=>selectItem(type,k));
+  });
+  refreshPriceTags(box);
+}
+function refreshPriceTags(box){
+  box.querySelectorAll('.opt').forEach(d=>{
+    const k=d.dataset.k, tag=d.querySelector('.price-tag');
+    if(isOwned(k)){ tag.textContent='已拥有'; tag.className='price-tag owned'; }
+    else if(priceOf(k)===0){ tag.textContent='免费'; tag.className='price-tag free'; }
+    else{ tag.textContent=priceOf(k)+' 积分'; tag.className='price-tag'; }
+  });
+}
+function refreshAllTags(){
+  ['topOpts','dressOpts','shoeOpts'].forEach(id=>{
+    const box=document.getElementById(id); if(box) refreshPriceTags(box);
+  });
+}
+function selectItem(type,k){
+  // 未拥有 → 先购买
+  if(!isOwned(k)){
+    const name=(TOP_NAMES[k]||DRESS_NAMES[k]||SHOE_NAMES[k]||k);
+    const cost=priceOf(k);
+    if(confirm('「'+name+'」要花 '+cost+' 积分购买哦，买一次以后就能随便穿啦。\n\n你现在有 '+points+' 积分，确定购买吗？')){
+      if(points<cost){ alert('积分不够呀～ 去完成作业或写日记攒积分吧！'); return; }
+      addPoints(-cost);
+      owned.add(k); saveOwned(); refreshAllTags();
+      alert('购买成功！「'+name+'」已经归你啦～');
+    }else{ return; }
+  }
+  if(type==='top'){
+    if(curTop===k){
+      curTop=null;
+      document.getElementById('topLayer').src='';
+      document.querySelectorAll('#topOpts .opt').forEach(x=>x.classList.remove('sel'));
+      syncOutfit();
+      return;
+    }
+    curTop=k;
+    document.getElementById('topLayer').src=TOP[k];
+    document.querySelectorAll('#topOpts .opt').forEach(x=>x.classList.toggle('sel',x.dataset.k===k));
+    syncOutfit();
+    return;
+  }
+  if(type==='dress'){
+    // 再点一次同一个 → 脱掉还原
+    if(curDress===k){
+      curDress=null;
+      document.getElementById('baseLayer').src=DRESS_ORIG;
+      document.querySelectorAll('#dressOpts .opt').forEach(x=>x.classList.remove('sel'));
+      syncOutfit();
+      return;
+    }
+    curDress=k;
+    document.getElementById('baseLayer').src=DRESS[k];
+    document.querySelectorAll('#dressOpts .opt').forEach(x=>x.classList.toggle('sel',x.dataset.k===k));
+  }else{
+    // 再点一次同一个 → 脱掉还原
+    if(curShoe===k){
+      curShoe=null;
+      document.getElementById('shoeLayer').src='';
+      document.querySelectorAll('#shoeOpts .opt').forEach(x=>x.classList.remove('sel'));
+      syncOutfit();
+      return;
+    }
+    curShoe=k;
+    document.getElementById('shoeLayer').src=SHOES[k];
+    document.querySelectorAll('#shoeOpts .opt').forEach(x=>x.classList.toggle('sel',x.dataset.k===k));
+  }
+  syncOutfit();
+}
+initPrices();
+buildOpts(document.getElementById('topOpts'),TOP,TOP_NAMES,'top');
+buildOpts(document.getElementById('dressOpts'),DRESS,DRESS_NAMES,'dress');
+buildOpts(document.getElementById('shoeOpts'),SHOES,SHOE_NAMES,'shoe');
+// 恢复上次搭配的显示
+if(curTop) document.getElementById('topLayer').src=TOP[curTop];
+if(curDress) document.getElementById('baseLayer').src=DRESS[curDress];
+if(curShoe) document.getElementById('shoeLayer').src=SHOES[curShoe];
+[['topOpts',curTop],['dressOpts',curDress],['shoeOpts',curShoe]].forEach(([id,k])=>{
+  if(k) document.querySelectorAll('#'+id+' .opt').forEach(x=>x.classList.toggle('sel',x.dataset.k===k));
+});
+refreshAllTags();
+document.getElementById('resetDress').addEventListener('click',()=>{
+  curDress=null;curShoe=null;curTop=null;
+  document.getElementById('baseLayer').src=DRESS_ORIG;
+  document.getElementById('shoeLayer').src='';
+  document.getElementById('topLayer').src='';
+  document.querySelectorAll('.opt').forEach(x=>x.classList.remove('sel'));
+  syncOutfit();
+});
+
+
+/* ===== 豆包小商店：拖拽投喂 ===== */
+const FOOD={"bread": "assets/ad3df83def1beb308f7a.jpg", "chili": "assets/e31781a290214bf5774f.jpg", "lemon": "assets/e774c90d101ec1aeb6ca.jpg", "water": "assets/0664aa3813e241dab4bd.jpg","poison":"assets/9087a07d410ee8afff79.jpg"};
+const EAT_PHOTO={"bread": "assets/367c4cb20b86d45df0e1.jpg", "chili": "assets/1a51b87421a8ac856c18.jpg", "lemon": "assets/3e42289e557a54916823.jpg","poison":"assets/48b82b14efe6858f2a92.jpg"};
+
+const FOOD_META={
+  bread:{name:'面包',say:'好好吃呀！豆包好开心～😊'},
+  chili:{name:'辣椒',say:'好辣好辣！噗——豆包喷火啦！'},
+  lemon:{name:'柠檬',say:'好酸呀！豆包吐舌头啦～😝'},
+  water:{name:'水',say:'咕咚咕咚，喝水真舒服～（豆包没什么特别变化）'},
+  poison:{name:'毒药',say:'哇啊啊啊——豆包原地起飞啦！嗖————～'}
+};
+let reactTimer=null;
+function feedPet(type){
+  const pet=document.getElementById('petPhoto');
+  const hint=document.getElementById('feedHint');
+  clearTimeout(reactTimer);
+
+  const meta=FOOD_META[type];
+  if(type==='water'){
+    // 喝水：什么都不做，豆包保持原样
+    hint.textContent='豆包喝了口水，没什么变化～';
+  }else if(type==='poison'){
+    // 毒药：豆包原地起飞
+    pet.src=EAT_PHOTO.poison;
+    pet.classList.remove('react');void pet.offsetWidth;pet.classList.add('react');
+    document.getElementById('petMood').textContent='豆包起飞啦！！嗖——';
+    hint.textContent='毒药生效！豆包原地起飞～';
+    addMsg('bot',FOOD_META.poison.say);
+  }else{
+    pet.src=EAT_PHOTO[type];
+    pet.classList.remove('react');void pet.offsetWidth;pet.classList.add('react');
+    document.getElementById('petMood').textContent=({bread:'豆包好开心！',chili:'豆包喷火啦！',lemon:'豆包酸到吐舌头～'})[type];
+    hint.textContent='豆包吃下'+meta.name+'啦！';
+    addMsg('bot',meta.say);
+  }
+  if(type==='water'){ addMsg('bot',meta.say); }
+  document.querySelectorAll('.chat-pet').forEach(x=>x.classList.remove('drop-ready'));
+  reactTimer=setTimeout(()=>{ restorePet(); },2800);
+}
+function restorePet(){
+  const pet=document.getElementById('petPhoto');
+  pet.src=fullPetSrc();
+  document.getElementById('petMood').textContent=isFullMood()?'豆包满级啦，好开心！':'豆包在等你说话呢～';
+  document.getElementById('feedHint').textContent='把食物拖给豆包吃 🍽️';
+}
+// 建商店
+const shopBox=document.getElementById('shopItems');
+Object.keys(FOOD_META).forEach(type=>{
+  const item=document.createElement('div');
+  item.className='food-item';item.draggable=true;item.dataset.type=type;
+  const im=document.createElement('img');im.src=FOOD[type];im.alt=FOOD_META[type].name;
+  const p=document.createElement('p');p.textContent=FOOD_META[type].name;
+  item.append(im,p);
+  // 点击也能喂
+  item.addEventListener('click',()=>feedPet(type));
+  // 拖拽
+  item.addEventListener('dragstart',e=>{ e.dataTransfer.setData('text/plain',type); });
+  shopBox.appendChild(item);
+});
+// 豆包照片区接收拖放
+const petZone=document.querySelector('.chat-pet');
+petZone.addEventListener('dragover',e=>{ e.preventDefault();petZone.classList.add('drop-ready'); });
+petZone.addEventListener('dragleave',()=>petZone.classList.remove('drop-ready'));
+petZone.addEventListener('drop',e=>{
+  e.preventDefault();petZone.classList.remove('drop-ready');
+  const type=e.dataTransfer.getData('text/plain');
+  if(FOOD_META[type]) feedPet(type);
+});
+
+
+/* ===== 豆包小剧场：动作 ===== */
+const ACTION_PHOTO={dance:"assets/4ff82fa83504723c1f15.jpg",sing:"assets/25d8f94f90db157ccde0.jpg",hit:EAT_PHOTO.poison};
+const ACTION_META={
+  dance:{label:'跳舞',emoji:'♪',say:'啦啦啦～豆包跳舞啦！'},
+  sing:{label:'唱歌',emoji:'♫',say:'♪ 唱首歌给你听～'},
+  hit:{label:'打豆包',emoji:'✦',say:'哎呀！豆包被打飞啦！嗖——'}
+};
+function doAction(type){
+  const pet=document.getElementById('petPhoto');
+  const hint=document.getElementById('feedHint');
+  clearTimeout(reactTimer);
+
+  const meta=ACTION_META[type];
+  pet.src=ACTION_PHOTO[type];
+  pet.classList.remove('react');void pet.offsetWidth;pet.classList.add('react');
+  const moods={dance:'豆包跳舞啦～',sing:'豆包在唱歌～',hit:'豆包被打飞啦！'};
+  document.getElementById('petMood').textContent=moods[type];
+  hint.textContent='豆包'+meta.label+'中…';
+  addMsg('bot',meta.say);
+  document.querySelectorAll('.chat-pet').forEach(x=>x.classList.remove('drop-ready'));
+  reactTimer=setTimeout(()=>{ restorePet(); },3000);
+}
+// 建动作按钮
+const actionBox=document.getElementById('actionItems');
+Object.keys(ACTION_META).forEach(type=>{
+  const btn=document.createElement('div');
+  btn.className='action-btn'+(type==='hit'?' hit':'');
+  btn.dataset.type=type;
+  const em=document.createElement('span');em.className='act-emoji';em.textContent=ACTION_META[type].emoji;
+  const lb=document.createElement('span');lb.className='act-label';lb.textContent=ACTION_META[type].label;
+  btn.append(em,lb);
+  btn.addEventListener('click',()=>doAction(type));
+  actionBox.appendChild(btn);
+});
+
+render();
+
+/* ===== 学宠豆包 · 精简换装（分类 + 更多弹窗） ===== */
+const PDS_CATS={
+  dress:{data:DRESS,names:DRESS_NAMES,cur:()=>curDress},
+  top:{data:TOP,names:TOP_NAMES,cur:()=>curTop},
+  shoe:{data:SHOES,names:SHOE_NAMES,cur:()=>curShoe}
+};
+let pdsCat='dress';
+function pdsItemHtml(type,k){
+  const cat=PDS_CATS[type], name=cat.names[k]||k;
+  const sel=cat.cur()===k?' sel':'';
+  // 鞋类用脚部特写图，一眼看清是什么鞋；裙子和衣服用全身图
+  const imgSrc=(type==='shoe'&&SHOE_THUMB[k])?SHOE_THUMB[k]:cat.data[k];
+  const shoeCls=type==='shoe'?' shoe-thumb':'';
+  let tag;
+  if(isOwned(k)) tag='<span class="price-tag owned">已拥有</span>';
+  else if(priceOf(k)===0) tag='<span class="price-tag free">免费</span>';
+  else tag='<span class="price-tag">'+priceOf(k)+' 积分</span>';
+  return '<div class="opt pds-item'+sel+'" data-k="'+k+'"><img decoding="async" class="pds-img'+shoeCls+'" src="'+imgSrc+'" alt="'+name+'"><p>'+name+'</p>'+tag+'</div>';
+}
+function renderPDS(){
+  const cat=PDS_CATS[pdsCat], keys=Object.keys(cat.data);
+  // 主区：只显示前 4 个
+  const row=document.getElementById('pdsRow');
+  if(row) row.innerHTML=keys.slice(0,4).map(k=>pdsItemHtml(pdsCat,k)).join('');
+  // 弹窗：全部
+  const grid=document.getElementById('pdsModalGrid');
+  if(grid) grid.innerHTML=keys.map(k=>pdsItemHtml(pdsCat,k)).join('');
+  // tab 高亮（主区 + 弹窗两处）
+  document.querySelectorAll('#pdsTabs .pds-tab,#pdsModalTabs .pds-tab').forEach(t=>t.classList.toggle('active',t.dataset.cat===pdsCat));
+}
+function pdsBindClicks(scope){
+  scope.querySelectorAll('.pds-item').forEach(el=>{
+    el.addEventListener('click',()=>{
+      const k=el.dataset.k;
+      selectItem(pdsCat,k);   // 复用购买 + 穿脱 + 同步主页
+      refreshAllTags();       // 更新换装页价格标签
+      pdsRefreshWithBind();   // 重建并重新绑定（否则新节点丢失点击）
+    });
+  });
+}
+function pdsRefreshWithBind(){
+  renderPDS();
+  const row=document.getElementById('pdsRow'), grid=document.getElementById('pdsModalGrid');
+  if(row) pdsBindClicks(row);
+  if(grid) pdsBindClicks(grid);
+}
+// tab 切换（主区 + 弹窗）
+document.querySelectorAll('#pdsTabs .pds-tab,#pdsModalTabs .pds-tab').forEach(t=>{
+  t.addEventListener('click',()=>{ pdsCat=t.dataset.cat; pdsRefreshWithBind(); });
+});
+// 更多弹窗
+const pdsModal=document.getElementById('pdsModal');
+document.getElementById('pdsMore').addEventListener('click',()=>{ pdsRefreshWithBind(); pdsModal.classList.add('show'); });
+document.getElementById('pdsModalClose').addEventListener('click',()=>pdsModal.classList.remove('show'));
+pdsModal.addEventListener('click',e=>{ if(e.target===pdsModal) pdsModal.classList.remove('show'); });
+// 初始化
+pdsRefreshWithBind();
+</script>
+</body>
+</html>
