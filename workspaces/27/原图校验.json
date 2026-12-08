@@ -1,0 +1,17 @@
+[
+  {
+    "path": "assets/2a1e7ed1571007119ed9.png",
+    "sha256": "2a1e7ed1571007119ed943ad5da121eccd74b10c5a1cd5a0f104c8bf1311aa12",
+    "bytes": 881442
+  },
+  {
+    "path": "assets/9a86497ff1048667b03a.png",
+    "sha256": "9a86497ff1048667b03a6219263836abbae3272c686d9398943e7f2ca5a9f82f",
+    "bytes": 1452391
+  },
+  {
+    "path": "assets/d666fdc981403ff42fa6.png",
+    "sha256": "d666fdc981403ff42fa6c2e1109daf1dde5717659ecb14e66fdd79b917cce9d8",
+    "bytes": 840501
+  }
+]

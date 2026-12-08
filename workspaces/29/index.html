@@ -1,0 +1,767 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>糖葫芦工作台</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{font-family:"PingFang SC","Microsoft YaHei",sans-serif;background:linear-gradient(180deg,#fff1ec,#ffe0d6);min-height:100vh;color:#5c2a20;padding-bottom:50px}
+.top{background:linear-gradient(135deg,#d43a2f,#a81f1a);color:#fff;padding:20px;border-radius:0 0 28px 28px;box-shadow:0 4px 14px rgba(168,31,26,.3);position:relative}
+.top h1{font-size:26px;letter-spacing:2px}
+.top p{font-size:14px;opacity:.92;margin-top:4px}
+.hulu{position:absolute;right:16px;top:16px;background:rgba(255,255,255,.94);color:#c62828;border-radius:20px;padding:8px 14px;font-weight:bold;font-size:16px;box-shadow:0 2px 8px rgba(0,0,0,.18)}
+.wrap{max-width:520px;margin:0 auto;padding:16px}
+.card{background:#fff;border-radius:22px;padding:18px;box-shadow:0 4px 16px rgba(180,60,40,.12);margin-top:16px}
+.card h2{font-size:19px;margin-bottom:10px;color:#a81f1a}
+.pet-box{text-align:center}
+.pet-box img{width:100%;max-width:440px;border-radius:24px;box-shadow:0 6px 18px rgba(200,60,40,.3)}
+.pet-box img.bounce{animation:bb .5s}
+@keyframes bb{0%{transform:scale(1)}30%{transform:scale(1.12) rotate(-4deg)}60%{transform:scale(.96)}100%{transform:scale(1)}}
+.tag{display:inline-block;background:#fde3d7;color:#a81f1a;border-radius:14px;padding:4px 12px;font-size:14px;font-weight:bold;margin:10px 4px 0}
+.say{margin-top:12px;background:#fff3ec;border-radius:16px;padding:12px 14px;font-size:16px;line-height:1.6}
+.bubble{display:inline-block;background:#f8cfc0;color:#8c2a1c;border-radius:14px 14px 14px 3px;padding:5px 12px;font-size:15px;margin-bottom:8px}
+.rule{background:linear-gradient(135deg,#fff3e0,#ffe3d3);border:2px dashed #e0886b;border-radius:22px;padding:18px;margin-top:16px}
+.rule h2{color:#c62828}
+.rule p{font-size:17px;line-height:1.7;margin-top:6px}
+.rule .big{font-size:20px;font-weight:bold;color:#b71c1c}
+.task{display:flex;align-items:center;gap:12px;width:100%;text-align:left;border:none;cursor:pointer;background:#fff;border-radius:18px;padding:16px;margin-top:12px;box-shadow:0 3px 10px rgba(180,60,40,.12)}
+.task:active{transform:scale(.98)}
+.task .ico{font-size:28px}
+.task .tt{font-size:18px;font-weight:bold;color:#7b2d1f}
+.task .dd{font-size:14px;color:#a9765f;margin-top:2px}
+.task.locked{opacity:.6;background:#fff6f1;cursor:not-allowed}
+.task .arrow{margin-left:auto;color:#d4876d;font-size:18px}
+.btn{border:none;cursor:pointer;background:linear-gradient(135deg,#d43a2f,#a81f1a);color:#fff;font-size:19px;font-weight:bold;padding:14px 22px;border-radius:16px;box-shadow:0 5px 14px rgba(168,31,26,.35)}
+.btn:active{transform:scale(.97)}
+.btn.ghost{background:#fff;color:#a81f1a;border:2px solid #e6a08e;box-shadow:none}
+.clock{font-size:56px;font-weight:bold;text-align:center;color:#8c1d16;letter-spacing:3px;padding:16px 0;font-variant-numeric:tabular-nums}
+.bar{height:14px;background:#fbe0d4;border-radius:10px;overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#ff7043,#c62828);border-radius:10px;transition:width 1s linear}
+.ctrls{display:flex;gap:12px;justify-content:center;margin-top:16px;flex-wrap:wrap}
+.done-msg{display:none;text-align:center;margin-top:16px;background:#e8f5e9;border-radius:16px;padding:14px;color:#2e7d32;font-size:17px;font-weight:bold;line-height:1.6}
+.q-num{font-size:14px;color:#a1684f;margin-bottom:8px}
+.q-text{font-size:34px;font-weight:bold;text-align:center;color:#4e2a1c;padding:14px 0}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:10px}
+.opt{border:none;cursor:pointer;background:#fff2ec;color:#d84315;font-size:24px;font-weight:bold;padding:18px;border-radius:16px;box-shadow:0 3px 8px rgba(214,110,79,.15)}
+.opt:active{transform:scale(.96)}
+.opt.ok{background:#c8e6c9;color:#2e7d32}
+.opt.no{background:#ffcdd2;color:#c62828}
+.fb{text-align:center;font-size:18px;font-weight:bold;margin-top:12px;min-height:26px}
+.fb.good{color:#2e7d32}.fb.bad{color:#c62828}
+.back{margin-top:14px;background:none;border:none;color:#a15b44;font-size:16px;cursor:pointer;font-weight:bold}
+.hide{display:none}
+
+/* ===== 等级越高越好看 ===== */
+.pet-box{position:relative}
+.pet-box>*:not(.aura){position:relative;z-index:1}
+.aura{position:absolute;inset:0;pointer-events:none;border-radius:22px;overflow:hidden;z-index:0}
+.aura .glow{position:absolute;inset:0;transition:opacity .6s}
+.aura .star{position:absolute;color:#fff;text-shadow:0 0 6px #ffd54f;animation:tw 1.8s ease-in-out infinite}
+@keyframes tw{0%,100%{opacity:.25;transform:scale(.7)}50%{opacity:1;transform:scale(1.35)}}
+.lvBadge-up{background:linear-gradient(135deg,#fff3c4,#ffd54f)!important;color:#8c4a00!important;box-shadow:0 0 12px rgba(255,193,7,.95),inset 0 0 8px #fff!important;font-weight:bold}
+.lvBadge-star{box-shadow:0 0 20px 5px rgba(255,213,79,1),inset 0 0 10px #fff!important;animation:pls 2s ease-in-out infinite}
+.maxBanner{display:none;position:relative;margin:6px auto 12px;padding:12px 16px;border-radius:20px;overflow:hidden;text-align:center;background:radial-gradient(circle at 50% 35%,#fff8e1,#ffe082 45%,#ffb74d);box-shadow:0 0 30px rgba(255,193,7,.85)}
+.maxBanner .celeRow{position:relative;z-index:6;display:flex;align-items:center;justify-content:center;gap:16px;flex-wrap:wrap}
+.maxBanner .celeTxt{text-align:left}
+.maxBanner .rays{position:absolute;width:420px;height:420px;left:50%;top:-170px;margin-left:-210px;background:repeating-conic-gradient(from 0deg,rgba(255,255,255,.6) 0 8deg,transparent 8deg 20deg);animation:spinR 24s linear infinite;opacity:.7}
+@keyframes spinR{to{transform:rotate(360deg)}}
+.maxBanner .cr{font-size:21px;position:relative;animation:flt 2.4s ease-in-out infinite}
+@keyframes flt{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+.maxBanner .medal{position:relative;width:92px;height:92px;margin:0;border-radius:50%;background:radial-gradient(circle at 38% 32%,#fff9c4,#ffd54f 45%,#ff8f00);border:4px solid #fff3c4;box-shadow:0 0 0 4px rgba(255,193,7,.4),0 0 22px 8px rgba(255,213,79,.95),inset 0 0 16px #fff;display:flex;flex-direction:column;align-items:center;justify-content:center;animation:pls 2s ease-in-out infinite}
+@keyframes pls{0%,100%{box-shadow:0 0 0 4px rgba(255,193,7,.4),0 0 22px 8px rgba(255,213,79,.95),inset 0 0 16px #fff}50%{box-shadow:0 0 0 7px rgba(255,193,7,.55),0 0 34px 12px rgba(255,213,79,1),inset 0 0 22px #fff}}
+.maxBanner .medal .t{font-size:9px;letter-spacing:2px;color:#8c4a00;font-weight:bold}
+.maxBanner .medal .n{font-size:34px;font-weight:900;color:#c62828;line-height:1;text-shadow:0 2px 0 #fff}
+.maxBanner .medal .m{font-size:10px;color:#e65100;font-weight:bold}
+.maxBanner .ttl{position:relative;font-size:19px;font-weight:900;color:#c62828;text-shadow:0 2px 0 #fff;margin-top:0}
+.maxBanner .ds{position:relative;font-size:13px;color:#8c4a00;font-weight:bold}
+
+.confetti{position:absolute;top:-20px;font-size:20px;pointer-events:none;animation:fall linear forwards}
+@keyframes fall{to{transform:translateY(160px) rotate(720deg);opacity:0}}
+#confetti{position:absolute;inset:0;pointer-events:none;overflow:hidden;z-index:5}
+.maxBanner .btn{position:relative;z-index:6}
+
+/* ===== 横版布局 ===== */
+.wrap{max-width:980px}
+.home-grid{display:block;width:100%;max-width:900px;margin:0 auto}
+.home-grid .card{margin-top:0}
+.home-grid .rule{margin-top:16px}
+.task-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:6px}
+#v-home .task{margin-top:0;flex-direction:column;align-items:flex-start;gap:6px;padding:18px;position:relative;min-height:132px}
+#v-home .task .ico{font-size:40px;align-self:center;margin-bottom:2px}
+#v-home .task .tt{font-size:19px}
+#v-home .task .dd{font-size:13px;line-height:1.5}
+#v-home .task .arrow{position:absolute;right:14px;top:14px;margin-left:0;font-size:16px}
+.pet-box img{max-width:560px}
+@media(max-width:820px){
+  .home-grid{width:100%;max-width:900px;margin:0 auto}
+  .task-grid{grid-template-columns:repeat(2,1fr)}
+}
+@media(max-width:520px){
+  .task-grid{grid-template-columns:1fr}
+  #v-home .task{flex-direction:row;align-items:center;min-height:0;padding:14px}
+  #v-home .task .ico{font-size:30px;align-self:auto}
+  #v-home .task .arrow{position:static;margin-left:auto}
+}
+
+.doneChk{display:none;margin-left:auto;background:#e8f5e9;color:#2e7d32;border-radius:14px;padding:5px 10px;font-size:13px;font-weight:bold;white-space:nowrap}
+.unitBtn.done .doneChk{display:inline-block}
+.unitBtn.done .arrow{margin-left:8px!important}
+</style>
+<link rel="stylesheet" href="../../responsive-performance.css"><link rel="stylesheet" href="../../site-navigation.css"><script defer src="../../site-navigation.js" data-lab-return data-parent="../../index.html" data-label="返回学习工作台" data-home-tab="workspaces"></script></head>
+<body>
+<div class="top">
+  <h1>🍡 糖葫芦工作台</h1>
+  <p>温顺的小糖果陪你完成任务，越学越甜！</p>
+  <div class="hulu">🍬 x <span id="cnt">0</span></div>
+</div>
+<div class="wrap">
+
+<!-- 首页 -->
+<div id="v-home">
+  <div class="home-grid">
+  <div class="card pet-box">
+    <div class="aura" id="aura"></div>
+    <div class="maxBanner" id="maxBanner">
+      <div class="rays"></div>
+      <div id="confetti"></div>
+      <div class="celeRow">
+        <div class="medal"><div class="t">LEVEL</div><div class="n" id="maxNum">10</div><div class="m" id="celeMark">★ ★ ★</div></div>
+        <div class="celeTxt">
+          <div class="ttl"><span class="cr" id="celeIcon">👑</span> <span id="celeTitle">🎉 升到 10 级啦！</span></div>
+          <div class="ds" id="celeDesc">小糖果又变漂亮啦！</div>
+          <button class="btn" onclick="throwConfetti()" style="margin-top:8px;padding:9px 16px;font-size:16px">🎊 撒礼花！</button>
+        </div>
+      </div>
+    </div>
+    <div style="position:relative;display:inline-block;width:100%;max-width:560px"><img decoding="async" id="pet" src="assets/5c4f7fbb1ab3dd4c42fd.png" alt="我的学宠小糖果" style="border-radius:24px;width:100%"><div id="skewer" style="position:absolute;inset:0"></div></div>
+    <div>
+      <span class="tag">名字：小糖果</span><span class="tag">性格：温顺 🌸</span>
+      <span class="tag" id="lvBadge" style="background:#fff3cd;color:#a81f1a"><span id="lvCrown"></span>⭐ Lv.<b id="lvl">0</b> / <b id="lvlMax">10</b></span>
+    </div>
+    <div style="margin-top:12px">
+      <div id="lvlBar" style="height:10px;background:#fbe0d4;border-radius:8px;overflow:hidden;margin-top:8px"><i id="lvlFill" style="display:block;height:100%;width:0;background:linear-gradient(90deg,#ffb74d,#ff7043);transition:width .4s"></i></div>
+      <div style="font-size:13px;color:#b08a77;margin-top:4px">先穿山楂：答对 1 题穿 1 颗（＋处是下一颗）→ 穿满 6 颗 → 🍬撒糖 → 升 1 级（满级自动开新等级，永不封顶！）</div>
+    </div>
+    <div id="coatBox" style="display:none;text-align:center;margin-top:10px"><button class="btn" onclick="coat()">🍬 撒糖啦！</button></div>
+    <div id="eatBox" style="display:none;text-align:center;margin-top:10px"><button class="btn ghost" onclick="eatOne()">🍬 喂小糖果吃一颗（还剩 <span id="leftN">0</span> 颗）</button></div>
+    <div class="say">
+      <span class="bubble">小糖果轻轻地说：</span><br>
+      <span id="petWord">洛洛你好呀，我是小糖果。我不着急，会乖乖陪着你，我们慢慢把任务做完就好～</span>
+    </div>
+  </div>
+
+  <div class="rule">
+    <h2>📜 学宠规则（第 1 条）</h2>
+    <p><span class="big">每完成一个任务，就喂小糖果吃 1 颗糖葫芦！</span><br>
+    小糖果温顺不催你，会安静地陪你把事情做完。做不完也没关系，明天继续就好～</p>
+  </div>
+
+  <div class="card" style="margin-top:16px">
+    <h2>📋 今天的小任务</h2>
+    <div class="task-grid">
+    <button class="task" onclick="show('v-t2')">
+      <span class="ico">🧮</span>
+      <span><div class="tt">1. 做计算</div><div class="dd">10 分钟 · 口算小挑战（已做好）</div></span>
+      <span class="arrow">▶</span>
+    </button>
+    <button class="task" onclick="show('v-t3')">
+      <span class="ico">🔤</span>
+      <span><div class="tt">2. 背英语单词</div><div class="dd">10 个 · 单词小考官（已做好）</div></span>
+      <span class="arrow">▶</span>
+    </button>
+
+    <button class="task" onclick="show('v-t4')">
+      <span class="ico">🎶</span>
+      <span><div class="tt">3. 音乐时间</div><div class="dd">小古筝弹一弹（已做好）</div></span>
+      <span class="arrow">▶</span>
+    </button>
+
+    <button class="task" onclick="show('v-t5')">
+      <span class="ico">🥁</span>
+      <span><div class="tt">4. 节拍小助手</div><div class="dd">古筝练习小节拍器（已做好）</div></span>
+      <span class="arrow">▶</span>
+    </button>
+
+    <button class="task" onclick="show('v-t7')">
+      <span class="ico">📝</span>
+      <span><div class="tt">5. 单词考试局</div><div class="dd">10 道题 · 出分数 + 错题本（已做好）</div></span>
+      <span class="arrow">▶</span>
+    </button>
+    </div>
+  </div>
+  </div>
+</div>
+
+<!-- 工具2：口算 -->
+<div id="v-t2" class="hide">
+  <div class="card">
+    <h2>🧮 口算小挑战</h2>
+    <div id="startBox">
+      <p style="font-size:16px;line-height:1.7">答对 1 题 = 1 颗糖葫芦！准备好就开始吧～</p>
+      <button class="btn" onclick="start()">开始挑战 ▶</button>
+    </div>
+    <div id="quiz" class="hide">
+      <div class="q-num">第 <span id="qn">1</span> 题（连对：<span id="streak">0</span> 🔥）</div>
+      <div class="q-text" id="qt"></div>
+      <div class="opts" id="opts"></div>
+      <div class="fb" id="fb"></div>
+    </div>
+  </div>
+  <button class="back" onclick="show('v-home')">← 回首页</button>
+</div>
+
+<!-- 工具3：英语单词 -->
+<div id="v-t3" class="hide">
+  <div class="card" id="t3menu">
+    <h2>🔤 背英语单词（人教版三年级上册）</h2>
+    <p style="font-size:15px;color:#a9765f;margin-bottom:4px">先选一组背一背，记会了再考一考！</p>
+    <button class="task unitBtn" id="ub0" onclick="t3learn(0)"><span class="ico">✏️</span><span><div class="tt">第1单元 · 学习用品</div><div class="dd">8 个单词</div></span><span class="doneChk">✓ 背完</span><span class="arrow">▶</span></button>
+    <button class="task unitBtn" id="ub1" onclick="t3learn(1)"><span class="ico">🐶</span><span><div class="tt">第2单元 · 小动物</div><div class="dd">11 个单词</div></span><span class="doneChk">✓ 背完</span><span class="arrow">▶</span></button>
+    <button class="task unitBtn" id="ub2" onclick="t3learn(2)"><span class="ico">🌈</span><span><div class="tt">第3单元 · 颜色</div><div class="dd">8 个单词</div></span><span class="doneChk">✓ 背完</span><span class="arrow">▶</span></button>
+    <button class="task unitBtn" id="ub3" onclick="t3learn(3)"><span class="ico">😀</span><span><div class="tt">第4单元 · 身体部位</div><div class="dd">10 个单词</div></span><span class="doneChk">✓ 背完</span><span class="arrow">▶</span></button>
+  </div>
+
+  <div class="card hide" id="t3learn">
+    <h2>📖 背一背：<span id="t3catName"></span></h2>
+    <div style="text-align:center;padding:8px 0">
+      <div style="font-size:64px" id="t3cardEmoji">📏</div>
+      <div style="font-size:40px;font-weight:bold;color:#8c1d16;margin-top:6px" id="t3cardEn">ruler
+        <button onclick="t3speakCur()" style="border:none;background:#fff2ec;border-radius:12px;padding:6px 10px;font-size:22px;cursor:pointer;vertical-align:middle">🔊</button>
+      </div>
+      <div style="font-size:22px;color:#5c2a20;margin-top:6px" id="t3cardZh">尺子</div>
+    </div>
+    <div style="text-align:center;font-size:14px;color:#b08a77">第 <b id="t3cardNo">1</b> / <span id="t3cardTot">8</span> 个 · 大声跟读吧！</div>
+    <div class="ctrls">
+      <button class="btn ghost" onclick="t3prev()">← 上一个</button>
+      <button class="btn" onclick="t3nextCard()">下一个 →</button>
+    </div>
+    <div class="ctrls" id="t3goQuiz" style="display:none">
+      <button class="btn" id="t3quizBtn" onclick="t3startQuiz()">🎉 记会啦！考这一单元 ▶</button>
+    </div>
+  </div>
+
+  <div class="card hide" id="t3quiz">
+    <h2>🔤 考一考：<span id="t3quizCat"></span></h2>
+    <div class="q-num">第 <span id="t3n">1</span> 题（连对：<span id="t3st">0</span> 🔥）</div>
+    <div class="q-text" id="t3q" style="padding:6px 0"></div>
+    <div class="opts" id="t3opts"></div>
+    <div class="fb" id="t3fb"></div>
+    <div style="text-align:center;font-size:14px;color:#b08a77;margin-top:12px">答对 1 题也喂小糖果一颗糖葫芦哦～</div>
+    <div class="ctrls"><button class="btn ghost" onclick="t3showMenu()">← 换一组背</button></div>
+  </div>
+
+  <button class="back" onclick="t3showMenu();show('v-home')">← 回首页</button>
+</div>
+
+<!-- 工具4：小古筝 -->
+<div id="v-t4" class="hide">
+  <div class="card">
+    <h2>🎶 小古筝弹一弹</h2>
+    <p style="font-size:15px;color:#a9765f">点一根弦就叮咚响！弹满 <b>20</b> 下，喂小糖果一颗糖葫芦～</p>
+    <div id="strings"></div>
+    <div class="ctrls">
+      <button class="btn ghost" onclick="playStar()">🎼 播放《小星星》</button>
+    </div>
+    <div style="text-align:center;font-size:14px;color:#b08a77;margin-top:10px">已弹 <b id="pluckN">0</b> 下 🎵</div>
+  </div>
+  <button class="back" onclick="show('v-home')">← 回首页</button>
+</div>
+
+<!-- 工具5：节拍器 -->
+<div id="v-t5" class="hide">
+  <div class="card">
+    <h2>🥁 节拍小助手</h2>
+    <p style="font-size:15px;color:#a9765f">练琴时打开它，跟着“哒哒哒”就不容易乱哦！</p>
+    <div style="text-align:center;margin-top:10px">
+      <div id="mDot" style="width:110px;height:110px;border-radius:50%;margin:0 auto;background:radial-gradient(circle at 35% 30%,#ffccbc,#c62828 70%);box-shadow:0 4px 14px rgba(168,31,26,.35);transition:transform .08s;display:flex;align-items:center;justify-content:center;color:#fff;font-size:40px;font-weight:bold" >1</div>
+      <div style="font-size:34px;font-weight:bold;color:#8c1d16;margin-top:10px"><span id="mBpmV">80</span> <span style="font-size:16px">拍/分钟</span></div>
+    </div>
+    <input type="range" min="40" max="180" value="80" id="mSlider" oninput="setBpm(this.value)" style="width:100%;accent-color:#c62828">
+    <div class="ctrls" id="mBars">
+      <button class="btn ghost mbar" onclick="setBar(2,this)">2 拍</button>
+      <button class="btn ghost mbar" onclick="setBar(3,this)">3 拍</button>
+      <button class="btn mbar" onclick="setBar(4,this)">4 拍</button>
+    </div>
+    <div class="ctrls"><button class="btn" id="mGo" onclick="mStart()">开始 ▶</button></div>
+    <div style="text-align:center;font-size:14px;color:#b08a77;margin-top:8px">红色的“哒”是每小节的第一拍，要弹得稳稳的哦</div>
+  </div>
+  <button class="back" onclick="mStop();show('v-home')">← 回首页</button>
+</div>
+
+<!-- 工具7：单词考试局 -->
+<div id="v-t7" class="hide">
+  <div class="card">
+    <h2>📝 单词考试局</h2>
+    <div id="exStart">
+      <p style="font-size:16px;line-height:1.8">选一个<b>单元</b>考你背过的单词：<br>背第几组，就选第几单元，考的就是那一组！<br>有中文选英文，也有英文选中文，考完打分还有错题本～</p>
+      <div class="ctrls" id="exUnitBtns" style="margin-top:10px"></div>
+      <button class="btn" onclick="exBegin()" style="margin-top:12px;width:100%">📝 开始考试</button>
+    </div>
+    <div id="exBox" class="hide">
+      <div class="q-num">第 <span id="exNo">1</span> / <span id="exTotal">10</span> 题　<span id="exUnitName" style="color:#a81f1a;font-weight:bold"></span></div>
+      <div class="q-text" id="exQ" style="padding:6px 0"></div>
+      <div class="opts" id="exOpts"></div>
+      <div class="fb" id="exFb" style="min-height:24px"></div>
+      <div style="text-align:center;font-size:14px;color:#b08a77;margin-top:4px">🟢 绿色 = 答对　🔴 红色 = 答错（正确答案会变绿）</div>
+    </div>
+    <div id="exResult" class="hide" style="text-align:center">
+      <div style="font-size:20px;font-weight:bold;color:#a81f1a;margin-top:6px">🎉 考试完成！</div>
+      <div id="exScore" style="font-size:48px;font-weight:bold;color:#c62828;padding:8px 0">0 分</div>
+      <div id="exStars" style="font-size:26px"></div>
+      <div id="exComment" style="font-size:16px;line-height:1.6;margin:10px 0"></div>
+      <div id="exWrong" style="text-align:left;font-size:15px;line-height:1.9;background:#fff3ec;border-radius:16px;padding:12px 14px;margin-top:10px"></div>
+      <div class="ctrls"><button class="btn" onclick="exBegin()">📝 再考一次</button><button class="btn ghost" onclick="show('v-home')">回首页</button></div>
+    </div>
+  </div>
+  <button class="back" onclick="show('v-home')">← 回首页</button>
+</div>
+
+<div style="text-align:center;color:#bd8f7d;font-size:15px;margin-top:16px">made with ❤ for 洛洛</div>
+</div>
+
+<script>
+var cnt = parseInt(localStorage.getItem('luoluo_hulu')||'0');
+document.getElementById('cnt').textContent = cnt;
+if(localStorage.getItem('luoluo_lvl_set70')!='done'){
+  localStorage.setItem('luoluo_lvl','70');
+  localStorage.setItem('luoluo_maxlv','80');
+  localStorage.setItem('luoluo_lvl_set70','done');
+}
+var maxLv=parseInt(localStorage.getItem('luoluo_maxlv')||'80');
+var lvl=parseInt(localStorage.getItem('luoluo_lvl')||'70');
+if(maxLv<10)maxLv=10;
+while(lvl>=maxLv){maxLv+=10;}
+var sk=parseInt(localStorage.getItem('luoluo_skewer')||'0');
+var shiny=localStorage.getItem('luoluo_shiny')=='1';
+var eaten=parseInt(localStorage.getItem('luoluo_eaten')||'0');
+function saveSk(){localStorage.setItem('luoluo_skewer',sk);localStorage.setItem('luoluo_shiny',shiny?'1':'0');localStorage.setItem('luoluo_lvl',lvl);localStorage.setItem('luoluo_maxlv',maxLv);localStorage.setItem('luoluo_eaten',eaten);}
+var POS=[[61.5,18],[57.5,32.2],[53.4,46.4],[49.3,60.6],[45.1,74.8],[41.9,86]];
+
+/* ===== 等级越高越好看 ===== */
+var CELE=[
+ {t:'🌟 新手明星',m:'★ ★ ★',d:'第一步最棒啦，继续加油！'},
+ {t:'🥉 铜牌小达人',m:'★ ★ ★ ★',d:'你已经很厉害啦！'},
+ {t:'🥈 银牌小高手',m:'★ ★ ★ ★',d:'越来越闪亮，小糖果超开心！'},
+ {t:'🥇 金牌小状元',m:'★ ★ ★ ★ ★',d:'哇！你是学习小状元！'},
+ {t:'💎 钻石小能手',m:'★ ★ ★ ★ ★',d:'像钻石一样闪闪发光！'},
+ {t:'🚀 火箭小超人',m:'★ ★ ★ ★ ★',d:'嗖——冲得好高呀！'},
+ {t:'🌈 彩虹小仙子',m:'★ ★ ★ ★ ★',d:'七彩光芒围着你转！'},
+ {t:'🦄 独角兽伙伴',m:'★ ★ ★ ★ ★',d:'超级稀有，太厉害啦！'},
+ {t:'👑 王者小天才',m:'★ ★ ★ ★ ★',d:'离满级只差一步啦！'},
+ {t:'🏆 传说大满贯',m:'MAX ★ ★ ★',d:'满级啦！全宇宙最闪亮！'}
+];
+function throwConfetti(){
+  var box=document.getElementById('confetti');
+  var emo=['🍬','⭐','✦','🍡','✨','🎉','🌈','💛'];
+  for(var i=0;i<26;i++){
+    var c=document.createElement('span');c.className='confetti';
+    c.textContent=emo[Math.floor(Math.random()*emo.length)];
+    c.style.left=(Math.random()*96)+'%';
+    c.style.fontSize=(14+Math.random()*16)+'px';
+    c.style.animationDuration=(1.6+Math.random()*1.4)+'s';
+    c.style.animationDelay=(Math.random()*.4)+'s';
+    box.appendChild(c);
+    (function(el){setTimeout(function(){if(el.parentNode)el.parentNode.removeChild(el)},3200)})(c);
+  }
+}
+function applyLevelLook(){
+  var tier=Math.min(Math.floor(lvl/10),10);
+  var aura=document.getElementById('aura');
+  var badge=document.getElementById('lvBadge');
+  var banner=document.getElementById('maxBanner');
+  aura.innerHTML='';
+  if(tier>=1){
+    var glow=document.createElement('div');glow.className='glow';
+    glow.style.background='radial-gradient(circle at 50% 40%,rgba(255,213,79,'+(0.14+tier*0.07)+'),rgba(255,167,38,'+(0.04+tier*0.035)+'))';
+    aura.appendChild(glow);
+  }
+  var starN=Math.max(0,tier*2);
+  for(var i=0;i<starN;i++){
+    var st=document.createElement('span');st.className='star';
+    st.textContent=(i%2?'✦':'✧');
+    st.style.left=(4+Math.random()*92)+'%';
+    st.style.top=(4+Math.random()*92)+'%';
+    st.style.fontSize=(12+Math.random()*14)+'px';
+    st.style.animationDelay=(Math.random()*1.8)+'s';
+    aura.appendChild(st);
+  }
+  badge.className=(tier>=2?'tag lvBadge-up lvBadge-star':'tag lvBadge-up');
+  document.getElementById('lvCrown').textContent=(tier>=2?'👑 ':'');
+  /* 每满十级弹出庆祝屏 */
+  var isCele=(lvl>0 && lvl%10==0);
+  banner.style.display=(isCele?'block':'none');
+  if(isCele){
+    var info=CELE[Math.min(lvl/10,10)-1];
+    document.getElementById('maxNum').textContent=lvl;
+    document.getElementById('celeIcon').textContent=info.t.slice(0,2);
+    document.getElementById('celeMark').textContent=info.m;
+    document.getElementById('celeTitle').textContent='🎉 升到 '+lvl+' 级啦！';
+    document.getElementById('celeDesc').textContent=info.t+' '+info.d;
+    setTimeout(throwConfetti,300);
+  }
+}
+function renderSkewer(){
+  var box=document.getElementById('skewer');box.innerHTML='';
+  for(var i=0;i<6;i++){
+    var d=document.createElement('span');
+    d.style.cssText='position:absolute;transform:translate(-50%,-50%);width:15%;height:auto;aspect-ratio:1/1;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:14px';
+    d.style.left=POS[i][0]+'%';d.style.top=POS[i][1]+'%';
+    if(i<sk){
+      if(shiny){
+        /* 撒糖后：厚糖壳 + 亮晶晶 */
+        d.style.width='17%';
+        d.style.background='radial-gradient(circle at 34% 28%,rgba(255,255,255,.95) 0%,rgba(255,248,225,.75) 45%,rgba(255,224,170,.55) 75%,rgba(255,205,140,.5) 100%)';
+        d.style.border='3px solid rgba(255,255,255,.95)';
+        d.style.boxShadow='0 0 16px 7px rgba(255,255,255,.95),0 0 30px 12px rgba(255,213,79,.9),inset 0 0 12px rgba(255,255,255,.9)';
+        var berry=document.createElement('span');
+        berry.style.cssText='position:absolute;left:12%;top:12%;width:76%;height:76%;border-radius:50%;background:radial-gradient(circle at 34% 28%,#ff9e8f,#e53935 55%,#b71c1c 100%);border:2px solid #a81f1a;box-shadow:inset 0 -4px 8px rgba(120,10,10,.4)';
+        d.appendChild(berry);
+        var hl=document.createElement('span');
+        hl.style.cssText='position:absolute;left:14%;top:8%;width:36%;height:28%;border-radius:50%;background:radial-gradient(circle at 50% 45%,#ffffff 0%,rgba(255,255,255,.98) 45%,rgba(255,255,255,0) 78%);transform:rotate(-18deg);z-index:2';
+        d.appendChild(hl);
+        var hl2=document.createElement('span');
+        hl2.style.cssText='position:absolute;left:62%;top:16%;width:18%;height:14%;border-radius:50%;background:radial-gradient(circle,#ffffff,rgba(255,255,255,0) 78%);z-index:2';
+        d.appendChild(hl2);
+        var sp=document.createElement('span');
+        sp.style.cssText='position:absolute;left:4%;top:0;color:#fff;font-size:15px;text-shadow:0 0 6px #fff,0 0 10px #fff;z-index:3';
+        sp.textContent='✦';d.appendChild(sp);
+      }else{
+        /* 撒糖前：光秃秃的红山楂 */
+        d.style.background='radial-gradient(circle at 34% 28%,#ff9e8f,#e53935 55%,#b71c1c 100%)';
+        d.style.border='2px solid #a81f1a';
+        d.style.boxShadow='0 2px 6px rgba(198,40,40,.4),inset 0 -4px 8px rgba(120,10,10,.35)';
+        var sh=document.createElement('span');
+        sh.style.cssText='position:absolute;left:20%;top:14%;width:30%;height:22%;border-radius:50%;background:radial-gradient(circle at 45% 40%,rgba(255,255,255,.85),rgba(255,255,255,0) 72%);transform:rotate(-18deg)';
+        d.appendChild(sh);
+      }
+    }else if(i==sk&&!shiny){
+      d.style.background='rgba(255,255,255,.55)';d.style.border='2px dashed #d99272';d.style.color='#d99272';d.textContent='＋';
+    }
+    box.appendChild(d);
+  }
+  document.getElementById('lvl').textContent=lvl;
+  document.getElementById('lvlMax').textContent=maxLv;
+  applyLevelLook();
+  document.getElementById('lvlFill').style.width=(shiny?100:(sk/6*100))+'%';
+  document.getElementById('coatBox').style.display=(sk==6&&!shiny)?'block':'none';
+  var eb=document.getElementById('eatBox');
+  eb.style.display=(shiny&&sk>0)?'block':'none';
+  if(shiny&&sk>0)document.getElementById('leftN').textContent=sk;
+}
+function addHulu(){
+  cnt++;localStorage.setItem('luoluo_hulu',cnt);document.getElementById('cnt').textContent=cnt;
+  var p=document.getElementById('pet');p.className='bounce';setTimeout(function(){p.className=''},600);
+  if(shiny){document.getElementById('petWord').textContent='串串还亮晶晶的呢，先把我一颗一颗吃完，再穿新的一串吧～';renderSkewer();return}
+  if(sk<6){
+    sk++;saveSk();renderSkewer();
+    if(sk==6){document.getElementById('petWord').textContent='穿满啦！点下面的「🍬 撒糖啦！」，我要变漂亮、升一级啦～'}
+    else{document.getElementById('petWord').textContent='咕嘟咕嘟～又穿上了一颗！还差 '+(6-sk)+' 颗就穿满啦'}
+  }
+  renderSkewer();
+}
+function coat(){
+  shiny=true;saveSk();renderSkewer();
+  var p=document.getElementById('pet');p.className='bounce';setTimeout(function(){p.className=''},700);
+  lvl++;
+  var unlocked=false;
+  if(lvl>=maxLv){maxLv+=10;unlocked=true;}
+  saveSk();renderSkewer();
+  var msg='🎉 哗啦～撒完糖特别好看！小糖果升到 Lv.'+lvl+' 啦！';
+  if(unlocked){msg+='🎊 太棒啦！新等级解锁，可以一直升到 Lv.'+maxLv+'，永不封顶！';}
+  else{msg+='我请你一颗一颗吃吧～';}
+  document.getElementById('petWord').textContent=msg;
+}
+function eatOne(){
+  if(!(shiny&&sk>0))return;
+  sk--;eaten++;saveSk();renderSkewer();
+  var p=document.getElementById('pet');p.className='bounce';setTimeout(function(){p.className=''},600);
+  if(sk==0){shiny=false;saveSk();renderSkewer();
+    document.getElementById('petWord').textContent='好吃！糖葫芦吃完啦，我们再穿一串新的吧！🍡';
+  }else{
+    document.getElementById('petWord').textContent=pick(['唔，甜甜的，糖水味儿真香！','一颗一颗吃，最幸福啦～','谢谢洛洛！还剩 '+sk+' 颗哦']);
+  }
+}
+renderSkewer();
+function show(id){['v-home','v-t2','v-t3','v-t4','v-t5','v-t7'].forEach(function(v){document.getElementById(v).className=(v==id?'':'hide')});window.scrollTo(0,0);}
+
+/* ---- 工具2：口算 ---- */
+var streak=0,qn=0,ans=0,lock=false;
+function rnd(n){return Math.floor(Math.random()*n)+1}
+function pick(a){return a[rnd(a.length)-1]}
+function genQ(){
+  var t=pick(['add','sub','mul','mix']),a,b,c,s='';
+  if(t=='add'){a=rnd(90)+10;b=rnd(90)+10;ans=a+b;s=a+' + '+b+' = ?'}
+  else if(t=='sub'){a=rnd(90)+10;b=rnd(a-1)+1;ans=a-b;s=a+' − '+b+' = ?'}
+  else if(t=='mul'){a=rnd(9);b=rnd(9);ans=a*b;s=a+' × '+b+' = ?'}
+  else{a=rnd(9);b=rnd(9);c=rnd(20);ans=a*b+c;s=a+' × '+b+' + '+c+' = ?'}
+  document.getElementById('qt').textContent=s;
+  var set=[ans];
+  while(set.length<4){var d=ans+pick([-10,-9,-2,-1,1,2,9,10]);if(d>=0&&set.indexOf(d)<0)set.push(d)}
+  set.sort(function(){return Math.random()-.5});
+  var box=document.getElementById('opts');box.innerHTML='';
+  set.forEach(function(v){var b2=document.createElement('button');b2.className='opt';b2.textContent=v;
+    b2.onclick=function(){tryAns(v,b2)};box.appendChild(b2)});
+  qn++;document.getElementById('qn').textContent=qn;
+  document.getElementById('fb').textContent='';lock=false;
+}
+function start(){document.getElementById('startBox').className='hide';
+  document.getElementById('quiz').className='';streak=0;document.getElementById('streak').textContent=0;genQ();}
+function tryAns(v,btn){
+  if(lock)return;lock=true;
+  var fb=document.getElementById('fb');
+  if(v==ans){btn.className='opt ok';streak++;document.getElementById('streak').textContent=streak;
+    fb.className='fb good';fb.textContent='🎉 答对啦！小糖果吃到了一颗糖葫芦！';addHulu();
+    document.getElementById('petWord').textContent=pick(['洛洛算得真快，我好开心呀～','唔，甜甜的糖葫芦！再答几题好不好？','小糖果吃饱了，洛洛也变聪明啦！']);
+    setTimeout(genQ,1100);
+  }else{btn.className='opt no';fb.className='fb bad';
+    fb.textContent='再想一想哦，小糖果不着急，慢慢来～';
+    streak=0;document.getElementById('streak').textContent=0;
+    setTimeout(genQ,1300);}
+}
+
+/* ---- 工具3：背单词 + 考单词（人教版三年级上册） ---- */
+var CATS=[
+ {name:'学习用品',ico:'✏️',words:[['ruler','尺子','📏'],['pencil','铅笔','✏️'],['eraser','橡皮','🩹'],['crayon','蜡笔','🖍️'],['bag','书包','🎒'],['pen','钢笔','🖊️'],['book','书','📖'],['pencil box','铅笔盒','📦']]},
+ {name:'小动物',ico:'🐶',words:[['dog','小狗','🐶'],['cat','小猫','🐱'],['duck','鸭子','🦆'],['panda','熊猫','🐼'],['monkey','猴子','🐒'],['bird','小鸟','🐦'],['bear','小熊','🐻'],['elephant','大象','🐘'],['pig','小猪','🐷'],['tiger','老虎','🐯'],['zoo','动物园','🏞️']]},
+ {name:'颜色',ico:'🌈',words:[['red','红色','🔴'],['yellow','黄色','🟡'],['green','绿色','🟢'],['blue','蓝色','🔵'],['black','黑色','⚫'],['white','白色','⚪'],['brown','棕色','🟤'],['orange','橙色','🟠']]},
+ {name:'身体部位',ico:'😀',words:[['face','脸','😀'],['ear','耳朵','👂'],['eye','眼睛','👁️'],['nose','鼻子','👃'],['mouth','嘴巴','👄'],['arm','胳膊','💪'],['hand','手','✋'],['head','头','🙂'],['leg','腿','🦵'],['foot','脚','🦶']]}];
+var curCat=0,curIdx=0,t3pool=[],t3ans='',t3lock=false,t3streak=0,t3n=0;
+function t3speak(t){try{var u=new SpeechSynthesisUtterance(t);u.lang='en-US';u.rate=.75;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}}
+function t3learn(i){curCat=i;curIdx=0;exSelUnit=i;buildExUnits();t3render();show('v-t3');t3view('t3learn')}
+function t3view(v){['t3menu','t3learn','t3quiz'].forEach(function(x){document.getElementById(x).className=(x==v?'card':'card hide')});window.scrollTo(0,0)}
+function t3showMenu(){stopT3();t3view('t3menu')}
+function stopT3(){document.getElementById('t3fb').textContent=''}
+var learned=JSON.parse(localStorage.getItem('luoluo_learned')||'[0,0,0,0]');
+function renderDone(){
+  for(var i=0;i<4;i++){
+    var b=document.getElementById('ub'+i);
+    if(b)b.className=(learned[i]?'task unitBtn done':'task unitBtn');
+  }
+}
+function markDone(i){
+  if(!learned[i]){
+    learned[i]=1;localStorage.setItem('luoluo_learned',JSON.stringify(learned));renderDone();
+    var p=document.getElementById('pet');p.className='bounce';setTimeout(function(){p.className=''},600);
+    document.getElementById('petWord').textContent=pick(['第'+(i+1)+'单元背完啦，小糖果给你打了个勾 ✓','哇，又背完一组！你真棒！','打勾啦！要不要考一考这一单元？']);
+  }
+}
+function t3render(){
+  var c=CATS[curCat],w=c.words[curIdx];
+  document.getElementById('t3catName').textContent=c.name;
+  document.getElementById('t3cardEmoji').textContent=w[2];
+  document.getElementById('t3cardZh').textContent=w[1];
+  document.getElementById('t3cardNo').textContent=curIdx+1;
+  document.getElementById('t3cardTot').textContent=c.words.length;
+  var en=document.getElementById('t3cardEn');
+  en.innerHTML=w[0]+' <button onclick="t3speakCur()" style="border:none;background:#fff2ec;border-radius:12px;padding:6px 10px;font-size:22px;cursor:pointer;vertical-align:middle">🔊</button>';
+  document.getElementById('t3goQuiz').style.display=(curIdx==c.words.length-1?'flex':'none');
+  if(curIdx==c.words.length-1)markDone(curCat);
+  document.getElementById('t3quizBtn').textContent='🎉 记会啦！考第'+(curCat+1)+'单元 ▶';
+  t3speak(w[0]);
+}
+function t3speakCur(){t3speak(CATS[curCat].words[curIdx][0])}
+function t3prev(){if(curIdx>0){curIdx--;t3render()}}
+function t3nextCard(){var n=CATS[curCat].words.length;
+  if(curIdx<n-1){curIdx++;t3render()}
+  else{document.getElementById('t3goQuiz').style.display='flex'}}
+function t3startQuiz(){
+  t3pool=CATS[curCat].words.slice();
+  document.getElementById('t3quizCat').textContent=CATS[curCat].name;
+  t3n=0;t3streak=0;document.getElementById('t3st').textContent=0;
+  t3view('t3quiz');t3next();
+}
+var WORDS=[];CATS.forEach(function(c){c.words.forEach(function(w){WORDS.push(w)})});
+function t3next(){
+  var w=t3pool[rnd(t3pool.length)-1];
+  var mode=rnd(2);
+  t3ans=w[0];
+  var opts=[w];
+  while(opts.length<4){var o=WORDS[rnd(WORDS.length)-1];if(o[0]!=w[0]&&opts.indexOf(o)<0)opts.push(o)}
+  opts.sort(function(){return Math.random()-.5});
+  var q=document.getElementById('t3q');
+  if(mode==1){q.innerHTML='<div style="font-size:46px">'+w[2]+'</div><div style="font-size:24px;margin-top:6px">“'+w[1]+'” 的英文是？</div>';}
+  else{q.innerHTML='<div style="font-size:46px">'+w[2]+'</div><div style="font-size:24px;margin-top:6px"><b>'+w[0]+'</b> <button onclick="t3speak(\''+w[0]+'\')" style="border:none;background:#fff2ec;border-radius:12px;padding:4px 9px;font-size:18px;cursor:pointer;vertical-align:middle">🔊</button> 的意思是？</div>';}
+  var box=document.getElementById('t3opts');box.innerHTML='';
+  opts.forEach(function(o){
+    var b2=document.createElement('button');b2.className='opt';
+    b2.textContent=(mode==1?o[0]:o[1]);
+    if(o[0]=='pencil box')b2.style.fontSize='17px';
+    b2.onclick=function(){t3try(b2,o,w)};box.appendChild(b2);
+  });
+  document.getElementById('t3fb').textContent='';
+  t3n++;document.getElementById('t3n').textContent=t3n;t3lock=false;
+}
+function t3try(btn,en,w){
+  if(t3lock)return;t3lock=true;
+  var fb=document.getElementById('t3fb');
+  if(en==t3ans){btn.className='opt ok';t3streak++;document.getElementById('t3st').textContent=t3streak;
+    fb.className='fb good';fb.textContent='🎉 答对啦！'+w[0]+'（'+w[1]+'）！小糖果吃到了糖葫芦！';addHulu();t3speak(w[0]);
+    document.getElementById('petWord').textContent=pick(['Wow! 洛洛的英语越来越好啦！','小糖果最爱听洛洛读英语～','又对啦，洛洛真是单词小达人！']);
+    setTimeout(t3next,1200);
+  }else{btn.className='opt no';
+    fb.className='fb bad';fb.textContent='正确答案是：'+w[0]+'（'+w[1]+'）'+w[2]+' 再想一想哦～';t3speak(w[0]);
+    t3streak=0;document.getElementById('t3st').textContent=0;
+    setTimeout(t3next,1600);}
+}
+
+/* ---- 工具4：小古筝 ---- */
+var AC=null,NOTES=[['do',261.63],['re',293.66],['mi',329.63],['fa',349.23],['sol',392.00],['la',440.00],['ti',493.88],["do'",523.25]];
+var COLORS=['linear-gradient(135deg,#ff8a65,#e53935)','linear-gradient(135deg,#ffb74d,#f57c00)','linear-gradient(135deg,#ffe082,#f9a825)','linear-gradient(135deg,#e6ee9c,#9e9d24)','linear-gradient(135deg,#aed581,#558b2f)','linear-gradient(135deg,#4dd0e1,#00838f)','linear-gradient(135deg,#ce93d8,#6a1b9a)','linear-gradient(135deg,#90caf9,#1565c0)',];
+var plucks=parseInt(localStorage.getItem('luoluo_pluck')||'0');
+document.getElementById('pluckN').textContent=plucks;
+function ac(){if(!AC)AC=new (window.AudioContext||window.webkitAudioContext)();if(AC.state=='suspended')AC.resume();return AC}
+function pluck(i){
+  var c=ac(),o=c.createOscillator(),g=c.createGain();
+  o.type='triangle';o.frequency.value=NOTES[i][1];
+  g.gain.setValueAtTime(0.5,c.currentTime);
+  g.gain.exponentialRampToValueAtTime(0.001,c.currentTime+1.3);
+  o.connect(g);g.connect(c.destination);o.start();o.stop(c.currentTime+1.3);
+  var el=document.getElementById('st'+i);el.style.transform='scale(1.04)';setTimeout(function(){el.style.transform=''},150);
+  plucks++;localStorage.setItem('luoluo_pluck',plucks);
+  document.getElementById('pluckN').textContent=plucks;
+  if(plucks%20==0){addHulu();document.getElementById('petWord').textContent='洛洛弹的小古筝真好听！叮叮咚咚～我吃到糖葫芦啦！';}
+}
+function buildStrings(){
+  var box=document.getElementById('strings');box.innerHTML='';
+  NOTES.forEach(function(n,i){
+    var d=document.createElement('div');
+    d.id='st'+i;
+    d.style.cssText='margin-top:10px;padding:14px 16px;border-radius:14px;cursor:pointer;color:#fff;font-weight:bold;font-size:18px;text-align:center;background:'+COLORS[i]+';transition:transform .12s;box-shadow:0 3px 8px rgba(90,40,20,.18);text-shadow:0 1px 2px rgba(0,0,0,.25)';
+    d.textContent=n[0];
+    d.onclick=function(){pluck(i)};
+    box.appendChild(d);
+  });
+}
+buildStrings();
+var star=[[0,1],[0,1],[5,1],[5,1],[7,1],[7,1],[5,2],[4,1],[4,1],[2,1],[2,1],[1,1],[1,2],[5,1],[5,1],[4,1],[4,1],[2,1],[2,1],[1,2],[5,1],[5,1],[4,1],[4,1],[2,1],[2,1],[1,2],[0,1],[0,1],[5,1],[5,1],[7,1],[7,1],[5,2],[4,1],[4,1],[2,1],[2,1],[1,1],[1,2]];
+function playStar(){
+  var t=0,beat=420;
+  star.forEach(function(n){
+    setTimeout(function(){pluck(n[0])},t);
+    t+=n[1]*beat;
+  });
+  document.getElementById('petWord').textContent='一闪一闪亮晶晶～洛洛在弹小星星，小糖果跟着唱啦！';
+}
+
+/* ---- 工具5：节拍器 ---- */
+var mBpm=80,mBeats=4,mTimer=null,mIdx=0;
+function blip(acc){
+  var c=ac(),o=c.createOscillator(),g=c.createGain();
+  o.type='sine';o.frequency.value=acc?1174:784;
+  g.gain.setValueAtTime(acc?0.7:0.4,c.currentTime);
+  g.gain.exponentialRampToValueAtTime(0.001,c.currentTime+0.09);
+  o.connect(g);g.connect(c.destination);o.start();o.stop(c.currentTime+0.1);
+}
+function setBpm(v){mBpm=+v;document.getElementById('mBpmV').textContent=v;
+  if(mTimer){mStop();mIdx=0;mTimer=setInterval(mTick,60000/mBpm);document.getElementById('mGo').textContent='暂停 ⏸';}}
+function setBar(n,btn){mBeats=n;
+  document.querySelectorAll('.mbar').forEach(function(b){b.className='btn ghost mbar'});
+  btn.className='btn mbar';mIdx=0;}
+function mTick(){
+  mIdx++;
+  var beat=((mIdx-1)%mBeats);
+  blip(beat==0);
+  var d=document.getElementById('mDot');
+  d.textContent=beat+1;
+  d.style.transform='scale(1.15)';setTimeout(function(){d.style.transform=''},90);
+}
+function mStart(){
+  if(mTimer){clearInterval(mTimer);mTimer=null;document.getElementById('mGo').textContent='开始 ▶';return}
+  ac();mIdx=0;mTimer=setInterval(mTick,60000/mBpm);
+  document.getElementById('mGo').textContent='暂停 ⏸';
+}
+function mStop(){if(mTimer){clearInterval(mTimer);mTimer=null;document.getElementById('mGo').textContent='开始 ▶'}}
+
+/* ---- 工具7：单词考试局（按单元） ---- */
+var exQs=[],exIdx=0,exAns=[],exSelUnit=-1;
+var EXNAMES=['第1单元·学习用品','第2单元·小动物','第3单元·颜色','第4单元·身体部位'];
+function buildExUnits(){
+  var box=document.getElementById('exUnitBtns');if(!box)return;box.innerHTML='';
+  [0,1,2,3,-1].forEach(function(u){
+    var b=document.createElement('button');
+    b.className='btn '+(exSelUnit==u?'':'ghost');
+    b.style.flex='1';b.style.fontSize='15px';
+    b.textContent=(u<0?'🌈 全部混合':EXNAMES[u]);
+    b.onclick=function(){exSelUnit=u;buildExUnits()};
+    box.appendChild(b);
+  });
+}
+function exBegin(){
+  var pool;
+  if(exSelUnit<0){
+    pool=WORDS.slice();pool.sort(function(){return Math.random()-.5});pool=pool.slice(0,10);
+  }else{
+    pool=CATS[exSelUnit].words.slice();
+  }
+  exQs=pool.map(function(w){
+    var mode=rnd(2),opts=[w],o;
+    while(opts.length<4){o=WORDS[rnd(WORDS.length)-1];if(o[0]!=w[0]&&opts.indexOf(o)<0)opts.push(o)}
+    opts.sort(function(){return Math.random()-.5});
+    return {w:w,mode:mode,opts:opts};
+  });
+  exIdx=0;exAns=[];
+  document.getElementById('exStart').className='hide';
+  document.getElementById('exResult').className='hide';
+  document.getElementById('exBox').className='';
+  document.getElementById('exTotal').textContent=exQs.length;
+  document.getElementById('exUnitName').textContent=(exSelUnit<0?'🌈 全部混合':EXNAMES[exSelUnit]);
+  exShow();
+}
+function exShow(){
+  var q=exQs[exIdx];
+  document.getElementById('exNo').textContent=exIdx+1;
+  var el=document.getElementById('exQ');
+  if(q.mode==1)el.innerHTML='<div style="font-size:40px">'+q.w[2]+'</div><div style="font-size:22px;margin-top:4px">“'+q.w[1]+'” 的英文是？</div>';
+  else el.innerHTML='<div style="font-size:40px">'+q.w[2]+'</div><div style="font-size:22px;margin-top:4px"><b>'+q.w[0]+'</b> <button onclick="t3speak(\''+q.w[0]+'\')" style="border:none;background:#fff2ec;border-radius:12px;padding:4px 9px;font-size:18px;cursor:pointer">🔊</button> 的意思是？</div>';
+  var box=document.getElementById('exOpts');box.innerHTML='';
+  document.getElementById('exFb').textContent='';
+  q.opts.forEach(function(o){
+    var b=document.createElement('button');b.className='opt';
+    b.textContent=(q.mode==1?o[0]:o[1]);
+    if(o[0]=='pencil box')b.style.fontSize='16px';
+    b.onclick=function(){exPick(o[0],b)};
+    box.appendChild(b);
+  });
+}
+function exPick(en,btn){
+  if(exAns.length>exIdx)return;
+  var q=exQs[exIdx];
+  var right=(en==q.w[0]);
+  exAns.push(en);
+  var fb=document.getElementById('exFb');
+  if(right){
+    btn.className='opt ok';
+    fb.className='fb good';fb.textContent='✓ 答对啦！'+q.w[0]+'（'+q.w[1]+'）真棒！';
+  }else{
+    btn.className='opt no';
+    fb.className='fb bad';fb.textContent='✗ 答错啦，正确答案是绿色的那个：'+q.w[0]+'（'+q.w[1]+'）';
+    var btns=document.querySelectorAll('#exOpts .opt');
+    q.opts.forEach(function(o,i){if(o[0]==q.w[0])btns[i].className='opt ok'});
+  }
+  exIdx++;
+  setTimeout(function(){if(exIdx>=exQs.length)exFinish();else exShow()},right?1000:1500);
+}
+function exFinish(){
+  var right=0,wrong=[];
+  exQs.forEach(function(q,i){if(exAns[i]==q.w[0])right++;else wrong.push(q.w)});
+  var total=exQs.length;
+  var score=Math.round(right/total*100);
+  document.getElementById('exBox').className='hide';
+  document.getElementById('exResult').className='';
+  document.getElementById('exScore').textContent=score+' 分（答对 '+right+'/'+total+'）';
+  var stars=score>=90?'⭐⭐⭐⭐⭐':score>=80?'⭐⭐⭐⭐':score>=60?'⭐⭐⭐':score>=40?'⭐⭐':'⭐';
+  document.getElementById('exStars').textContent=stars;
+  document.getElementById('exComment').textContent=score>=90?'太厉害啦！你是单词小状元！🎉':score>=80?'很棒！只差一点点就满分啦！':score>=60?'不错哦！把错题再看一遍就更棒了～':'别灰心，回到「背一背」再读几遍，下次一定更好！';
+  var wh='<b>📕 错题本（'+wrong.length+' 个）</b><br>';
+  if(wrong.length==0)wh+='全对！一个错题都没有，太棒啦！🏆';
+  else wrong.forEach(function(w){wh+=w[2]+' <b>'+w[0]+'</b> = '+w[1]+'<br>'});
+  document.getElementById('exWrong').innerHTML=wh;
+  for(var i=0;i<right;i++)addHulu();
+  document.getElementById('petWord').textContent='考完啦！你答对 '+right+' 题，小糖果吃到 '+right+' 颗糖葫芦，肚子圆滚滚啦～';
+}
+buildExUnits();
+renderDone();
+</script>
+</body>
+</html>

@@ -1,0 +1,919 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>忍者修行台</title>
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  :root {
+    --bg1:#14121f; --bg2:#1e1a2e;
+    --card:rgba(255,255,255,.06);
+    --line:rgba(255,255,255,.12);
+    --txt:#e8e6f0; --dim:#9a95b0;
+    --purple:#7c6bd6; --blue:#4a7de0; --gold:#f0c34a;
+  }
+  body {
+    font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;
+    background:radial-gradient(1200px 800px at 70% -10%, #2a2340 0%, var(--bg1) 55%), var(--bg2);
+    color:var(--txt); min-height:100vh; display:flex; justify-content:center;
+  }
+  .app { width:100%; max-width:480px; padding:18px 16px 40px; position:relative; }
+
+  /* ===== 顶部：佐助 + 等级 ===== */
+  .hero { position:relative; display:flex; align-items:flex-end; gap:10px; }
+  .char-box {
+    position:relative; width:150px; height:190px; flex-shrink:0;
+    border-radius:18px; overflow:hidden;
+    background:linear-gradient(160deg,#2c2545,#191627);
+    border:1px solid var(--line);
+    box-shadow:0 10px 30px rgba(0,0,0,.45);
+  }
+  .char-box img { width:100%; height:100%; object-fit:cover; object-position:top; transition:filter .5s; }
+  .lv-badge {
+    position:absolute; top:8px; left:8px;
+    background:linear-gradient(135deg,var(--gold),#d98b2b);
+    color:#221703; font-weight:800; font-size:13px;
+    padding:4px 10px; border-radius:999px; box-shadow:0 3px 8px rgba(0,0,0,.4);
+    z-index:2;
+  }
+  .char-box.glow img { filter:drop-shadow(0 0 12px rgba(124,107,214,.9)) brightness(1.12); }
+  @keyframes levelup-pop {
+    0%{transform:scale(.85)} 40%{transform:scale(1.06)} 100%{transform:scale(1)}
+  }
+  .char-box.levelup { animation:levelup-pop .7s ease; }
+
+  /* 说话气泡（提醒） */
+  .bubble {
+    position:relative; flex:1; margin-bottom:14px;
+    background:var(--card); border:1px solid var(--line);
+    border-radius:16px; padding:14px 12px; font-size:20px;
+    backdrop-filter:blur(6px);
+  }
+  .bubble::after {
+    content:""; position:absolute; left:-8px; bottom:16px;
+    border:8px solid transparent; border-right-color:rgba(255,255,255,.16);
+  }
+  .bubble .pts-line { margin-top:6px; font-size:14px; color:var(--gold); font-weight:700; }
+  @keyframes shake {
+    0%,100%{transform:translateX(0)} 25%{transform:translateX(-3px)} 75%{transform:translateX(3px)}
+  }
+  .bubble.remind { animation:shake 1.2s infinite; border-color:rgba(240,195,74,.5); }
+
+  /* ===== 经验条 ===== */
+  .exp-wrap { margin-top:14px; }
+  .exp-bar { height:14px; background:rgba(255,255,255,.08); border-radius:999px; overflow:hidden; border:1px solid var(--line); }
+  .exp-fill {
+    height:100%; width:0%; border-radius:999px;
+    background:linear-gradient(90deg,var(--blue),var(--purple));
+    transition:width .6s cubic-bezier(.22,1,.36,1);
+    box-shadow:0 0 10px rgba(124,107,214,.7);
+  }
+  .exp-fill.full { background:linear-gradient(90deg,var(--gold),#ff9d3c); box-shadow:0 0 12px rgba(240,195,74,.8); }
+
+  /* ===== 日期 + 加号 ===== */
+  .date-row { display:flex; align-items:center; justify-content:space-between; margin:20px 2px 10px; }
+  .date { font-size:14px; color:var(--dim); letter-spacing:1px; }
+  .count { font-size:13px; color:var(--dim); }
+  .add-btn {
+    width:44px; height:44px; border-radius:14px; border:1px dashed var(--purple);
+    background:rgba(124,107,214,.15); color:var(--txt); font-size:24px; cursor:pointer;
+    display:flex; align-items:center; justify-content:center; transition:.2s;
+  }
+  .add-btn:active { transform:scale(.9); background:rgba(124,107,214,.35); }
+
+  /* ===== 输入框 ===== */
+  .input-row { display:none; gap:8px; margin-bottom:12px; }
+  .input-row.show { display:flex; }
+  .input-row input {
+    flex:1; background:var(--card); border:1px solid var(--line); border-radius:12px;
+    padding:12px 14px; color:var(--txt); font-size:16px; outline:none;
+  }
+  .input-row input:focus { border-color:var(--purple); }
+  .ok-btn {
+    width:48px; border:none; border-radius:12px; cursor:pointer;
+    background:linear-gradient(135deg,var(--purple),var(--blue)); color:#fff; font-size:20px;
+  }
+
+  /* ===== 任务列表 ===== */
+  .task { display:flex; align-items:center; gap:12px; padding:12px; margin-bottom:10px;
+    background:var(--card); border:1px solid var(--line); border-radius:14px;
+    transition:.25s; animation:slidein .3s ease; }
+  @keyframes slidein { from{opacity:0;transform:translateY(8px)} to{opacity:1;transform:none} }
+  .check {
+    width:30px; height:30px; flex-shrink:0; border-radius:50%;
+    border:2px solid var(--dim); background:transparent; cursor:pointer;
+    display:flex; align-items:center; justify-content:center; font-size:16px; color:transparent;
+    transition:.2s;
+  }
+  .task.done { opacity:.5; }
+  .task.done .check { background:linear-gradient(135deg,var(--gold),#d98b2b); border-color:transparent; color:#221703; }
+  .task.done .task-txt { text-decoration:line-through; }
+  .task-txt { flex:1; font-size:16px; word-break:break-all; }
+  .stars { font-size:12px; color:var(--gold); flex-shrink:0; }
+  .del { border:none; background:none; color:var(--dim); font-size:16px; cursor:pointer; padding:4px; }
+
+  /* 难度选择 */
+  .diff-row { display:none; gap:8px; margin-bottom:12px; }
+  .diff-row.show { display:flex; }
+  .diff { flex:1; text-align:center; padding:9px 0; border-radius:11px; font-size:14px;
+    border:1px solid var(--line); background:var(--card); color:var(--dim); cursor:pointer; transition:.15s; }
+  .diff.sel { border-color:var(--gold); color:var(--gold); background:rgba(240,195,74,.12); font-weight:700; }
+
+  /* +10 飘字 */
+  .float-pts {
+    position:fixed; pointer-events:none; font-weight:800; color:var(--gold);
+    font-size:26px; text-shadow:0 2px 8px rgba(0,0,0,.5); z-index:99;
+    animation:floatup 1s ease forwards;
+  }
+  @keyframes floatup { from{opacity:1;transform:translateY(0) scale(1)} to{opacity:0;transform:translateY(-60px) scale(1.3)} }
+
+  /* 升级特效 */
+  #lvup {
+    position:fixed; inset:0; display:none; align-items:center; justify-content:center;
+    flex-direction:column; gap:14px; background:rgba(10,8,18,.8); z-index:120; backdrop-filter:blur(4px);
+  }
+  #lvup.show { display:flex; animation:slidein .4s ease; }
+  #lvup .big { font-size:52px; font-weight:900; background:linear-gradient(135deg,var(--gold),#ff9d3c);
+    -webkit-background-clip:text; background-clip:text; color:transparent; }
+  #lvup img { width:180px; border-radius:18px; box-shadow:0 0 40px rgba(240,195,74,.6); }
+  #lvup .tap { color:var(--dim); font-size:14px; animation:shake 1.5s infinite; }
+
+  /* ===== 对战按钮 ===== */
+  .battle-btn {
+    width:44px; height:44px; border-radius:14px; border:1px solid rgba(255,90,90,.6);
+    background:rgba(200,60,60,.18); color:#ff8a8a; font-size:22px; cursor:pointer;
+    display:flex; align-items:center; justify-content:center; transition:.2s;
+    animation:bpulse 2s infinite;
+  }
+  @keyframes bpulse { 0%,100%{box-shadow:0 0 0 0 rgba(255,90,90,.35)} 50%{box-shadow:0 0 0 7px rgba(255,90,90,0)} }
+  .battle-btn:active { transform:scale(.9); }
+
+  /* ===== 对战界面 ===== */
+  #battle {
+    position:fixed; inset:0; z-index:100; display:none;
+    background:radial-gradient(900px 600px at 50% 30%, #3a1f2e 0%, #14101c 70%);
+    flex-direction:column; padding:20px 18px 26px;
+  }
+  #battle.show { display:flex; animation:slidein .35s ease; }
+  .arena { flex:1; display:flex; align-items:flex-start; justify-content:space-between; gap:10px; max-width:480px; width:100%; margin:0 auto; }
+  .fighter { flex:1; display:flex; flex-direction:column; align-items:center; gap:10px; }
+  .f-img {
+    width:110px; height:130px; border-radius:16px; object-fit:cover; object-position:top;
+    border:1px solid var(--line); box-shadow:0 8px 24px rgba(0,0,0,.5);
+    transition:.2s;
+  }
+  .f-emoji { font-size:88px; line-height:130px; transition:.2s; }
+  .hpbar { width:100%; height:13px; background:rgba(255,255,255,.1); border-radius:999px; overflow:hidden; border:1px solid var(--line); }
+  .hpfill { height:100%; width:100%; background:linear-gradient(90deg,#3ddc6d,#28b45c); transition:width .5s ease; border-radius:999px; }
+  .hpfill.low { background:linear-gradient(90deg,#ff5252,#c62828); }
+  .hpnum { font-size:13px; color:var(--dim); }
+  .fname { font-size:14px; font-weight:700; color:var(--txt); }
+  .vs { align-self:center; font-size:24px; font-weight:900; color:rgba(255,255,255,.25); }
+
+  /* 受击动画 */
+  @keyframes hitme { 0%,100%{transform:none;filter:none} 30%{transform:translateX(6px);filter:brightness(2) sepia(1) hue-rotate(-40deg)} 60%{transform:translateX(-6px)} }
+  .hitting { animation:hitme .5s ease; }
+  @keyframes atklunge { 0%,100%{transform:none} 40%{transform:translateX(16px) scale(1.05)} }
+  .lunging { animation:atklunge .4s ease; }
+  .f-emoji.lunging { animation:atklunge .4s ease; }
+
+  .log {
+    max-width:480px; width:100%; margin:14px auto 0; min-height:40px;
+    background:var(--card); border:1px solid var(--line); border-radius:12px;
+    display:flex; align-items:center; justify-content:center;
+    font-size:17px; padding:9px 12px; text-align:center;
+  }
+
+  /* 技能按钮：10 连选 */
+  .skills {
+    display:grid; grid-template-columns:repeat(5,1fr); gap:8px;
+    max-width:480px; width:100%; margin:16px auto 0;
+  }
+  .skill {
+    padding:10px 2px; border-radius:14px; cursor:pointer;
+    background:var(--card); border:1px solid var(--line); color:var(--txt);
+    display:flex; flex-direction:column; align-items:center; gap:4px; transition:.15s;
+  }
+  .skill .ico { font-size:26px; }
+  .skill .nm { font-size:11px; font-weight:700; white-space:nowrap; }
+  .skill:active { transform:scale(.9); background:rgba(124,107,214,.4); }
+  .skill:disabled { opacity:.35; }
+  .skill.sel { border-color:var(--gold); background:rgba(240,195,74,.14); box-shadow:0 0 12px rgba(240,195,74,.25); }
+  .skill:nth-child(-n+5) { border-top:2px solid rgba(74,125,224,.6); }
+  .skill:nth-child(n+6) { border-top:2px solid rgba(240,80,80,.6); }
+
+  /* 战斗结果 */
+  #result {
+    position:absolute; inset:0; display:none; align-items:center; justify-content:center;
+    flex-direction:column; gap:16px; background:rgba(10,8,18,.82); z-index:110; backdrop-filter:blur(4px);
+  }
+  #result.show { display:flex; animation:slidein .4s ease; }
+  #result .big { font-size:46px; font-weight:900; }
+
+  /* ===== 绝招按钮 + 特效 ===== */
+  .ult-btn {
+    display:block; max-width:480px; width:100%; margin:12px auto 0;
+    padding:14px; border-radius:16px; border:none; cursor:pointer;
+    background:linear-gradient(135deg,#7c6bd6,#4a7de0); color:#fff;
+    font-size:17px; font-weight:900; letter-spacing:2px;
+    box-shadow:0 6px 18px rgba(124,107,214,.45); transition:.15s;
+  }
+  .ult-btn:active { transform:scale(.96); }
+  .ult-btn:disabled { background:rgba(255,255,255,.1); color:#6d6789; box-shadow:none; cursor:not-allowed; }
+  .ult-btn.naruto { background:linear-gradient(135deg,#ff9d3c,#ff5722); box-shadow:0 6px 18px rgba(255,120,30,.45); }
+
+  #fx { position:fixed; inset:0; z-index:105; display:none; align-items:center; justify-content:center; pointer-events:none; }
+  #fx.show { display:flex; }
+  #fx.raikiri { animation:flash .45s linear 2; }
+  @keyframes flash {
+    0%,100% { background:transparent }
+    25% { background:rgba(190,225,255,.55) }
+    50% { background:rgba(255,255,255,.85) }
+    75% { background:rgba(130,185,255,.5) }
+  }
+  #fx .bolt { font-size:150px; animation:boltin .9s ease forwards; filter:drop-shadow(0 0 30px #9cf); }
+  @keyframes boltin {
+    0% { transform:scale(.2) rotate(-15deg); opacity:0 }
+    30% { transform:scale(1.4); opacity:1 }
+    60% { transform:scale(1); opacity:1 }
+    100% { transform:scale(1.8) rotate(10deg); opacity:0 }
+  }
+  #fx.bijuu { animation:glow 1.1s ease; }
+  @keyframes glow {
+    0% { background:transparent }
+    30% { background:rgba(255,130,20,.35) }
+    60% { background:rgba(255,60,10,.5) }
+    100% { background:transparent }
+  }
+  #fx .orb { font-size:130px; animation:orb 1.1s ease forwards; filter:drop-shadow(0 0 40px #ff7b1c); }
+  @keyframes orb {
+    0% { transform:scale(.3); opacity:0 }
+    40% { transform:scale(1.25); opacity:1 }
+    70% { transform:scale(1); opacity:1 }
+    100% { transform:scale(2.2); opacity:0 }
+  }
+  @keyframes bshake {
+    0%,100% { transform:none }
+    20% { transform:translate(4px,-3px) }
+    40% { transform:translate(-4px,3px) }
+    60% { transform:translate(3px,2px) }
+    80% { transform:translate(-3px,-2px) }
+  }
+  #battle.shake { animation:bshake .5s ease; }
+  #result .big.win { color:var(--gold); text-shadow:0 0 24px rgba(240,195,74,.6); }
+  #result .big.lose { color:#9a95b0; }
+  #result .reward { font-size:26px; font-weight:800; color:var(--gold); }
+  #result .btns { display:flex; gap:12px; }
+  #result button { padding:12px 26px; font-size:16px; border-radius:14px; border:none; cursor:pointer; font-weight:700; }
+  .btn-again { background:linear-gradient(135deg,var(--purple),var(--blue)); color:#fff; }
+  .btn-quit { background:rgba(255,255,255,.1); color:var(--dim); }
+
+  .empty { text-align:center; color:var(--dim); font-size:15px; padding:36px 0; }
+  /* ===== 存档 / 重来 ===== */
+  .savebar { display:flex; gap:10px; margin-top:24px; }
+  .savebar button {
+    flex:1; padding:11px 4px; border-radius:12px; cursor:pointer;
+    background:var(--card); border:1px solid var(--line); color:var(--dim);
+    font-size:13px; transition:.15s;
+  }
+  .savebar button:active { transform:scale(.94); border-color:var(--purple); color:var(--txt); }
+  #saveInfo { text-align:center; color:#6d6789; font-size:11px; margin-top:9px; min-height:14px; }
+
+  /* 提示 toast */
+  #toast {
+    position:fixed; left:50%; bottom:40px; transform:translateX(-50%) translateY(20px);
+    background:rgba(30,26,46,.95); border:1px solid var(--purple); color:var(--txt);
+    padding:11px 22px; border-radius:999px; font-size:15px; z-index:200;
+    opacity:0; pointer-events:none; transition:.3s; box-shadow:0 8px 24px rgba(0,0,0,.5);
+    white-space:nowrap;
+  }
+  #toast.show { opacity:1; transform:translateX(-50%) translateY(0); }
+
+  /* ===== 🛒 技能商城 ===== */
+  #shop {
+    position:fixed; inset:0; z-index:130; display:none;
+    background:rgba(12,10,20,.92); backdrop-filter:blur(6px);
+    flex-direction:column; padding:18px 16px;
+  }
+  #shop.show { display:flex; animation:slidein .3s ease; }
+  .shop-head { display:flex; align-items:center; justify-content:space-between; max-width:480px; width:100%; margin:0 auto 14px; }
+  .shop-head .t { font-size:20px; font-weight:800; }
+  .shop-head .p { color:var(--gold); font-weight:800; font-size:18px; }
+  .shop-close { width:38px; height:38px; border-radius:12px; border:1px solid var(--line);
+    background:var(--card); color:var(--txt); font-size:16px; cursor:pointer; }
+  .shop-grid { display:grid; grid-template-columns:1fr 1fr; gap:10px; max-width:480px; width:100%; margin:0 auto; overflow-y:auto; }
+  .scard {
+    background:var(--card); border:1px solid var(--line); border-radius:16px;
+    padding:14px 10px; display:flex; flex-direction:column; align-items:center; gap:6px;
+  }
+  .scard .ico { font-size:32px; }
+  .scard .nm { font-size:14px; font-weight:700; }
+  .scard .dm { font-size:12px; color:var(--dim); }
+  .scard button {
+    margin-top:4px; padding:7px 16px; border-radius:999px; border:none; cursor:pointer;
+    font-size:13px; font-weight:800;
+    background:linear-gradient(135deg,var(--gold),#d98b2b); color:#221703;
+  }
+  .scard button:disabled { background:rgba(255,255,255,.12); color:var(--dim); cursor:not-allowed; }
+  .scard.owned { border-color:rgba(61,220,109,.5); }
+  .scard.owned button { background:rgba(61,220,109,.15); color:#3ddc6d; }
+  #bShopBtn {
+    position:absolute; top:16px; right:16px; width:42px; height:42px; border-radius:13px;
+    border:1px solid rgba(240,195,74,.6); background:rgba(240,195,74,.15);
+    color:var(--gold); font-size:19px; cursor:pointer; z-index:5;
+  }
+
+  /* ===== 角色选择 ===== */
+  .charbar { display:flex; gap:10px; max-width:480px; width:100%; margin:0 auto 14px; }
+  .ccard {
+    flex:1; background:var(--card); border:1px solid var(--line); border-radius:16px;
+    padding:12px 10px; display:flex; align-items:center; gap:10px; transition:.15s;
+  }
+  .ccard.cur { border-color:var(--gold); background:rgba(240,195,74,.12); }
+  .ccard img { width:52px; height:60px; border-radius:12px; object-fit:cover; object-position:top; }
+  .ccard .info { flex:1; display:flex; flex-direction:column; gap:3px; }
+  .ccard .nm2 { font-size:15px; font-weight:800; }
+  .ccard .st { font-size:11px; color:var(--dim); }
+  .ccard button {
+    padding:7px 12px; border-radius:999px; border:none; cursor:pointer;
+    font-size:12px; font-weight:800;
+    background:linear-gradient(135deg,var(--gold),#d98b2b); color:#221703;
+  }
+  .ccard button:disabled { background:rgba(255,255,255,.12); color:var(--dim); cursor:not-allowed; }
+  .ccard.use button { background:rgba(255,255,255,.1); color:var(--dim); }
+</style>
+<link rel="stylesheet" href="../../responsive-performance.css"><link rel="stylesheet" href="../../site-navigation.css"><script defer src="../../site-navigation.js" data-lab-return data-parent="../../index.html" data-label="返回学习工作台" data-home-tab="workspaces"></script></head>
+<body>
+<div class="app">
+
+  <!-- 佐助 + 提醒气泡 -->
+  <div class="hero">
+    <div class="char-box" id="charBox">
+      <div class="lv-badge" id="lvBadge">Lv.1</div>
+      <img decoding="async" id="charImg" src="assets/2a1e7ed1571007119ed9.png" alt="佐助">
+    </div>
+    <div class="bubble remind" id="bubble">
+      <div id="bubbleText">🌀 该写作业啦！</div>
+      <div class="pts-line"><span id="ptsText">0</span> ⚡ &nbsp;·&nbsp; <span id="rankText">下忍</span></div>
+    </div>
+  </div>
+
+  <!-- 经验条 -->
+  <div class="exp-wrap">
+    <div class="exp-bar"><div class="exp-fill" id="expFill"></div></div>
+  </div>
+
+  <!-- 日期 / 进度 -->
+  <div class="date-row">
+    <div class="date" id="dateText"></div>
+    <div class="count" id="countText">0/0</div>
+    <button class="battle-btn" id="shopBtn" title="商城" style="border-color:rgba(240,195,74,.6);background:rgba(240,195,74,.12);color:var(--gold);animation:none">🛒</button>
+    <button class="battle-btn" id="battleBtn" title="对战">⚔️</button>
+    <button class="add-btn" id="addBtn">＋</button>
+  </div>
+
+  <!-- 输入 + 难度 -->
+  <div class="input-row" id="inputRow">
+    <input id="taskInput" placeholder="✏️ 写下作业…" maxlength="30">
+    <button class="ok-btn" id="okBtn">➜</button>
+  </div>
+  <div class="diff-row" id="diffRow">
+    <div class="diff sel" data-pts="10" data-star="★">★ 10</div>
+    <div class="diff" data-pts="20" data-star="★★">★★ 20</div>
+    <div class="diff" data-pts="30" data-star="★★★">★★★ 30</div>
+  </div>
+
+  <!-- 任务列表 -->
+  <div id="taskList"></div>
+  <div class="empty" id="emptyTip">弟子，今日任务列表空空如也…</div>
+
+  <div class="savebar">
+    <button id="saveBtn">💾 存档</button>
+    <button id="loadBtn">📂 读档</button>
+    <button id="resetBtn">🔄 重来</button>
+  </div>
+  <div id="saveInfo">暂无存档</div>
+</div>
+
+<div id="toast">已存档</div>
+
+<!-- ===== 对战界面 ===== -->
+<div id="battle">
+  <button id="bShopBtn">🛒</button>
+  <div class="arena">
+    <div class="fighter">
+      <div class="fname" id="pName">佐助</div>
+      <img decoding="async" class="f-img" id="pImg" src="assets/2a1e7ed1571007119ed9.png" alt="">
+      <div class="hpbar"><div class="hpfill" id="pHp"></div></div>
+      <div class="hpnum" id="pHpNum">100/100</div>
+    </div>
+    <div class="vs">VS</div>
+    <div class="fighter">
+      <div class="fname" id="eName">敌人</div>
+      <div class="f-emoji" id="eImg">👺</div>
+      <div class="hpbar"><div class="hpfill" id="eHp"></div></div>
+      <div class="hpnum" id="eHpNum">100/100</div>
+    </div>
+  </div>
+  <div class="log" id="bLog">选择技能，出招！</div>
+  <div class="skills" id="skills"></div>
+  <button class="ult-btn" id="ultBtn">✦ 绝招</button>
+  <div id="fx"></div>
+
+  <!-- 结果 -->
+  <div id="result">
+    <div class="big" id="rTitle">胜利！</div>
+    <div class="reward" id="rReward">+50 ⚡</div>
+    <div class="btns">
+      <button class="btn-again" id="againBtn">再战</button>
+      <button class="btn-quit" id="quitBtn">撤退</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== 🛒 技能商城 ===== -->
+<div id="shop">
+  <div class="shop-head">
+    <div><span class="t">🛒 忍者商城</span></div>
+    <div class="p"><span id="shopPts">0</span> ⚡</div>
+    <button class="shop-close" id="shopClose">✕</button>
+  </div>
+  <div class="charbar" id="charBar"></div>
+  <div class="shop-grid" id="shopGrid"></div>
+</div>
+
+<!-- 升级弹层 -->
+<div id="lvup">
+  <div class="big">LEVEL UP!</div>
+  <img decoding="async" id="lvupImg" src="assets/9a86497ff1048667b03a.png" alt="">
+  <div class="tap">👆 点击继续修行</div>
+</div>
+
+<script>
+const KEY = 'sasuke_hw_v1';
+const RANKS = ['下忍','中忍','上忍','暗部','火影'];
+const LEVEL_PTS = [0, 60, 150, 300, 500];   // 各等级所需累计积分
+
+let db = load();
+let selPts = 10, selStar = '★';
+
+function load() {
+  try { return JSON.parse(localStorage.getItem(KEY)) || null; } catch(e){ return null; }
+}
+function save() { localStorage.setItem(KEY, JSON.stringify(db)); }
+
+function init() {
+  const today = new Date().toISOString().slice(0,10);
+  if (!db || db.date !== today) {
+    // 新的一天：任务清零，积分累计保留
+    db = { date: today, tasks: [], pts: db ? db.pts : 0, everDone: db ? db.everDone||0 : 0 };
+    save();
+  }
+  if (!Array.isArray(db.owned)) { db.owned = [0,1,2,3,4,5,6,7,8,9]; save(); }
+  if (!Array.isArray(db.unlocked)) { db.unlocked = ['sasuke']; save(); }
+  if (!db.char) { db.char = 'sasuke'; save(); }
+}
+
+function levelOf(p) {
+  let lv = 1;
+  for (let i=0;i<LEVEL_PTS.length;i++) if (p >= LEVEL_PTS[i]) lv = i+1;
+  return lv;
+}
+
+function render() {
+  const lv = levelOf(db.pts);
+  const nextLv = Math.min(lv, LEVEL_PTS.length);
+  const cur = LEVEL_PTS[lv-1], nxt = LEVEL_PTS[Math.min(lv, LEVEL_PTS.length-1)];
+  let pct = lv >= LEVEL_PTS.length ? 100 : Math.round((db.pts-cur)/(nxt-cur)*100);
+
+  document.getElementById('lvBadge').textContent = 'Lv.' + lv;
+  document.getElementById('ptsText').textContent = db.pts;
+  document.getElementById('rankText').textContent = RANKS[lv-1];
+  const fill = document.getElementById('expFill');
+  fill.style.width = pct + '%';
+  fill.classList.toggle('full', lv >= LEVEL_PTS.length);
+
+  // 等级越高图片越帅
+  const img = document.getElementById('charImg');
+  const c0 = CHARS[db.char];
+  const want = (db.char === 'sasuke' && lv >= 3) ? c0.imgHigh : c0.img;
+  if (!img.src.endsWith(want)) img.src = want;
+
+  // 气泡提醒
+  const undone = db.tasks.filter(t=>!t.done).length;
+  const bt = document.getElementById('bubbleText');
+  const bub = document.getElementById('bubble');
+  bub.classList.toggle('remind', undone > 0);
+  if (undone > 0)      bt.textContent = '🌀 还有 ' + undone + ' 项作业！';
+  else if (db.tasks.length === 0) bt.textContent = '🌀 该写作业啦！';
+  else                 bt.textContent = '✨ 全部完成，厉害！';
+
+  // 日期
+  const d = new Date();
+  const wk = '日一二三四五六'[d.getDay()];
+  document.getElementById('dateText').textContent = (d.getMonth()+1) + '月' + d.getDate() + '日 周' + wk;
+
+  // 任务
+  const list = document.getElementById('taskList');
+  list.innerHTML = '';
+  db.tasks.forEach((t,i) => {
+    const el = document.createElement('div');
+    el.className = 'task' + (t.done ? ' done' : '');
+    el.innerHTML =
+      '<button class="check" data-i="'+i+'">✔</button>' +
+      '<div class="task-txt">'+ esc(t.txt) +'</div>' +
+      '<div class="stars">'+ t.star +'</div>' +
+      '<button class="del" data-i="'+i+'">✕</button>';
+    list.appendChild(el);
+  });
+  const doneN = db.tasks.filter(t=>t.done).length;
+  document.getElementById('countText').textContent = doneN + '/' + db.tasks.length;
+  document.getElementById('emptyTip').style.display = db.tasks.length ? 'none' : 'block';
+}
+
+function esc(s){ return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+
+function floatPts(x, y, txt) {
+  const f = document.createElement('div');
+  f.className = 'float-pts'; f.textContent = txt;
+  f.style.left = x+'px'; f.style.top = y+'px';
+  document.body.appendChild(f);
+  setTimeout(()=>f.remove(), 1000);
+}
+
+let shownLv = null;
+function checkLevelUp(oldPts) {
+  const oldLv = levelOf(oldPts), newLv = levelOf(db.pts);
+  if (newLv > oldLv) {
+    const box = document.getElementById('charBox');
+    box.classList.add('glow','levelup');
+    setTimeout(()=>box.classList.remove('levelup'), 800);
+    document.getElementById('lvupImg').src = (db.char === 'sasuke' && newLv >= 3) ? CHARS[db.char].imgHigh : CHARS[db.char].img;
+    document.getElementById('lvup').classList.add('show');
+  }
+}
+
+/* ===== 事件 ===== */
+document.getElementById('addBtn').onclick = () => {
+  document.getElementById('inputRow').classList.toggle('show');
+  document.getElementById('diffRow').classList.toggle('show');
+  document.getElementById('taskInput').focus();
+};
+document.getElementById('okBtn').onclick = addTask;
+document.getElementById('taskInput').addEventListener('keydown', e => { if (e.key==='Enter') addTask(); });
+document.querySelectorAll('.diff').forEach(d => d.onclick = () => {
+  document.querySelectorAll('.diff').forEach(x=>x.classList.remove('sel'));
+  d.classList.add('sel');
+  selPts = +d.dataset.pts; selStar = d.dataset.star;
+});
+
+function addTask() {
+  const inp = document.getElementById('taskInput');
+  const v = inp.value.trim();
+  if (!v) return;
+  db.tasks.push({ txt: v, star: selStar, pts: selPts, done: false });
+  inp.value = '';
+  save(); render();
+}
+
+document.getElementById('taskList').addEventListener('click', e => {
+  const btn = e.target.closest('button');
+  if (!btn) return;
+  const i = +btn.dataset.i;
+  if (btn.classList.contains('check')) {
+    const old = db.pts;
+    db.tasks[i].done = !db.tasks[i].done;
+    if (db.tasks[i].done) {
+      db.pts += db.tasks[i].pts;
+      db.everDone++;
+      const r = btn.getBoundingClientRect();
+      floatPts(r.left - 10, r.top - 20, '+' + db.tasks[i].pts);
+    } else {
+      db.pts = Math.max(0, db.pts - db.tasks[i].pts);
+    }
+    save(); render(); checkLevelUp(old);
+  } else if (btn.classList.contains('del')) {
+    const t = db.tasks[i];
+    if (t.done) db.pts = Math.max(0, db.pts - t.pts);
+    db.tasks.splice(i,1);
+    save(); render();
+  }
+});
+
+document.getElementById('lvup').onclick = () => document.getElementById('lvup').classList.remove('show');
+
+/* ===== 💾 存档 / 📂 读档 / 🔄 重来 ===== */
+const SKEY = 'sasuke_hw_save_v1';
+let toastTimer;
+function toast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(()=>t.classList.remove('show'), 1800);
+}
+function saveInfo() {
+  let snap = null;
+  try { snap = JSON.parse(localStorage.getItem(SKEY)); } catch(e){}
+  const el = document.getElementById('saveInfo');
+  if (!snap) { el.textContent = '暂无存档'; return; }
+  el.textContent = '存档 ' + snap.time + ' · ' + snap.pts + '⚡ · Lv.' + levelOf(snap.pts);
+}
+
+document.getElementById('saveBtn').onclick = () => {
+  localStorage.setItem(SKEY, JSON.stringify({ ...db, time: new Date().toLocaleString('zh-CN',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'}) }));
+  saveInfo(); toast('💾 已存档');
+};
+document.getElementById('loadBtn').onclick = () => {
+  let snap = null;
+  try { snap = JSON.parse(localStorage.getItem(SKEY)); } catch(e){}
+  if (!snap) { toast('还没有存档'); return; }
+  if (!confirm('读取存档？当前进度将被覆盖')) return;
+  db = { date:snap.date, tasks:snap.tasks, pts:snap.pts, everDone:snap.everDone||0,
+         owned: Array.isArray(snap.owned) ? snap.owned : [0,1,2,3,4,5,6,7,8,9],
+         unlocked: Array.isArray(snap.unlocked) ? snap.unlocked : ['sasuke'],
+         char: snap.char || 'sasuke' };
+  save(); render(); toast('📂 已读档');
+};
+document.getElementById('resetBtn').onclick = () => {
+  if (!confirm('重来？积分和等级归零（存档会保留，可随时读档）')) return;
+  db = { date:new Date().toISOString().slice(0,10), tasks:[], pts:0, everDone:0,
+         owned:[0,1,2,3,4,5,6,7,8,9], unlocked:['sasuke'], char:'sasuke' };
+  save(); render(); toast('🔄 重新开始');
+};
+
+/* ===== ⚔️ 对战系统 ===== */
+const MY_SKILLS = [
+  { ico:'⚡',  nm:'千鸟',   min:22, max:38, cost:0 },
+  { ico:'🔥',  nm:'豪火球', min:18, max:34, cost:0 },
+  { ico:'👁️', nm:'写轮眼', min:26, max:42, cost:0 },
+  { ico:'🌀',  nm:'天手力', min:20, max:36, cost:0 },
+  { ico:'🌪️', nm:'龙卷',   min:16, max:30, cost:0 },
+  { ico:'🗡️', nm:'草薙剑', min:24, max:40, cost:0 },
+  { ico:'🌑',  nm:'影分身', min:14, max:28, cost:0 },
+  { ico:'🔶',  nm:'炎遁',   min:28, max:45, cost:0 },
+  { ico:'💨',  nm:'瞬身',   min:18, max:32, cost:0 },
+  { ico:'🌌',  nm:'须佐',   min:35, max:55, cost:0 },
+  // ===== 商城技能 =====
+  { ico:'🐍',  nm:'蛇手',     min:30, max:50, cost:80  },
+  { ico:'👻',  nm:'幽灵',     min:25, max:45, cost:70  },
+  { ico:'🦅',  nm:'鹰眼',     min:35, max:55, cost:100 },
+  { ico:'🩸',  nm:'血继',     min:40, max:60, cost:110 },
+  { ico:'🏯',  nm:'完全体',   min:55, max:80, cost:120 },
+  { ico:'🌋',  nm:'火山',     min:45, max:65, cost:130 },
+  { ico:'☄️',  nm:'陨石',     min:50, max:75, cost:150 },
+  { ico:'⚡',  nm:'麒麟',     min:60, max:85, cost:200 }
+];
+/* ===== 🥷 鸣人：12 种专属技能 ===== */
+const NARUTO_SKILLS = [
+  { ico:'🍥',  nm:'螺旋丸',   min:25, max:42 },
+  { ico:'👥',  nm:'影分身',   min:20, max:35 },
+  { ico:'🟠',  nm:'查克拉',   min:30, max:48 },
+  { ico:'🌀',  nm:'风遁',     min:28, max:45 },
+  { ico:'🔥',  nm:'蛤蟆油',   min:22, max:38 },
+  { ico:'🥚',  nm:'通灵',     min:26, max:44 },
+  { ico:'💛',  nm:'尾兽化',   min:30, max:50 },
+  { ico:'🦊',  nm:'九尾',     min:40, max:60 },
+  { ico:'🍜',  nm:'仙术',     min:35, max:55 },
+  { ico:'⭐',  nm:'尾兽玉',   min:55, max:75 },
+  { ico:'🪢',  nm:'封印',     min:26, max:44 },
+  { ico:'🌟',  nm:'六道',     min:60, max:85 }
+];
+const CHARS = {
+  sasuke: { nm:'佐助', img:'assets/2a1e7ed1571007119ed9.png', imgHigh:'assets/9a86497ff1048667b03a.png', cost:0 },
+  naruto: { nm:'鸣人', img:'assets/d666fdc981403ff42fa6.png', imgHigh:'assets/d666fdc981403ff42fa6.png', cost:300 }
+};
+function curSkills() {
+  return db.char === 'naruto' ? NARUTO_SKILLS : db.owned.map(i=>MY_SKILLS[i]);
+}
+function renderSkills() {
+  document.getElementById('skills').innerHTML = curSkills().map((s,i)=>
+    '<button class="skill" data-i="'+i+'"><span class="ico">'+s.ico+'</span><span class="nm">'+s.nm+'</span></button>'
+  ).join('');
+}
+
+/* ===== 🛒 商城 ===== */
+function renderShop() {
+  document.getElementById('shopPts').textContent = db.pts;
+  // 角色区
+  document.getElementById('charBar').innerHTML = ['sasuke','naruto'].map(k=>{
+    const c = CHARS[k], un = db.unlocked.includes(k), cur = db.char === k;
+    let btn, st;
+    if (cur)          { btn = '<button disabled>使用中</button>'; st = '12 种技能'; }
+    else if (un)      { btn = '<button data-char="'+k+'">切换</button>'; st = '12 种技能'; }
+    else              { btn = '<button data-char="'+k+'"'+(db.pts<c.cost?' disabled':'')+'>'+c.cost+' ⚡</button>'; st = '解锁 '+c.cost+'⚡'; }
+    return '<div class="ccard'+(cur?' cur':'')+'"><img decoding="async" src="'+c.img+'" alt="">'+
+           '<div class="info"><span class="nm2">'+c.nm+'</span><span class="st">'+st+'</span></div>'+btn+'</div>';
+  }).join('');
+  // 技能区（佐助专属商城）
+  document.getElementById('shopGrid').innerHTML = MY_SKILLS.map((s,i)=>{
+    if (s.cost === 0) return '';
+    const own = db.owned.includes(i);
+    const btn = own ? '<button disabled>已拥有</button>'
+                    : '<button data-i="'+i+'"'+(db.pts<s.cost?' disabled':'')+'>'+s.cost+' ⚡</button>';
+    return '<div class="scard'+(own?' owned':'')+'"><span class="ico">'+s.ico+'</span>'+
+           '<span class="nm">'+s.nm+'</span><span class="dm">'+s.min+'~'+s.max+' 伤害</span>'+btn+'</div>';
+  }).join('');
+}
+function openShop() { renderShop(); document.getElementById('shop').classList.add('show'); }
+document.getElementById('shopBtn').onclick = openShop;
+document.getElementById('bShopBtn').onclick = openShop;
+document.getElementById('shopClose').onclick = () => document.getElementById('shop').classList.remove('show');
+document.getElementById('charBar').addEventListener('click', e => {
+  const b = e.target.closest('button[data-char]');
+  if (!b) return;
+  const k = b.dataset.char, c = CHARS[k];
+  if (db.char === k) return;
+  if (db.unlocked.includes(k)) {
+    db.char = k; save(); render(); renderShop(); renderSkills(); renderUlt(); toast('🥷 已切换为 ' + c.nm);
+  } else {
+    if (db.pts < c.cost) return;
+    if (!confirm('花 '+c.cost+' 积分解锁 ' + c.nm + '？')) return;
+    db.pts -= c.cost;
+    db.unlocked.push(k);
+    db.char = k;
+    save(); render(); renderShop(); renderSkills();
+    toast('🎉 解锁 ' + c.nm + '！12 种技能已就绪');
+  }
+});
+document.getElementById('shopGrid').addEventListener('click', e => {
+  const b = e.target.closest('button[data-i]');
+  if (!b) return;
+  const i = +b.dataset.i, s = MY_SKILLS[i];
+  if (db.pts < s.cost || db.owned.includes(i)) return;
+  db.pts -= s.cost;
+  db.owned.push(i);
+  save(); render(); renderShop();
+  if (battle) renderSkills();
+  toast('🛒 解锁 ' + s.ico + ' ' + s.nm);
+});
+const ENEMIES = [
+  { nm:'叛忍',   ico:'🥷', skills:[['🗡️','斩击'],['💨','影分身'],['🎯','手里剑']] },
+  { nm:'妖怪',   ico:'👹', skills:[['👊','重拳'],['🔥','吐火'],['🌀','旋风']] },
+  { nm:'骷髅武士', ico:'💀', skills:[['⚔️','斩击'],['🩸','暗袭'],['🛡️','格挡反击']] }
+];
+let battle = null, busy = false;
+
+function rnd(a,b){ return Math.floor(Math.random()*(b-a+1))+a; }
+
+function startBattle() {
+  const e = ENEMIES[rnd(0,ENEMIES.length-1)];
+  battle = { php:100, ehp:100, enemy:e, ultUsed:false };
+  busy = false;
+  document.getElementById('eName').textContent = e.nm;
+  document.getElementById('eImg').textContent = e.ico;
+  document.getElementById('pName').textContent = CHARS[db.char].nm;
+  document.getElementById('pImg').src = (db.char === 'sasuke' && levelOf(db.pts) >= 3) ? CHARS[db.char].imgHigh : CHARS[db.char].img;
+  document.getElementById('result').classList.remove('show');
+  document.getElementById('bLog').textContent = '⚔️ ' + curSkills().length + ' 种技能随便选！';
+  renderSkills();
+  renderUlt();
+  updateHp();
+  document.getElementById('battle').classList.add('show');
+}
+
+/* ===== ✦ 绝招系统 ===== */
+const ULTS = {
+  sasuke: { ico:'⚡', nm:'麒麟', min:55, max:75, fx:'raikiri' },
+  naruto: { ico:'🦊', nm:'九尾', min:55, max:75, fx:'bijuu' }
+};
+function renderUlt() {
+  const u = ULTS[db.char], b = document.getElementById('ultBtn');
+  b.className = 'ult-btn' + (db.char==='naruto' ? ' naruto' : '');
+  b.textContent = battle && battle.ultUsed
+    ? '✦ 绝招已用'
+    : u.ico + ' ' + u.nm + ' · 绝招 ✦';
+  b.disabled = !battle || battle.ultUsed;
+}
+function playFx(type) {
+  const fx = document.getElementById('fx');
+  fx.innerHTML = type==='raikiri' ? '<div class="bolt">⚡</div>' : '<div class="orb">🦊</div>';
+  fx.className = 'show ' + type;
+  const bt = document.getElementById('battle');
+  bt.classList.remove('shake'); void bt.offsetWidth; bt.classList.add('shake');
+  setTimeout(()=>{ fx.className=''; fx.innerHTML=''; }, 1150);
+}
+function attackUlt() {
+  if (busy || !battle || battle.ultUsed) return;
+  busy = true;
+  document.querySelectorAll('.skill').forEach(b=>b.disabled=true);
+  const u = ULTS[db.char];
+  battle.ultUsed = true;
+  renderUlt();
+  playFx(u.fx);
+  const dmg = rnd(u.min,u.max);
+  setTimeout(()=>{
+    battle.ehp = Math.max(0, battle.ehp - dmg);
+    flashHit('eImg');
+    document.getElementById('bLog').textContent = '✦ 绝招 ' + u.ico + u.nm + '！！造成 ' + dmg + ' 伤害';
+    updateHp();
+  }, 850);
+  setTimeout(()=>{
+    if (battle.ehp <= 0) { endBattle(true); return; }
+    attackEnemy();
+  }, 1600);
+}
+document.getElementById('ultBtn').onclick = attackUlt;
+
+function updateHp() {
+  document.getElementById('pHp').style.width = Math.max(0,battle.php)+'%';
+  document.getElementById('eHp').style.width = Math.max(0,battle.ehp)+'%';
+  document.getElementById('pHpNum').textContent = Math.max(0,battle.php)+'/100';
+  document.getElementById('eHpNum').textContent = Math.max(0,battle.ehp)+'/100';
+  document.getElementById('pHp').classList.toggle('low', battle.php<=30);
+  document.getElementById('eHp').classList.toggle('low', battle.ehp<=30);
+}
+
+function flashHit(id) {
+  const el = document.getElementById(id);
+  el.classList.remove('hitting'); void el.offsetWidth; el.classList.add('hitting');
+}
+
+function attackPlayer(i) {
+  if (busy || !battle) return;
+  busy = true;
+  document.querySelectorAll('.skill').forEach(b=>b.disabled=true);
+  const s = curSkills()[i], dmg = rnd(s.min,s.max);
+  document.querySelectorAll('.skill').forEach(b=>b.classList.toggle('sel', +b.dataset.i===i));
+  battle.ehp = Math.max(0, battle.ehp - dmg);
+
+  const pEl = document.getElementById('pImg');
+  pEl.classList.remove('lunging'); void pEl.offsetWidth; pEl.classList.add('lunging');
+  setTimeout(()=>{
+    flashHit('eImg');
+    document.getElementById('bLog').textContent = s.ico + ' ' + s.nm + '！造成 ' + dmg + ' 伤害';
+    updateHp();
+  }, 340);
+
+  setTimeout(()=>{
+    if (battle.ehp <= 0) { endBattle(true); return; }
+    attackEnemy();
+  }, 1050);
+}
+
+function attackEnemy() {
+  const sk = battle.enemy.skills[rnd(0,2)];
+  const dmg = rnd(10,22);
+  battle.php = Math.max(0, battle.php - dmg);
+
+  const eEl = document.getElementById('eImg');
+  eEl.classList.remove('lunging'); void eEl.offsetWidth; eEl.classList.add('lunging');
+  setTimeout(()=>{
+    flashHit('pImg');
+    document.getElementById('bLog').textContent = battle.enemy.ico + ' ' + sk[1] + '！受到 ' + dmg + ' 伤害';
+    updateHp();
+  }, 340);
+  setTimeout(()=>{
+    if (battle.php <= 0) endBattle(false);
+    else {
+      busy = false;
+      document.querySelectorAll('.skill').forEach(b=>b.disabled=false);
+      document.getElementById('bLog').textContent = '轮到你了，选技能！';
+    }
+  }, 1050);
+}
+
+function endBattle(win) {
+  const old = db.pts;
+  if (win) {
+    db.pts += 50;
+    save(); render();
+    document.getElementById('rTitle').textContent = '🏆 胜利！';
+    document.getElementById('rTitle').className = 'big win';
+    document.getElementById('rReward').textContent = '+50 ⚡';
+    document.getElementById('rReward').style.display = 'block';
+    checkLevelUp(old);
+  } else {
+    document.getElementById('rTitle').textContent = '💀 败北…';
+    document.getElementById('rTitle').className = 'big lose';
+    document.getElementById('rReward').style.display = 'none';
+  }
+  document.getElementById('result').classList.add('show');
+}
+
+document.getElementById('battleBtn').onclick = startBattle;
+document.getElementById('skills').addEventListener('click', e => {
+  const b = e.target.closest('.skill');
+  if (b) attackPlayer(+b.dataset.i);
+});
+document.getElementById('againBtn').onclick = startBattle;
+document.getElementById('quitBtn').onclick = () => {
+  document.getElementById('battle').classList.remove('show');
+  render();
+};
+
+// 标题闪烁提醒
+let blink = false;
+setInterval(() => {
+  const undone = db.tasks.filter(t=>!t.done).length;
+  if (undone > 0) {
+    document.title = blink ? '🌀 快写作业！' : '忍 者 修 行 台';
+    blink = !blink;
+  } else document.title = '忍者修行台';
+}, 2000);
+
+init(); render(); saveInfo();
+shownLv = levelOf(db.pts);
+</script>
+</body>
+</html>
