@@ -1,0 +1,1347 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
+<meta http-equiv="Expires" content="0">
+<title>米爆工作台 · 米米和爆米花</title>
+<style>
+  :root{
+    --cream:#FFF8EA; --paper:#FFFFFF; --ink:#4A3B32; --ink-soft:#8A796C;
+    --red:#E8503A; --red-soft:#FCE4DC; --gold:#F5B71E; --gold-soft:#FFF1CC;
+    --pink:#F4A9B8; --pink-soft:#FDE9EE; --green:#3FAE7E; --green-soft:#E3F5EC;
+    --line:#F0E4D2; --shadow:0 10px 28px rgba(120,90,50,.12);
+  }
+  *{box-sizing:border-box;}
+  body{margin:0;background:linear-gradient(160deg,#FFF9EE,#FFEED8);font-family:"Microsoft YaHei","PingFang SC",sans-serif;color:var(--ink);min-height:100vh;}
+  .wrap{max-width:1120px;margin:0 auto;padding:20px 20px 60px;}
+
+  /* 顶部导航 */
+  nav{display:flex;align-items:center;gap:8px;flex-wrap:wrap;background:var(--paper);border-radius:18px;padding:10px 14px;box-shadow:var(--shadow);border:1px solid var(--line);margin-bottom:22px;}
+  .logo{display:flex;align-items:center;gap:10px;margin-right:auto;}
+  .logo img{width:44px;height:44px;object-fit:contain;background:var(--cream);border-radius:12px;}
+  .logo b{font-size:18px;}
+  .logo b span{color:var(--red);}
+  .ver-tag{display:inline-block;margin-left:8px;padding:3px 8px;border-radius:8px;background:var(--red);color:#fff;font-size:11px;font-weight:700;vertical-align:middle;white-space:nowrap;}
+  .nav-btn{padding:9px 15px;border:2px solid transparent;border-radius:12px;background:var(--cream);color:var(--ink-soft);font-weight:700;font-size:14px;cursor:pointer;font-family:inherit;transition:.15s;}
+  .nav-btn:hover{background:var(--gold-soft);}
+  .nav-btn.on{background:var(--red);color:#fff;}
+
+  .view{display:none;animation:fade .25s ease;}
+  .view.on{display:block;}
+  @keyframes fade{from{opacity:0;transform:translateY(6px);}to{opacity:1;transform:none;}}
+
+  /* 首页封面（动画版） */
+  .cover{background:var(--paper);border-radius:24px;padding:14px;box-shadow:var(--shadow);border:1px solid var(--line);margin-bottom:20px;text-align:center;}
+  .cover-stage{position:relative;width:100%;max-width:460px;aspect-ratio:1/1;margin:0 auto;border-radius:18px;overflow:hidden;background:#F4EACF;}
+  .cover-stage .pop-wrap{position:absolute;display:block;pointer-events:auto;cursor:pointer;animation:popFloat 3s ease-in-out infinite;}
+  .cover-stage .pet{position:absolute;display:block;pointer-events:none;}
+  .cover-stage .pop-wrap img{width:100%;height:100%;object-fit:contain;display:block;pointer-events:none;transition:filter .15s,transform .15s;}
+  .cover-stage .pop-wrap:hover img{filter:drop-shadow(0 3px 7px rgba(232,80,58,.5)) brightness(1.08);transform:scale(1.12);}
+  .pop-tip{position:absolute;left:50%;top:100%;transform:translateX(-50%);white-space:nowrap;background:rgba(255,255,255,.94);color:var(--ink);font-size:10px;font-weight:700;padding:2px 7px;border-radius:9px;box-shadow:0 2px 6px rgba(120,90,50,.16);pointer-events:none;z-index:3;}
+  .pop-wrap:hover .pop-tip{background:var(--red);color:#fff;}
+  .cover-stage .pet-wrap{position:absolute;left:50%;bottom:5%;width:62%;height:66%;transform:translateX(-50%);}
+  .cover-stage .pet{width:100%;height:100%;object-fit:contain;display:block;animation:petBob 3.4s ease-in-out infinite;transition:opacity .25s;}
+  .cover-stage .pet.jump{animation:petJump .8s ease-in-out;}
+  @keyframes popFloat{0%,100%{transform:translateY(0) rotate(-2deg);}50%{transform:translateY(-14px) rotate(2deg);}}
+  @keyframes petBob{0%,100%{transform:translateY(0);}50%{transform:translateY(-7px);}}
+  @keyframes petJump{0%,100%{transform:translateY(0) scale(1);}35%{transform:translateY(-26px) scale(1.05);}70%{transform:translateY(0) scale(.97);}}
+  .cover-bar{display:flex;justify-content:center;gap:8px;flex-wrap:wrap;margin-top:12px;}
+  .face-btn{padding:7px 14px;border:2px solid var(--line);border-radius:20px;background:#fff;color:var(--ink-soft);font-size:13px;font-weight:700;cursor:pointer;font-family:inherit;}
+  .face-btn:hover{background:var(--gold-soft);}
+  .face-btn.on{background:var(--red);border-color:var(--red);color:#fff;}
+  @media(max-width:760px){.cover-stage{max-width:100%;}}
+
+  /* 首页：介绍 + 状态墙合并区 */
+  .intro-state{background:var(--paper);border-radius:24px;padding:18px 22px;box-shadow:var(--shadow);border:1px solid var(--line);margin-bottom:20px;}
+  .intro-head{display:flex;align-items:center;gap:12px;flex-wrap:wrap;}
+  .intro-head h1{margin:0;font-size:22px;}
+  .intro-head h1 .b{color:var(--red);}
+  .intro-head .hello{margin:0;font-size:13px;color:var(--ink-soft);line-height:1.65;flex:1;min-width:220px;}
+  .intro-state .chips{margin:12px 0 4px;}
+  .intro-state .state-tip{font-size:12px;color:var(--ink-soft);font-weight:400;}
+  @media(max-width:760px){.intro-state{padding:16px;}.intro-head h1{font-size:19px;}}
+
+  /* 首页头部 */
+  .hero{display:flex;align-items:center;gap:22px;background:var(--paper);border-radius:24px;padding:22px 26px;box-shadow:var(--shadow);border:1px solid var(--line);margin-bottom:20px;}
+  .hero .big{width:210px;height:210px;object-fit:contain;background:linear-gradient(160deg,#FFF9EE,#FFEFD9);border-radius:20px;flex:none;cursor:pointer;}
+  /* 学宠动画 */
+  .floaty{animation:floaty 2.8s ease-in-out infinite;}
+  @keyframes floaty{0%,100%{transform:translateY(0) rotate(-1.5deg);}50%{transform:translateY(-10px) rotate(1.5deg);}}
+  .jumpy{animation:jumpy .6s ease;}
+  @keyframes jumpy{0%{transform:translateY(0) scale(1);}30%{transform:translateY(-30px) scale(1.07) rotate(-5deg);}60%{transform:translateY(0) scale(.95) rotate(3deg);}80%{transform:translateY(-10px) scale(1.02);}100%{transform:translateY(0) scale(1);}}
+  .state:hover img,.tool:hover img{animation:wiggle .6s ease;}
+  @keyframes wiggle{0%,100%{transform:rotate(0);}25%{transform:rotate(-8deg);}75%{transform:rotate(8deg);}}
+  .play-btn{margin-left:auto;padding:7px 14px;border:2px solid var(--red);border-radius:20px;background:var(--paper);color:var(--red);font-weight:700;font-size:13px;cursor:pointer;font-family:inherit;}
+  .play-btn:hover{background:var(--red-soft);}
+  .play-btn.playing{background:var(--red);color:#fff;}
+  .hero h1{margin:0;font-size:32px;}
+  .hero h1 .b{color:var(--red);}
+  .hello{font-size:16px;color:var(--ink-soft);margin:8px 0 14px;line-height:1.7;}
+  .chips{display:flex;gap:8px;flex-wrap:wrap;}
+  .chip{background:var(--gold-soft);color:var(--ink);padding:6px 14px;border-radius:20px;font-size:13px;font-weight:700;}
+  .chip.pink{background:var(--pink-soft);}
+  .chip.red{background:var(--red-soft);}
+
+  /* 状态墙 */
+  .panel{background:var(--paper);border-radius:22px;padding:20px 22px;box-shadow:var(--shadow);border:1px solid var(--line);margin-bottom:20px;}
+  .panel h2{margin:0 0 14px;font-size:19px;display:flex;align-items:center;gap:8px;}
+  .dot{width:10px;height:10px;border-radius:50%;background:var(--red);display:inline-block;}
+  .state-strip{display:flex;gap:6px;overflow-x:auto;padding:2px 150px 8px 2px;}
+  .state{flex:none;width:96px;text-align:center;cursor:pointer;border:2px solid transparent;border-radius:14px;background:transparent;padding:4px 2px;transition:.15s;}
+  .state:hover{transform:translateY(-3px);}
+  .state.on{border-color:var(--red);background:rgba(232,80,58,.06);}
+  .state img{width:100%;height:96px;object-fit:contain;display:block;}
+  .state span{font-size:12px;font-weight:700;color:var(--ink-soft);}
+  .state.on span{color:var(--red);}
+  .say{margin-top:12px;background:var(--pink-soft);border-radius:12px;padding:10px 14px;font-size:14px;color:var(--ink);}
+
+  /* 工具卡片 */
+  .cards{display:grid;grid-template-columns:repeat(2,1fr);gap:16px;}
+  .tool{background:var(--paper);border:1px solid var(--line);border-radius:20px;padding:20px;box-shadow:var(--shadow);cursor:pointer;transition:.15s;display:flex;gap:16px;align-items:center;}
+  .tool:hover{transform:translateY(-3px);border-color:var(--gold);}
+  .tool img{width:96px;height:96px;object-fit:contain;background:var(--cream);border-radius:16px;flex:none;}
+  .tool .info b{font-size:19px;}
+  .tool .info p{margin:6px 0 0;font-size:13px;color:var(--ink-soft);line-height:1.6;}
+  .badge{display:inline-block;font-size:11px;font-weight:700;padding:3px 9px;border-radius:10px;margin-left:8px;vertical-align:middle;}
+  .badge.ready{background:var(--green-soft);color:var(--green);}
+  .badge.soon{background:var(--gold-soft);color:#A9760B;}
+
+  /* 工具内部 */
+  .grid{display:grid;grid-template-columns:340px 1fr;gap:18px;align-items:start;}
+  .panel2{background:var(--paper);border-radius:22px;padding:22px;box-shadow:var(--shadow);border:1px solid var(--line);}
+  .panel2 h2{margin:0 0 16px;font-size:19px;}
+  label{display:block;font-size:13px;color:var(--ink-soft);margin:14px 0 6px;font-weight:600;}
+  input,select{width:100%;padding:11px 13px;border:2px solid var(--line);border-radius:12px;font-size:15px;font-family:inherit;color:var(--ink);background:#FFFCF6;outline:none;transition:.2s;}
+  input:focus,select:focus{border-color:var(--gold);background:#fff;}
+  input::placeholder{color:#C6B7A8;}
+  .btn{width:100%;margin-top:18px;padding:13px;border:none;border-radius:14px;background:linear-gradient(135deg,var(--red),#F0704E);color:#fff;font-size:16px;font-weight:700;cursor:pointer;box-shadow:0 6px 16px rgba(232,80,58,.28);transition:.15s;font-family:inherit;}
+  .btn:hover{transform:translateY(-2px);}
+  .hint{font-size:12px;color:var(--ink-soft);margin-top:12px;line-height:1.7;background:var(--gold-soft);padding:10px 12px;border-radius:10px;}
+  .stats{display:flex;gap:10px;margin-bottom:16px;}
+  .stat{flex:1;background:var(--gold-soft);border-radius:14px;padding:12px 8px;text-align:center;}
+  .stat b{display:block;font-size:24px;color:var(--red);}
+  .stat span{font-size:12px;color:var(--ink-soft);}
+  .tabs{display:flex;gap:8px;margin-bottom:14px;flex-wrap:wrap;}
+  .tab{padding:7px 14px;border-radius:20px;border:2px solid var(--line);background:#fff;cursor:pointer;font-size:13px;font-weight:600;color:var(--ink-soft);font-family:inherit;}
+  .tab.on{background:var(--red);border-color:var(--red);color:#fff;}
+  .list{display:flex;flex-direction:column;gap:10px;max-height:520px;overflow:auto;padding-right:4px;}
+  .item{display:flex;align-items:flex-start;gap:12px;padding:13px 14px;border-radius:14px;background:#FFFCF6;border:1px solid var(--line);}
+  .item.done{opacity:.62;background:#F6F4EF;}
+  .chk{width:22px;height:22px;border:2.5px solid var(--gold);border-radius:7px;flex:none;cursor:pointer;background:#fff;display:flex;align-items:center;justify-content:center;font-size:15px;color:#fff;margin-top:2px;}
+  .item.done .chk{background:var(--green);border-color:var(--green);}
+  .body{flex:1;min-width:0;}
+  .sub{display:inline-block;font-size:11px;font-weight:700;color:var(--red);background:var(--red-soft);padding:2px 9px;border-radius:10px;margin-bottom:5px;}
+  .task{font-size:15px;word-break:break-word;line-height:1.5;}
+  .item.done .task{text-decoration:line-through;color:var(--ink-soft);}
+  .due{font-size:12px;margin-top:5px;color:var(--ink-soft);}
+  .due.urgent{color:var(--red);font-weight:700;}
+  .del{border:none;background:none;color:#C9B6A5;font-size:18px;cursor:pointer;padding:0 2px;line-height:1;}
+  .del:hover{color:var(--red);}
+  .empty{text-align:center;color:var(--ink-soft);padding:44px 10px;font-size:14px;line-height:1.9;}
+  .empty .big{font-size:38px;display:block;margin-bottom:8px;}
+
+  /* 爆碎记 */
+  .chip-cat{display:inline-block;padding:6px 13px;border:2px solid var(--line);border-radius:20px;background:#fff;cursor:pointer;font-size:13px;font-weight:700;color:var(--ink-soft);font-family:inherit;margin:0 6px 6px 0;}
+  .chip-cat:hover{background:var(--gold-soft);}
+  .chip-cat.on{background:var(--red);border-color:var(--red);color:#fff;}
+  .note-item{background:#FFFCF6;border:1px solid var(--line);border-left:5px solid var(--gold);border-radius:14px;padding:13px 14px;}
+  .note-item .note-head{display:flex;align-items:center;gap:8px;margin-bottom:6px;}
+  .note-item .note-head time{font-size:12px;color:var(--ink-soft);margin-left:auto;}
+  .note-item .note-body{font-size:15px;line-height:1.6;word-break:break-word;}
+  .note-cat{display:inline-block;font-size:11px;font-weight:700;color:var(--red);background:var(--red-soft);padding:2px 9px;border-radius:10px;}
+  .search-box{width:100%;padding:10px 13px;border:2px solid var(--line);border-radius:12px;font-size:14px;font-family:inherit;background:#FFFCF6;outline:none;}
+  .search-box:focus{border-color:var(--gold);background:#fff;}
+  .clear-btn{display:block;width:100%;margin-top:10px;padding:9px;border:2px solid var(--red);border-radius:12px;background:#fff;color:var(--red);font-size:13px;font-weight:700;cursor:pointer;font-family:inherit;}
+  .clear-btn:hover{background:var(--red-soft);}
+
+  /* 拍照识图 */
+  .ocr-row{display:flex;align-items:center;gap:10px;margin-top:8px;flex-wrap:wrap;}
+  .ocr-btn{padding:8px 14px;border:2px solid var(--green);border-radius:12px;background:#fff;color:var(--green);font-weight:700;font-size:13px;cursor:pointer;font-family:inherit;transition:.15s;}
+  .ocr-btn:hover{background:var(--green-soft);transform:translateY(-2px);}
+  .ocr-btn:disabled{opacity:.6;cursor:wait;transform:none;}
+  .ocr-tip{font-size:12px;color:var(--ink-soft);}
+  .ocr-status{margin-top:8px;padding:9px 12px;border-radius:10px;background:var(--green-soft);color:var(--green);font-size:13px;display:none;line-height:1.6;word-break:break-word;}
+  .ocr-status.show{display:block;}
+  .ocr-status.err{background:var(--red-soft);color:var(--red);}
+  .ocr-preview{max-width:100%;max-height:150px;border-radius:10px;margin-top:8px;display:none;border:1px solid var(--line);}
+
+  /* 专注计时 */
+  .focus-panel{margin-top:18px;background:linear-gradient(135deg,#E3F5EC,#FFF1CC);border:1px solid var(--line);border-radius:20px;padding:16px 20px;}
+  .focus-idle{display:flex;align-items:center;gap:14px;}
+  .focus-emoji{font-size:30px;flex:none;}
+  .focus-idle b{display:block;font-size:16px;}
+  .focus-idle small{display:block;font-size:12px;color:var(--ink-soft);margin-top:4px;line-height:1.6;}
+  .focus-running{display:flex;align-items:center;gap:16px;}
+  .focus-running>img{width:74px;height:74px;object-fit:contain;flex:none;}
+  .focus-mid{flex:1;min-width:0;}
+  .focus-mid b{display:block;font-size:32px;color:var(--red);font-variant-numeric:tabular-nums;line-height:1.2;}
+  .focus-mid span{display:block;font-size:13px;color:var(--ink-soft);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .focus-bar{height:10px;background:#fff;border-radius:8px;overflow:hidden;margin-top:8px;}
+  .focus-bar-in{height:100%;background:linear-gradient(90deg,var(--green),var(--gold));width:100%;transition:width 1s linear;}
+  .focus-btns{display:flex;flex-direction:column;gap:6px;flex:none;}
+  .focus-mini{padding:6px 12px;border:2px solid var(--green);border-radius:10px;background:#fff;color:var(--green);font-weight:700;font-size:12px;cursor:pointer;font-family:inherit;white-space:nowrap;}
+  .focus-mini:hover{background:var(--green-soft);}
+  .focus-stop{padding:8px 14px;border:2px solid var(--red);border-radius:12px;background:#fff;color:var(--red);font-weight:700;font-size:13px;cursor:pointer;font-family:inherit;flex:none;}
+  .focus-stop:hover{background:var(--red-soft);}
+  .focus-done{display:flex;align-items:center;gap:14px;}
+  .focus-done img{width:80px;height:80px;object-fit:contain;flex:none;}
+  .focus-done b{display:block;font-size:17px;color:var(--green);}
+  .focus-done span{display:block;font-size:13px;color:var(--ink-soft);line-height:1.7;margin-top:4px;}
+  .focus-go{margin-top:7px;padding:5px 11px;border:2px solid var(--green);border-radius:10px;background:var(--green-soft);color:var(--green);font-size:12px;font-weight:700;cursor:pointer;font-family:inherit;}
+  .focus-go:hover{background:var(--green);color:#fff;}
+  @media(max-width:760px){.focus-mid b{font-size:26px;}}
+
+  /* 米花奖励盒 */
+  .box-hero{background:linear-gradient(135deg,#FFF1CC,#FFE3C0);border-radius:20px;padding:18px 20px;margin-bottom:14px;}
+  .box-top{display:flex;align-items:center;gap:16px;}
+  .box-top img{width:108px;height:108px;object-fit:contain;background:var(--cream);border-radius:16px;flex:none;}
+  .lv-badge{display:inline-block;background:var(--red);color:#fff;padding:4px 10px;border-radius:12px;font-weight:700;font-size:12px;white-space:nowrap;}
+  .box-top h3{margin:8px 0 4px;font-size:19px;white-space:nowrap;}
+  .count{font-size:26px;font-weight:800;color:var(--red);white-space:nowrap;}
+  .bar{height:18px;background:#fff;border:2px solid var(--line);border-radius:12px;overflow:hidden;margin:12px 0 6px;}
+  .bar-in{height:100%;background:linear-gradient(90deg,var(--gold),var(--red));border-radius:10px;transition:width .5s;}
+  .bar-txt{font-size:13px;color:var(--ink-soft);line-height:1.6;}
+  .reward-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:12px;}
+  .reward-btn{padding:13px 6px;border:2px solid var(--gold);border-radius:14px;background:#fff;cursor:pointer;font-family:inherit;font-weight:700;font-size:13px;color:var(--ink);transition:.15s;}
+  .reward-btn:hover{background:var(--gold-soft);transform:translateY(-2px);}
+  .reward-btn b{display:block;font-size:19px;color:var(--red);margin-bottom:2px;}
+  .minus-label{margin-top:14px;font-size:12px;color:var(--ink-soft);}
+  .minus-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:6px;}
+  .minus-btn{padding:9px 6px;border:2px solid var(--line);border-radius:12px;background:#fff;cursor:pointer;font-family:inherit;font-weight:700;font-size:13px;color:var(--ink-soft);transition:.15s;}
+  .minus-btn:hover{background:var(--green-soft);color:var(--green);transform:translateY(-2px);}
+  .minus-btn b{display:block;font-size:17px;color:var(--green);}
+  .celebrate{background:var(--green-soft);color:var(--green);border-radius:14px;padding:12px;margin-top:12px;font-weight:700;display:none;}
+  .celebrate.show{display:block;animation:pop .5s ease;}
+  @keyframes pop{from{transform:scale(.9);opacity:0;}to{transform:scale(1);opacity:1;}}
+  .log{display:flex;flex-direction:column;gap:8px;max-height:400px;overflow:auto;}
+  .log-item{display:flex;align-items:center;gap:10px;background:#FFFCF6;border:1px solid var(--line);border-radius:12px;padding:10px 12px;font-size:14px;}
+  .log-item b{color:var(--red);flex:none;}
+  .log-item b.minus{color:var(--green);}
+  .log-item .why{flex:1;word-break:break-word;}
+  .log-item time{color:var(--ink-soft);font-size:12px;flex:none;}
+
+  /* 爆签 */
+  .tube-scene{position:relative;width:180px;height:190px;margin:6px auto 18px;}
+  .tube-scene .stick{position:absolute;bottom:46px;width:13px;height:100px;background:#FFE6B8;border:2px solid #D9A441;border-radius:5px 5px 0 0;transform-origin:bottom center;transition:transform .45s ease;}
+  .tube-scene .s1{left:48px;transform:rotate(-13deg);}
+  .tube-scene .s2{left:83px;height:116px;transform:rotate(1deg);}
+  .tube-scene .s3{left:118px;transform:rotate(13deg);}
+  .tube-scene.drawing .s2{transform:translateY(-74px) rotate(1deg);}
+  .tube-scene .tube{position:absolute;bottom:0;left:42px;width:96px;height:78px;background:linear-gradient(160deg,#F0604A,#D83F2C);border-radius:8px 8px 14px 14px;border:2px solid #C33825;box-shadow:inset 0 -10px 0 rgba(0,0,0,.08);}
+  .tube-scene .tube::before{content:"";position:absolute;left:0;right:0;top:9px;height:8px;background:rgba(255,255,255,.35);}
+  .tube-scene .tube::after{content:"签";position:absolute;left:0;right:0;top:30px;text-align:center;color:#fff;font-size:26px;font-weight:800;}
+  .qd-paper{min-height:230px;background:#FFFDF6;border:2px dashed var(--gold);border-radius:18px;padding:20px;position:relative;overflow:hidden;}
+  .qd-paper .rank{display:inline-block;background:var(--red);color:#fff;font-size:20px;font-weight:800;padding:5px 16px;border-radius:8px;transform:rotate(-7deg);box-shadow:0 3px 0 rgba(0,0,0,.08);}
+  .qd-paper .word{font-size:20px;line-height:1.7;margin:16px 0 10px;font-weight:700;}
+  .qd-paper .gain{font-size:14px;color:var(--red);font-weight:700;}
+  .qd-paper img{position:absolute;right:10px;bottom:4px;width:96px;height:96px;object-fit:contain;opacity:.9;}
+  .qd-empty{text-align:center;color:var(--ink-soft);padding:60px 10px;font-size:14px;line-height:2;}
+  .qd-empty .big{font-size:44px;display:block;margin-bottom:10px;}
+  .cal-head{display:flex;align-items:center;justify-content:space-between;margin:18px 0 8px;}
+  .cal-head h2{margin:0;font-size:16px;}
+  .cal-nav{display:flex;gap:6px;}
+  .cal-nav button{padding:5px 12px;border:2px solid var(--line);border-radius:10px;background:#fff;color:var(--ink-soft);font-weight:700;font-size:13px;cursor:pointer;font-family:inherit;}
+  .cal-nav button:hover{background:var(--gold-soft);}
+  .qd-cal{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;}
+  .qd-week{text-align:center;font-size:12px;font-weight:700;color:var(--ink-soft);padding-bottom:4px;}
+  .qd-day{position:relative;aspect-ratio:1/1;background:#FFFCF6;border:1px solid var(--line);border-radius:10px;display:flex;align-items:center;justify-content:center;}
+  .qd-day.blank{background:transparent;border:none;}
+  .qd-day.today{border:2px solid var(--gold);}
+  .qd-day b{position:absolute;top:3px;left:0;right:0;z-index:2;font-size:12px;color:var(--ink-soft);}
+  .qd-day.today b{color:var(--red);font-weight:800;}
+  .qd-day .seal{position:absolute;bottom:8%;width:62%;height:62%;border-radius:50%;border:2px solid var(--red);background:#FFF3E6;display:flex;align-items:center;justify-content:center;transform:rotate(-12deg);animation:stamp .45s ease;}
+  .qd-day .seal img{width:88%;height:88%;object-fit:contain;}
+  @keyframes stamp{from{transform:scale(2.1) rotate(-12deg);opacity:0;}to{transform:scale(1) rotate(-12deg);opacity:1;}}
+
+  /* 米花心情屋 */
+  .mood-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;}
+  .mood-choice{border:2px solid var(--line);border-radius:16px;background:#FFFCF6;padding:10px 4px;text-align:center;cursor:pointer;transition:.15s;font-family:inherit;}
+  .mood-choice:hover{transform:translateY(-3px);border-color:var(--gold);}
+  .mood-choice.on{border-color:var(--red);background:var(--red-soft);}
+  .mood-choice img{width:100%;height:64px;object-fit:contain;display:block;}
+  .mood-choice span{font-size:12px;font-weight:700;color:var(--ink-soft);}
+  .mood-choice.on span{color:var(--red);}
+  .mood-reply{display:flex;align-items:center;gap:16px;background:linear-gradient(135deg,#FFF1CC,#FDE9EE);border-radius:18px;padding:16px;margin-top:16px;}
+  .mood-reply img{width:110px;height:110px;object-fit:contain;flex:none;}
+  .mood-reply p{margin:0;font-size:16px;line-height:1.7;font-weight:700;}
+  .mood-reply small{display:block;color:var(--ink-soft);font-size:12px;margin-top:6px;font-weight:400;}
+  .mood-cal .seal{background:var(--gold-soft);overflow:hidden;}
+  .mood-cal .seal img{width:100%;height:100%;object-fit:cover;border-radius:50%;}
+  .mood-stat{display:flex;gap:10px;margin-top:14px;}
+
+  /* 心情歌单 */
+  .song-panel{margin-top:18px;}
+  .song-now{display:flex;align-items:center;justify-content:space-between;gap:10px;background:linear-gradient(135deg,#E3F5EC,#FFF1CC);border-radius:14px;padding:12px 16px;font-size:14px;font-weight:700;margin-bottom:12px;line-height:1.6;}
+  .song-now .face-btn{flex:none;font-size:12px;padding:6px 12px;}
+  .song-list{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;}
+  .song-item{display:flex;align-items:center;gap:10px;background:#FFFCF6;border:2px solid var(--line);border-radius:14px;padding:10px 12px;transition:.15s;}
+  .song-item.hi{border-color:var(--green);background:var(--green-soft);}
+  .song-ico{width:34px;height:34px;border-radius:10px;background:var(--gold-soft);display:flex;align-items:center;justify-content:center;font-size:17px;flex:none;}
+  .song-info{flex:1;min-width:0;}
+  .song-info b{display:block;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .song-info small{display:block;font-size:12px;color:var(--ink-soft);margin-top:2px;}
+  .song-play{text-decoration:none;padding:6px 11px;border-radius:10px;background:var(--red);color:#fff;font-size:12px;font-weight:700;white-space:nowrap;}
+  .song-play:hover{background:#D9412C;}
+  .song-del{border:none;background:none;color:#C9B6A5;font-size:16px;cursor:pointer;padding:0 2px;line-height:1;}
+  .song-del:hover{color:var(--red);}
+  .song-form{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px;}
+  .song-form input{flex:1 1 150px;width:auto;margin:0;}
+  .song-form .btn{width:auto;margin:0;padding:11px 18px;font-size:14px;}
+  @media(max-width:760px){.song-list{grid-template-columns:1fr;}}
+
+  /* 占位工具 */
+  .soon-box{text-align:center;background:var(--paper);border-radius:24px;padding:44px 20px;box-shadow:var(--shadow);border:1px solid var(--line);}
+  .soon-box img{width:220px;height:220px;object-fit:contain;}
+  .soon-box h2{margin:8px 0;font-size:24px;}
+  .soon-box p{color:var(--ink-soft);line-height:1.8;}
+  .soon-tag{display:inline-block;background:var(--gold-soft);color:#A9760B;padding:6px 16px;border-radius:20px;font-weight:700;font-size:14px;}
+
+  /* 右下角悬浮学宠 */
+  .floating-pet{position:fixed;right:22px;bottom:22px;z-index:50;display:flex;flex-direction:column;align-items:center;}
+  .floating-pet .bubble{background:#fff;border:1px solid var(--line);border-radius:14px;padding:6px 11px;font-size:12px;font-weight:700;color:var(--ink-soft);box-shadow:var(--shadow);margin-bottom:5px;white-space:nowrap;transition:opacity .2s;}
+  .floating-pet img{width:92px;height:92px;object-fit:contain;cursor:pointer;filter:drop-shadow(0 6px 9px rgba(120,90,50,.22));}
+  .floating-pet img.jumpy{animation:jumpy .7s ease;}
+  @media(max-width:760px){.floating-pet{right:10px;bottom:10px;}.floating-pet img{width:66px;height:66px;}.floating-pet .bubble{font-size:11px;}}
+
+  footer{text-align:center;color:var(--ink-soft);font-size:12px;margin-top:24px;line-height:1.8;}
+  @media(max-width:760px){.grid,.cards{grid-template-columns:1fr;}.hero{flex-direction:column;align-items:flex-start;}.hero .big{width:150px;height:150px;}.nav-btn{padding:7px 10px;font-size:12px;}}
+</style>
+<script>const IMG={'angry.png':'assets/e153ab4b8ff341552c59.png','char_armsdown.png':'assets/21d66868ee4e3e88675b.png','char_happy.png':'assets/b9930f5f5a3c13332b01.png','char_happy_feet.png':'assets/ad2adae4fda79abb719e.png','char_pet.png':'assets/b9cb29c9f132a251ee7f.png','char_shy.png':'assets/981615b7dbd908240496.png','char_surprised.png':'assets/c00608efe4bc23a184bf.png','focus.png':'assets/94aa6ce19c78b80f8090.png','happy.png':'assets/3ddfb4cab0855dd3800d.png','pop1.png':'assets/d96ed5b8081f419c4826.png','pop2.png':'assets/ea85116993d006feaa21.png','pop3.png':'assets/b6f0383e0894f959ae0d.png','pop4.png':'assets/fb3a273ab304ce67e30d.png','pop5.png':'assets/67902e2419f7d2b94756.png','sad.png':'assets/6f0019942ded836f9150.png','shy.png':'assets/6a66c9ecebb7ae23859b.png','sleepy.png':'assets/7869aef45211ea9af790.png','smug.png':'assets/a967f572e21860206ba1.png','standby.png':'assets/3f518d96a545fa8da33d.png','state_angry.png':'assets/f4d85b22f6cdb1ad0211.png','state_focus.png':'assets/9a1303b905106ff812f6.png','state_happy.png':'assets/befe4e89335bab9d1a96.png','state_sad.png':'assets/7e2c05560980cc266b59.png','state_shy.png':'assets/02644cac38618d46a90a.png','state_sleepy.png':'assets/d08045718e7dd1c1a48f.png','state_smug.png':'assets/2a010f26ced197b0603b.png','state_standby.png':'assets/26dfde8a44cf6a7f2b9a.png','state_surprised.png':'assets/26b2768033d8d559e368.png','surprised.png':'assets/fdd7c637658b7f0e4485.png'};</script><link rel="stylesheet" href="../../responsive-performance.css"><link rel="stylesheet" href="../../site-navigation.css"><script defer src="../../site-navigation.js" data-lab-return data-parent="../../index.html" data-label="返回学习工作台" data-home-tab="workspaces"></script></head>
+<body>
+<div class="wrap">
+
+  <nav>
+    <div class="logo"><img decoding="async" src="assets/3f518d96a545fa8da33d.png" alt="爆米花"><b>米<span>爆</span>工作台</b><span class="ver-tag">新版 12·2+</span></div>
+    <button class="nav-btn on" data-v="home">首页</button>
+    <button class="nav-btn" data-v="jl">米花奖励盒</button>
+    <button class="nav-btn" data-v="zy">爆作业</button>
+    <button class="nav-btn" data-v="sj">爆碎记</button>
+    <button class="nav-btn" data-v="qd">爆签</button>
+    <button class="nav-btn" data-v="xq">米花心情屋</button>
+  </nav>
+
+  <!-- 首页 -->
+  <section class="view on" id="home">
+    <div class="cover">
+      <div class="cover-stage" id="coverStage">
+        <div class="pop-wrap" style="left:42%;top:2%;width:17%;animation-delay:0s"  data-go="zy"><img decoding="async" src="assets/d96ed5b8081f419c4826.png" alt=""><span class="pop-tip">爆作业</span></div>
+        <div class="pop-wrap" style="left:10%;top:16%;width:17%;animation-delay:.4s" data-go="jl"><img decoding="async" src="assets/ea85116993d006feaa21.png" alt=""><span class="pop-tip">米花奖励盒</span></div>
+        <div class="pop-wrap" style="left:72%;top:16%;width:17%;animation-delay:.8s" data-go="sj"><img decoding="async" src="assets/b6f0383e0894f959ae0d.png" alt=""><span class="pop-tip">爆碎记</span></div>
+        <div class="pop-wrap" style="left:6%;top:47%;width:16%;animation-delay:1.2s" data-go="qd"><img decoding="async" src="assets/fb3a273ab304ce67e30d.png" alt=""><span class="pop-tip">爆签</span></div>
+        <div class="pop-wrap" style="left:78%;top:47%;width:16%;animation-delay:1.6s" data-go="xq"><img decoding="async" src="assets/67902e2419f7d2b94756.png" alt=""><span class="pop-tip">心情屋</span></div>
+        <div class="pet-wrap"><img decoding="async" class="pet" id="coverPet" src="assets/ad2adae4fda79abb719e.png" alt="爆米花学宠"></div>
+      </div>
+      <div class="cover-bar">
+        <button class="face-btn on" id="jumpBtn">点一下，跳一跳</button>
+      </div>
+    </div>
+
+    <div class="intro-state">
+      <div class="intro-head">
+        <h1>你好呀，米米！<span class="b">👋</span></h1>
+        <p class="hello">这里是你的专属工作台。学宠 <b>爆米花</b> 会陪你一起整理作业、记录生活。它的性格有点 <b>抽象</b>，所以状态随时会变哦～<br><span style="font-size:12px">👆 点封面上漂浮的爆米花，就能进入各个小工具</span></p>
+      </div>
+      <div class="chips">
+        <span class="chip red">学宠：爆米花</span>
+        <span class="chip pink">性格：抽象</span>
+        <span class="chip">主人：米米（初一）</span>
+      </div>
+      <h2 style="margin:16px 0 10px;font-size:16px;display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+        <span class="dot"></span>爆米花的状态墙 <span class="state-tip">（点一点，看看它今天怎么样）</span>
+        <button class="play-btn" id="playBtn" style="margin-left:auto">▶ 自动表演</button>
+      </h2>
+      <div class="state-strip" id="stateStrip"></div>
+      <div class="say" id="say">爆米花：我准备好啦，今天要先做哪件事？</div>
+    </div>
+  </section>
+
+  <!-- 爆作业 -->
+  <section class="view" id="zy">
+    <div class="grid">
+      <div class="panel2">
+        <h2><span class="dot"></span>加一条作业</h2>
+        <label>科目</label>
+        <select id="subject">
+          <option>语文</option><option>数学</option><option>英语</option>
+          <option>物理</option><option>化学</option><option>生物</option>
+          <option>历史</option><option>地理</option><option>政治</option><option>其他</option>
+        </select>
+        <label>作业内容</label>
+        <input id="task" type="text" placeholder="例：练习册 P12 第 1-8 题" maxlength="80">
+        <div class="ocr-row">
+          <button class="ocr-btn" id="ocrBtn" type="button">📷 拍照识图</button>
+          <span class="ocr-tip">拍下题目，自动认出文字填进上面</span>
+        </div>
+        <input type="file" id="ocrFile" accept="image/*" capture="environment" style="display:none">
+        <img decoding="async" class="ocr-preview" id="ocrPreview" alt="拍下的题目">
+        <div class="ocr-status" id="ocrStatus"></div>
+        <label>截止时间（可不填）</label>
+        <input id="due" type="date">
+        <button class="btn" id="addBtn">＋ 放进清单</button>
+        <div class="hint">举例：科目选「数学」，内容写「练习册 P12 第 1-8 题」，截止选明天，点按钮就收进右边啦。</div>
+      </div>
+      <div class="panel2">
+        <h2><span class="dot" style="background:var(--gold)"></span>作业清单</h2>
+        <div class="stats">
+          <div class="stat"><b id="sAll">0</b><span>全部</span></div>
+          <div class="stat"><b id="sTodo">0</b><span>待完成</span></div>
+          <div class="stat"><b id="sDone">0</b><span>已完成</span></div>
+        </div>
+        <div class="tabs">
+          <button class="tab on" data-f="all">全部</button>
+          <button class="tab" data-f="todo">待完成</button>
+          <button class="tab" data-f="done">已完成</button>
+        </div>
+        <div class="list" id="list"></div>
+        <button class="clear-btn" id="taskClearBtn">🗑 清空作业清单</button>
+      </div>
+    </div>
+    <div class="focus-panel">
+      <div class="focus-idle" id="focusIdle">
+        <span class="focus-emoji">⏱️</span>
+        <div><b>专注计时 · 25 分钟</b><small>在上面每条作业上点「⏱ 专注」，爆米花会陪你安静写 25 分钟，时间到就喊你休息，还送 1 粒米花。</small></div>
+      </div>
+      <div class="focus-running" id="focusRunning" style="display:none">
+        <img decoding="async" src="assets/9a1303b905106ff812f6.png" alt="专注中的爆米花">
+        <div class="focus-mid">
+          <b id="focusTime">25:00</b>
+          <span id="focusTask">正在专注</span>
+          <div class="focus-bar"><div class="focus-bar-in" id="focusBar"></div></div>
+        </div>
+        <div class="focus-btns">
+          <button class="focus-mini" id="focusPause">⏸ 暂停</button>
+          <button class="focus-mini" id="focusRestart">↻ 重来</button>
+          <button class="focus-stop" id="focusStop">✕ 放弃</button>
+        </div>
+      </div>
+      <div class="focus-done" id="focusDone" style="display:none">
+        <img decoding="async" src="assets/ad2adae4fda79abb719e.png" alt="开心的爆米花">
+        <div><b>⏰ 叮！时间到，快休息一下～</b><span id="focusDoneTip"></span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 米花奖励盒 -->
+  <section class="view" id="jl">
+    <div class="grid">
+      <div class="panel2">
+        <h2><span class="dot" style="background:var(--gold)"></span>我的米花奖励盒</h2>
+        <div class="box-hero">
+          <div class="box-top">
+            <img decoding="async" id="petImg" class="floaty" src="assets/3f518d96a545fa8da33d.png" alt="爆米花">
+            <div>
+              <span class="lv-badge" id="lvBadge">Lv.1 · 小萌新</span>
+              <h3 id="petTitle">爆米花 · 小萌新</h3>
+              <div class="count"><span id="cornNow">0</span> 粒米花</div>
+            </div>
+          </div>
+          <div class="bar"><div class="bar-in" id="expBar" style="width:0%"></div></div>
+          <div class="bar-txt" id="expText">还差 10 粒米花就能升到 Lv.2</div>
+        </div>
+        <label>选一个理由，给爆米花发米花</label>
+        <div class="reward-grid">
+          <button class="reward-btn" data-n="1" data-why="表现很棒"><b>+1</b>表现很棒</button>
+          <button class="reward-btn" data-n="3" data-why="认真完成任务"><b>+3</b>认真完成任务</button>
+          <button class="reward-btn" data-n="5" data-why="帮了大忙"><b>+5</b>帮了大忙</button>
+        </div>
+        <div class="minus-label">点错了？可以把米花扣回来：</div>
+        <div class="minus-grid">
+          <button class="minus-btn" data-n="1"><b>−1</b>扣掉 1 粒</button>
+          <button class="minus-btn" data-n="3"><b>−3</b>扣掉 3 粒</button>
+          <button class="minus-btn" data-n="5"><b>−5</b>扣掉 5 粒</button>
+        </div>
+        <div class="celebrate" id="celebrate">🎉 升级啦！爆米花变成新样子啦！</div>
+        <div class="hint">收获米花有两个办法：① 在这里点按钮手动奖励；② 在「爆作业」里打勾完成一条作业，自动 +2 粒。攒够米花，爆米花就会升级、换新模样和称号。</div>
+      </div>
+      <div class="panel2">
+        <h2><span class="dot"></span><span id="logTitle">米花记录</span></h2>
+        <div class="stats">
+          <div class="stat"><b id="totalCorn">0</b><span>累计米花</span></div>
+          <div class="stat"><b id="totalLv">1</b><span>当前等级</span></div>
+        </div>
+        <div class="log" id="cornLog"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 占位工具们 -->
+  <!-- 爆碎记 -->
+  <section class="view" id="sj">
+    <div class="grid">
+      <div class="panel2">
+        <h2><span class="dot" style="background:var(--gold)"></span>记一件小事</h2>
+        <label>选个分类</label>
+        <div id="noteCats"></div>
+        <label>写点什么</label>
+        <input id="noteText" type="text" placeholder="例：今天画画画到很晚，但超有成就感" maxlength="200">
+        <button class="btn" id="noteAddBtn">＋ 收进爆碎记</button>
+        <button class="clear-btn" id="noteClearBtn">🗑 清空爆碎记</button>
+        <div class="hint">举例：选「画画」，写「今天画了一只爆米花，感觉还不错」，点按钮就收进右边啦。写一条能收下 1 粒米花哦～</div>
+      </div>
+      <div class="panel2">
+        <h2><span class="dot"></span>我的碎碎念</h2>
+        <div class="stats">
+          <div class="stat"><b id="noteAll">0</b><span>全部小事</span></div>
+          <div class="stat"><b id="noteToday">0</b><span>今天记的</span></div>
+        </div>
+        <input class="search-box" id="noteSearch" type="text" placeholder="🔍 搜一搜以前写的小事…">
+        <div class="tabs" id="noteTabs" style="margin-top:12px"></div>
+        <div class="list" id="noteList"></div>
+      </div>
+    </div>
+  </section>
+  <!-- 爆签 -->
+  <section class="view" id="qd">
+    <div class="grid">
+      <div class="panel2">
+        <h2><span class="dot" style="background:var(--gold)"></span>抽一支今日签</h2>
+        <div class="tube-scene" id="tubeScene">
+          <div class="stick s1"></div><div class="stick s2"></div><div class="stick s3"></div>
+          <div class="tube"></div>
+        </div>
+        <button class="btn" id="drawBtn">✨ 抽 签</button>
+        <div class="hint">每天只能抽一支签，签文会送米花到奖励盒。明天再来抽下一支～</div>
+        <div class="stats" style="margin-top:14px">
+          <div class="stat"><b id="qdDays">0</b><span>累计抽签天数</span></div>
+          <div class="stat"><b id="qdBest">—</b><span>最好的签</span></div>
+        </div>
+      </div>
+      <div class="panel2">
+        <h2><span class="dot"></span>今天的签</h2>
+        <div class="qd-paper" id="qdPaper">
+          <div class="qd-empty"><span class="big">🎴</span>今天还没抽签哦～<br>点左边的按钮抽一支吧</div>
+        </div>
+        <div class="cal-head">
+          <h2>📅 微博日历 <span id="calTitle" style="font-size:13px;color:var(--ink-soft);font-weight:400"></span></h2>
+          <div class="cal-nav"><button id="calPrev">‹ 上个月</button><button id="calNext">下个月 ›</button></div>
+        </div>
+        <div class="qd-cal" id="qdCal"></div>
+        <div class="hint">每抽一次签，当天就盖一个爆米花印章。攒一串印章，就是你的微博签到记录～</div>
+      </div>
+    </div>
+  </section>
+  <!-- 米花心情屋 -->
+  <section class="view" id="xq">
+    <div class="grid">
+      <div class="panel2">
+        <h2><span class="dot" style="background:var(--pink)"></span>今天心情怎么样？</h2>
+        <div class="mood-grid" id="moodGrid"></div>
+        <div class="mood-reply" id="moodReply">
+          <img decoding="async" src="assets/3f518d96a545fa8da33d.png" alt="爆米花">
+          <div><p>点上面的心情，爆米花会回应你～</p><small>第一次记收 1 粒米花，当天点别的心情可以换，不重复加</small></div>
+        </div>
+        <div class="stats mood-stat">
+          <div class="stat"><b id="moodDays">0</b><span>累计记录天数</span></div>
+          <div class="stat"><b id="moodTop">—</b><span>最常有的心情</span></div>
+        </div>
+      </div>
+      <div class="panel2">
+        <h2>📖 我的心情日历</h2>
+        <div class="cal-head">
+          <span style="font-size:13px;color:var(--ink-soft)" id="moodCalTitle"></span>
+          <div class="cal-nav"><button id="moodPrev">‹ 上个月</button><button id="moodNext">下个月 ›</button></div>
+        </div>
+        <div class="qd-cal mood-cal" id="moodCal"></div>
+        <div class="hint">每记一次心情，日历上就贴上那天的表情。当天点别的心情可以换贴纸，和爆签日历一样可以翻月回看～</div>
+      </div>
+    </div>
+
+    <div class="panel2 song-panel">
+      <h2><span class="dot" style="background:var(--green)"></span>🎵 心情歌单</h2>
+      <div class="tabs" id="songTabs"></div>
+      <div class="song-now"><span id="songNowTxt">今天的心情配上歌，听着歌写作业更有劲～</span><button class="face-btn" id="songRandomBtn">🎲 随机来一首</button></div>
+      <div class="song-list" id="songList"></div>
+      <div class="song-form">
+        <input id="songName" placeholder="歌名，比如：少年">
+        <input id="songArtist" placeholder="歌手（可以不填）">
+        <input id="songUrl" placeholder="音乐链接（可以不填）">
+        <button class="btn" id="songAddBtn">➕ 加进这个歌单</button>
+      </div>
+      <div class="hint">点「去听」会打开音乐平台搜这首歌；如果你粘贴了音乐链接，就直接打开你的链接。自己加的歌可以删掉，爆米花自带的歌会一直陪着你～</div>
+    </div>
+  </section>
+
+  <footer>数据只保存在这台电脑上 · 爆米花陪你慢慢把工作台搭起来</footer>
+
+  <div class="floating-pet" id="floatingPet">
+    <div class="bubble" id="floatBubble">爆米花：我在这儿陪你～</div>
+    <img decoding="async" class="floaty" id="floatPetImg" src="assets/b9cb29c9f132a251ee7f.png" alt="爆米花学宠" title="点一下，爆米花会跳一下">
+  </div>
+</div>
+
+<script>
+/* ---------- 状态墙 ---------- */
+const states=[
+  {img:'standby', name:'待机', say:'爆米花：我准备好啦，今天要先做哪件事？'},
+  {img:'focus',   name:'专注', say:'爆米花：嘘——我在认真看书，别打扰我（其实可以看一眼）。'},
+  {img:'angry',   name:'生气', say:'爆米花：哼！谁把我的爆米花抢走了？'},
+  {img:'happy',   name:'开心', say:'爆米花：今天超开心！跳一个给你看！'},
+  {img:'sad',     name:'伤心', say:'爆米花：呜……作业好多，借我一张纸巾。'},
+  {img:'sleepy',  name:'犯困', say:'爆米花：哈欠……昨晚看剧看太晚了。'},
+  {img:'surprised',name:'惊讶', say:'爆米花：啊？！你居然这么快就写完了？'},
+  {img:'smug',    name:'得意', say:'爆米花：嘿嘿，这点小事难不倒我。'},
+  {img:'shy',     name:'害羞', say:'爆米花：别看我啦，人家不好意思了～'}
+];
+const strip=document.getElementById('stateStrip');
+const heroImg=document.getElementById('coverPet');   // 合并后：状态切换驱动封面学宠
+const sayBox=document.getElementById('say');
+let playing=false, playTimer=null, playIndex=0;
+
+function jump(){
+  heroImg.classList.remove('jump','jumpy');
+  void heroImg.offsetWidth;   // 强制重排，让动画能重复触发
+  heroImg.classList.add('jump');
+}
+function showState(i){
+  const s=states[i];
+  document.querySelectorAll('.state').forEach((x,k)=>x.classList.toggle('on',k===i));
+  heroImg.src=`${IMG['state_'+s.img+'.png']}`;   // 封面学宠切换成对应状态
+  sayBox.textContent=s.say;
+  jump();
+}
+states.forEach((s,i)=>{
+  const d=document.createElement('div');
+  d.className='state'+(i===0?' on':'');
+  d.innerHTML=`<img decoding="async" src="${IMG['state_'+s.img+'.png']}" alt="${s.name}"><span>${s.name}</span>`;
+  d.onclick=()=>{stopPlay();showState(i);};
+  strip.appendChild(d);
+});
+
+// 点封面学宠：跳一下并随机说一句
+heroImg.onclick=(e)=>{
+  e.stopPropagation();
+  jump();
+  sayBox.textContent=states[Math.floor(Math.random()*states.length)].say;
+};
+
+// 自动表演：轮流切换状态
+const playBtn=document.getElementById('playBtn');
+function stopPlay(){
+  if(playTimer){clearInterval(playTimer);playTimer=null;}
+  playing=false;
+  playBtn.classList.remove('playing');
+  playBtn.textContent='▶ 自动表演';
+}
+playBtn.onclick=()=>{
+  if(playing){stopPlay();return;}
+  playing=true;
+  playBtn.classList.add('playing');
+  playBtn.textContent='⏸ 停止表演';
+  playIndex=Math.max(0,states.findIndex(s=>sayBox.textContent===s.say));
+  playTimer=setInterval(()=>{
+    playIndex=(playIndex+1)%states.length;
+    showState(playIndex);
+  },1100);
+};
+
+/* ---------- 动画封面：只保留开心，点一下跳一跳 ---------- */
+const coverPet=document.getElementById('coverPet');
+const jumpBtn=document.getElementById('jumpBtn');
+jumpBtn.onclick=()=>{
+  coverPet.classList.remove('jump');void coverPet.offsetWidth;
+  coverPet.classList.add('jump');
+};
+
+/* ---------- 导航 ---------- */
+/* 右下角悬浮学宠：不同工具换不同情绪 */
+const FLOAT_MAP={
+  home:{img:'char_pet.png',      say:'爆米花：我在这儿陪你～'},
+  jl:  {img:'char_happy_feet.png',say:'爆米花：领到米花啦，开心！'},
+  zy:  {img:'char_surprised.png', say:'爆米花：啊？作业这么多？'},
+  sj:  {img:'char_armsdown.png', say:'爆米花：来记一件小事吧～'},
+  qd:  {img:'char_shy.png',      say:'爆米花：抽签啦，有点紧张～'},
+  xq:  {img:'char_happy.png',    say:'爆米花：今天心情怎么样？'}
+};
+const floatPetImg=document.getElementById('floatPetImg'), floatBubble=document.getElementById('floatBubble');
+let floatJumpTimer=null;
+function setFloat(v){
+  const f=FLOAT_MAP[v]||FLOAT_MAP.home;
+  floatPetImg.src=IMG[f.img.includes('.')?f.img:f.img+'.png'];
+  floatBubble.textContent=f.say;
+  floatPetImg.classList.remove('jumpy');void floatPetImg.offsetWidth;floatPetImg.classList.add('jumpy');
+  clearTimeout(floatJumpTimer);
+  floatJumpTimer=setTimeout(()=>floatPetImg.classList.remove('jumpy'),720);
+}
+floatPetImg.onclick=()=>{
+  floatPetImg.classList.remove('jumpy');void floatPetImg.offsetWidth;floatPetImg.classList.add('jumpy');
+  clearTimeout(floatJumpTimer);
+  floatJumpTimer=setTimeout(()=>floatPetImg.classList.remove('jumpy'),720);
+};
+
+function go(v){
+  document.querySelectorAll('.view').forEach(x=>x.classList.remove('on'));
+  document.getElementById(v).classList.add('on');
+  document.querySelectorAll('.nav-btn').forEach(b=>b.classList.toggle('on',b.dataset.v===v));
+  setFloat(v);
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+document.querySelectorAll('.nav-btn').forEach(b=>b.onclick=()=>go(b.dataset.v));
+// 封面漂浮的爆米花 = 5 个工具入口
+document.querySelectorAll('.pop-wrap').forEach(p=>{
+  p.onclick=(e)=>{
+    e.stopPropagation();
+    p.style.animation='none';void p.offsetWidth;
+    setTimeout(()=>p.style.animation='',650);
+    go(p.dataset.go);
+  };
+});
+
+/* ---------- 爆作业 ---------- */
+const KEY='baozuoye_v1';
+let data=JSON.parse(localStorage.getItem(KEY)||'[]');
+let filter='all';
+const $=id=>document.getElementById(id);
+function save(){localStorage.setItem(KEY,JSON.stringify(data));render();}
+function dueText(d){
+  if(!d) return null;
+  const today=new Date();today.setHours(0,0,0,0);
+  const t=new Date(d+'T00:00:00');
+  const days=Math.round((t-today)/86400000);
+  let label;
+  if(days<0)label='已过期 '+(-days)+' 天';
+  else if(days===0)label='今天截止';
+  else if(days===1)label='明天截止';
+  else label=d.slice(5).replace('-','/')+' 截止（还有'+days+'天）';
+  return {label,urgent:days<=1};
+}
+function esc(s){return s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function render(){
+  $('sAll').textContent=data.length;
+  $('sTodo').textContent=data.filter(x=>!x.done).length;
+  $('sDone').textContent=data.filter(x=>x.done).length;
+  const order={'语文':1,'数学':2,'英语':3,'物理':4,'化学':5,'生物':6,'历史':7,'地理':8,'政治':9,'其他':10};
+  let arr=data.slice().sort((a,b)=>{
+    if(a.done!==b.done)return a.done?1:-1;
+    const oa=order[a.subject]||99,ob=order[b.subject]||99;
+    if(oa!==ob)return oa-ob;
+    return (a.due||'9999').localeCompare(b.due||'9999');
+  });
+  if(filter==='todo')arr=arr.filter(x=>!x.done);
+  if(filter==='done')arr=arr.filter(x=>x.done);
+  const box=$('list');
+  if(!arr.length){
+    box.innerHTML='<div class="empty"><span class="big">🍿</span>'+(data.length?'这里暂时没有作业':'清单还是空的～左边填一条试试')+'</div>';
+    return;
+  }
+  box.innerHTML=arr.map(x=>{
+    const dt=dueText(x.due);
+    return `<div class="item ${x.done?'done':''}">
+      <div class="chk" data-id="${x.id}">${x.done?'✓':''}</div>
+      <div class="body"><span class="sub">${esc(x.subject)}</span>
+        <div class="task">${esc(x.task)}</div>
+        ${dt?`<div class="due ${dt.urgent?'urgent':''}">⏰ ${dt.label}</div>`:''}
+        ${x.done?'':`<button class="focus-go" data-task="${esc(x.subject+' '+x.task)}">⏱ 专注</button>`}
+      </div>
+      <button class="del" data-id="${x.id}" title="删除">×</button>
+    </div>`;
+  }).join('');
+}
+$('addBtn').onclick=()=>{
+  const task=$('task').value.trim();
+  if(!task){$('task').focus();alert('先写上作业内容哦～例如：练习册 P12 第 1-8 题');return;}
+  data.push({id:Date.now()+Math.random(),subject:$('subject').value,task,due:$('due').value,done:false});
+  $('task').value='';$('due').value='';save();
+};
+$('list').addEventListener('click',e=>{
+  const chk=e.target.closest('.chk');
+  if(chk){
+    const it=data.find(x=>x.id===+chk.dataset.id);
+    if(it){
+      const wasDone=it.done;
+      it.done=!it.done;
+      save();
+      if(it.done&&!wasDone&&!it.rewarded){
+        it.rewarded=true;localStorage.setItem(KEY,JSON.stringify(data));
+        addCorn(2,'完成作业：'+it.subject+' '+it.task);
+      }
+    }
+    return;
+  }
+  const del=e.target.closest('.del');
+  if(del){data=data.filter(x=>x.id!==+del.dataset.id);save();}
+});
+document.querySelectorAll('.tab').forEach(t=>t.onclick=()=>{
+  document.querySelectorAll('.tab').forEach(x=>x.classList.remove('on'));
+  t.classList.add('on');filter=t.dataset.f;render();
+});
+$('taskClearBtn').onclick=()=>{
+  if(!data.length){alert('作业清单已经是空的啦～');return;}
+  if(!confirm('确定要清空全部作业吗？一共 '+data.length+' 条，清空后找不回来哦。'))return;
+  data=[];save();
+};
+$('task').addEventListener('keydown',e=>{if(e.key==='Enter')$('addBtn').click();});
+render();
+
+/* ---------- 拍照识图（浏览器本地 OCR） ---------- */
+const OCR_CDN={
+  js:'ocr/tesseract.min.js',
+  worker:'ocr/worker.min.js',
+  core:'ocr/tesseract-core.wasm.js',
+  lang:'ocr'
+};
+let ocrWorker=null,ocrBusy=false;
+function ocrSay(msg,isErr){
+  const s=$('ocrStatus');
+  s.className='ocr-status show'+(isErr?' err':'');
+  s.textContent=msg;
+}
+function loadJS(src){
+  return new Promise((res,rej)=>{
+    const s=document.createElement('script');
+    s.src=src;s.onload=res;s.onerror=()=>rej(new Error('引擎加载失败'));
+    document.head.appendChild(s);
+  });
+}
+async function ensureOCR(){
+  if(!window.Tesseract)await loadJS(OCR_CDN.js);
+  if(!ocrWorker){
+    ocrWorker=await Tesseract.createWorker('chi_sim',1,{
+      workerPath:OCR_CDN.worker,
+      corePath:OCR_CDN.core,
+      langPath:OCR_CDN.lang,
+      logger:m=>{
+        if(m.status==='recognizing text')ocrSay('🔍 正在认字… '+Math.round(m.progress*100)+'%');
+        else if(m.status==='loading language traineddata')ocrSay('📦 正在下载中文字库（第一次要等一会儿）…');
+      }
+    });
+  }
+  return ocrWorker;
+}
+$('ocrBtn').onclick=()=>{$('ocrFile').click();};
+$('ocrFile').onchange=async e=>{
+  const f=e.target.files&&e.target.files[0];
+  if(!f)return;
+  if(ocrBusy){ocrSay('还在认上一张呢，稍等一下～',true);e.target.value='';return;}
+  ocrBusy=true;$('ocrBtn').disabled=true;
+  const pv=$('ocrPreview');
+  pv.src=URL.createObjectURL(f);pv.style.display='block';
+  ocrSay('📷 照片收到！正在准备识别引擎（第一次下载字库会慢一点）…');
+  try{
+    const worker=await ensureOCR();
+    ocrSay('🔍 正在认字，请稍候…');
+    const r=await worker.recognize(f);
+    let text=(r.data.text||'').replace(/\r/g,'');
+    // 去掉中文字符之间被识别出的多余空格（反复替换直到干净）
+    for(let i=0;i<5;i++){
+      const before=text;
+      text=text.replace(/([\u4e00-\u9fa5])\s+([\u4e00-\u9fa5])/g,'$1$2');
+      if(text===before)break;
+    }
+    text=text.replace(/[ \t]+/g,' ').replace(/\n{2,}/g,'\n').trim();
+    if(text){
+      $('task').value=text.slice(0,80);
+      ocrSay('✅ 认出来啦！已经填进「作业内容」，你可以改一改再放进清单～');
+    }else{
+      ocrSay('😅 没认出字来，换张清楚点的照片试试，或手动输入吧～',true);
+    }
+  }catch(err){
+    ocrSay('❌ 识别失败：'+(err&&err.message?err.message:'请检查网络')+'。也可以直接手动输入～',true);
+  }finally{
+    ocrBusy=false;$('ocrBtn').disabled=false;
+    e.target.value='';
+  }
+};
+
+/* ---------- 米花奖励盒 ---------- */
+const RKEY='mihua_jiangli_v1';
+const LEVELS=[
+  {lv:1, need:0,   title:'小萌新',   img:'standby'},
+  {lv:2, need:10,  title:'好奇宝宝', img:'focus'},
+  {lv:3, need:30,  title:'活力伙伴', img:'happy'},
+  {lv:4, need:60,  title:'得意高手', img:'smug'},
+  {lv:5, need:100, title:'最强搭档', img:'surprised'}
+];
+let reward=JSON.parse(localStorage.getItem(RKEY)||'{"corn":0,"log":[]}');
+function levelOf(c){
+  let cur=LEVELS[0];
+  for(const L of LEVELS){if(c>=L.need)cur=L;}
+  return cur;
+}
+function nextLevel(c){
+  for(const L of LEVELS){if(c<L.need)return L;}
+  return null;
+}
+function saveReward(){localStorage.setItem(RKEY,JSON.stringify(reward));}
+function renderReward(){
+  const c=reward.corn, cur=levelOf(c), nxt=nextLevel(c);
+  $('cornNow').textContent=c;
+  $('totalCorn').textContent=c;
+  $('totalLv').textContent=cur.lv;
+  $('lvBadge').textContent='Lv.'+cur.lv+' · '+cur.title;
+  $('petTitle').textContent='爆米花 · '+cur.title;
+  $('petImg').src=IMG[cur.img+'.png'];
+  if(nxt){
+    const from=cur.need, to=nxt.need;
+    const pct=Math.round((c-from)/(to-from)*100);
+    $('expBar').style.width=pct+'%';
+    $('expText').textContent='还差 '+(to-c)+' 粒米花就能升到 Lv.'+nxt.lv+' · '+nxt.title;
+  }else{
+    $('expBar').style.width='100%';
+    $('expText').textContent='满级啦！爆米花已经是你的最强搭档 🎉';
+  }
+  const log=$('cornLog');
+  if(!reward.log.length){
+    log.innerHTML='<div class="empty"><span class="big">🍿</span>还没有米花记录，点上面的按钮奖励一次试试</div>';
+  }else{
+    log.innerHTML=reward.log.slice().reverse().map(x=>
+      `<div class="log-item"><b class="${x.n<0?'minus':''}">${x.n>0?'+':''}${x.n}</b><span class="why">${esc(x.why)}</span><time>${x.time}</time></div>`
+    ).join('');
+  }
+}
+function addCorn(n,why){
+  const before=levelOf(reward.corn).lv;
+  reward.corn+=n;
+  const d=new Date();
+  const time=(d.getMonth()+1)+'/'+d.getDate()+' '+(d.getHours()<10?'0':'')+d.getHours()+':'+(d.getMinutes()<10?'0':'')+d.getMinutes();
+  reward.log.push({n,why,time});
+  saveReward();
+  renderReward();
+  const after=levelOf(reward.corn).lv;
+  if(after>before){
+    const c=$('celebrate');
+    c.textContent='🎉 升级啦！爆米花现在是 Lv.'+after+' · '+levelOf(reward.corn).title+'！';
+    c.classList.remove('show');void c.offsetWidth;c.classList.add('show');
+    const pet=$('petImg');pet.classList.remove('jumpy');void pet.offsetWidth;pet.classList.add('jumpy');
+  }
+}
+document.querySelectorAll('.reward-btn').forEach(b=>b.onclick=()=>addCorn(+b.dataset.n,b.dataset.why));
+function removeCorn(n){
+  if(reward.corn<n){alert('米花不够扣哦～现在只有 '+reward.corn+' 粒。');return;}
+  if(!confirm('确定要扣掉 '+n+' 粒米花吗？'))return;
+  reward.corn-=n;
+  const d=new Date();
+  const time=(d.getMonth()+1)+'/'+d.getDate()+' '+(d.getHours()<10?'0':'')+d.getHours()+':'+(d.getMinutes()<10?'0':'')+d.getMinutes();
+  reward.log.push({n:-n,why:'手动扣回',time});
+  saveReward();renderReward();
+}
+document.querySelectorAll('.minus-btn').forEach(b=>b.onclick=()=>removeCorn(+b.dataset.n));
+renderReward();
+
+/* ---------- 专注计时 ---------- */
+const FOCUS_KEY='mihua_focus_v1';
+const FOCUS_MS=25*60*1000;
+let focusState=JSON.parse(localStorage.getItem(FOCUS_KEY)||'null');
+let focusTick=null;
+function saveFocus(){localStorage.setItem(FOCUS_KEY,JSON.stringify(focusState));}
+function fmtClock(ms){
+  if(ms<0)ms=0;
+  const t=Math.ceil(ms/1000);
+  return String(Math.floor(t/60)).padStart(2,'0')+':'+String(t%60).padStart(2,'0');
+}
+function focusLeft(){
+  if(!focusState)return 0;
+  if(focusState.paused)return focusState.left||0;
+  return focusState.endAt-Date.now();
+}
+function updateFocusClock(){
+  if(!focusState)return;
+  const left=focusLeft();
+  $('focusTime').textContent=fmtClock(left);
+  $('focusBar').style.width=Math.max(0,Math.min(100,(1-left/FOCUS_MS)*100))+'%';
+  $('focusTask').textContent=(focusState.paused?'⏸ 已暂停 · ':'正在专注：')+focusState.task;
+  $('focusPause').textContent=focusState.paused?'▶ 继续':'⏸ 暂停';
+}
+function renderFocus(){
+  const idle=$('focusIdle'),running=$('focusRunning'),done=$('focusDone');
+  idle.style.display='none';running.style.display='none';done.style.display='none';
+  if(focusTick){clearInterval(focusTick);focusTick=null;}
+  if(focusState){
+    const left=focusLeft();
+    if(left>0){
+      running.style.display='flex';
+      updateFocusClock();
+      if(!focusState.paused){
+        focusTick=setInterval(()=>{
+          if(!focusState||focusLeft()<=0){clearInterval(focusTick);focusTick=null;renderFocus();return;}
+          updateFocusClock();
+        },1000);
+      }
+      return;
+    }
+    if(!focusState.rewarded){
+      focusState.rewarded=true;saveFocus();
+      addCorn(1,'专注完成：'+focusState.task+'（25分钟）');
+      floatPetImg.classList.remove('jumpy');void floatPetImg.offsetWidth;floatPetImg.classList.add('jumpy');
+      floatBubble.textContent='爆米花：好棒！快休息一下吧～';
+      $('focusDoneTip').textContent='「'+focusState.task+'」专注完成，收下 1 粒米花！起来动一动、喝口水吧～';
+    }
+    done.style.display='flex';
+    return;
+  }
+  idle.style.display='flex';
+}
+$('list').addEventListener('click',e=>{
+  const go=e.target.closest('.focus-go');
+  if(!go)return;
+  if(focusState&&focusLeft()>0){
+    alert('已经有一个专注在进行中啦，先把这一轮完成或放弃吧～');return;
+  }
+  focusState={task:go.dataset.task,startAt:Date.now(),endAt:Date.now()+FOCUS_MS,rewarded:false,paused:false,left:FOCUS_MS};
+  saveFocus();renderFocus();
+});
+$('focusPause').onclick=()=>{
+  if(!focusState||focusState.rewarded)return;
+  if(focusState.paused){
+    focusState.endAt=Date.now()+(focusState.left||0);
+    focusState.paused=false;
+    floatBubble.textContent='爆米花：继续加油，时间又开始走啦～';
+  }else{
+    focusState.left=Math.max(0,focusState.endAt-Date.now());
+    focusState.paused=true;
+    floatBubble.textContent='爆米花：帮你按暂停啦，歇会儿再继续～';
+  }
+  saveFocus();renderFocus();
+};
+$('focusRestart').onclick=()=>{
+  if(!focusState)return;
+  if(!confirm('要从头重新计 25 分钟吗？这一轮的进度会清零哦。'))return;
+  focusState.startAt=Date.now();
+  focusState.endAt=Date.now()+FOCUS_MS;
+  focusState.left=FOCUS_MS;
+  focusState.paused=false;
+  focusState.rewarded=false;
+  saveFocus();renderFocus();
+  floatBubble.textContent='爆米花：好，我们从 25:00 重新开始！';
+};
+$('focusStop').onclick=()=>{
+  if(!confirm('要放弃这次专注吗？已经专注的时间就不算数啦。'))return;
+  focusState=null;saveFocus();
+  if(focusTick){clearInterval(focusTick);focusTick=null;}
+  renderFocus();
+  floatBubble.textContent='爆米花：没关系，随时可以再来～';
+};
+renderFocus();
+
+/* ---------- 爆签 ---------- */
+const QKEY='mihua_baoqian_v1';
+const SIGNS=[
+  {rank:'大吉',corn:5,word:'今天画什么都很顺手，追的剧还更新了！',img:'char_happy_feet.png'},
+  {rank:'大吉',corn:5,word:'爆米花宣布：今天你是主角，走路都带风～',img:'char_surprised.png'},
+  {rank:'中吉',corn:3,word:'英语单词看一眼就记住了，信不信？',img:'char_happy_feet.png'},
+  {rank:'中吉',corn:3,word:'会有小惊喜来找你，记得接住哦。',img:'char_happy_feet.png'},
+  {rank:'小吉',corn:1,word:'平平淡淡也很好，作业写完就更香了。',img:'char_pet.png'},
+  {rank:'小吉',corn:1,word:'爆米花悄悄说：今天适合发会儿呆。',img:'char_shy.png'},
+  {rank:'抽象',corn:2,word:'今日运势：一团爆米花。说不清，但挺香的。',img:'char_surprised.png'},
+  {rank:'抽象',corn:2,word:'抽到这张签的人，会被一只学宠默默崇拜。',img:'char_shy.png'}
+];
+const RANK_ORDER={'小吉':1,'抽象':2,'中吉':3,'大吉':4};
+let qd=JSON.parse(localStorage.getItem(QKEY)||'{"days":[],"best":null}');
+const todayKey=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');};
+function signForDay(k){
+  let h=0;for(let i=0;i<k.length;i++)h=(h*31+k.charCodeAt(i))>>>0;
+  return SIGNS[h%SIGNS.length];
+}
+function saveQd(){localStorage.setItem(QKEY,JSON.stringify(qd));}
+function signImg(name){return IMG[name.includes('.')?name:name+'.png']||'';}
+function renderQd(){
+  const k=todayKey();
+  const rec=qd.days.find(x=>x.date===k);
+  const paper=$('qdPaper');
+  if(rec){
+    paper.innerHTML=`<span class="rank">${rec.rank}</span>
+      <div class="word">${esc(rec.word)}</div>
+      <div class="gain">＋${rec.corn} 粒米花，已放进奖励盒</div>
+      <img decoding="async" src="${signImg(rec.img)}" alt="爆米花">`;
+    $('drawBtn').textContent='今天已经抽过啦';
+    $('drawBtn').disabled=true;
+    $('drawBtn').style.opacity='.6';
+    $('tubeScene').classList.add('drawing');
+  }else{
+    paper.innerHTML='<div class="qd-empty"><span class="big">🎴</span>今天还没抽签哦～<br>点左边的按钮抽一支吧</div>';
+    $('drawBtn').textContent='✨ 抽 签';
+    $('drawBtn').disabled=false;
+    $('drawBtn').style.opacity='';
+    $('tubeScene').classList.remove('drawing');
+  }
+  $('qdDays').textContent=qd.days.length;
+  $('qdBest').textContent=qd.best?qd.best.rank:'—';
+  renderCal();
+}
+let calCursor=new Date();calCursor.setDate(1);
+const pad2=n=>String(n).padStart(2,'0');
+const keyOf=d=>d.getFullYear()+'-'+pad2(d.getMonth()+1)+'-'+pad2(d.getDate());
+function renderCal(){
+  const y=calCursor.getFullYear(),m=calCursor.getMonth();
+  const head=$('calTitle');if(head)head.textContent=y+' 年 '+(m+1)+' 月';
+  const cal=$('qdCal');cal.innerHTML='';
+  ['日','一','二','三','四','五','六'].forEach(w=>{
+    const el=document.createElement('div');el.className='qd-week';el.textContent=w;cal.appendChild(el);
+  });
+  const first=new Date(y,m,1).getDay();
+  const total=new Date(y,m+1,0).getDate();
+  for(let i=0;i<first;i++){
+    const el=document.createElement('div');el.className='qd-day blank';cal.appendChild(el);
+  }
+  const tk=todayKey();
+  for(let n=1;n<=total;n++){
+    const d=new Date(y,m,n),dk=keyOf(d);
+    const hit=qd.days.find(x=>x.date===dk);
+    const el=document.createElement('div');
+    el.className='qd-day'+(dk===tk?' today':'');
+    el.innerHTML='<b>'+n+'</b>'+(hit?'<span class="seal"><img decoding="async" src="assets/ea85116993d006feaa21.png" alt="爆米花印章"></span>':'');
+    el.title=hit?(hit.rank+' · '+hit.word):(dk===tk?'今天':'这天没抽签');
+    cal.appendChild(el);
+  }
+}
+$('calPrev').onclick=()=>{calCursor.setMonth(calCursor.getMonth()-1);renderCal();};
+$('calNext').onclick=()=>{calCursor.setMonth(calCursor.getMonth()+1);renderCal();};
+
+/* ---------- 爆碎记 ---------- */
+const NKEY='mihua_basuiji_v1';
+const CATS=['学习','追星','看剧','画画','日常','其他'];
+const CAT_STYLE={'学习':'var(--red-soft)','追星':'var(--pink-soft)','看剧':'var(--gold-soft)','画画':'var(--green-soft)','日常':'var(--cream)','其他':'var(--line)'};
+let notes=JSON.parse(localStorage.getItem(NKEY)||'[]');
+let noteCat='日常', noteFilter='全部', noteQuery='';
+const noteCats=$('noteCats');
+CATS.forEach(c=>{
+  const b=document.createElement('button');
+  b.className='chip-cat'+(c===noteCat?' on':'');b.textContent=c;b.dataset.cat=c;
+  b.onclick=()=>{
+    noteCat=c;
+    document.querySelectorAll('.chip-cat').forEach(x=>x.classList.toggle('on',x.dataset.cat===c));
+  };
+  noteCats.appendChild(b);
+});
+const noteTabsEl=$('noteTabs');
+['全部'].concat(CATS).forEach(c=>{
+  const b=document.createElement('button');
+  b.className='tab'+(c===noteFilter?' on':'');b.textContent=c;b.dataset.f=c;
+  b.onclick=()=>{
+    noteFilter=c;
+    document.querySelectorAll('#noteTabs .tab').forEach(x=>x.classList.toggle('on',x.dataset.f===c));
+    renderNotes();
+  };
+  noteTabsEl.appendChild(b);
+});
+function saveNotes(){localStorage.setItem(NKEY,JSON.stringify(notes));}
+function noteTime(ts){
+  const d=new Date(ts);
+  return (d.getMonth()+1)+'/'+d.getDate()+' '+(d.getHours()<10?'0':'')+d.getHours()+':'+(d.getMinutes()<10?'0':'')+d.getMinutes();
+}
+function renderNotes(){
+  $('noteAll').textContent=notes.length;
+  const tk=todayKey();
+  $('noteToday').textContent=notes.filter(x=>x.date===tk).length;
+  let arr=notes.slice().sort((a,b)=>b.ts-a.ts);
+  if(noteFilter!=='全部')arr=arr.filter(x=>x.cat===noteFilter);
+  if(noteQuery)arr=arr.filter(x=>x.text.toLowerCase().includes(noteQuery));
+  const box=$('noteList');
+  if(!arr.length){
+    box.innerHTML='<div class="empty"><span class="big">🗒️</span>'+(notes.length?'没有找到符合条件的小事':'清单还是空的～左边写一条试试')+'</div>';
+    return;
+  }
+  box.innerHTML=arr.map(x=>`<div class="note-item">
+    <div class="note-head"><span class="note-cat" style="background:${CAT_STYLE[x.cat]||'var(--line)'}">${esc(x.cat)}</span><time>${noteTime(x.ts)}</time></div>
+    <div class="note-body">${esc(x.text)}</div>
+  </div>`).join('');
+}
+$('noteAddBtn').onclick=()=>{
+  const text=$('noteText').value.trim();
+  if(!text){$('noteText').focus();alert('先写点什么吧～例如：今天画了一只爆米花，感觉还不错');return;}
+  notes.push({id:Date.now()+Math.random(),cat:noteCat,text,ts:Date.now(),date:todayKey()});
+  saveNotes();
+  $('noteText').value='';
+  addCorn(1,'爆碎记：'+noteCat+' · '+text);
+  renderNotes();
+};
+$('noteText').addEventListener('keydown',e=>{if(e.key==='Enter')$('noteAddBtn').click();});
+$('noteSearch').addEventListener('input',e=>{noteQuery=e.target.value.trim().toLowerCase();renderNotes();});
+$('noteClearBtn').onclick=()=>{
+  if(!notes.length){alert('爆碎记已经是空的啦～');return;}
+  if(!confirm('确定要清空全部爆碎记吗？一共 '+notes.length+' 条，清空后找不回来哦。'))return;
+  notes=[];saveNotes();renderNotes();
+};
+renderNotes();
+
+/* ---------- 米花心情屋 ---------- */
+const MKEY='mihua_xinqing_v1';
+const MOODS=[
+  {name:'开心',img:'happy',  word:'哇！你开心，爆米花也跟着跳起来啦～'},
+  {name:'平静',img:'standby',word:'安安静静的也很好，我就在这儿陪你待着。'},
+  {name:'难过',img:'sad',    word:'抱抱你。难过的时候，爆米花把纸巾递给你。'},
+  {name:'生气',img:'angry',  word:'哼！谁惹你不高兴了？爆米花陪你一起凶！'},
+  {name:'犯困',img:'sleepy', word:'哈欠……要不要一起眯一小会儿？'},
+  {name:'惊讶',img:'surprised',word:'哇哦！今天有大事发生吗？眼睛都亮了！'},
+  {name:'得意',img:'smug',   word:'嘿嘿，看你得意的样子，爆米花也跟着嘚瑟～'},
+  {name:'害羞',img:'shy',    word:'哎呀，别看我啦，人家害羞了～'}
+];
+let mood=JSON.parse(localStorage.getItem(MKEY)||'{"days":[]}');
+function saveMood(){localStorage.setItem(MKEY,JSON.stringify(mood));}
+let moodCursor=new Date();moodCursor.setDate(1);
+
+const moodGrid=$('moodGrid');
+MOODS.forEach(m=>{
+  const d=document.createElement('div');
+  d.className='mood-choice';d.dataset.mood=m.name;
+  d.innerHTML='<img decoding="async" src="'+IMG[m.img+'.png']+'" alt="'+m.name+'"><span>'+m.name+'</span>';
+  d.onclick=()=>recordMood(m);
+  moodGrid.appendChild(d);
+});
+function recordMood(m){
+  const k=todayKey();
+  const idx=mood.days.findIndex(x=>x.date===k);
+  const reply=$('moodReply');
+  if(idx>=0){
+    const old=mood.days[idx];
+    if(old.mood===m.name){reply.querySelector('small').textContent='今天就是这个心情啦～想换就点别的';return;}
+    mood.days[idx]={date:k,mood:m.name,img:m.img,word:m.word};
+    saveMood();
+    reply.innerHTML='<img decoding="async" src="'+IMG[m.img+'.png']+'" alt="'+m.name+'"><div><p>'+m.word+'</p><small>已把今天的心情从「'+old.mood+'」改成「'+m.name+'」· 米花不重复加</small></div>';
+    renderMood();
+    return;
+  }
+  mood.days.push({date:k,mood:m.name,img:m.img,word:m.word});
+  saveMood();
+  reply.innerHTML='<img decoding="async" src="'+IMG[m.img+'.png']+'" alt="'+m.name+'"><div><p>'+m.word+'</p><small>已记进心情日历 · 收下 1 粒米花</small></div>';
+  addCorn(1,'心情打卡：'+m.name);
+  renderMood();
+}
+function renderMood(){
+  const k=todayKey();
+  const rec=mood.days.find(x=>x.date===k);
+  document.querySelectorAll('.mood-choice').forEach(c=>c.classList.toggle('on',!!rec&&c.dataset.mood===rec.mood));
+  if(rec){
+    $('moodReply').innerHTML='<img decoding="async" src="'+IMG[rec.img+'.png']+'" alt="'+rec.mood+'"><div><p>'+rec.word+'</p><small>今天的心情已经记好啦～</small></div>';
+    setSongMood(rec.mood);   // 歌单跟着今天的心情走
+  }
+  $('moodDays').textContent=mood.days.length;
+  const count={};mood.days.forEach(x=>count[x.mood]=(count[x.mood]||0)+1);
+  const top=Object.keys(count).sort((a,b)=>count[b]-count[a])[0];
+  $('moodTop').textContent=top||'—';
+  renderMoodCal();
+}
+function renderMoodCal(){
+  const y=moodCursor.getFullYear(),m=moodCursor.getMonth();
+  $('moodCalTitle').textContent=y+' 年 '+(m+1)+' 月';
+  const cal=$('moodCal');cal.innerHTML='';
+  ['日','一','二','三','四','五','六'].forEach(w=>{
+    const el=document.createElement('div');el.className='qd-week';el.textContent=w;cal.appendChild(el);
+  });
+  const first=new Date(y,m,1).getDay();
+  const total=new Date(y,m+1,0).getDate();
+  for(let i=0;i<first;i++){
+    const el=document.createElement('div');el.className='qd-day blank';cal.appendChild(el);
+  }
+  const tk=todayKey();
+  for(let n=1;n<=total;n++){
+    const d=new Date(y,m,n),dk=keyOf(d);
+    const hit=mood.days.find(x=>x.date===dk);
+    const el=document.createElement('div');
+    el.className='qd-day'+(dk===tk?' today':'');
+    el.innerHTML='<b>'+n+'</b>'+(hit?'<span class="seal"><img decoding="async" src="'+IMG[hit.img+'.png']+'" alt="'+hit.mood+'"></span>':'');
+    el.title=hit?(hit.mood+' · '+hit.word):(dk===tk?'今天':'这天没记心情');
+    cal.appendChild(el);
+  }
+}
+$('moodPrev').onclick=()=>{moodCursor.setMonth(moodCursor.getMonth()-1);renderMoodCal();};
+$('moodNext').onclick=()=>{moodCursor.setMonth(moodCursor.getMonth()+1);renderMoodCal();};
+
+/* ---------- 心情歌单 ---------- */
+const GKEY='mihua_gedan_v1';
+const PRESET_SONGS={
+  '开心':[{n:'爆米花',s:'时代少年团'},{n:'RUN IT',s:'梓渝'},{n:'你要快乐',s:'时代少年团'},{n:'小美满',s:'周深 · 网红热歌'}],
+  '平静':[{n:'渐暖',s:'时代少年团'},{n:'时间漫步',s:'梓渝'},{n:'漫游',s:'田栩宁'},{n:'世界如此',s:'田栩宁'}],
+  '难过':[{n:'没有你是漫长雨季',s:'梓渝'},{n:'默契过期',s:'田栩宁'},{n:'致亲爱的自己',s:'梓渝'},{n:'不要慌太阳下山有月光',s:'GooGoo / 王以诺 · 网红热歌'}],
+  '生气':[{n:'百忧戒',s:'时代少年团'},{n:'态度 (Attitude)',s:'田栩宁'},{n:'哪吒',s:'时代少年团'},{n:'生气了',s:'Papi酱 · 网红神曲'}],
+  '犯困':[{n:'小小孩',s:'时代少年团'},{n:'梦游记',s:'时代少年团'},{n:'宇宙游乐场',s:'梓渝'}],
+  '惊讶':[{n:'宿命之外',s:'时代少年团'},{n:'闯',s:'梓渝'},{n:'光焰',s:'田栩宁'},{n:'栗米摇',s:'一小栗米吖 · 网红神曲'}],
+  '得意':[{n:'男儿歌',s:'时代少年团'},{n:'凌绝顶',s:'梓渝'},{n:'绝配',s:'时代少年团'},{n:'Hope to Remain',s:'严浩翔'}],
+  '害羞':[{n:'戏外牵手约',s:'奥利 & 淑元'},{n:'如果你也望向我',s:'奥利 & 淑元'},{n:'趁黎明来临前说爱吧',s:'梓渝'},{n:'拥抱你的我',s:'梓渝'}]
+};
+let gedan;
+try{gedan=JSON.parse(localStorage.getItem(GKEY)||'{"custom":{}}');}catch(e){gedan={custom:{}};}
+if(!gedan||typeof gedan!=='object'||!gedan.custom||typeof gedan.custom!=='object')gedan={custom:{}};
+function saveGedan(){localStorage.setItem(GKEY,JSON.stringify(gedan));}
+function esc(t){return String(t==null?'':t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+let songMood='开心';
+function songsOf(name){
+  const preset=(PRESET_SONGS[name]||[]).map(x=>({n:x.n,s:x.s,u:'',ci:-1}));
+  const mine=(gedan.custom[name]||[]).map((x,i)=>({n:x.n,s:x.s||'',u:x.u||'',ci:i}));
+  return preset.concat(mine);
+}
+function renderSongTabs(){
+  const box=$('songTabs');box.innerHTML='';
+  MOODS.forEach(m=>{
+    const b=document.createElement('button');
+    b.className='tab'+(m.name===songMood?' on':'');
+    b.textContent='♫ '+m.name;
+    b.onclick=()=>setSongMood(m.name);
+    box.appendChild(b);
+  });
+}
+function setSongMood(name){
+  songMood=name;
+  document.querySelectorAll('#songTabs .tab').forEach(b=>b.classList.toggle('on',b.textContent==='♫ '+name));
+  renderSongs();
+}
+function renderSongs(){
+  const list=songsOf(songMood);
+  const mine=list.filter(x=>x.ci>=0).length;
+  const rec=mood.days.find(x=>x.date===todayKey());
+  $('songNowTxt').innerHTML='当前：<b>'+esc(songMood)+'</b>歌单 · 共 '+list.length+' 首（自带 '+(list.length-mine)+' · 你加的 '+mine+'）'
+    +(rec&&rec.mood===songMood?' · 就是今天的心情 ♪':'');
+  const box=$('songList');
+  if(!list.length){box.innerHTML='<div class="empty"><span class="big">🎵</span>这个歌单还是空的，在下面加一首吧～</div>';return;}
+  box.innerHTML=list.map(x=>{
+    const url=x.u&&/^https?:\/\//i.test(x.u)?x.u:('https://y.qq.com/#type=search&kw='+encodeURIComponent(x.n+' '+(x.s||'')));
+    return '<div class="song-item" data-n="'+esc(x.n)+'" data-s="'+esc(x.s)+'">'
+      +'<span class="song-ico">'+(x.ci>=0?'⭐':'🎵')+'</span>'
+      +'<div class="song-info"><b>'+esc(x.n)+'</b><small>'+(x.s?esc(x.s):'未知歌手')+(x.ci>=0?' · 你加的':'')+'</small></div>'
+      +'<a class="song-play" href="'+esc(url)+'" target="_blank" rel="noopener">▶ 去听</a>'
+      +(x.ci>=0?'<button class="song-del" data-ci="'+x.ci+'" title="删掉这首歌">✕</button>':'')
+      +'</div>';
+  }).join('');
+}
+$('songList').addEventListener('click',e=>{
+  const btn=e.target.closest('.song-del');
+  if(!btn)return;
+  const i=Number(btn.dataset.ci);
+  const arr=gedan.custom[songMood]||[];
+  if(!arr[i])return;
+  if(!confirm('把「'+arr[i].n+'」从这个歌单里删掉吗？'))return;
+  arr.splice(i,1);saveGedan();renderSongs();
+});
+$('songAddBtn').onclick=()=>{
+  const n=$('songName').value.trim();
+  if(!n){alert('先写下歌名，再加进歌单吧～');return;}
+  const s=$('songArtist').value.trim();
+  let u=$('songUrl').value.trim();
+  if(u&&!/^https?:\/\//i.test(u))u='';
+  if(!gedan.custom[songMood])gedan.custom[songMood]=[];
+  gedan.custom[songMood].push({n,s,u});
+  saveGedan();
+  $('songName').value='';$('songArtist').value='';$('songUrl').value='';
+  renderSongs();
+};
+$('songName').addEventListener('keydown',e=>{if(e.key==='Enter')$('songAddBtn').click();});
+$('songRandomBtn').onclick=()=>{
+  const items=document.querySelectorAll('#songList .song-item');
+  if(!items.length)return;
+  items.forEach(x=>x.classList.remove('hi'));
+  const pick=items[Math.floor(Math.random()*items.length)];
+  pick.classList.add('hi');
+  $('songNowTxt').innerHTML='🎧 今天先听：<b>'+esc(pick.dataset.n)+'</b>'+(pick.dataset.s?' · '+esc(pick.dataset.s):'')+'　点「去听」就走～';
+};
+renderSongTabs();
+setSongMood(songMood);
+
+renderMood();
+$('drawBtn').onclick=()=>{
+  const k=todayKey();
+  if(qd.days.some(x=>x.date===k))return;
+  const s=signForDay(k);
+  const scene=$('tubeScene');
+  scene.classList.remove('drawing');void scene.offsetWidth;scene.classList.add('drawing');
+  qd.days.push({date:k,rank:s.rank,word:s.word,corn:s.corn,img:s.img});
+  if(!qd.best||RANK_ORDER[s.rank]>RANK_ORDER[qd.best.rank])qd.best={rank:s.rank};
+  saveQd();
+  addCorn(s.corn,'爆签 '+s.rank+'：'+s.word);
+  renderQd();
+};
+renderQd();
+</script>
+</body>
+</html>

@@ -1,0 +1,1204 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>千层梦境 · 学习小工具</title>
+<!-- 版本: 2026-12-01 13:31 满 50000 撒花+奖杯奖励 -->
+<style>
+  :root{
+    --cream:#fff6e8;
+    --peach:#ffd9c7;
+    --pink:#ffb7c5;
+    --rose:#f28fa6;
+    --yellow:#ffd875;
+    --mint:#bfe6d2;
+    --blue:#bcd8f2;
+    --ink:#6b4f45;
+    --shadow:rgba(150,95,70,.22);
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    font-family:"Microsoft YaHei","PingFang SC",sans-serif;
+    color:var(--ink);
+    background:
+      radial-gradient(circle at 12% 18%, #ffe9d6 0, transparent 34%),
+      radial-gradient(circle at 88% 12%, #ffe1e8 0, transparent 32%),
+      radial-gradient(circle at 80% 88%, #e8f3e2 0, transparent 30%),
+      linear-gradient(160deg,#fff9ef,#fff2e2);
+    min-height:100vh;
+    padding:28px 18px 60px;
+  }
+  .wrap{max-width:1040px;margin:auto;}
+
+  /* 顶部 */
+  header{
+    display:flex;align-items:center;gap:18px;
+    background:linear-gradient(145deg,#fffdf8,#ffe9d8);
+    border:3px solid #fff;
+    border-radius:26px;
+    padding:18px 24px;
+    box-shadow:0 12px 26px var(--shadow), inset 0 2px 0 rgba(255,255,255,.9);
+    position:relative;overflow:hidden;
+  }
+  header::after{
+    content:"";position:absolute;right:-30px;top:-40px;
+    width:150px;height:150px;border-radius:50%;
+    background:radial-gradient(circle at 35% 35%,#ffe9a8,#ffc9b0);
+    opacity:.55;
+  }
+  .title{font-size:34px;font-weight:800;letter-spacing:2px;
+    background:linear-gradient(90deg,#f08fa6,#f5b45f);
+    -webkit-background-clip:text;background-clip:text;color:transparent;}
+  .sub{font-size:15px;margin-top:4px;opacity:.8;}
+  /* 学分金币 */
+  .coin-box{margin-left:auto;position:relative;z-index:2;display:flex;align-items:center;gap:12px;flex:none;}
+  .coin-total{text-align:right;line-height:1.25;}
+  .coin-total .num{display:block;font-size:28px;font-weight:800;color:#e59a2b;text-shadow:0 2px 0 #fff;}
+  .coin-total .lab{font-size:13px;opacity:.75;}
+  .coin-btn{
+    width:72px;height:72px;flex:none;border:none;cursor:pointer;border-radius:50%;
+    background:radial-gradient(circle at 34% 30%,#fff3b8,#ffd45e 55%,#f2a93b);
+    box-shadow:0 8px 0 #d98f2a,0 14px 22px rgba(200,140,40,.35),inset 0 3px 6px rgba(255,255,255,.75);
+    color:#a86a13;font-size:30px;font-weight:800;font-family:inherit;
+    display:flex;align-items:center;justify-content:center;
+    border:3px solid #fff8dc;
+    transition:transform .12s,box-shadow .12s;
+  }
+  .coin-btn:active{transform:translateY(6px);box-shadow:0 2px 0 #d98f2a,0 6px 12px rgba(200,140,40,.3),inset 0 3px 6px rgba(255,255,255,.75);}
+  .coin-btn.pop{animation:coinPop .38s ease;}
+  @keyframes coinPop{0%{transform:scale(1)}45%{transform:scale(1.22) rotate(-8deg)}100%{transform:scale(1)}}
+  .coin-plus{position:absolute;right:14px;top:2px;font-size:24px;font-weight:800;color:#e5941f;pointer-events:none;opacity:0;}
+  .coin-plus.go{animation:floatUp .9s ease;}
+  @keyframes floatUp{0%{opacity:1;transform:translateY(0)}100%{opacity:0;transform:translateY(-42px)}}
+  /* 答题闯关 */
+  .quiz-card{background:linear-gradient(150deg,#fffdf6,#fff1e2);border:3px solid #ffe0c4;border-radius:22px;padding:22px;text-align:center;}
+  .quiz-q{font-size:20px;font-weight:800;line-height:1.5;margin-bottom:18px;color:#5d4038;}
+  .quiz-opts{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+  @media(max-width:520px){.quiz-opts{grid-template-columns:1fr;}}
+  .quiz-opt{border:2px solid #f3d9c6;background:#fff;border-radius:16px;padding:14px 10px;font-size:17px;font-weight:700;color:#5d4038;cursor:pointer;font-family:inherit;transition:transform .12s,background .2s,border-color .2s;}
+  .quiz-opt:hover{transform:translateY(-2px);border-color:#ffc39a;}
+  .quiz-opt.right{background:#d8f3e2;border-color:#7ccfa0;color:#2f7a4f;}
+  .quiz-opt.wrong{background:#ffe0e0;border-color:#f2a3a3;color:#c05050;}
+  .quiz-opt:disabled{cursor:default;}
+  .quiz-fb{font-size:17px;font-weight:800;min-height:26px;margin-top:16px;}
+  .quiz-fb.ok{color:#2f9e65;}
+  .quiz-fb.no{color:#d07070;}
+  /* 满级奖励：撒花 + 奖杯 + 恭喜 */
+  #rewardLayer{position:fixed;inset:0;z-index:10000;pointer-events:none;display:none;}
+  #rewardLayer.show{display:block;}
+  .confetti{position:absolute;top:-24px;width:12px;height:18px;opacity:.95;animation:fall linear forwards;}
+  @keyframes fall{0%{transform:translateY(-10px) rotate(0)}100%{transform:translateY(105vh) rotate(720deg)}}
+  .reward-card{
+    position:fixed;left:50%;top:42%;transform:translate(-50%,-50%) scale(.6);
+    z-index:10001;pointer-events:none;text-align:center;
+    background:linear-gradient(150deg,#fffdf6,#ffe9cf);
+    border:5px solid #fff;border-radius:32px;padding:26px 42px;
+    box-shadow:0 20px 50px rgba(160,100,60,.35);
+    opacity:0;transition:transform .5s cubic-bezier(.2,1.4,.5,1),opacity .4s;
+  }
+  .reward-card.show{opacity:1;transform:translate(-50%,-50%) scale(1);pointer-events:auto;}
+  .reward-cup{font-size:82px;line-height:1;filter:drop-shadow(0 6px 8px rgba(200,150,40,.4));animation:cupBounce 1.4s ease-in-out infinite;}
+  @keyframes cupBounce{0%,100%{transform:translateY(0) rotate(-4deg)}50%{transform:translateY(-12px) rotate(4deg)}}
+  .reward-title{margin-top:10px;font-size:32px;font-weight:800;color:#e08a2b;text-shadow:0 2px 0 #fff;}
+  .reward-sub{margin-top:8px;font-size:18px;color:#8a6a54;font-weight:700;line-height:1.6;}
+  .reward-close{margin-top:18px;border:none;cursor:pointer;font-family:inherit;font-weight:800;font-size:16px;color:#fff;padding:10px 26px;border-radius:30px;
+    background:linear-gradient(145deg,#ffc0a0,#ff9d9d);box-shadow:0 6px 0 #e07c7c;}
+  .logo{
+    width:62px;height:62px;flex:none;border-radius:20px;
+    background:linear-gradient(145deg,#ffd0dd,#ffb9a6);
+    box-shadow:0 8px 16px var(--shadow), inset 0 3px 6px rgba(255,255,255,.8);
+    display:flex;align-items:center;justify-content:center;
+    font-size:26px;color:#fff;text-shadow:0 2px 3px rgba(150,80,80,.35);
+  }
+
+  /* 六个按钮 */
+  .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:26px;}
+  .btn{
+    border:none;cursor:pointer;text-align:left;
+    border-radius:24px;padding:20px 20px 18px;
+    min-height:132px;
+    box-shadow:0 10px 0 rgba(0,0,0,.07), 0 16px 24px var(--shadow), inset 0 3px 0 rgba(255,255,255,.65);
+    transition:transform .14s ease, box-shadow .14s ease;
+    position:relative;overflow:hidden;color:#5d4038;font-family:inherit;
+  }
+  .btn:hover{transform:translateY(-4px);box-shadow:0 14px 0 rgba(0,0,0,.07),0 22px 30px var(--shadow),inset 0 3px 0 rgba(255,255,255,.65);}
+  .btn:active{transform:translateY(3px);box-shadow:0 4px 0 rgba(0,0,0,.07),0 8px 14px var(--shadow);}
+  .btn .num{font-size:13px;opacity:.6;font-weight:700;}
+  .btn .ico{
+    font-size:30px;font-weight:800;line-height:1;margin:6px 0 10px;
+    width:48px;height:48px;border-radius:15px;display:flex;align-items:center;justify-content:center;
+    background:rgba(255,255,255,.55);box-shadow:inset 0 2px 5px rgba(255,255,255,.9),0 4px 8px rgba(150,95,70,.12);
+  }
+  .btn .name{font-size:19px;font-weight:800;}
+  .btn .desc{font-size:13px;opacity:.75;margin-top:5px;}
+  .b1{background:linear-gradient(145deg,#ffe0b8,#ffc39a);}
+  .b2{background:linear-gradient(145deg,#ffd7e2,#ffb8cc);}
+  .b3{background:linear-gradient(145deg,#ffe8ac,#ffd36e);}
+  .b4{background:linear-gradient(145deg,#cfe9dd,#a9d8c4);}
+  .b5{background:linear-gradient(145deg,#cfe2f5,#a9cdee);}
+  .b6{background:linear-gradient(145deg,#e6d7f5,#cfb8ec);}
+  .b7{background:linear-gradient(145deg,#ffe0d1,#ffc0a8);}
+  .b8{background:linear-gradient(145deg,#d6f0e0,#a8e0c4);}
+  .b9{background:linear-gradient(145deg,#dcd6f5,#bfb2e8);}
+  .b10{background:linear-gradient(145deg,#ffe0d8,#ffb7ad);}
+  .b11{background:linear-gradient(145deg,#d9e8fb,#a9c9f0);}
+  /* 功能9 画本 */
+  /* 功能9-11 生成指令 */
+  .gen-chips{display:flex;gap:10px;flex-wrap:wrap;margin:10px 0 4px;}
+  .gen-chips button{
+    border:none;cursor:pointer;padding:10px 18px;border-radius:30px;font-size:15px;font-weight:700;
+    color:#7a5a4e;background:#fff;font-family:inherit;box-shadow:0 4px 10px rgba(150,95,70,.14);
+  }
+  .gen-chips button.on{background:linear-gradient(145deg,#ffc9a5,#ff9f9f);color:#fff;box-shadow:0 6px 14px rgba(220,120,110,.3);}
+  .gen-msg{margin-top:14px;font-size:15px;font-weight:700;color:#5a9d7e;min-height:22px;line-height:1.5;}
+  .draw-toolbar{display:flex;flex-wrap:wrap;gap:9px;align-items:center;justify-content:center;margin:12px 0;}
+  .draw-tool{
+    border:0;border-radius:14px;padding:9px 14px;font-size:15px;font-weight:800;cursor:pointer;
+    background:linear-gradient(145deg,#fff3e6,#ffe0cf);color:#8a5a49;
+    box-shadow:0 3px 0 #e8c2a8;transition:.15s;
+  }
+  .draw-tool:hover{transform:translateY(-2px);}
+  .draw-tool.on{background:linear-gradient(145deg,#e3d6f7,#c3aee8);color:#6b4d8a;box-shadow:0 3px 0 #a98ed0;}
+  .draw-colors{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:10px 0;}
+  .dot{
+    width:34px;height:34px;border-radius:50%;border:3px solid #fff;cursor:pointer;
+    box-shadow:0 3px 6px rgba(90,60,70,.2);transition:.15s;
+  }
+  .dot:hover{transform:scale(1.14);}
+  .dot.on{transform:scale(1.18);box-shadow:0 0 0 4px rgba(191,178,232,.6),0 3px 6px rgba(90,60,70,.25);}
+  .size-row{display:flex;gap:8px;align-items:center;justify-content:center;flex-wrap:wrap;margin:10px 0;font-size:14px;font-weight:700;}
+  .size-btn{
+    border:0;border-radius:12px;padding:7px 13px;cursor:pointer;font-weight:800;font-size:14px;
+    background:#fff2e6;color:#8a5a49;box-shadow:0 2px 0 #e8c2a8;
+  }
+  .size-btn.on{background:#e3d6f7;color:#6b4d8a;box-shadow:0 2px 0 #a98ed0;}
+  .draw-canvas-wrap{text-align:center;margin-top:8px;}
+  #drawCanvas{
+    width:100%;max-width:760px;aspect-ratio:4/3;
+    background:#fffdf9;border-radius:18px;border:3px solid #fff;
+    box-shadow:0 8px 22px rgba(100,70,60,.18),inset 0 2px 8px rgba(0,0,0,.04);
+    touch-action:none;cursor:crosshair;
+  }
+  /* 功能8 游戏 iframe */
+  .game-frame{width:100%;height:560px;border:0;border-radius:20px;box-shadow:0 8px 24px rgba(90,60,50,.15);background:#fff2e3;}
+  @media(max-width:600px){.game-frame{height:440px;}}
+
+  /* 面板 */
+  .panel{
+    margin-top:24px;border-radius:28px;padding:26px;
+    background:linear-gradient(150deg,#fffdf8,#fff3e6);
+    border:3px solid #fff;
+    box-shadow:0 16px 34px var(--shadow), inset 0 2px 0 rgba(255,255,255,.9);
+    display:none;
+  }
+  .panel.show{display:block;animation:pop .28s ease;}
+  .panel{opacity:1 !important;}
+  @keyframes pop{from{opacity:0;transform:translateY(14px) scale(.98)}to{opacity:1;transform:none}}
+  .panel h2{margin:0 0 6px;font-size:24px;}
+  .panel .hint{font-size:14px;opacity:.75;margin-bottom:18px;line-height:1.6;}
+  label{display:block;font-weight:700;font-size:15px;margin:14px 0 8px;}
+  textarea,select,input[type=number],input[type=text]{
+    width:100%;border:2px solid #f3d9c6;border-radius:16px;
+    padding:13px 15px;font-size:16px;font-family:inherit;color:var(--ink);
+    background:#fffaf3;outline:none;transition:border .15s,box-shadow .15s;
+  }
+  textarea{min-height:88px;resize:vertical;}
+  textarea:focus,select:focus,input:focus{border-color:var(--rose);box-shadow:0 0 0 4px rgba(242,143,166,.16);}
+  .search-row{display:flex;gap:10px;align-items:center;margin-bottom:6px;}
+  .search-row input{flex:1;min-width:0;}
+  .search-row .go{margin-top:0;font-size:15px;padding:13px 18px;box-shadow:0 6px 0 #5f9fd0,0 10px 18px rgba(100,150,200,.28);white-space:nowrap;}
+  #moreEssayTabs{margin-top:10px;opacity:.95;}
+  #moreEssayTabs button{font-size:14px;padding:8px 14px;}
+  .subjects{display:flex;gap:10px;flex-wrap:wrap;}
+  .subjects button,.pill{
+    border:none;cursor:pointer;padding:10px 18px;border-radius:30px;
+    font-size:15px;font-weight:700;color:#7a5a4e;background:#fff;font-family:inherit;
+    box-shadow:0 4px 10px rgba(150,95,70,.14);
+  }
+  .subjects button.on,.pill.on{background:linear-gradient(145deg,#ffc9a5,#ff9f9f);color:#fff;box-shadow:0 6px 14px rgba(220,120,110,.3);}
+  .go{
+    margin-top:20px;border:none;cursor:pointer;
+    background:linear-gradient(145deg,#ffb0bd,#f2879e);color:#fff;
+    font-size:18px;font-weight:800;padding:14px 34px;border-radius:40px;
+    box-shadow:0 8px 0 #d96e86,0 14px 22px rgba(210,100,120,.3);
+    transition:transform .12s,box-shadow .12s;font-family:inherit;
+  }
+  .go:active{transform:translateY(5px);box-shadow:0 3px 0 #d96e86,0 6px 12px rgba(210,100,120,.3);}
+  .go.green{background:linear-gradient(145deg,#a9dfc4,#7ecfa9);box-shadow:0 8px 0 #5fb490,0 14px 22px rgba(100,180,140,.3);}
+  .go.blue{background:linear-gradient(145deg,#a9d3f3,#7bb8e8);box-shadow:0 8px 0 #5f9fd0,0 14px 22px rgba(100,150,200,.3);}
+  .steps{margin-top:22px;display:none;}
+  .steps.show{display:block;}
+  .step{
+    display:flex;gap:14px;align-items:flex-start;
+    background:rgba(255,255,255,.75);border-radius:18px;
+    padding:14px 16px;margin-bottom:12px;
+    box-shadow:0 5px 12px rgba(150,95,70,.10);
+  }
+  .step .n{
+    flex:none;width:34px;height:34px;border-radius:50%;
+    background:linear-gradient(145deg,#ffd875,#ffab8a);color:#fff;font-weight:800;
+    display:flex;align-items:center;justify-content:center;
+    box-shadow:0 3px 7px rgba(200,140,90,.28);
+  }
+  .step b{font-size:16px;}
+  .step p{margin:4px 0 0;font-size:14px;opacity:.82;line-height:1.6;}
+  .cheer{margin-top:8px;padding:14px 18px;border-radius:18px;background:linear-gradient(145deg,#fff0cf,#ffe0b0);font-weight:700;display:none;}
+  .cheer.show{display:block;}
+  .box{background:rgba(255,255,255,.72);border-radius:20px;padding:18px 20px;margin-top:16px;box-shadow:0 6px 14px rgba(150,95,70,.10);display:none;}
+  .box.show{display:block;}
+  .big-text{font-size:18px;line-height:1.9;white-space:pre-wrap;}
+
+  /* 主题图 + 飘泡泡 */
+  .hero{margin:22px auto 0;position:relative;width:min(100%,430px);}
+  .hero img{width:100%;display:block;border-radius:34px;border:6px solid #fff;box-shadow:0 16px 34px var(--shadow), inset 0 2px 0 rgba(255,255,255,.9);}
+  .bubbles{position:absolute;inset:0;pointer-events:none;overflow:visible;}
+  .bub{
+    position:absolute;border-radius:50%;pointer-events:auto;cursor:default;
+    box-shadow:inset 0 6px 12px rgba(255,255,255,.9), inset 0 -6px 12px rgba(200,130,110,.16), 0 10px 18px var(--shadow);
+    animation:floaty 5s ease-in-out infinite;display:flex;flex-direction:column;align-items:center;justify-content:center;
+    border:2px solid rgba(255,255,255,.75);text-align:center;padding:0;font-family:inherit;
+  }
+  .bub-btn{transition:transform .15s,box-shadow .15s;}
+  .bub-btn:hover{transform:scale(1.1);}
+  .bub .ic{font-size:26px;line-height:1;}
+  .bub .lb{font-size:12px;font-weight:800;margin-top:3px;color:#6b4f45;}
+  .b-deco{background:radial-gradient(circle at 35% 30%,rgba(255,255,255,.95),rgba(255,209,225,.75));}
+  .b-music{width:96px;height:96px;left:2%;top:12%;background:radial-gradient(circle at 32% 28%,#fff3d9,#ffd08a);animation-delay:.2s;}
+  .b-study{width:96px;height:96px;right:2%;top:52%;background:radial-gradient(circle at 32% 28%,#eaf6ff,#a9d3f3);animation-delay:1.4s;}
+  .d1{width:34px;height:34px;right:8%;top:6%;animation-delay:.8s;}
+  .d2{width:26px;height:26px;left:6%;top:64%;animation-delay:1.9s;}
+  .d3{width:20px;height:20px;right:12%;bottom:8%;animation-delay:2.6s;}
+  @keyframes floaty{0%,100%{transform:translateY(0)}50%{transform:translateY(-16px)}}
+  @media(max-width:760px){.b-music,.b-study{width:78px;height:78px;}.bub .ic{font-size:21px;}.bub .lb{font-size:10px;}}
+
+  .home-btn{position:fixed;right:20px;bottom:20px;z-index:10;border:none;cursor:pointer;display:none;background:linear-gradient(145deg,#ffc9a5,#ff9f9f);color:#fff;font-weight:800;font-size:15px;padding:12px 22px;border-radius:30px;box-shadow:0 6px 14px rgba(220,120,110,.35);}
+  .home-btn.show{display:block;}
+  .corner{margin-top:30px;text-align:center;font-size:13px;opacity:.55;}
+  @media(max-width:760px){.grid{grid-template-columns:repeat(2,1fr);}header .title{font-size:26px;}}
+
+  /* 闹钟 */
+  .clock-face{font-size:52px;font-weight:800;letter-spacing:2px;text-align:center;margin:16px 0;color:#e08a72;text-shadow:0 3px 0 rgba(255,255,255,.8);}
+  .time-row{display:flex;gap:12px;align-items:center;justify-content:center;}
+  .time-row input{width:100px;text-align:center;font-size:26px;font-weight:800;}
+
+  /* 睡觉模式 */
+  .sleep-overlay{position:fixed;inset:0;z-index:40;background:linear-gradient(160deg,#3b3a6b,#5b4a7d 50%,#7b5a86);display:none;flex-direction:column;align-items:center;justify-content:center;color:#fff;text-align:center;}
+  .sleep-overlay.show{display:flex;animation:fadein .6s ease;}
+  @keyframes fadein{from{opacity:0}to{opacity:1}}
+  .moon{font-size:60px;filter:drop-shadow(0 0 20px rgba(255,244,200,.5));}
+  .sleep-overlay h2{font-size:28px;margin:14px 0 6px;}
+  .sleep-overlay p{opacity:.85;line-height:1.9;}
+  .breath{width:150px;height:150px;border-radius:50%;margin:24px auto;background:radial-gradient(circle,#ffe9c9,#ffc6a8);box-shadow:0 0 40px rgba(255,200,160,.5);display:flex;align-items:center;justify-content:center;font-size:20px;font-weight:800;color:#7b5a86;animation:breathe 10s ease-in-out infinite;}
+  @keyframes breathe{0%,100%{transform:scale(.72)}45%,55%{transform:scale(1)}}
+  .sleep-overlay button{margin-top:12px;border:none;cursor:pointer;background:rgba(255,255,255,.2);color:#fff;font-size:16px;font-weight:700;padding:12px 30px;border-radius:40px;font-family:inherit;}
+
+  /* 音符 */
+  .notes{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin:18px 0;}
+  .note{width:62px;height:62px;border-radius:50%;border:none;cursor:pointer;font-size:22px;font-weight:800;color:#fff;font-family:inherit;box-shadow:0 6px 0 rgba(0,0,0,.08),0 10px 16px var(--shadow);transition:transform .12s;}
+  .note:active{transform:translateY(4px);}
+  .note.hit{transform:scale(1.18);filter:brightness(1.15);}
+  .lyric{font-size:22px;line-height:2;text-align:center;font-weight:700;color:#7a5a4e;}
+  .diary-item{background:rgba(255,255,255,.8);border-radius:16px;padding:14px 16px;margin-top:10px;box-shadow:0 4px 10px rgba(150,95,70,.10);}
+  .diary-item b{font-size:16px;}
+  .diary-item p{font-size:14px;line-height:1.7;margin:6px 0 0;white-space:pre-wrap;}
+  .diary-item .date{font-size:12px;opacity:.6;float:right;}
+
+  /* 进门封面：整屏铺满图片，点一下进学习屋 */
+  #entryCover{
+    position:fixed;inset:0;z-index:9999;cursor:pointer;
+    background-image:url('assets/fbc6e7efc35eb73ae0a6.png');
+    background-size:cover;background-position:center;
+    animation:fadeIn .5s ease;
+  }
+  @keyframes fadeIn{from{opacity:0}to{opacity:1}}
+</style>
+<link rel="stylesheet" href="../../responsive-performance.css"><link rel="stylesheet" href="../../site-navigation.css"><script defer src="../../site-navigation.js" data-lab-return data-parent="../../index.html" data-label="返回学习工作台" data-home-tab="workspaces"></script></head>
+<body>
+
+<!-- 满级奖励 -->
+<div id="rewardLayer"></div>
+<div class="reward-card" id="rewardCard">
+  <div class="reward-cup">🏆</div>
+  <div class="reward-title">恭喜升到 50 级满级！</div>
+  <div class="reward-sub">阿妮太棒啦，攒够 50000 点啦！<br>金币升级成大金杯 ✨</div>
+  <button class="reward-close" onclick="closeReward()">收下奖励 🎉</button>
+</div>
+
+<!-- 进门封面 -->
+<div id="entryCover" title="点一下进入千层梦境学习屋"></div>
+
+<div class="wrap">
+  <header>
+    <div class="logo">梦</div>
+    <div>
+      <div class="title">千层梦境</div>
+      <div class="sub">阿妮的学习小屋 · 你点一个，我帮你干一件事</div>
+    </div>
+    <div class="coin-box">
+      <div class="coin-total"><span class="num" id="coinTotal">0 级</span><span class="lab" id="coinLab">再攒 1000 点升级 ✨</span></div>
+      <div style="position:relative;">
+        <button class="coin-btn" id="coinBtn" onclick="addCoin()" title="点一下攒 1 点，满 1000 点升 1 级">💰</button>
+        <span class="coin-plus" id="coinPlus">+1</span>
+      </div>
+    </div>
+  </header>
+
+  <div class="hero">
+    <img decoding="async" src="assets/fbc6e7efc35eb73ae0a6.png" alt="千层梦境封面：小女孩坐在小房子前">
+    <div class="bubbles">
+      <div class="bub b-deco d1"></div>
+      <div class="bub b-deco d2"></div>
+      <div class="bub b-deco d3"></div>
+      <button class="bub b-music bub-btn" onclick="goMusic()"><span class="ic">💗</span><span class="lb">心情工作台</span></button>
+      <button class="bub b-study bub-btn" onclick="goStudy()"><span class="ic">📚</span><span class="lb">学宠工作台</span></button>
+    </div>
+  </div>
+
+  <div class="grid">
+    <button class="btn b1" onclick="openPanel(1)"><span class="num">功能 1</span><div class="ico">题</div><div class="name">做不会的题</div><div class="desc">一步一步带你想</div></button>
+    <button class="btn b2" onclick="openPanel(2)"><span class="num">功能 2</span><div class="ico">文</div><div class="name">看作文</div><div class="desc">读范文，学写法</div></button>
+    <button class="btn b3" onclick="openPanel(3)"><span class="num">功能 3</span><div class="ico">闹</div><div class="name">早上闹钟</div><div class="desc">到点响铃叫你起床</div></button>
+    <button class="btn b4" onclick="openPanel(4)"><span class="num">功能 4</span><div class="ico">睡</div><div class="name">休眠睡觉</div><div class="desc">安静下来，好好休息</div></button>
+    <button class="btn b5" onclick="openPanel(5)"><span class="num">功能 5</span><div class="ico">记</div><div class="name">成长日记</div><div class="desc">写下来，保存好</div></button>
+    <button class="btn b6" onclick="openPanel(6)"><span class="num">功能 6</span><div class="ico">唱</div><div class="name">大声唱歌</div><div class="desc">练音符，唱出来</div></button>
+    <button class="btn b7" onclick="openPanel(7)"><span class="num">功能 7</span><div class="ico">★</div><div class="name">答题闯关</div><div class="desc">答对一题 +2 分</div></button>
+    <button class="btn b8" onclick="openPanel(8)"><span class="num">功能 8</span><div class="ico">游</div><div class="name">游戏+画本</div><div class="desc">跑酷·射击·躲避·画画</div></button>
+    <button class="btn b9" onclick="openPanel(9)"><span class="num">功能 9</span><div class="ico">图</div><div class="name">生成图片</div><div class="desc">写一句话，变出图片</div></button>
+    <button class="btn b10" onclick="openPanel(10)"><span class="num">功能 10</span><div class="ico">画</div><div class="name">生成图画</div><div class="desc">选画风，画出插画</div></button>
+    <button class="btn b11" onclick="openPanel(11)"><span class="num">功能 11</span><div class="ico">影</div><div class="name">生成视频</div><div class="desc">让画面动起来</div></button>
+  </div>
+
+  <!-- 功能1 -->
+  <div class="panel" id="p1">
+    <h2>① 帮你做不会的题</h2>
+    <div class="hint">不直接给答案，而是带你一步步自己想出来 —— 这样下次你就会啦。</div>
+    <label for="q">把你不会的题写在这里</label>
+    <textarea id="q" placeholder="比如：一个长方形长 8 厘米，宽 5 厘米，它的周长是多少？"></textarea>
+    <label>这是哪个科目的题？</label>
+    <div class="subjects" id="subs">
+      <button class="on" data-s="math">数学</button><button data-s="chinese">语文</button><button data-s="english">英语</button><button data-s="other">其他</button>
+    </div>
+    <button class="go" onclick="makeSteps()">帮我想办法 →</button>
+    <div class="steps" id="steps"></div>
+    <div class="cheer" id="cheer">太棒啦！你自己想出来的，比别人告诉你的记得更牢哦 ✨</div>
+  </div>
+
+  <!-- 功能2 看作文 -->
+  <div class="panel" id="p2">
+    <h2>② 看作文</h2>
+    <div class="hint">在下面输入作文题目，有就给你看，没有就现场给你做一篇。也可以直接点题目。</div>
+    <div class="search-row">
+      <input id="essaySearch" type="text" placeholder="输入题目，比如：我的小猫" onkeydown="if(event.key==='Enter')searchEssay()">
+      <button class="go blue" onclick="searchEssay()">搜一搜 / 做出来 🔍</button>
+    </div>
+    <div id="searchMsg" style="text-align:center;min-height:22px;font-weight:700;color:#d4698b;font-size:14px;"></div>
+    <div class="subjects" id="essayTabs">
+      <button class="on" data-e="dog">我的小狗</button>
+      <button data-e="spring">春天来了</button>
+      <button data-e="score">我考了 96 分</button>
+      <button data-e="friend">我的好朋友</button>
+    </div>
+    <div class="subjects" id="moreEssayTabs"></div>
+    <div class="box show" id="essayBox"></div>
+    <div class="box" id="essayTips" style="display:none;"></div>
+    <button class="go blue" onclick="showEssayTips()">看看写作小窍门 →</button>
+  </div>
+
+  <!-- 功能3 闹钟 -->
+  <div class="panel" id="p3">
+    <h2>③ 早上闹钟</h2>
+    <div class="hint">设好早上起床的时间，页面会倒数，到点「叮铃铃」叫你起床。</div>
+    <div class="time-row">
+      <input type="number" id="alarmH" min="0" max="23" value="7" placeholder="时">
+      <span style="font-size:26px;font-weight:800;">:</span>
+      <input type="number" id="alarmM" min="0" max="59" value="30" placeholder="分">
+    </div>
+    <div class="clock-face" id="clockFace">--:--:--</div>
+    <div id="alarmState" style="text-align:center;font-weight:700;min-height:24px;">还没设置闹钟</div>
+    <div style="text-align:center;">
+      <button class="go" onclick="setAlarm()">设置闹钟 ⏰</button>
+      <button class="go green" style="display:none;" id="cancelAlarm" onclick="cancelAlarm()">取消闹钟</button>
+    </div>
+  </div>
+
+  <!-- 功能4 睡觉 -->
+  <div class="panel" id="p4">
+    <h2>④ 休眠睡觉</h2>
+    <div class="hint">要睡觉啦。点下面的按钮进入睡前模式：跟着圆圈一起「吸气—呼气」，慢慢就困啦。</div>
+    <button class="go blue" onclick="startSleep()">🌙 进入睡觉模式</button>
+  </div>
+
+  <!-- 功能5 日记 -->
+  <div class="panel" id="p5">
+    <h2>⑤ 成长日记</h2>
+    <div class="hint">把今天的事写下来，会自动保存。下次打开还能翻回来看。</div>
+    <label for="dTitle">日记题目</label>
+    <input type="text" id="dTitle" placeholder="比如：今天我很开心">
+    <label for="dBody">写你想说的话</label>
+    <textarea id="dBody" placeholder="今天发生了什么？心情怎么样？"></textarea>
+    <button class="go green" onclick="saveDiary()">保存这篇日记 💾</button>
+    <div id="diaryMsg" style="margin-top:12px;font-weight:700;"></div>
+    <label>我写过的日记</label>
+    <div id="diaryList"></div>
+  </div>
+
+  <!-- 功能6 唱歌 -->
+  <div class="panel" id="p6">
+    <h2>⑥ 大声唱歌</h2>
+    <div class="hint">先点音符练一练 do re mi，再跟着歌词大声唱出来！</div>
+    <label>点一点，听音符（跟着唱）</label>
+    <div class="notes" id="notes"></div>
+    <div id="noteName" style="text-align:center;font-weight:800;font-size:18px;min-height:26px;"></div>
+    <label>选一首歌跟唱</label>
+    <div class="subjects" id="songTabs">
+      <button class="on" data-song="star">小星星</button>
+      <button data-song="tiger">两只老虎</button>
+    </div>
+    <div class="box show" id="lyricBox" style="text-align:center;"></div>
+    <div style="text-align:center;"><button class="go" onclick="startSing()">🎤 开始跟唱（30 秒）</button></div>
+    <div id="singMsg" style="text-align:center;font-weight:800;margin-top:10px;"></div>
+  </div>
+
+  <!-- 功能7 答题闯关 -->
+  <div class="panel" id="p7">
+    <h2>⑦ 答题闯关 <span style="font-size:15px;color:#e08a72;">答对一题 +2 分</span></h2>
+    <div class="hint">选一个科目，答对一道题就给金币加 2 分，攒够 1000 分升 1 级哦！</div>
+    <label>选科目</label>
+    <div class="subjects" id="quizTabs">
+      <button class="on" data-s="chinese">语文</button><button data-s="math">数学</button><button data-s="english">英语</button>
+    </div>
+    <div id="quizArea" style="margin-top:18px;"></div>
+  </div>
+
+  <!-- 功能8 游戏+画本 二合一 -->
+  <div class="panel" id="p8">
+    <h2>⑧ 游戏 + 画本 <span style="font-size:15px;color:#5a9d7e;">玩个够，也画个够</span></h2>
+    <div class="hint">最上面能切换「🎮 玩游戏」和「🎨 画本」：游戏有跑酷、射击、躲避；画本有画笔、橡皮、撤销、保存。都帮你存好啦～</div>
+    <iframe class="game-frame" id="gameFrame" src="about:blank" data-src="游戏合集_内嵌.html" loading="lazy" title="小女孩游戏和画本"></iframe>
+  </div>
+
+  <!-- 功能9 生成图片 -->
+  <div class="panel" id="p9">
+    <h2>⑨ 生成图片 <span style="font-size:15px;color:#8a6fc0;">写一句话，变出一张图</span></h2>
+    <div class="hint">先写下你想看到的画面，选好风格，点按钮复制指令。把它粘贴到聊天里发给小助手，就能真的生成图片啦（会花积分）。</div>
+    <label for="genImgDesc">你想生成什么图片？</label>
+    <textarea id="genImgDesc" placeholder="比如：扎蓝色蝴蝶结的小女孩站在森林里微笑，身边有萤火虫和蘑菇"></textarea>
+    <label>选风格</label>
+    <div class="gen-chips" data-gen="img">
+      <button type="button" class="on" onclick="pickGen(this)">3D潮玩</button>
+      <button type="button" onclick="pickGen(this)">暖色童话</button>
+      <button type="button" onclick="pickGen(this)">动漫插画</button>
+      <button type="button" onclick="pickGen(this)">照片质感</button>
+    </div>
+    <button class="go blue" type="button" onclick="copyGenPrompt('img')">📋 复制生成指令</button>
+    <div class="gen-msg" id="genMsgImg"></div>
+  </div>
+
+  <!-- 功能10 生成图画 -->
+  <div class="panel" id="p10">
+    <h2>⑩ 生成图画 <span style="font-size:15px;color:#d98a72;">选个画风，画出漂亮插画</span></h2>
+    <div class="hint">写下画面内容，挑一个画风，复制指令发给小助手，就能生成图画啦（会花积分）。</div>
+    <label for="genDrawDesc">你想画什么？</label>
+    <textarea id="genDrawDesc" placeholder="比如：小女孩抱着话筒在森林舞台上唱歌，四周飘着金色音符"></textarea>
+    <label>选画风</label>
+    <div class="gen-chips" data-gen="draw">
+      <button type="button" class="on" onclick="pickGen(this)">水彩画</button>
+      <button type="button" onclick="pickGen(this)">油画</button>
+      <button type="button" onclick="pickGen(this)">蜡笔画</button>
+      <button type="button" onclick="pickGen(this)">手绘绘本</button>
+    </div>
+    <button class="go" type="button" onclick="copyGenPrompt('draw')">📋 复制生成指令</button>
+    <div class="gen-msg" id="genMsgDraw"></div>
+  </div>
+
+  <!-- 功能11 生成视频 -->
+  <div class="panel" id="p11">
+    <h2>⑪ 生成视频 <span style="font-size:15px;color:#6b9fd0;">让画面动起来</span></h2>
+    <div class="hint">写下画面和想要的动作，复制指令发给小助手，就能生成小视频啦（会花积分）。</div>
+    <label for="genVideoDesc">视频里是什么画面？</label>
+    <textarea id="genVideoDesc" placeholder="比如：森林里的小女孩背着手眯眼笑，萤火虫在她身边轻轻飞"></textarea>
+    <label>想要什么动作？</label>
+    <div class="gen-chips" data-gen="video">
+      <button type="button" class="on" onclick="pickGen(this)">萤火虫飞舞</button>
+      <button type="button" onclick="pickGen(this)">轻轻飘动</button>
+      <button type="button" onclick="pickGen(this)">慢慢转身</button>
+      <button type="button" onclick="pickGen(this)">微笑眨眼</button>
+    </div>
+    <label>想要多长？</label>
+    <select id="genVideoLen"><option value="3 秒">3 秒</option><option value="5 秒" selected>5 秒</option><option value="8 秒">8 秒</option></select>
+    <button class="go green" type="button" onclick="copyGenPrompt('video')">📋 复制生成指令</button>
+    <div class="gen-msg" id="genMsgVideo"></div>
+  </div>
+
+  <div class="corner">千层梦境 · 11 个功能都做好啦</div>
+</div>
+
+<button class="home-btn" id="homeBtn" onclick="goHome()">🏠 返回主题页</button>
+
+<!-- 睡觉模式 -->
+<div class="sleep-overlay" id="sleepOverlay">
+  <div class="moon">🌙</div>
+  <h2>晚安，阿妮</h2>
+  <p>跟着圆圈慢慢呼吸<br>圆圈变大 —— 吸气<br>圆圈变小 —— 呼气</p>
+  <div class="breath">吸 · 呼</div>
+  <button onclick="endSleep()">☀️ 我睡醒啦</button>
+</div>
+
+<script>
+/* ===== 学分金币 ===== */
+function getCoins(){
+  var v=parseInt(localStorage.getItem('clm_coins'),10);
+  return isNaN(v)?0:v;
+}
+var COIN_MAX=50000;      /* 点数上限 */
+var POINTS_PER_LEVEL=1000; /* 每攒 1000 点升 1 级 */
+var MAX_LEVEL=Math.floor(COIN_MAX/POINTS_PER_LEVEL); /* 满级 50 级 */
+function getLevel(){return Math.floor(getCoins()/POINTS_PER_LEVEL);}
+function addCoin(){
+  if(getCoins()>=COIN_MAX){
+    var full=document.getElementById('coinTotal');
+    if(full){full.textContent='满级 '+MAX_LEVEL+' 级';setTimeout(renderCoins,1200);}
+    return;
+  }
+  addPoints(1);
+}
+function showReward(){
+  var layer=document.getElementById('rewardLayer');
+  var card=document.getElementById('rewardCard');
+  if(layer){
+    layer.innerHTML='';
+    var colors=['#ff9eb5','#ffd166','#8ed6c4','#a9c8f0','#c6a8ef','#ffb37a'];
+    for(var i=0;i<70;i++){
+      var c=document.createElement('div');
+      c.className='confetti';
+      c.style.left=(Math.random()*100)+'vw';
+      c.style.background=colors[i%colors.length];
+      c.style.animationDuration=(2.4+Math.random()*2.2)+'s';
+      c.style.animationDelay=(Math.random()*1.2)+'s';
+      layer.appendChild(c);
+    }
+    layer.classList.add('show');
+  }
+  if(card)setTimeout(function(){card.classList.add('show');},450);
+}
+function closeReward(){
+  var layer=document.getElementById('rewardLayer');
+  var card=document.getElementById('rewardCard');
+  if(layer){layer.classList.remove('show');layer.innerHTML='';}
+  if(card)card.classList.remove('show');
+}
+/* ===== 通用加点数（答题用，可加任意分） ===== */
+function addPoints(pts){
+  var cur=getCoins();
+  if(cur>=COIN_MAX){return;}
+  var n=cur+pts;
+  if(n>COIN_MAX)n=COIN_MAX;
+  localStorage.setItem('clm_coins',String(n));
+  renderCoins();
+  var btn=document.getElementById('coinBtn');
+  var plus=document.getElementById('coinPlus');
+  if(btn){btn.classList.remove('pop');void btn.offsetWidth;btn.classList.add('pop');}
+  if(plus){plus.textContent='+'+pts;plus.classList.remove('go');void plus.offsetWidth;plus.classList.add('go');}
+  if(n>=COIN_MAX && cur<COIN_MAX)showReward();
+}
+function renderCoins(){
+  var el=document.getElementById('coinTotal');
+  var lab=document.getElementById('coinLab');
+  var btn=document.getElementById('coinBtn');
+  var v=getCoins();
+  var lv=getLevel();
+  if(el)el.textContent=(v>=COIN_MAX?'满级 '+MAX_LEVEL+' 级':lv+' 级');
+  if(lab){
+    if(v>=COIN_MAX)lab.textContent='🏆 最高等级 ✨';
+    else lab.textContent='再攒 '+(POINTS_PER_LEVEL-(v%POINTS_PER_LEVEL))+' 点升级 ✨';
+  }
+  if(btn)btn.textContent=(v>=COIN_MAX?'🏆':'💰');
+}
+
+/* ===== 进门封面 ===== */
+function enterHouse(){
+  var c=document.getElementById('entryCover');
+  if(!c)return;
+  c.style.transition='opacity .45s ease';
+  c.style.opacity='0';
+  setTimeout(function(){c.style.display='none';window.scrollTo({top:0,behavior:'auto'});},470);
+}
+document.getElementById('entryCover').addEventListener('click',enterHouse);
+
+/* ===== 通用 ===== */
+var subject='math', essay='dog', song='star';
+var panels=['p1','p2','p3','p4','p5','p6','p7','p8','p9','p10','p11'];
+function openPanel(n){
+  panels.forEach(function(id){document.getElementById(id).classList.remove('show');});
+  document.getElementById('p'+n).classList.add('show');
+  document.getElementById('homeBtn').classList.add('show');
+  if(essay===undefined)essay='dog';
+  if(n===2)renderEssay();
+  if(n===6)renderLyric();
+  if(n===5)renderDiaries();
+  if(n===7)renderQuiz();
+  if(n===8){var gf=document.getElementById('gameFrame');if(gf&&gf.getAttribute('src')==='about:blank')gf.src=gf.getAttribute('data-src');}
+  setTimeout(function(){document.getElementById('p'+n).scrollIntoView({behavior:'smooth',block:'start'});},60);
+}
+function goHome(){
+  panels.forEach(function(id){document.getElementById(id).classList.remove('show');});
+  document.getElementById('homeBtn').classList.remove('show');
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+function goMusic(){window.location.href='音乐达人_心情工具.html';}
+function goStudy(){
+  panels.forEach(function(id){document.getElementById(id).classList.remove('show');});
+  document.querySelector('.grid').scrollIntoView({behavior:'smooth',block:'start'});
+}
+function escapeHTML(s){return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+
+/* ===== 功能9-11 生成指令复制 ===== */
+function pickGen(btn){
+  var box=btn.parentNode;
+  var list=box.querySelectorAll('button');
+  for(var i=0;i<list.length;i++){list[i].classList.remove('on');}
+  btn.classList.add('on');
+}
+function copyText(text){
+  if(navigator.clipboard&&navigator.clipboard.writeText){
+    return navigator.clipboard.writeText(text);
+  }
+  return new Promise(function(resolve,reject){
+    var ta=document.createElement('textarea');
+    ta.value=text;ta.style.position='fixed';ta.style.left='-9999px';
+    document.body.appendChild(ta);ta.select();
+    try{
+      var ok=document.execCommand('copy');
+      document.body.removeChild(ta);
+      if(ok){resolve();}else{reject(new Error('copy failed'));}
+    }catch(e){document.body.removeChild(ta);reject(e);}
+  });
+}
+function copyGenPrompt(kind){
+  var descId={img:'genImgDesc',draw:'genDrawDesc',video:'genVideoDesc'}[kind];
+  var msgId={img:'genMsgImg',draw:'genMsgDraw',video:'genMsgVideo'}[kind];
+  var desc=(document.getElementById(descId).value||'').trim();
+  var msg=document.getElementById(msgId);
+  if(!desc){msg.style.color='#d96e86';msg.textContent='先写下你想生成的内容哦～';return;}
+  var onBtn=document.querySelector('.gen-chips[data-gen="'+kind+'"] button.on');
+  var style=onBtn?onBtn.textContent.trim():'';
+  var text='';
+  if(kind==='img'){
+    text='请帮我生成一张图片：\n内容：'+desc+'\n风格：'+style+'\n要求：暖色、3D质感、有温度，不要线稿和扁平图标。';
+  }else if(kind==='draw'){
+    text='请帮我生成一幅图画：\n内容：'+desc+'\n画风：'+style+'\n要求：温暖有童趣，画面柔和好看。';
+  }else{
+    var len=document.getElementById('genVideoLen').value;
+    text='请帮我生成一段视频：\n内容：'+desc+'\n动态：'+style+'\n时长：'+len+'\n要求：画面温暖、动作自然流畅。';
+  }
+  copyText(text).then(function(){
+    msg.style.color='#5a9d7e';
+    msg.textContent='✅ 指令已复制！去聊天里粘贴发给小助手，我就能生成啦（会花积分）。';
+  }).catch(function(){
+    msg.style.color='#d96e86';
+    msg.textContent='复制失败，可以把你写的内容直接发给我，我照样能生成。';
+  });
+}
+
+/* ===== 功能7 答题闯关 ===== */
+var QUIZ_BANK={
+  chinese:[
+    {q:'「床前明月光」的下一句是？',o:['疑是地上霜','举头望明月','低头思故乡'],a:0},
+    {q:'下面哪个词写的是「春天」？',o:['春暖花开','冰天雪地','秋高气爽'],a:0},
+    {q:'「小鸟在树上唱歌」这句话用了什么方法？',o:['比喻','拟人','夸张'],a:1},
+    {q:'「认真」的反义词是？',o:['仔细','马虎','专心'],a:1},
+    {q:'「一眨眼」形容时间怎么样？',o:['很短','很长','刚好'],a:0}
+  ],
+  math:[
+    {q:'25 + 37 = ?',o:['62','52','72'],a:0},
+    {q:'8 × 7 = ?',o:['54','56','64'],a:1},
+    {q:'一个正方形有几条边？',o:['3','4','5'],a:1},
+    {q:'100 ÷ 4 = ?',o:['25','20','50'],a:0},
+    {q:'一小时有多少分钟？',o:['60','100','30'],a:0}
+  ],
+  english:[
+    {q:'「苹果」的英文是？',o:['banana','apple','orange'],a:1},
+    {q:'「猫」的英文是？',o:['cat','dog','bird'],a:0},
+    {q:'Hello 的意思是？',o:['再见','你好','谢谢'],a:1},
+    {q:'「红色」的英文是？',o:['blue','green','red'],a:2},
+    {q:'one, two, ___ 接下来是？',o:['three','four','five'],a:0}
+  ]
+};
+var quizSubject='chinese';
+var quizIdx=0;
+document.querySelectorAll('#quizTabs button').forEach(function(b){
+  b.onclick=function(){
+    document.querySelectorAll('#quizTabs button').forEach(function(x){x.classList.remove('on');});
+    b.classList.add('on');
+    quizSubject=b.getAttribute('data-s');
+    quizIdx=0;
+    renderQuiz();
+  };
+});
+function renderQuiz(){
+  var area=document.getElementById('quizArea');
+  if(!area)return;
+  var list=QUIZ_BANK[quizSubject];
+  var item=list[quizIdx%list.length];
+  var html='<div class="quiz-card">';
+  html+='<div class="quiz-q">第 '+(quizIdx+1)+' 题　'+escapeHTML(item.q)+'</div>';
+  html+='<div class="quiz-opts">';
+  item.o.forEach(function(opt,i){
+    html+='<button class="quiz-opt" onclick="answerQuiz('+i+')">'+String.fromCharCode(65+i)+'. '+escapeHTML(opt)+'</button>';
+  });
+  html+='</div><div class="quiz-fb" id="quizFb"></div></div>';
+  area.innerHTML=html;
+}
+function answerQuiz(pick){
+  var list=QUIZ_BANK[quizSubject];
+  var item=list[quizIdx%list.length];
+  var fb=document.getElementById('quizFb');
+  var btns=document.querySelectorAll('#quizArea .quiz-opt');
+  btns.forEach(function(b){b.disabled=true;});
+  if(pick===item.a){
+    btns[pick].classList.add('right');
+    if(fb){fb.textContent='🎉 答对啦！金币 +2 分';fb.className='quiz-fb ok';}
+    addPoints(2);
+    quizIdx++;
+    setTimeout(function(){
+      var area=document.getElementById('quizArea');
+      if(area)renderQuiz();
+    },1300);
+  }else{
+    btns[pick].classList.add('wrong');
+    btns[item.a].classList.add('right');
+    if(fb){fb.textContent='差一点～再点一次别的答案试试';fb.className='quiz-fb no';}
+    setTimeout(function(){
+      btns.forEach(function(b){b.disabled=false;b.classList.remove('wrong','right');});
+      if(fb){fb.textContent='';}
+    },1200);
+  }
+}
+
+/* ===== 功能1 ===== */
+document.querySelectorAll('#subs button').forEach(function(b){
+  b.onclick=function(){
+    document.querySelectorAll('#subs button').forEach(function(x){x.classList.remove('on');});
+    b.classList.add('on'); subject=b.dataset.s;
+  };
+});
+var tips={
+  math:[
+    ['先把题目读两遍','用笔圈出数字和问题。比如问"周长"，就是绕一圈的长度。'],
+    ['找一找已知的事','把题目给的数字写到草稿纸上，写清楚各代表什么。'],
+    ['想一想学过的办法','回忆课本上的公式或例题，这一步最关键。'],
+    ['自己算一算','把数字代进去算，写清每一步，别跳步。'],
+    ['回头检查一下','算完读一遍题目，看答案回答问题了没有。']
+  ],
+  chinese:[
+    ['先看清题目问什么','是写字、解释词语，还是回答问题？先用一句话说出来。'],
+    ['回到文章里找','答案常常藏在原文里，用波浪线画出有关的句子。'],
+    ['抓住关键词','"为什么""怎么"这样的词，告诉你该怎么答。'],
+    ['用自己的话写','别照抄整段，挑重要的词连成自己的句子。'],
+    ['读一遍检查','读一读通不通顺，有没有漏掉问题里问的那一点。']
+  ],
+  english:[
+    ['先读懂题目','圈出不认识的词，猜一猜再查一查。'],
+    ['找句子里的线索','看时态、看人称、看空格前后是什么词。'],
+    ['想学过的单词句型','先写一个你最确定的，别空着。'],
+    ['填进去读一读','英语很看重"读起来对不对"。'],
+    ['再检查一遍','大小写、句号、拼写，这三个地方最容易丢分。']
+  ],
+  other:[
+    ['换成自己的话','用你自己的话再说一遍这道题。'],
+    ['列出已知和要求','一边读一边在纸上列出来。'],
+    ['想想像哪道题','像不像课本的例子或上次做过的？'],
+    ['大胆写第一步','不用怕错，先写下你想到的第一小步。'],
+    ['回头看看','你的答案回答了题目问的问题吗？']
+  ]
+};
+function makeSteps(){
+  var q=document.getElementById('q').value.trim();
+  var box=document.getElementById('steps');
+  if(!q){
+    box.classList.add('show');
+    box.innerHTML='<div class="step"><div class="n">!</div><div><b>先把题目写下来吧</b><p>在上面的框里写下不会的题，我就能带你一步步想啦。</p></div></div>';
+    document.getElementById('cheer').classList.remove('show');return;
+  }
+  var list=tips[subject];
+  var html='<div class="step" style="background:rgba(255,236,214,.9)"><div class="n">?</div><div><b>你的题目</b><p>'+escapeHTML(q)+'</p></div></div>';
+  for(var i=0;i<list.length;i++){html+='<div class="step"><div class="n">'+(i+1)+'</div><div><b>'+list[i][0]+'</b><p>'+list[i][1]+'</p></div></div>';}
+  html+='<button class="go" style="font-size:15px;padding:11px 24px;box-shadow:0 6px 0 #d96e86" onclick="document.getElementById(\'cheer\').classList.add(\'show\')">我自己做出来啦 ✓</button>';
+  box.innerHTML=html;box.classList.add('show');
+  document.getElementById('cheer').classList.remove('show');
+  box.scrollIntoView({behavior:'smooth',block:'nearest'});
+}
+
+/* ===== 功能2 看作文 ===== */
+var essays={
+  dog:{t:'我的小狗',body:'　　我家有一只小狗，名字叫豆豆。它全身黄黄的，像一团会跑的棉花糖。两只耳朵耷拉着，一听见声音就竖起来。\n　　豆豆最爱吃肉干。我一把肉干举高，它就抬起前腿，汪汪叫两声，好像在说："给我吧！"看到它那副样子，我总会笑出声。\n　　每天放学回家，豆豆都会跑到门口迎接我，尾巴摇得像个小风扇。有它陪着我，我一天都会很开心。\n　　这就是我的小狗豆豆，它是我最好的小伙伴。'},
+  spring:{t:'春天来了',body:'　　春天来了，天气变暖了。太阳暖暖地照在身上，风也变得轻轻的。\n　　小区里的小树发芽了，小草从土里钻出来，绿绿的。花坛里的花开了，有红的、黄的、紫的，像给大地穿上花衣服。\n　　小鸟在枝头叽叽喳喳地唱歌，蝴蝶在花丛中飞来飞去。我脱下厚厚的棉袄，跑去公园放风筝。风筝飞得高高的，我的心也跟着飞上了天。\n　　春天真美啊，我最喜欢春天！'},
+  score:{t:'我考了 96 分',body:'　　今天发数学试卷了。我看到上面写着"96 分"，心里一下子亮了起来，像吃了蜜一样甜。\n　　想起前几天的晚上，我一道一道地练习题，遇到不会的就圈出来问爸爸妈妈。妈妈还夸我："你真有耐心！"\n　　回到家，我把试卷给妈妈看，她笑得眼睛都弯了。爸爸说："别骄傲，继续保持。"我用力地点点头。\n　　这件事让我明白：只要认真练习，就一定能有进步。下次我要考得更好！'},
+  friend:{t:'我的好朋友',body:'　　我的好朋友叫小雨。她有圆圆的脸，笑起来有两个小酒窝。\n　　小雨很热心。有一次我忘记带尺子，急得团团转。她二话不说，把自己的尺子"咔"地掰成两段，递给我一段。我又惊喜又感动。\n　　下课的时候，我们一起跳绳、画画。我画得不好时，她会耐心教我，从不笑话我。\n　　能和小雨做朋友，我真幸运。我想，好朋友就是要互相帮助、一起进步。'},
+  cat:{t:'我的小猫',body:'　　我家有一只小猫，名字叫咪咪。它雪白雪白的，像一团软软的棉花，两只耳朵尖尖的，眼睛像两颗绿葡萄。\n　　咪咪最喜欢玩毛线球。我把球滚出去，它就扑过去抱住，四条小腿蹬呀蹬，逗得我哈哈大笑。\n　　晚上它缩在我的脚边睡觉，暖暖的。有咪咪陪着我，我觉得特别幸福。'},
+  mom:{t:'我的妈妈',body:'　　我的妈妈有一头长长的头发，笑起来眼睛弯弯的，像月牙一样。\n　　妈妈每天很早起床，给我做热乎乎的早饭。我生病的时候，她整晚守着我，一会儿摸摸我的额头，一会儿给我倒水。\n　　妈妈还说："做事要认真，做人要善良。"这句话我一直记在心里。我爱我的妈妈，长大后我也要好好照顾她。'},
+  dad:{t:'我的爸爸',body:'　　我的爸爸高高的，戴着一副眼镜，看起来很威风。\n　　别看爸爸平时忙，他一有空就陪我玩。周末他带我去骑自行车，我摔倒了，他扶起我说："没关系，再来一次！"他的手大大的，握着特别有安全感。\n　　爸爸还会修好多东西，我的玩具坏了，他鼓捣几下就修好了。在我心里，爸爸是最厉害的人。'},
+  teacher:{t:'我的老师',body:'　　我的语文老师姓王，她说话轻轻的，笑起来很温柔。\n　　上课的时候，王老师会讲好多有趣的故事。我写字写得歪歪扭扭，她没有批评我，而是握着我的手，一笔一画地教我。现在我的字进步可大了。\n　　下课了，她还会陪我们跳绳。王老师像一盏小灯，照亮我们学习的路。我喜欢我的老师。'},
+  birthday:{t:'难忘的生日',body:'　　上星期是我的生日，我一整天都笑得合不拢嘴。\n　　晚上，妈妈端出一个大蛋糕，上面插着九根蜡烛。朋友们一起唱生日歌，我闭上眼睛许了一个愿望，然后"呼"地吹灭了蜡烛。\n　　大家一起分蛋糕，奶油沾到了我的鼻子上，大家都笑了。那天我太开心了，真希望每一天都是生日。'},
+  cook:{t:'第一次做饭',body:'　　星期天，我第一次学着做饭——西红柿炒鸡蛋。\n　　我先打鸡蛋，"啪"的一声，蛋壳掉进碗里，我赶紧用筷子夹出来。切西红柿的时候，妈妈在旁边提醒我："慢一点，小心手。"\n　　倒油、下锅、翻炒，厨房里飘出香香的味道。虽然鸡蛋有点焦，可我觉得这是我吃过最香的一盘菜，因为是我自己做的！'},
+  park:{t:'去公园玩',body:'　　周末，爸爸妈妈带我去公园玩。\n　　一进大门，我就看见绿绿的草地和五颜六色的花。湖面上有几只小船，鸭子在水里游来游去。我跑去荡秋千，荡得高高的，风在耳边呼呼响，像在飞一样。\n　　我们还铺了野餐垫，一边吃零食一边聊天。太阳快落山了，我才依依不舍地回家。这一天真开心！'},
+  rain:{t:'下雨天',body:'　　下午，天空突然暗了下来，不一会儿就下起了大雨。\n　　雨点打在窗户上，"噼里啪啦"，像在敲小鼓。路上的行人撑起花花绿绿的雨伞，像一朵朵移动的小花。我趴在窗边，看着水洼里一圈一圈的波纹。\n　　雨停了，太阳出来了，天边挂起一道彩虹。空气特别清新，我深深吸了一口，真想把这个雨天画下来。'},
+  summer:{t:'夏天来了',body:'　　夏天来了，天气热起来了。\n　　树上的叶子长得又绿又密，知了在枝头不停地叫："知了——知了——"。池塘里的荷花开粉粉的，青蛙"扑通"一声跳进水里。\n　　我最喜欢夏天，因为可以穿漂亮的小裙子，可以吃甜甜的冰淇淋，还可以去游泳池像小鱼一样游来游去。夏天真快乐！'},
+  autumn:{t:'秋天来了',body:'　　秋天来了，天气变得凉凉的。\n　　马路边的梧桐叶黄了，一片片落下来，像一只只飞舞的蝴蝶。果园里，苹果红了，柿子黄了，稻子笑弯了腰。\n　　我和妈妈去爬山，山上层林尽染，美得像一幅画。我捡了几片漂亮的落叶夹在书里，做成书签。秋天真美啊！'},
+  winter:{t:'冬天来了',body:'　　冬天来了，冷空气呼呼地吹。\n　　早上起床，玻璃窗上结了一层白白的花，我用手指在上面画小兔子。下雪的时候最开心，雪花像棉花一样飘下来，大地全白了。\n　　我和小伙伴们堆了一个雪人，用胡萝卜当鼻子，用黑豆当眼睛。虽然手冻得通红，可我们笑得特别大声。我喜欢冬天！'},
+  room:{t:'我的房间',body:'　　我有一个小小的房间，它是我的快乐天地。\n　　一进门，就能看见我的书桌，上面摆着台灯和一堆书。墙上贴着我画的画和几张奖状。窗台上放着一盆小花，每天浇水，它就越长越精神。\n　　我的床边堆着最喜欢的玩偶，晚上抱着它们睡觉，做甜甜的梦。在我的房间里，我可以看书、画画、唱歌，想干什么就干什么。'},
+  bag:{t:'我的书包',body:'　　我有一个蓝色的书包，上面印着一只可爱的小兔子。\n　　它每天陪我上学，肚子里装着课本、作业本、水杯和铅笔盒。虽然有点重，可它从来不抱怨。\n　　有一次我不小心把水杯打翻了，书包湿了一大片。妈妈把它擦干净晾干，它又陪我上学了。我非常感谢我的书包，它是我学习的好伙伴。'},
+  sing:{t:'我爱唱歌',body:'　　我最喜欢唱歌了。\n　　每次听到好听的歌，我就会跟着哼。洗澡的时候唱，走路的时候唱，连写作业时也忍不住小声唱。妈妈笑着说我是"小歌迷"。\n　　音乐课上，老师夸我音准好，还让我上台独唱《小星星》。站在台上，我一点也不害怕，因为唱歌让我特别开心。我想一直唱下去！'},
+  bike:{t:'学骑自行车',body:'　　暑假里，我学会了骑自行车。\n　　一开始我特别害怕，车子东倒西歪。爸爸在后面扶着，鼓励我："眼睛看前面，别怕！"骑着骑着，我回头一看——爸爸早就松手了！\n　　我居然自己骑了好远！风从耳边吹过，我觉得自己像小鸟一样自由。这件事让我明白：只要不放弃，就一定能学会。'},
+  race:{t:'一次跑步比赛',body:'　　运动会上，我参加了跑步比赛。\n　　站在起跑线上，我的心里像揣了只小兔子，怦怦直跳。"砰"的一声枪响，我像箭一样冲了出去。跑到一半，我听见同学们大声喊："加油！加油！"\n　　我咬紧牙关，用尽全身力气冲向终点，虽然只得了第三名，但我一点都不难过，因为我坚持跑到了最后。'},
+  stars:{t:'看星星',body:'　　夏天的晚上，我和爸爸在院子里看星星。\n　　天空像一块深蓝色的大布，上面撒满了亮晶晶的钻石。爸爸指着北斗七星告诉我："那七颗星连起来，像一把勺子。"我照着找，真的找到了！\n　　一颗流星划过夜空，我赶紧许愿。看着满天的星星，我觉得宇宙好大好神奇，长大后我想去太空看一看。'},
+  chores:{t:'帮妈妈做家务',body:'　　星期天，我看见妈妈忙个不停，就决定帮她做家务。\n　　我先扫地，把纸屑和灰尘都扫进簸箕里。然后擦桌子，我把桌子擦得亮亮的，都能照出人影了。最后我还洗了自己的袜子。\n　　妈妈看见干净的房间，笑着摸摸我的头："我们家小宝贝长大了！"帮妈妈做家务虽然有点累，可我心里甜甜的。'},
+  fly:{t:'假如我会飞',body:'　　假如我会飞，那该多好啊！\n　　我要飞到白云上，躺在那软软的"棉花床"上休息一会儿。我要飞到大树上，和小鸟一起唱歌。我还要飞到大海边，看看蓝蓝的海水有多大。\n　　如果我飞累了，就慢慢降落回家，把看到的有趣事情讲给爸爸妈妈听。虽然这只是一个梦想，但我相信，只要好好学习，总有一天我能飞得很高很高。'},
+  future:{t:'未来的学校',body:'　　我想象中的未来学校，可神奇啦！\n　　校门口有一台小机器，刷一下脸就能进校门。教室里的桌子会变魔术，上课时变成书桌，下课时变成游戏桌。黑板是一块大屏幕，老师轻轻一点，答案就出来了。\n　　操场上有机器人陪我们玩，图书馆里的书会自己飞到手上。我多么想快快长大，去这样的学校上学呀！'}
+};
+function renderEssay(){
+  var e=essays[essay];
+  document.getElementById('essayBox').innerHTML='<h3 style="margin:0 0 10px;font-size:20px;">'+e.t+'</h3><div class="big-text">'+e.body+'</div>';
+}
+function pickEssay(k){
+  essay=k;
+  document.querySelectorAll('#essayTabs button,#moreEssayTabs button').forEach(function(x){x.classList.remove('on');});
+  var b=document.querySelector('[data-e="'+k+'"]');
+  if(b)b.classList.add('on');
+  document.getElementById('essayTips').style.display='none';
+  renderEssay();
+}
+function renderMoreTabs(){
+  var html='';
+  Object.keys(essays).forEach(function(k){
+    if(['dog','spring','score','friend'].indexOf(k)>=0)return;
+    html+='<button data-e="'+k+'">'+essays[k].t+'</button>';
+  });
+  var box=document.getElementById('moreEssayTabs');
+  box.innerHTML=html;
+  box.querySelectorAll('button').forEach(function(b){
+    b.onclick=function(){
+      pickEssay(b.dataset.e);
+      document.getElementById('searchMsg').textContent='';
+    };
+  });
+}
+document.querySelectorAll('#essayTabs button').forEach(function(b){
+  b.onclick=function(){
+    pickEssay(b.dataset.e);
+    document.getElementById('searchMsg').textContent='';
+  };
+});
+/* 搜索题目：有就显示，没有就现场做一篇 */
+function makeEssayBody(t){
+  var who=/爸爸|爷爷|弟弟|哥哥|叔叔|外公/.test(t)?'他':'她';
+  var kind='thing';
+  if(/妈妈|爸爸|老师|朋友|同学|弟弟|妹妹|爷爷|奶奶|外公|外婆|同桌/.test(t))kind='person';
+  else if(/假如|如果|未来|梦想|幻想|神奇|二十年/.test(t))kind='imagine';
+  else if(/春|夏|秋|冬|雨|雪|太阳|月亮|星星|天空|公园|海边|大山|天气|彩虹|晚霞/.test(t))kind='scene';
+  else if(/第一次|难忘|比赛|生日|旅游|游玩|做饭|饺子|骑车|帮助|家务|春游|运动会|考试|礼物|一天/.test(t))kind='event';
+  if(kind==='person'){
+    return '　　'+t+'，是我最熟悉的人。'+who+'有一双温柔的眼睛，笑起来让人心里暖暖的。\n　　记得有一次，我遇到一道不会做的题，急得直挠头。'+who+'没有直接告诉我答案，而是耐心地一步一步引导我，直到我自己想出来。那一刻，我心里满是感激。\n　　平时，'+who+'还会陪我聊天、玩游戏，在我难过的时候安慰我。我想说：谢谢你一直陪着我！';
+  }
+  if(kind==='scene'){
+    return '　　'+t+'，是一幅美丽的画。\n　　清晨，我来到这里，看见天空蓝蓝的，云朵像棉花糖一样软。微风吹过来，树叶沙沙响，好像在和我打招呼。\n　　我静静地站着，心里特别舒服。原来身边藏着这么多美好的东西，只要用心看，就能发现。我爱这美丽的'+t+'！';
+  }
+  if(kind==='event'){
+    return '　　有一件事，我一直记在心里，那就是'+t+'。\n　　那天，我既紧张又兴奋。一开始我做得不太顺利，差点想放弃。后来我想起妈妈说过的话："再试一次，就会更好。"于是我鼓起勇气，认真做了下去。\n　　最后，我终于成功了！那一次经历让我明白：遇到困难不要怕，坚持一下，就会有惊喜。';
+  }
+  if(kind==='imagine'){
+    return '　　如果可以，我最想体验一次'+t+'。\n　　我闭上眼睛，想象自己真的来到了那里。周围的一切又新奇又好玩，我睁大眼睛，好奇地东看看西瞧瞧。\n　　虽然这只是我的想象，但它让我很开心。我想，只要多读书、多学习，说不定幻想真的会变成现实呢！';
+  }
+  return '　　我想介绍的，是'+t+'。\n　　它看起来很特别，颜色、形状都和别的东西不太一样。我第一次见到它的时候，就喜欢上了。\n　　有一次，我和它之间发生了一件有趣的事，逗得我哈哈大笑。它给我的生活带来了好多快乐。\n　　这就是'+t+'，你们喜欢它吗？';
+}
+function searchEssay(){
+  var inp=document.getElementById('essaySearch');
+  var q=(inp.value||'').trim();
+  var msg=document.getElementById('searchMsg');
+  if(!q){msg.textContent='先写一个作文题目吧，比如：我的小猫';return;}
+  var found=null;
+  Object.keys(essays).forEach(function(k){
+    var t=essays[k].t;
+    if(t===q||t.indexOf(q)>=0||(q.length>=3&&q.indexOf(t)>=0)){if(!found)found=k;}
+  });
+  if(found){
+    pickEssay(found);
+    msg.textContent='找到啦！这就给你看《'+essays[found].t+'》✨';
+    return;
+  }
+  var key='new_'+Date.now();
+  essays[key]={t:q,body:makeEssayBody(q)};
+  renderMoreTabs();
+  pickEssay(key);
+  msg.textContent='✨ 原来没有这篇，我按《'+q+'》现场给你做了一篇！';
+}
+function showEssayTips(){
+  var tips={
+    dog:['写样子：颜色、大小、耳朵，让读者"看见"它。','写事情：它做过什么好玩的事？举一件就行。','写感受：它陪你的时候，你心里怎么想？'],
+    spring:['写变化：天气、树、草、花，春天有什么不一样。','写声音和颜色：小鸟叫、花儿红，让画面活起来。','写自己在做什么：放风筝、春游，写出快乐。'],
+    score:['先写看到分数时的心情，一下子抓住读者。','写过程：你为这个分数做了什么？举一件具体的事。','最后写明白的道理，作文就有结尾啦。'],
+    friend:['先写朋友长什么样，再写一件小事。','用一件小事表现他/她的特点，比空夸更有说服力。','最后写你们的相处，表达珍惜。']
+  };
+  var mytips=tips[essay]||['开头点题，让读者知道你写的是什么。','中间举一件具体的小事，写出看到的、听到的、想到的。','最后写自己的感受，作文就完整啦。'];
+  document.getElementById('essayTips').style.display='block';
+  document.getElementById('essayTips').classList.add('show');
+  document.getElementById('essayTips').innerHTML='<b>这篇作文的小窍门</b><ul style="line-height:2;">'+mytips.map(function(x){return '<li>'+x+'</li>';}).join('')+'</ul>';
+}
+
+/* ===== 功能3 闹钟 ===== */
+var alarmTimer=null, alarmTarget=0;
+function pad(n){return n<10?'0'+n:''+n;}
+function setAlarm(){
+  var h=parseInt(document.getElementById('alarmH').value,10);
+  var m=parseInt(document.getElementById('alarmM').value,10);
+  if(isNaN(h)||isNaN(m)||h<0||h>23||m<0||m>59){alert('请填入正确的时间（时 0-23，分 0-59）');return;}
+  var now=new Date();
+  var t=new Date(now.getFullYear(),now.getMonth(),now.getDate(),h,m,0);
+  if(t<=now){t.setDate(t.getDate()+1);}
+  alarmTarget=t.getTime();
+  if(alarmTimer)clearInterval(alarmTimer);
+  document.getElementById('cancelAlarm').style.display='inline-block';
+  document.getElementById('alarmState').textContent='⏰ 闹钟已设置：'+pad(h)+':'+pad(m)+'（明早见）';
+  alarmTimer=setInterval(tick,1000);tick();
+}
+function tick(){
+  var left=alarmTarget-Date.now();
+  if(left<=0){
+    clearInterval(alarmTimer);alarmTimer=null;
+    document.getElementById('clockFace').textContent='00:00:00';
+    document.getElementById('alarmState').textContent='🔔 叮铃铃！起床啦！';
+    playBell();return;
+  }
+  var s=Math.floor(left/1000);
+  document.getElementById('clockFace').textContent=pad(Math.floor(s/3600))+':'+pad(Math.floor(s%3600/60))+':'+pad(s%60);
+}
+function cancelAlarm(){
+  if(alarmTimer)clearInterval(alarmTimer);
+  alarmTimer=null;
+  document.getElementById('clockFace').textContent='--:--:--';
+  document.getElementById('alarmState').textContent='闹钟已取消';
+  document.getElementById('cancelAlarm').style.display='none';
+}
+function playBell(){
+  try{
+    var ctx=new (window.AudioContext||window.webkitAudioContext)();
+    [0,0.35,0.7].forEach(function(delay){
+      var o=ctx.createOscillator(),g=ctx.createGain();
+      o.connect(g);g.connect(ctx.destination);
+      o.frequency.value=880;o.type='sine';
+      var t=ctx.currentTime+delay;
+      g.gain.setValueAtTime(0.0001,t);
+      g.gain.exponentialRampToValueAtTime(0.35,t+0.02);
+      g.gain.exponentialRampToValueAtTime(0.0001,t+0.3);
+      o.start(t);o.stop(t+0.32);
+    });
+  }catch(e){}
+}
+
+/* ===== 功能4 睡觉 ===== */
+function startSleep(){document.getElementById('sleepOverlay').classList.add('show');}
+function endSleep(){document.getElementById('sleepOverlay').classList.remove('show');}
+
+/* ===== 功能5 日记 ===== */
+var DIARY_KEY='qian_ceng_diary';
+function loadDiaries(){
+  try{return JSON.parse(localStorage.getItem(DIARY_KEY)||'[]');}catch(e){return [];}
+}
+function saveDiary(){
+  var t=document.getElementById('dTitle').value.trim();
+  var b=document.getElementById('dBody').value.trim();
+  if(!t&&!b){document.getElementById('diaryMsg').textContent='先写点什么再保存哦～';return;}
+  var list=loadDiaries();
+  var d=new Date();
+  list.unshift({title:t||'没有题目的日记',body:b,date:pad(d.getMonth()+1)+'月'+pad(d.getDate())+'日 '+pad(d.getHours())+':'+pad(d.getMinutes())});
+  try{localStorage.setItem(DIARY_KEY,JSON.stringify(list));}catch(e){}
+  document.getElementById('dTitle').value='';document.getElementById('dBody').value='';
+  document.getElementById('diaryMsg').textContent='✅ 保存好啦，已写 '+list.length+' 篇';
+  renderDiaries();
+}
+function renderDiaries(){
+  var list=loadDiaries();
+  var box=document.getElementById('diaryList');
+  if(!list.length){box.innerHTML='<p style="opacity:.6;">还没有日记，写下第一篇吧！</p>';return;}
+  box.innerHTML=list.map(function(d){
+    return '<div class="diary-item"><span class="date">'+d.date+'</span><b>'+escapeHTML(d.title)+'</b><p>'+escapeHTML(d.body)+'</p></div>';
+  }).join('');
+}
+renderDiaries();
+
+/* ===== 功能6 唱歌 ===== */
+var noteData=[['do',261.63,'#f28fa6'],['re',293.66,'#f5b45f'],['mi',329.63,'#8fd0b3'],['fa',349.23,'#7bb8e8'],['sol',392.00,'#b79bd6'],['la',440.00,'#ff9f9f'],['si',493.88,'#ffd875']];
+var notesBox=document.getElementById('notes');
+noteData.forEach(function(n,i){
+  var b=document.createElement('button');
+  b.className='note';b.style.background=n[2];b.textContent=n[0];
+  b.onclick=function(){playTone(n[1]);b.classList.add('hit');setTimeout(function(){b.classList.remove('hit');},180);document.getElementById('noteName').textContent='你唱的是：'+n[0];};
+  notesBox.appendChild(b);
+});
+var audioCtx=null;
+function playTone(freq){
+  try{
+    if(!audioCtx)audioCtx=new (window.AudioContext||window.webkitAudioContext)();
+    var o=audioCtx.createOscillator(),g=audioCtx.createGain();
+    o.connect(g);g.connect(audioCtx.destination);
+    o.frequency.value=freq;o.type='sine';
+    var t=audioCtx.currentTime;
+    g.gain.setValueAtTime(0.0001,t);
+    g.gain.exponentialRampToValueAtTime(0.3,t+0.03);
+    g.gain.exponentialRampToValueAtTime(0.0001,t+0.5);
+    o.start(t);o.stop(t+0.52);
+  }catch(e){}
+}
+var lyrics={
+  star:'一闪一闪亮晶晶\n满天都是小星星\n挂在天上放光明\n好像许多小眼睛\n一闪一闪亮晶晶\n满天都是小星星',
+  tiger:'两只老虎，两只老虎\n跑得快，跑得快\n一只没有耳朵\n一只没有尾巴\n真奇怪，真奇怪'
+};
+function renderLyric(){document.getElementById('lyricBox').innerHTML='<div class="lyric">'+lyrics[song].replace(/\n/g,'<br>')+'</div>';}
+document.querySelectorAll('#songTabs button').forEach(function(b){
+  b.onclick=function(){
+    document.querySelectorAll('#songTabs button').forEach(function(x){x.classList.remove('on');});
+    b.classList.add('on');song=b.dataset.song;renderLyric();
+    document.getElementById('singMsg').textContent='';
+  };
+});
+var singTimer=null;
+function startSing(){
+  if(singTimer)clearInterval(singTimer);
+  var left=30;
+  document.getElementById('singMsg').textContent='🎤 大声唱吧！还剩 '+left+' 秒';
+  singTimer=setInterval(function(){
+    left--;
+    if(left<=0){clearInterval(singTimer);document.getElementById('singMsg').textContent='👏 唱得真棒！给自己鼓鼓掌！';}
+    else{document.getElementById('singMsg').textContent='🎤 大声唱吧！还剩 '+left+' 秒';}
+  },1000);
+}
+/* ===== 功能9 画本 ===== */
+var DRAW_COLORS=[
+  {c:'#3a3a3a',n:'黑'},{c:'#ff5d6c',n:'红'},{c:'#ff9f43',n:'橙'},{c:'#ffd93d',n:'黄'},
+  {c:'#6bcb77',n:'绿'},{c:'#4d96ff',n:'蓝'},{c:'#9b6dff',n:'紫'},{c:'#ff8fb1',n:'粉'},
+  {c:'#c98b5e',n:'棕'},{c:'#ffffff',n:'白'}
+];
+var drawTool='pen', drawColor='#3a3a3a', drawSize=10;
+var drawing=false, drawCtx=null, drawHistory=[], drawStep=-1;
+function initDraw(){
+  var cv=document.getElementById('drawCanvas');
+  if(!cv)return;
+  if(!drawCtx){
+    drawCtx=cv.getContext('2d');
+    drawCtx.lineCap='round';drawCtx.lineJoin='round';
+    drawCtx.fillStyle='#fffdf9';drawCtx.fillRect(0,0,cv.width,cv.height);
+    drawHistory.push(cv.toDataURL());
+    drawStep=0;
+  }
+  renderDrawColors();
+}
+function renderDrawColors(){
+  var box=document.getElementById('drawColors');
+  if(!box||box.childNodes.length)return;
+  DRAW_COLORS.forEach(function(col){
+    var d=document.createElement('div');
+    d.className='dot'+(col.c===drawColor?' on':'');
+    d.style.background=col.c;
+    d.title=col.n;
+    d.onclick=function(){
+      drawColor=col.c;drawTool='pen';
+      document.getElementById('toolPen').classList.add('on');
+      document.getElementById('toolEraser').classList.remove('on');
+      var dots=box.querySelectorAll('.dot');
+      for(var i=0;i<dots.length;i++)dots[i].classList.remove('on');
+      d.classList.add('on');
+    };
+    box.appendChild(d);
+  });
+}
+function setDrawTool(t){
+  drawTool=t;
+  document.getElementById('toolPen').classList.toggle('on',t==='pen');
+  document.getElementById('toolEraser').classList.toggle('on',t==='eraser');
+}
+function setDrawSize(sz){
+  drawSize=sz;
+  var bs=document.querySelectorAll('.size-btn');
+  for(var i=0;i<bs.length;i++){
+    if(parseInt(bs[i].getAttribute('data-sz'),10)===sz)bs[i].classList.add('on');
+    else bs[i].classList.remove('on');
+  }
+}
+function drawPos(e){
+  var cv=document.getElementById('drawCanvas');
+  var rect=cv.getBoundingClientRect();
+  var p=(e.touches&&e.touches[0])?e.touches[0]:e;
+  return {x:(p.clientX-rect.left)*(cv.width/rect.width),y:(p.clientY-rect.top)*(cv.height/rect.height)};
+}
+function startDraw(e){
+  if(e.cancelable)e.preventDefault();
+  initDraw();
+  drawing=true;
+  var p=drawPos(e);
+  drawCtx.beginPath();
+  drawCtx.moveTo(p.x,p.y);
+  drawCtx.strokeStyle=(drawTool==='eraser'?'#fffdf9':drawColor);
+  drawCtx.lineWidth=(drawTool==='eraser'?drawSize*3:drawSize);
+}
+function moveDraw(e){
+  if(!drawing)return;
+  if(e.cancelable)e.preventDefault();
+  var p=drawPos(e);
+  drawCtx.lineTo(p.x,p.y);
+  drawCtx.stroke();
+}
+function endDraw(e){
+  if(!drawing)return;
+  drawing=false;
+  var cv=document.getElementById('drawCanvas');
+  drawHistory=drawHistory.slice(0,drawStep+1);
+  drawHistory.push(cv.toDataURL());
+  drawStep=drawHistory.length-1;
+  if(drawHistory.length>30){drawHistory.shift();drawStep--;}
+}
+function restoreDraw(){
+  if(drawStep<0||drawStep>=drawHistory.length)return;
+  var cv=document.getElementById('drawCanvas');
+  var img=new Image();
+  img.onload=function(){drawCtx.clearRect(0,0,cv.width,cv.height);drawCtx.drawImage(img,0,0);};
+  img.src=drawHistory[drawStep];
+}
+function undoDraw(){if(drawStep>0){drawStep--;restoreDraw();}}
+function redoDraw(){if(drawStep<drawHistory.length-1){drawStep++;restoreDraw();}}
+function clearDraw(){
+  var cv=document.getElementById('drawCanvas');
+  drawCtx.fillStyle='#fffdf9';drawCtx.fillRect(0,0,cv.width,cv.height);
+  drawHistory=drawHistory.slice(0,drawStep+1);
+  drawHistory.push(cv.toDataURL());drawStep=drawHistory.length-1;
+  document.getElementById('drawMsg').textContent='画本清空啦，重新画一张吧～';
+}
+function saveDraw(){
+  var cv=document.getElementById('drawCanvas');
+  try{
+    var a=document.createElement('a');
+    a.download='我的画_'+new Date().getTime()+'.png';
+    a.href=cv.toDataURL('image/png');
+    a.click();
+    document.getElementById('drawMsg').textContent='保存好啦！去下载文件夹找你的画吧 🎨';
+  }catch(e){
+    document.getElementById('drawMsg').textContent='保存失败，可以截图保存哦～';
+  }
+}
+function bindDrawEvents(){
+  var cv=document.getElementById('drawCanvas');
+  if(!cv||cv._bound)return;
+  cv._bound=true;
+  cv.addEventListener('mousedown',startDraw);
+  cv.addEventListener('mousemove',moveDraw);
+  window.addEventListener('mouseup',endDraw);
+  cv.addEventListener('touchstart',startDraw,{passive:false});
+  cv.addEventListener('touchmove',moveDraw,{passive:false});
+  cv.addEventListener('touchend',endDraw);
+}
+
+renderEssay();renderMoreTabs();renderLyric();renderCoins();
+</script>
+</body>
+</html>
