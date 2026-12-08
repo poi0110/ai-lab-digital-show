@@ -1,0 +1,2922 @@
+<!DOCTYPE html>
+<html data-page-node-id="f2Qn0hcRakYWzojLqiQKms" lang="zh-CN">
+<head data-page-node-id="oD4yXJpcOmxi5vAc7TaWZV">
+
+<meta data-page-node-id="oGq3vcmTf1qagOKna1pGAd" charset="UTF-8">
+<meta data-page-node-id="eXTdL3uIYkazq1Iyu7Mc3y" content="width=device-width, initial-scale=1, viewport-fit=cover" name="viewport">
+<meta data-page-node-id="cXSEff4cMUPk0pNKAoUYtT" content="#A5C4EC" name="theme-color">
+<title data-page-node-id="3EGfwU3jpnZa24qMF4DVca" data-pnid-children="T5tHXYTwDN8pxUQNjwTqsx">溪溪的成长乐园</title>
+<!--pnid:oEC72rXt22DYA4IHOqxnXH--><!-- 本工作台通过 WorkBuddy「资料库」部署为在线页面；打卡数据保存在本设备（localStorage），可导出备份 -->
+<style data-page-node-id="hGTgR6zGhrf7bCw8w0ApXK" data-pnid-children="aojGX7bbBGETO4RlemZbZ6">
+:root{
+  --bg:#E1F2E4;
+  --card:#FFFFFF;
+  --ink:#3A3430;
+  --sub:#8A7F74;
+  --blue:#A3D9AE;
+  --blue-light:#DEF2E1;
+  --blue-deep:#63B57F;
+  --blue-ink:#2F7A4C;
+  --cream:#F6EFE3;
+  --brown:#D19A5B;
+  --brown-deep:#A9713A;
+  --black:#2E2C2A;
+  --red:#E25B4A;
+  --red-light:#FBE9E5;
+  --green:#4E9E6A;
+  --green-light:#E4F2E9;
+  --gold:#F2B84B;
+  --radius:24px;
+  --shadow:0 6px 24px rgba(90,70,40,.10);
+  --font:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei",Roboto,sans-serif;
+}
+img{max-width:100%;height:auto}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{-webkit-text-size-adjust:100%}
+body{
+  font-family:var(--font);
+  background:var(--bg);
+  color:var(--ink);
+  font-size:17px;
+  line-height:1.6;
+  min-height:100vh;
+}
+.app{max-width:1080px;margin:0 auto;padding:16px clamp(16px,2.4vw,26px) calc(28px + env(safe-area-inset-bottom));}
+.card{
+  background:var(--card);
+  border-radius:var(--radius);
+  box-shadow:var(--shadow);
+  padding:20px;
+  margin-bottom:16px;
+}
+.card-title{
+  display:flex;align-items:center;gap:8px;
+  font-size:19px;font-weight:700;margin-bottom:12px;
+}
+.card-title .ic{width:22px;height:22px;flex:none}
+.badge{
+  display:inline-flex;align-items:center;gap:5px;
+  font-size:13px;font-weight:600;
+  padding:4px 12px;border-radius:999px;
+}
+/* 顶部 */
+.topbar{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:6px 4px 14px;
+}
+.topbar h1{font-size:22px;font-weight:800;letter-spacing:1px}
+.topbar h1 .dot{color:var(--brown-deep)}
+.status-chip{
+  display:inline-flex;align-items:center;gap:6px;
+  background:var(--card);border-radius:999px;
+  padding:6px 12px;font-size:12px;color:var(--sub);
+  box-shadow:var(--shadow);flex:none;
+}
+.status-chip .ic{width:14px;height:14px}
+/* 学宠形象 */
+.hero{
+  background:linear-gradient(160deg,var(--green-light) 0%,var(--bg) 100%);
+  position:relative;overflow:hidden;
+}
+.hero-inner{display:flex;gap:16px;align-items:center}
+.hero-img{
+  width:180px;height:240px;object-fit:cover;
+  border-radius:20px;flex:none;
+  border:4px solid #fff;
+  box-shadow:0 8px 20px rgba(62,98,150,.18);
+}
+.hero-info{flex:1;min-width:0}
+.hero-name{font-size:26px;font-weight:800;letter-spacing:2px}
+.hero-tags{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 12px}
+.tag-blue{background:var(--blue-light);color:var(--blue-ink)}
+.tag-brown{background:#F7E7D3;color:var(--brown-deep)}
+.hero-say{
+  background:#fff;border-radius:16px;padding:10px 14px;
+  font-size:15px;color:var(--ink);
+  border:2px dashed var(--blue);
+  position:relative;max-width:660px;
+}
+.hero-say::before{
+  content:"";position:absolute;left:26px;top:-8px;
+  width:14px;height:14px;background:#fff;
+  border-left:2px dashed var(--blue);border-top:2px dashed var(--blue);
+  transform:rotate(45deg);
+}
+/* 今天要处理 */
+.today-card{border:2px solid var(--blue-light)}
+.countdown{
+  display:flex;align-items:center;gap:14px;
+  background:var(--blue-light);border-radius:18px;padding:14px 16px;
+}
+.countdown .ic{width:34px;height:34px;flex:none}
+.countdown .num{font-size:22px;font-weight:800;color:var(--blue-ink);line-height:1.3}
+.countdown .num small{font-size:14px;font-weight:600;display:block;color:var(--blue-ink);opacity:.85}
+.countdown.warn{background:#FDF3DC}
+.countdown.warn .num,.countdown.warn .num small{color:#B07A1E}
+.countdown.late{background:var(--red-light)}
+.countdown.late .num,.countdown.late .num small{color:var(--red)}
+.todo-note{
+  display:flex;align-items:center;gap:8px;margin-top:12px;
+  font-size:14px;padding:10px 12px;border-radius:14px;
+}
+.todo-note.miss{background:var(--red-light);color:var(--red);font-weight:600}
+.todo-note.done{background:var(--green-light);color:var(--green);font-weight:600}
+.todo-note .ic{width:18px;height:18px;flex:none}
+/* 打卡工具 */
+.streak-row{display:flex;gap:12px;margin-bottom:14px}
+.stat-box{
+  flex:1;background:var(--cream);border-radius:18px;
+  padding:12px 10px;text-align:center;
+}
+.stat-box .big{font-size:26px;font-weight:800;color:var(--brown-deep);line-height:1.2}
+.stat-box .lab{font-size:13px;color:var(--sub);margin-top:2px}
+.stat-box.blue .big{color:var(--blue-ink)}
+.checkin-btn{
+  width:100%;min-height:58px;border:none;cursor:pointer;
+  background:linear-gradient(135deg,var(--blue) 0%,var(--blue-deep) 100%);
+  color:#fff;font-size:19px;font-weight:800;font-family:var(--font);
+  border-radius:20px;letter-spacing:2px;
+  box-shadow:0 6px 0 var(--blue-ink);
+  display:flex;align-items:center;justify-content:center;gap:10px;
+  transition:transform .08s;
+}
+.checkin-btn:active{transform:translateY(4px);box-shadow:0 2px 0 var(--blue-ink)}
+.checkin-btn .ic{width:24px;height:24px}
+.checkin-btn.done{
+  background:var(--green-light);color:var(--green);
+  box-shadow:0 6px 0 #BFDCC9;cursor:default;
+}
+.checkin-btn.done:active{transform:none}
+.week-strip{display:flex;justify-content:space-between;margin-top:16px}
+.week-day{
+  flex:1;text-align:center;padding:8px 2px;border-radius:14px;
+  font-size:12px;color:var(--sub);
+}
+.week-day .wd{display:block;margin-bottom:4px}
+.week-day .st{width:24px;height:24px;margin:0 auto;display:block}
+.week-day.today{background:var(--blue-light);font-weight:700;color:var(--blue-ink)}
+.week-day.missed .st{opacity:.9}
+.week-day.missed{color:var(--red)}
+/* 井字棋 */
+.ttt-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;max-width:320px;margin:0 auto}
+.ttt-cell{
+  aspect-ratio:1;min-height:64px;border:none;cursor:pointer;
+  background:var(--cream);border-radius:16px;
+  display:flex;align-items:center;justify-content:center;
+  font-family:var(--font);transition:background .15s;
+  padding:0;
+}
+.ttt-cell:active{background:var(--blue-light)}
+.ttt-cell.x{background:var(--blue-light)}
+.ttt-cell.o{background:#F7E7D3}
+.ttt-cell.win{outline:3px solid var(--gold);background:#FDF3DC}
+.ttt-cell svg{width:36px;height:36px}
+.ttt-msg{text-align:center;font-size:16px;font-weight:700;margin-top:14px;min-height:24px;color:var(--ink)}
+.ttt-msg.win{color:var(--green)}
+.ttt-msg.lose{color:var(--red)}
+.ttt-msg.draw{color:var(--brown-deep)}
+.ttt-msg.think{color:var(--sub);font-weight:600}
+/* 学宠小窝 */
+.pet-zone{display:flex;gap:14px;align-items:center}
+.pet-stage{
+  position:relative;flex:none;width:132px;height:150px;
+  background:linear-gradient(160deg,var(--green-light) 0%,var(--cream) 100%);
+  border-radius:20px;overflow:hidden;cursor:pointer;
+}
+.pet-stage::before{content:'';position:absolute;left:0;right:0;bottom:0;height:24px;background:linear-gradient(180deg,#C9E7C6,#A3D9AE);z-index:1}
+.pet-zone-img{
+  position:absolute;left:50%;bottom:0;width:118px;transform:translateX(-50%);
+  z-index:2;
+}
+.pet-zone-img.jump{animation:petJump .8s ease}
+.pet-zone-img.wiggle{animation:petWiggle .5s ease}
+@keyframes petJump{0%{transform:translateX(-50%) translateY(0)}30%{transform:translateX(-50%) translateY(-12px)}60%{transform:translateX(-50%) translateY(0)}80%{transform:translateX(-50%) translateY(-4px)}100%{transform:translateX(-50%) translateY(0)}}
+@keyframes petWiggle{0%,100%{transform:translateX(-50%) rotate(0deg)}25%{transform:translateX(-50%) rotate(-5deg)}75%{transform:translateX(-50%) rotate(5deg)}}
+.pet-bubble{
+  position:absolute;top:8px;left:8px;right:8px;background:#fff;border-radius:12px;
+  padding:6px 8px;font-size:12px;font-weight:700;color:var(--brown-deep);
+  box-shadow:0 2px 6px rgba(61,43,26,.15);opacity:0;transform:translateY(-6px);
+  transition:opacity .25s,transform .25s;text-align:center;line-height:1.4;pointer-events:none;
+}
+.pet-bubble.show{opacity:1;transform:translateY(0)}
+.pet-side{flex:1;min-width:0}
+.pet-star-row{display:flex;align-items:center;gap:6px;font-size:15px;font-weight:800;color:var(--brown-deep);margin-bottom:6px}
+.pet-star-row svg{width:18px;height:18px}
+.pet-mood{font-size:13px;color:var(--sub);font-weight:600;margin-bottom:10px}
+.food-row{display:flex;gap:8px}
+.food-btn{
+  flex:1;border:none;cursor:pointer;background:var(--cream);border-radius:14px;
+  padding:8px 4px 6px;font-family:var(--font);min-height:64px;
+  display:flex;flex-direction:column;align-items:center;gap:3px;
+  transition:transform .12s;position:relative;
+}
+.food-btn:active{transform:scale(.94)}
+.food-btn svg{width:30px;height:30px}
+.food-btn img{width:36px;height:36px;object-fit:cover;border-radius:10px;box-shadow:0 1px 3px rgba(61,43,26,.15)}
+.fly-food img{width:26px;height:26px;border-radius:8px}
+.food-btn .fname{font-size:12px;font-weight:700;color:var(--ink)}
+.food-btn .fcost{font-size:11px;font-weight:800;color:#D99B2B}
+.food-btn.no{opacity:.45;cursor:not-allowed}
+.fly-food{position:fixed;z-index:99;pointer-events:none;transition:all .6s ease-in}
+.fly-food svg{width:26px;height:26px}
+.heart-pop{position:fixed;z-index:99;pointer-events:none;animation:heartUp 1s ease-out forwards}
+.heart-pop svg{width:18px;height:18px}
+@keyframes heartUp{0%{transform:translateY(0) scale(.6);opacity:1}100%{transform:translateY(-60px) scale(1.3);opacity:0}}
+.pet-fed-count{margin-top:10px;font-size:13px;font-weight:600;color:var(--sub);text-align:center}
+/* 画画游戏 */
+.draw-tools{display:flex;flex-wrap:wrap;align-items:center;gap:8px;justify-content:center;margin-bottom:10px}
+.draw-color{width:36px;height:36px;border-radius:50%;border:3px solid #fff;box-shadow:0 1px 4px rgba(61,43,26,.18);cursor:pointer;padding:0;transition:transform .12s}
+.draw-color:active{transform:scale(.9)}
+.draw-color.on{border-color:var(--ink);transform:scale(1.12)}
+.draw-size{width:38px;height:38px;border-radius:12px;border:none;background:var(--cream);cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0}
+.draw-size.on{background:var(--blue-light);outline:2px solid var(--blue)}
+.draw-size .dot{border-radius:50%;background:var(--ink)}
+.draw-btn{
+  display:inline-flex;align-items:center;gap:6px;border:none;cursor:pointer;
+  background:var(--cream);color:var(--ink);border-radius:12px;
+  padding:9px 14px;font-size:14px;font-weight:600;font-family:var(--font);min-height:44px;
+}
+.draw-btn svg{width:16px;height:16px}
+.draw-canvas-wrap{background:#fff;border-radius:16px;padding:6px;box-shadow:inset 0 0 0 2px #EFE9DE}
+#drawCanvas{display:block;width:100%;height:auto;border-radius:12px;touch-action:none;cursor:crosshair}
+.draw-btn-save{color:#2F7A4C}
+.draw-btn-done{color:#D99B2B;font-weight:800}
+.draw-btn-done:active{transform:scale(.94)}
+.draw-works-title{font-size:14px;font-weight:800;color:#3D2B1A;margin-top:14px}
+.draw-works{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:8px}
+.draw-works .work{position:relative;border-radius:10px;overflow:hidden;background:#fff;border:1px solid #CFE6D2;aspect-ratio:4/5}
+.draw-works .work img{width:100%;height:100%;object-fit:cover;display:block}
+.draw-works .work .del{position:absolute;top:3px;right:3px;width:24px;height:24px;border:none;border-radius:50%;background:rgba(61,43,26,.55);color:#fff;font-size:13px;cursor:pointer;line-height:1;padding:0}
+.draw-works-empty{font-size:13px;color:#8B8378;text-align:center;margin-top:8px}
+/* 小狗伙伴 */
+.dog-card-body{display:flex;gap:14px;align-items:center}
+.dog-avatar{width:92px;height:92px;flex:none;border-radius:18px;box-shadow:0 3px 12px rgba(90,70,40,.18);border:3px solid #fff;background:linear-gradient(160deg,#EAF6E0,#D6ECD4);overflow:hidden}
+.dog-avatar svg{width:100%;height:100%;display:block}
+/* 完整小狗：跑起来时四条腿交替摆动 */
+.legA,.legB{transform-box:fill-box;transform-origin:50% 0}
+.cage-dog.running .legA{animation:legRunA .3s ease-in-out infinite alternate}
+.cage-dog.running .legB{animation:legRunB .3s ease-in-out infinite alternate}
+@keyframes legRunA{0%{transform:rotate(-26deg)}100%{transform:rotate(26deg)}}
+@keyframes legRunB{0%{transform:rotate(26deg)}100%{transform:rotate(-26deg)}}
+@media (prefers-reduced-motion:reduce){.cage-dog.running .legA,.cage-dog.running .legB{animation:none}}
+.dog-info{flex:1;min-width:0}
+.dog-tip{font-size:13px;color:var(--sub);font-weight:600;margin-bottom:10px;line-height:1.55}
+.dog-btns{display:flex;gap:8px;flex-wrap:wrap}
+.dog-btn{border:none;cursor:pointer;border-radius:12px;padding:9px 14px;min-height:44px;font-family:var(--font);font-size:14px;font-weight:800;color:#fff;background:var(--green);transition:transform .12s}
+.dog-btn.stop{background:var(--brown)}
+.dog-btn:active{transform:scale(.94)}
+/* 漫游小狗（整个页面） */
+#roamDog{position:fixed;left:16px;top:130px;width:76px;height:76px;z-index:50;cursor:grab;touch-action:none;display:none;transition:left .9s ease,top .9s ease;user-select:none}
+#roamDog.show{display:block}
+#roamDog.dragging{transition:none;cursor:grabbing}
+#roamDog svg{width:100%;height:100%;display:block;pointer-events:none;filter:drop-shadow(0 5px 6px rgba(90,70,40,.35))}
+#roamDog.hop{animation:dogHop .5s ease}
+@keyframes dogHop{0%,100%{transform:translateY(0)}50%{transform:translateY(-14px)}}
+.roam-dog-say{position:absolute;bottom:80px;left:50%;transform:translateX(-50%);background:#fff;border-radius:12px;padding:6px 10px;font-size:12px;font-weight:700;color:var(--brown-deep);box-shadow:0 2px 8px rgba(61,43,26,.18);white-space:nowrap;opacity:0;pointer-events:none;transition:opacity .2s}
+.roam-dog-say.show{opacity:1}
+/* 小狗的大笼子 */
+.dog-cage-wrap{margin-top:14px}
+.dog-cage-title{font-size:13px;font-weight:800;color:var(--brown-deep);margin-bottom:8px;display:flex;align-items:center;gap:6px}
+.dog-cage-title svg{width:16px;height:16px}
+.dog-cage{
+  position:relative;height:250px;border-radius:16px;overflow:hidden;
+  background:linear-gradient(160deg,rgba(255,255,255,.72) 0%,rgba(215,238,242,.5) 45%,rgba(205,236,210,.55) 70%,rgba(163,217,174,.78) 100%);
+  border:3px solid rgba(255,255,255,.9);
+  box-shadow:inset 0 0 0 3px rgba(150,200,212,.55),inset 0 8px 24px rgba(255,255,255,.85),0 4px 14px rgba(90,140,150,.22);
+}
+.dog-cage .cage-bars{position:absolute;inset:0;pointer-events:none;z-index:4;background:repeating-linear-gradient(90deg,rgba(255,255,255,.16) 0 2px,transparent 2px 36px)}
+.dog-cage .cage-rail{position:absolute;left:0;right:0;height:8px;background:linear-gradient(180deg,rgba(255,255,255,.8),rgba(180,215,222,.55));z-index:5;box-shadow:0 1px 3px rgba(120,170,180,.25)}
+.dog-cage .cage-rail.top{top:0}
+.dog-cage .cage-rail.mid{top:50%;transform:translateY(-50%)}
+.dog-cage .cage-glass-shine{position:absolute;top:-20%;left:-40%;width:34%;height:150%;background:linear-gradient(90deg,transparent,rgba(255,255,255,.6),transparent);transform:skewX(-22deg);pointer-events:none;z-index:6;animation:glassSweep 7s ease-in-out infinite}
+@keyframes glassSweep{0%,15%{left:-45%}55%,100%{left:120%}}
+.dog-cage .cage-dog{
+  position:absolute;bottom:6px;left:calc(50% - 41px);width:82px;height:74px;
+  z-index:2;
+}
+.dog-cage .cage-dog.running{animation:cageRun 8s linear infinite}
+.dog-cage .cage-dog svg{width:100%;height:100%;display:block}
+.dog-cage .cage-dog.hopped{animation:cageEat .6s ease}
+@keyframes cageRun{0%{left:4px;transform:scaleX(1)}46%{left:calc(100% - 86px);transform:scaleX(1)}50%{left:calc(100% - 86px);transform:scaleX(-1)}96%{left:4px;transform:scaleX(-1)}100%{left:4px;transform:scaleX(1)}}
+@keyframes cageEat{0%,100%{transform:translateY(0) scale(1)}40%{transform:translateY(-16px) scale(1.08)}}
+.dog-cage .cage-food{position:absolute;bottom:10px;width:44px;height:44px;z-index:3;display:none}
+.dog-cage .cage-food svg{width:100%;height:100%}
+.dog-cage .cage-food.show{display:block;animation:foodPop .35s ease}
+@keyframes foodPop{0%{transform:scale(.3);opacity:0}70%{transform:scale(1.15)}100%{transform:scale(1);opacity:1}}
+.dog-cage .cage-say{
+  position:absolute;top:8px;left:50%;transform:translateX(-50%) translateY(-6px);
+  background:#fff;border-radius:12px;padding:5px 10px;font-size:12px;font-weight:700;
+  color:var(--brown-deep);box-shadow:0 2px 8px rgba(61,43,26,.18);
+  white-space:nowrap;opacity:0;z-index:6;transition:opacity .2s,transform .2s;pointer-events:none;
+}
+.dog-cage .cage-say.show{opacity:1;transform:translateX(-50%) translateY(0)}
+.dog-food-row{display:flex;gap:10px;margin-top:10px}
+.dog-food-btn{
+  flex:1;border:none;cursor:pointer;border-radius:14px;padding:10px 6px 8px;
+  background:var(--cream);font-family:var(--font);min-height:72px;
+  display:flex;flex-direction:column;align-items:center;gap:3px;
+  transition:transform .12s;
+}
+.dog-food-btn:active{transform:scale(.94)}
+.dog-food-btn svg{width:38px;height:38px}
+.dog-food-btn .fname{font-size:13px;font-weight:800;color:var(--brown-deep)}
+.dog-food-count{font-size:12px;color:var(--sub);font-weight:600;text-align:center;margin-top:8px}
+.draw-task{
+  margin-top:12px;background:#FDF3DC;border-radius:14px;padding:10px 14px;
+  font-size:15px;color:var(--brown-deep);display:flex;align-items:flex-start;gap:8px;
+}
+.draw-task svg{width:20px;height:20px;flex:none;margin-top:1px}
+.draw-task .txt{font-weight:700;line-height:1.5}
+/* 规则 */
+.rule-card{background:linear-gradient(150deg,#FFFDF8 0%,var(--cream) 100%)}
+.rule-text{
+  background:#fff;border-radius:16px;padding:14px 16px;
+  font-size:16px;line-height:1.8;border:2px solid #F0E2C8;max-width:860px;
+}
+.rule-text b{color:var(--brown-deep)}
+/* 更多工具入口 */
+.entry-card{
+  display:flex;align-items:center;gap:14px;
+  background:var(--card);border-radius:20px;
+  padding:16px;margin-bottom:12px;
+  box-shadow:var(--shadow);cursor:pointer;
+  border:2px solid transparent;
+  transition:border-color .15s;
+  width:100%;text-align:left;font-family:var(--font);
+}
+.entry-card:active{border-color:var(--blue)}
+.entry-ic{
+  width:52px;height:52px;border-radius:16px;flex:none;
+  display:flex;align-items:center;justify-content:center;
+}
+.entry-ic .ic{width:28px;height:28px}
+.entry-ic.bg-blue{background:var(--blue-light)}
+.entry-ic.bg-brown{background:#F7E7D3}
+.entry-info{flex:1;min-width:0}
+.entry-name{font-size:17px;font-weight:700}
+.entry-desc{font-size:13px;color:var(--sub);margin-top:2px}
+.soon{
+  flex:none;font-size:12px;font-weight:700;
+  color:var(--sub);background:var(--cream);
+  padding:5px 10px;border-radius:999px;
+}
+/* 设置 */
+.setting-row{display:flex;flex-wrap:wrap;gap:10px}
+.set-btn{
+  display:inline-flex;align-items:center;gap:6px;
+  min-height:44px;padding:8px 14px;
+  border:none;border-radius:14px;cursor:pointer;
+  font-size:14px;font-weight:600;font-family:var(--font);
+  background:var(--cream);color:var(--ink);
+}
+.set-btn .ic{width:16px;height:16px}
+.set-btn.danger{background:var(--red-light);color:var(--red)}
+/* 底部 */
+.foot{
+  text-align:center;font-size:13px;color:var(--sub);
+  padding:8px 0 4px;line-height:1.8;
+}
+/* 提示条 */
+.banner{
+  display:none;align-items:center;gap:8px;
+  background:#FDF3DC;color:#B07A1E;font-size:14px;font-weight:600;
+  border-radius:16px;padding:12px 14px;margin-bottom:16px;
+}
+.banner .ic{width:18px;height:18px;flex:none}
+.banner.show{display:flex}
+/* toast */
+#toast{
+  position:fixed;left:50%;bottom:calc(40px + env(safe-area-inset-bottom));
+  transform:translateX(-50%) translateY(20px);
+  background:rgba(46,44,42,.92);color:#fff;
+  padding:12px 20px;border-radius:16px;font-size:15px;font-weight:600;
+  opacity:0;pointer-events:none;transition:.25s;z-index:99;
+  max-width:86vw;text-align:center;
+}
+#toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+/* 弹窗 */
+#mask{
+  position:fixed;inset:0;background:rgba(46,44,42,.45);
+  display:none;align-items:center;justify-content:center;z-index:98;padding:24px;
+}
+#mask.show{display:flex}
+.modal{
+  background:#fff;border-radius:24px;padding:24px;
+  max-width:340px;width:100%;text-align:center;
+}
+.modal .m-ic{width:44px;height:44px;margin:0 auto 10px;display:block}
+.modal h3{font-size:18px;margin-bottom:8px}
+.modal p{font-size:15px;color:var(--sub);margin-bottom:18px}
+.modal-btns{display:flex;gap:10px}
+.modal-btns button{
+  flex:1;min-height:48px;border:none;border-radius:14px;
+  font-size:16px;font-weight:700;font-family:var(--font);cursor:pointer;
+}
+.btn-plain{background:var(--cream);color:var(--ink)}
+.btn-go{background:var(--red);color:#fff}
+/* 星星迸发 */
+#burst{position:fixed;inset:0;pointer-events:none;z-index:97}
+#burst .sp{
+  position:absolute;width:22px;height:22px;
+  animation:fly 1s ease-out forwards;
+}
+@keyframes fly{
+  0%{transform:translate(0,0) scale(.4);opacity:1}
+  100%{transform:translate(var(--dx),var(--dy)) scale(1.15);opacity:0}
+}
+@media (max-width:380px){
+  .hero-inner{flex-direction:column;align-items:flex-start}
+  .hero-img{width:100%;height:auto;aspect-ratio:2/3;max-height:260px}
+}
+/* 背诵英语单词 */
+.entry-ic.bg-green{background:var(--blue-light)}
+.ready{flex:none;font-size:12px;font-weight:700;color:#fff;background:var(--blue-deep);border-radius:999px;padding:5px 10px}
+.word-card{perspective:1000px;margin:6px 0 14px}
+.word-flip{position:relative;width:100%;min-height:190px;transform-style:preserve-3d;transition:transform .5s;cursor:pointer}
+.word-flip.on{transform:rotateY(180deg)}
+.word-face{
+  position:absolute;inset:0;
+  -webkit-backface-visibility:hidden;backface-visibility:hidden;
+  border-radius:20px;display:flex;flex-direction:column;
+  align-items:center;justify-content:center;gap:10px;padding:16px;text-align:center;
+  border:2px solid var(--blue);
+}
+.word-face.front{background:linear-gradient(150deg,#FFFFFF,var(--blue-light))}
+.word-face.back{background:linear-gradient(150deg,#FFFDF8,var(--cream));transform:rotateY(180deg);border-color:var(--brown)}
+.word-en{font-size:40px;font-weight:800;color:var(--blue-ink);letter-spacing:1px;word-break:break-word}
+.word-cn{font-size:30px;font-weight:800;color:var(--brown-deep)}
+.word-tip{font-size:13px;color:var(--sub)}
+.word-actions{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:4px}
+.word-btn{
+  min-height:48px;min-width:100px;padding:10px 16px;border:none;border-radius:16px;
+  font-size:16px;font-weight:800;font-family:var(--font);cursor:pointer;
+  display:inline-flex;align-items:center;justify-content:center;
+}
+.word-btn.ghost{background:var(--blue-light);color:var(--blue-ink)}
+.word-btn.next{background:#F7E7D3;color:var(--brown-deep)}
+.word-btn.know{background:var(--blue-deep);color:#fff;box-shadow:0 4px 0 var(--blue-ink)}
+.word-btn.know:active{transform:translateY(3px);box-shadow:0 1px 0 var(--blue-ink)}
+.word-btn.know.done{background:var(--green);box-shadow:none;opacity:.7}
+.word-progress{display:flex;align-items:center;gap:10px;margin:14px 0 6px}
+.word-bar{flex:1;height:14px;border-radius:10px;background:var(--blue-light);overflow:hidden;border:1px solid var(--blue)}
+.word-bar-in{height:100%;width:0;background:linear-gradient(90deg,var(--blue-deep),var(--green));transition:width .4s}
+.word-count{font-size:14px;font-weight:800;color:var(--blue-ink);white-space:nowrap}
+.word-star-tip{font-size:13px;color:var(--sub);text-align:center;margin-top:10px}
+.word-star-tip b{color:var(--gold);font-size:16px}
+@media (max-width:380px){
+  .word-en{font-size:32px}
+  .word-cn{font-size:26px}
+  .word-btn{min-width:88px;padding:10px 12px}
+}
+
+/* ===== 导航地图（主页） ===== */
+.navmap{
+  background:linear-gradient(155deg,#FFFFFF 0%,#F3FBF4 100%);
+  border:2px solid var(--blue-deep);border-radius:26px;
+  padding:20px 16px 22px;margin:16px 0 22px;box-shadow:var(--shadow);
+  scroll-margin-top:12px;
+}
+.navmap-head{display:flex;align-items:center;gap:14px;margin:2px 4px 18px}
+.navmap-logo{width:52px;height:52px;flex:none;border-radius:16px;background:linear-gradient(150deg,#63B57F,#2F7A4C);display:flex;align-items:center;justify-content:center;box-shadow:0 6px 14px rgba(47,122,76,.25)}
+.navmap-logo svg{width:28px;height:28px;fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.navmap-head h2{font-size:19px;color:var(--blue-ink);font-weight:800;line-height:1.3}
+.navmap-head p{font-size:13px;color:var(--sub);margin-top:4px}
+.navmap-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+.navmap-card{
+  position:relative;appearance:none;border:2px solid transparent;cursor:pointer;
+  background:#fff;border-radius:16px;padding:11px 16px;text-align:left;
+  display:flex;flex-direction:row;align-items:center;gap:14px;
+  box-shadow:0 5px 16px rgba(90,70,40,.10);transition:transform .16s,border-color .16s,box-shadow .16s;
+  color:var(--ink);font-family:inherit;
+}
+.navmap-card:active,.navmap-card:hover{transform:translateY(-2px);border-color:var(--blue-deep);box-shadow:0 10px 20px rgba(47,122,76,.18)}
+.navmap-card .mc-ic{width:46px;height:46px;flex:none;border-radius:14px;display:flex;align-items:center;justify-content:center}
+.navmap-card .mc-ic svg{width:25px;height:25px;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.navmap-card .mc-name{font-size:15px;font-weight:800;line-height:1.25;flex:1}
+.navmap-card .mc-go{font-size:12px;color:var(--blue-deep);font-weight:700;flex:none}
+.navmap-card .mc-txt{flex:1;display:flex;flex-direction:column;gap:2px;min-width:0}
+.navmap-card .mc-txt .mc-name{flex:none}
+.navmap-card .mc-desc{font-size:12px;color:var(--sub);font-weight:600;line-height:1.35}
+.mc1{background:#E1F1E5}.mc1 svg{stroke:#2F7A4C}
+.mc2{background:#FCE8E8}.mc2 svg{stroke:#D96A7A}
+.mc3{background:#FFF1D6}.mc3 svg{stroke:#C9902B}
+.mc4{background:#F7E7D3}.mc4 svg{stroke:#A9713A}
+.mc5{background:#E3EEFB}.mc5 svg{stroke:#4E7FC0}
+.mc6{background:#EAE4FA}.mc6 svg{stroke:#7C6AC0}
+.mc7{background:#FDE8DA}.mc7 svg{stroke:#D9843E}
+.mc8{background:#E4F2EA}.mc8 svg{stroke:#3E9E7A}
+.mc9{background:#FBE9F3}.mc9 svg{stroke:#C2568E}
+.mc10{background:#E6F0F7}.mc10 svg{stroke:#3F7CA6}
+.mc11{background:#F1ECDD}.mc11 svg{stroke:#9A7B36}
+.navmap-foot{text-align:center;font-size:12px;color:var(--sub);margin-top:16px}
+.navmap-foot b{color:var(--blue-ink)}
+.navmap-fab{
+  position:fixed;right:16px;bottom:calc(18px + env(safe-area-inset-bottom));z-index:60;
+  width:50px;height:50px;border-radius:50%;border:none;cursor:pointer;
+  background:linear-gradient(150deg,#63B57F,#2F7A4C);color:#fff;
+  box-shadow:0 8px 20px rgba(47,122,76,.4);display:flex;align-items:center;justify-content:center;
+}
+.navmap-fab svg{width:24px;height:24px;fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+[id^="sec"]{scroll-margin-top:14px}
+@media (max-width:760px){.navmap-grid{grid-template-columns:1fr;gap:10px}}
+@media (max-width:430px){.navmap-grid{grid-template-columns:1fr;gap:10px}.navmap-head h2{font-size:17px}}
+
+
+/* ===== 分页面 ===== */
+.wb-page{display:none}
+.wb-page.wb-on{display:block}
+.wb-home-tip{text-align:center;font-size:13px;color:var(--sub);margin:2px 0 12px}
+.wb-back{
+  display:none;align-items:center;gap:6px;margin:14px 0 4px;padding:10px 16px;
+  border:none;border-radius:14px;background:#fff;color:var(--blue-ink);
+  font-size:15px;font-weight:800;font-family:inherit;cursor:pointer;
+  box-shadow:0 4px 14px rgba(90,70,40,.10);min-height:44px;
+}
+.wb-back.wb-on{display:inline-flex}
+.wb-back svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.wb-page-title{font-size:15px;color:var(--sub);text-align:center;margin:2px 0 12px}
+/* 功能页窄屏：小狗板块改为纵向堆叠，避免文字被挤压成竖排 */
+@media (max-width:760px){
+  .dog-card-body{flex-direction:column;align-items:stretch}
+  .dog-avatar{width:84px;height:84px}
+  .dog-info{flex:none;width:100%}
+  .dog-cage-wrap{width:100%}
+}
+
+
+/* ===== 史莱姆捏捏乐 ===== */
+.slime-stage{
+  position:relative;width:100%;height:300px;border-radius:20px;overflow:hidden;
+  background:radial-gradient(circle at 50% 40%,#F3FBF4 0%,#E4F3E8 60%,#D7EBDB 100%);
+  box-shadow:inset 0 0 0 2px #EAF6ED;touch-action:none;cursor:grab;
+}
+.slime-stage:active{cursor:grabbing}
+#slimeCanvas{display:block;width:100%;height:100%;touch-action:none}
+.slime-hint{
+  position:absolute;top:10px;left:0;right:0;text-align:center;
+  font-size:12px;color:var(--sub);pointer-events:none;font-weight:600;
+}
+.slime-bar{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:14px}
+.slime-btn{
+  border:none;cursor:pointer;border-radius:14px;padding:11px 18px;min-height:46px;
+  font-size:15px;font-weight:800;font-family:inherit;color:#fff;
+  background:linear-gradient(150deg,#63B57F,#2F7A4C);box-shadow:0 4px 12px rgba(47,122,76,.25);
+}
+.slime-btn:active{transform:scale(.96)}
+.slime-btn.alt{background:linear-gradient(150deg,#F0A9C0,#D96A8A);box-shadow:0 4px 12px rgba(217,106,138,.25)}
+.slime-btn.ghost{background:var(--cream);color:var(--ink);box-shadow:none}
+.slime-stat{text-align:center;font-size:14px;color:var(--ink);font-weight:700;margin-top:12px}
+.slime-stat b{color:var(--blue-ink);font-size:18px}
+.slime-flavor{display:inline-block;padding:2px 10px;border-radius:999px;background:var(--blue-light);color:var(--blue-ink);font-size:13px;margin-left:6px}
+.mc12{background:#F3E0F5}.mc12 svg{stroke:#A557B8}
+.mc13{background:#FFE9D6}.mc13 svg{stroke:#D9843E}
+.mc14{background:#F6E3E8}.mc14 svg{stroke:#C2568E}
+@media (max-width:430px){.slime-stage{height:270px}}
+
+
+/* ===== 拼豆乐园 ===== */
+.bead-wrap{display:flex;flex-direction:column;align-items:center;gap:11px;width:100%}
+.bead-grid{display:grid;grid-template-columns:repeat(14,1fr);gap:2px;width:100%;max-width:430px;background:#DCEBD8;padding:7px;border-radius:12px;touch-action:manipulation}
+.bead-cell{aspect-ratio:1;border-radius:50%;background:#F6FBF5;border:1px solid #D6E8D2;cursor:pointer;position:relative;box-shadow:inset 0 1px 2px rgba(61,43,26,.08)}
+.bead-cell.filled{border-color:rgba(61,43,26,.18);box-shadow:inset 0 -3px 4px rgba(0,0,0,.16),inset 0 2px 3px rgba(255,255,255,.55)}
+.bead-cell.filled::after{content:'';position:absolute;left:32%;top:32%;width:32%;height:32%;border-radius:50%;background:rgba(61,43,26,.28)}
+.bead-palette{display:flex;flex-wrap:wrap;justify-content:center;gap:7px;width:100%;max-width:430px}
+.bead-color,.bead-eraser{width:40px;height:40px;border-radius:50%;border:3px solid #fff;box-shadow:0 1px 5px rgba(61,43,26,.22);cursor:pointer;padding:0;font-size:19px;line-height:1}
+.bead-color.sel,.bead-eraser.sel{outline:3px solid var(--blue-deep);outline-offset:2px}
+.bead-eraser{background:#FFF8F0;color:var(--brown-deep)}
+.bead-tools{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;width:100%}
+.bead-btn{border:none;border-radius:12px;padding:10px 15px;font-size:14px;font-weight:800;cursor:pointer;color:#fff;background:var(--blue-deep);box-shadow:0 4px 0 var(--blue-ink);min-height:44px}
+.bead-btn:active{transform:translateY(3px);box-shadow:0 1px 0 var(--blue-ink)}
+.bead-btn.ghost{background:var(--blue-light);color:var(--blue-ink);box-shadow:0 4px 0 #BFE2C6}
+.bead-btn.ghost:active{box-shadow:0 1px 0 #BFE2C6}
+.bead-btn.gold{background:#F2B03C;color:#5A3C10;box-shadow:0 4px 0 #C98A22}
+.bead-btn.gold:active{box-shadow:0 1px 0 #C98A22}
+.bead-tpls{display:flex;flex-wrap:wrap;gap:7px;justify-content:center;width:100%}
+.bead-tpl{border:1px solid #CFE6D2;background:#fff;border-radius:999px;padding:8px 13px;font-size:13px;font-weight:700;color:var(--blue-ink);cursor:pointer;min-height:40px}
+.bead-tpl:active{background:var(--blue-light)}
+.bead-star-tip{font-size:13px;color:var(--sub);text-align:center}
+.bead-star-tip b{color:#F2B03C;font-size:16px}
+.bead-works-title{font-size:14px;font-weight:800;color:#3D2B1A;width:100%;text-align:center;margin-top:4px}
+.bead-works{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;width:100%;max-width:430px}
+.bead-work{position:relative;background:#fff;border:1px solid #CFE6D2;border-radius:10px;padding:5px}
+.bead-mini{display:grid;grid-template-columns:repeat(14,1fr);gap:0;aspect-ratio:1;background:#F6FBF5;border-radius:5px;overflow:hidden}
+.bead-mini i{border-radius:50%}
+.bead-work .del{position:absolute;top:-6px;right:-6px;width:26px;height:26px;border:none;border-radius:50%;background:#E25B4A;color:#fff;font-size:15px;cursor:pointer;line-height:1;padding:0}
+.bead-works-empty{font-size:13px;color:#8B8378;text-align:center;width:100%}
+@media(max-width:400px){.bead-color,.bead-eraser{width:36px;height:36px}.bead-btn{padding:9px 12px;font-size:13px}}
+
+/* ===== 脆皮捏捏乐 ===== */
+.crunch-stage{width:100%;max-width:460px;margin:0 auto;position:relative;touch-action:none;user-select:none;-webkit-user-select:none}
+.crunch-stage canvas{width:100%;height:auto;display:block;border-radius:14px}
+.crunch-hint{text-align:center;font-size:13px;color:var(--sub);margin:4px 0 2px}
+.crunch-info{display:flex;justify-content:center;align-items:center;gap:12px;flex-wrap:wrap;margin:8px 0;font-size:14px;color:var(--ink)}
+.crunch-info b{color:var(--blue-deep);font-size:18px}
+.crunch-info .flavor{background:#FCE8E8;color:#C2568E;border-radius:999px;padding:4px 12px;font-weight:800;font-size:13px}
+.crunch-tools{display:flex;flex-wrap:wrap;gap:9px;justify-content:center;margin:6px 0}
+.crunch-btn{border:none;border-radius:12px;padding:11px 16px;font-size:14px;font-weight:800;cursor:pointer;color:#fff;min-height:46px;background:var(--blue-deep);box-shadow:0 4px 0 var(--blue-ink)}
+.crunch-btn:active{transform:translateY(3px);box-shadow:0 1px 0 var(--blue-ink)}
+.crunch-btn.pop{background:#E8788A;color:#fff;box-shadow:0 4px 0 #C2568E}
+.crunch-btn.pop:active{box-shadow:0 1px 0 #C2568E}
+.crunch-btn.ghost{background:var(--blue-light);color:var(--blue-ink);box-shadow:0 4px 0 #BFE2C6}
+.crunch-btn.ghost:active{box-shadow:0 1px 0 #BFE2C6}
+.crunch-star-tip{font-size:13px;color:var(--sub);text-align:center;margin-top:6px}
+.crunch-star-tip b{color:#F2B03C;font-size:16px}
+@media(max-width:400px){.crunch-btn{padding:10px 13px;font-size:13px}}
+
+    /* ===== 数学计算 ===== */
+    .math-card{padding:18px}
+    .math-levels{display:flex;gap:10px;justify-content:center;margin-bottom:14px}
+    .math-lv{min-width:96px;min-height:44px;border:2px solid #CDE6D5;background:#fff;color:#2F7A4C;border-radius:12px;font-size:15px;font-weight:800;cursor:pointer;transition:.15s}
+    .math-lv.on{background:linear-gradient(150deg,#63B57F,#2F7A4C);color:#fff;border-color:#2F7A4C;box-shadow:0 6px 14px rgba(47,122,76,.22)}
+    .math-qbox{background:linear-gradient(150deg,#F2FBF4,#E3F3E8);border:2px solid #BFE0C9;border-radius:18px;padding:22px 12px;text-align:center;margin-bottom:16px}
+    .math-qtip{font-size:13px;color:var(--sub);margin-bottom:10px}
+    .math-q{font-size:40px;font-weight:800;color:var(--blue-ink);letter-spacing:2px;line-height:1.2}
+    .math-q .qm{color:#63B57F}
+    .math-input-row{display:flex;gap:10px;align-items:center;justify-content:center;margin-bottom:10px}
+    .math-input{width:150px;height:56px;font-size:26px;font-weight:800;text-align:center;color:var(--blue-ink);border:2px solid #BFE0C9;border-radius:14px;background:#fff;outline:none}
+    .math-input:focus{border-color:#63B57F;box-shadow:0 0 0 3px rgba(99,181,127,.18)}
+    .math-submit{min-height:56px;padding:0 26px;font-size:17px;font-weight:800;color:#fff;background:linear-gradient(150deg,#63B57F,#2F7A4C);border:none;border-radius:14px;cursor:pointer;box-shadow:0 6px 14px rgba(47,122,76,.22)}
+    .math-submit:active{transform:translateY(1px)}
+    .math-feedback{min-height:30px;text-align:center;font-size:16px;font-weight:800;margin:6px 0 12px}
+    .math-feedback.ok{color:#2F7A4C}
+    .math-feedback.no{color:#E25B4A}
+    .math-feedback .ans{color:#A9713A}
+    .math-stats{display:flex;gap:10px;margin:4px 0 14px}
+    .math-actions{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+    .math-act{min-height:44px;padding:0 18px;font-size:15px;font-weight:700;color:#2F7A4C;background:#fff;border:2px solid #CDE6D5;border-radius:12px;cursor:pointer}
+    .math-act.ghost{color:#8A7F74;border-color:#E3DDD2}
+    .math-star-tip{text-align:center;font-size:12px;color:var(--sub);margin-top:14px}
+    @media (max-width:430px){.math-q{font-size:34px}.math-input{width:130px;font-size:24px}.math-submit{padding:0 18px;font-size:15px}}
+
+  /* TN_COMPACT_START */
+  /* 二级导航图：_head 精简，卡片缩小排成一排 */
+  #todayNav{padding:12px 10px 12px;margin:12px auto 16px;max-width:800px}
+  #todayNav .navmap-head{margin:0 2px 10px;gap:10px}
+  #todayNav .navmap-logo{width:34px;height:34px;border-radius:10px}
+  #todayNav .navmap-logo svg{width:18px;height:18px}
+  #todayNav .navmap-head h2{font-size:16px}
+  #todayNav .navmap-head p{display:none}
+  #todayNav .navmap-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+  #todayNav .navmap-card{
+    flex-direction:column;justify-content:center;align-items:center;gap:5px;
+    padding:9px 3px;text-align:center;border-radius:13px;min-height:66px;
+  }
+  #todayNav .navmap-card .mc-ic{width:30px;height:30px;border-radius:9px}
+  #todayNav .navmap-card .mc-ic svg{width:17px;height:17px}
+  #todayNav .navmap-card .mc-name{font-size:12px;flex:none;text-align:center;line-height:1.2;word-break:break-all}
+  #todayNav .navmap-card .mc-go{display:none}
+  #todayNav .navmap-foot{margin-top:10px;font-size:11px}
+  /* TN_COMPACT_END */
+
+
+  /* GAME_TABBAR_CSS_START */
+  .game-tabbar{gap:8px;overflow-x:auto;-webkit-overflow-scrolling:touch;padding:4px 2px 10px;margin:2px auto 8px;max-width:860px;scrollbar-width:none}
+  .game-tabbar::-webkit-scrollbar{display:none}
+  #gameTabbar{gap:8px}
+  #gameTabbar.wb-on{display:flex}
+  .game-tabbar .gtab{flex:none;min-height:44px;padding:0 15px;border-radius:999px;border:2px solid var(--blue);background:#fff;color:var(--blue-ink);font-size:14px;font-weight:800;font-family:inherit;cursor:pointer;white-space:nowrap}
+  .game-tabbar .gtab:active{transform:translateY(1px)}
+  .game-tabbar .gtab.on{background:var(--blue-deep);color:#fff;border-color:var(--blue-deep)}
+  /* GAME_TABBAR_CSS_END */
+  /* MINI_NAV_CSS_START */
+  .mini-nav{display:flex;gap:6px;padding:7px 6px;margin:2px auto 12px;max-width:760px;background:#fff;border:2px solid var(--blue-deep);border-radius:16px;box-shadow:var(--shadow)}
+  #miniNav .navmap-card{flex:1;min-width:0;flex-direction:column;gap:3px;padding:6px 2px;border-radius:11px;box-shadow:none;justify-content:center;align-items:center;text-align:center;min-height:52px}
+  #miniNav .navmap-card:active,#miniNav .navmap-card:hover{transform:none;border-color:var(--blue-deep);box-shadow:none}
+  #miniNav .mn-ic{width:26px;height:26px;border-radius:8px;flex:none;display:flex;align-items:center;justify-content:center}
+  #miniNav .mn-ic svg{width:16px;height:16px;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+  #miniNav .mn-name{font-size:11px;font-weight:800;line-height:1.15;flex:none;color:var(--ink);word-break:break-all}
+  #miniNav .mc-go{display:none}
+  .mn1{background:#E1F1E5}.mn1 svg{stroke:#2F7A4C}
+  .mn2{background:#FFF1D6}.mn2 svg{stroke:#C9902B}
+  .mn3{background:#E3EEFB}.mn3 svg{stroke:#4E7FC0}
+  .mn4{background:#E4F2EA}.mn4 svg{stroke:#3E9E7A}
+  .mn5{background:#EAE4FA}.mn5 svg{stroke:#7C6AC0}
+  /* 大导航地图已恢复：保留迷你小按钮，导航图作为工作台总入口 */
+  /* MINI_NAV_CSS_END */
+
+</style>
+<link rel="stylesheet" href="../../responsive-performance.css"><link rel="stylesheet" href="../../site-navigation.css"><script defer src="../../site-navigation.js" data-lab-return data-parent="../../index.html" data-label="返回学习工作台" data-home-tab="workspaces"></script></head>
+<body data-page-node-id="LtACGLd83xtu3bF1oTbqqo">
+<div data-page-node-id="sPQnAYazDa3mvOFh0jItBJ" class="app">
+
+  <!--pnid:mtPtpYAII3GTK0Y3XBnhd1--><!-- 顶部 -->
+  <div data-page-node-id="rbONUD8jptYDaxl9rz540s" class="topbar">
+    <h1 data-page-node-id="hBDtNjpjiMSRd9VmDMOMoK"><!--pnid:g83Id8FyiM3HyFv71vkPUB-->溪溪的成长乐园<span data-page-node-id="7kDY3wYqxJI02oxDHzelTY" class="dot"><!--pnid:wLSqrUhXvmPAe9gKBtGh0F-->。</span></h1>
+    <span data-page-node-id="hZ1tkb0IoMmz6WCWlqooOx" class="status-chip" id="syncChip">
+      <svg data-page-node-id="IpswJH3XRXEspt6sbFY9ra" class="ic" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewBox="0 0 24 24"><path data-page-node-id="XiTKnf1xwOh3lJMufNWGKI" d="M12 3l7 3v5c0 4.5-3 8-7 10-4-2-7-5.5-7-10V6l7-3z"/></svg>
+      <span data-page-node-id="EHXwhiFe0n7ZXahZmCEkNY"><!--pnid:HXvLckE2knQo3FZZGUOtSe-->本设备保存</span>
+    </span>
+  </div>
+
+
+
+  <!--pnid:RgzSXVRmHrWZuGB6pz5qGH--><!-- MINI_NAV_START -->
+  <div data-page-node-id="ji2BysWutptG9Zs5APHKQi" class="mini-nav" id="miniNav">
+      <button data-page-node-id="aRcfkcgOTralGJyiNcBt40" class="navmap-card" data-goto="secHome" type="button"><span data-page-node-id="7hnEX9ijOLo1bkmatT34US" class="mn-ic mn1"><svg data-page-node-id="MAUcMzungYrVdgR1nOINCf" viewBox="0 0 24 24"><path data-page-node-id="O3PYr4xcSYZCHpJkTlIGT6" d="M3 10.5 12 3l9 7.5"/><path data-page-node-id="6gMiNrjWJ37TWced65X3eP" d="M5 9.5V21h14V9.5"/><path data-page-node-id="Fa4ieRdSkilEQucNtOim0y" d="M9.5 21v-6h5v6"/></svg></span><span data-page-node-id="RWLnAe3rgR2clFpVCtpUnp" class="mn-name"><!--pnid:K0YHzDNbujCBQSb5RAeOx4-->主页</span></button>
+      <button data-page-node-id="Z71v3PrI4PyXtMYkFP7OTS" class="navmap-card" data-goto="secPet" type="button"><span data-page-node-id="B8Uq1onv5dkh1Bi2urh0sX" class="mn-ic mn2"><svg data-page-node-id="vUAIGy3mYKPQMPfBhuYZjd" viewBox="0 0 24 24"><path data-page-node-id="eZzpXSvb6a4h9Trb52zOb7" d="M3 11h18a9 9 0 0 1-18 0z"/><path data-page-node-id="GBz3YhgA4CGpgWOjRbHsP9" d="M12 3v2M8 5l1 2M16 5l-1 2"/></svg></span><span data-page-node-id="cRyWhzDd03dB3EAyqhdAiW" class="mn-name"><!--pnid:ZZExiwWE4q6dyFaUUCxdXI-->小窝喂宝宝</span></button>
+      <button data-page-node-id="Y1NeCnnSpNEBVWTQxu2eS7" class="navmap-card" data-goto="todayNavGo" type="button"><span data-page-node-id="cJsLYYB76Un3KWpkBua3he" class="mn-ic mn3"><svg data-page-node-id="JLngmrA3ztlAlYXWXjrOv7" viewBox="0 0 24 24"><rect data-page-node-id="CAoRMfbfcUJmaWd2Y2aJFG" height="18" rx="2" width="16" x="4" y="3"/><path data-page-node-id="3EdxkXco2lLoCMIDIWApQs" d="M8 8l2 2 3-3"/><path data-page-node-id="0Ex7091Cp5xo4SnGqTq8Oc" d="M8 15h8"/></svg></span><span data-page-node-id="njF8Cfpttuj5w5tZww6EwN" class="mn-name"><!--pnid:VxC8LpbRBayu3llsWkCnQd-->我要处理的事情</span></button>
+      <button data-page-node-id="lTgCA6Nnmj8ttIGHiRsK0Z" class="navmap-card" data-goto="secDog" type="button"><span data-page-node-id="E3KfTqbGHcv8qxSPfJPNTn" class="mn-ic mn4"><svg data-page-node-id="HiNEHl0pwCgvhmCqPRdu9Z" viewBox="0 0 24 24"><circle data-page-node-id="TXzVzHW8uBl1kztpqQS3IQ" cx="12" cy="12" r="8"/><circle data-page-node-id="yvF9e5f6D9vWHPkyCxWn03" cx="9" cy="10" r="1"/><circle data-page-node-id="ElEXvbZtgDXOCmbXEpotvG" cx="15" cy="10" r="1"/><path data-page-node-id="TBPmQJBWU1WpnWlB8wyVG7" d="M9 14c1 1 5 1 6 0"/></svg></span><span data-page-node-id="XWfijKORgu8NT9UC2fOJXb" class="mn-name"><!--pnid:Vcxndb32RNBVnIfrHMhZsp-->小狗伙伴</span></button>
+      <button data-page-node-id="nsZJYMKPj6FLnF1RJavJDq" class="navmap-card" data-goto="gameEntry" type="button"><span data-page-node-id="qqE3bn7kwF5z5LOVhzwAhk" class="mn-ic mn5"><svg data-page-node-id="MCDD55Hlj6TQHO23pqgo8k" viewBox="0 0 24 24"><path data-page-node-id="MBWuHjHkb7EJlgT8TNOZGe" d="M7 8h10a4 4 0 0 1 4 4v3a3 3 0 0 1-5 2l-2-2h-4l-2 2a3 3 0 0 1-5-2v-3a4 4 0 0 1 4-4z"/><path data-page-node-id="lpkhm33UMUJtTb39SGvvHa" d="M7 12v3M5.5 13.5h3"/></svg></span><span data-page-node-id="6IGgKAmIyiAMJQZp2hDPPM" class="mn-name"><!--pnid:uV78Aerqj3vYjoB89gZHwx-->游戏</span></button>
+  </div>
+  <!--pnid:Cc6OOH891Z1Wxsi08ho3qZ--><!-- MINI_NAV_END -->
+  <button data-page-node-id="IZ3xd08ZDuNurR8C6YgOMk" aria-label="返回首页" class="wb-back" id="wbBack" type="button"><svg data-page-node-id="YH9fDp6tRmWtjVp086Kq6A" viewBox="0 0 24 24"><path data-page-node-id="kf2v3e5x5QW4lfGllCKkiS" d="M15 18l-6-6 6-6"/></svg><!--pnid:HSQxcL33VLXOpJZgHh58M4-->返回地图</button>
+
+  <!--pnid:Ykkl3KRrpIfckNqhyqMA78--><!-- 满30条提醒 -->
+  <div data-page-node-id="nYUJ9soAHk5oVcFv8AGDKL" class="banner" id="backupBanner">
+    <svg data-page-node-id="AWvrFA4Wne3pdeyLA2Mtk7" class="ic" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewBox="0 0 24 24"><circle data-page-node-id="a25lFWYYvO8A31JYaatQBc" cx="12" cy="12" r="10"/><line data-page-node-id="8CLzsE8fcDvTzOR5WujkY4" x1="12" x2="12" y1="8" y2="12"/><line data-page-node-id="56yutMov4diWxfjjgPCvKF" x1="12" x2="12.01" y1="16" y2="16"/></svg>
+    <span data-page-node-id="Ypi0K6yf3kagAoFhNuAMoo"><!--pnid:NnQzgQduLWqBQN7VTs5VQd-->打卡记录已经 30 条啦，点下面的「导出备份」存一份更安心哦</span>
+  </div>
+
+
+  <!--pnid:0IqzHDHpFTeaHf3kN5yTyA--><!--pnid:NAVMAP_HOME--><!--pnid:zzvK4rkn0Hkp9rc0xoa8hb--><!-- 导航地图：打开即见的主页，点卡片页内直达各板块 -->
+
+  <div data-page-node-id="qJjIHMIOn5dRf6AWbKGO9s" class="wb-home-tip" id="wbHomeTip"><!--pnid:qaB13YA4hJXrh0CsFqgN0u-->嗨，真知棒！这里是你的主页，点下面的卡片去玩吧～</div>
+
+  <div data-page-node-id="z9lwCtJcet2RN7or0uYiLO" class="navmap" id="navMap">
+    <div data-page-node-id="geriLI2ai3Xjf4KNe25j45" class="navmap-head">
+      <div data-page-node-id="K1MY5pBCGlTEh7SpEkCVno" class="navmap-logo"><svg data-page-node-id="zxJhLzhLYGDm6lgdbiRsVm" viewBox="0 0 24 24"><path data-page-node-id="orThzIz64Jl3pNOqaUlKVt" d="M3 6l6-3 6 3 6-3v15l-6 3-6-3-6 3z"/><path data-page-node-id="zrwGBgj2DpnVjBhCiPmotW" d="M9 3v15M15 6v15"/></svg></div>
+      <div data-page-node-id="6Ekxc48BiOQMATGbtQ9ivS"><h2 data-page-node-id="X2nQPBT84mbanDO4Wht4sK"><!--pnid:hyLccJBdf87ws73WcYUAJh-->溪溪的成长乐园 · 导航地图</h2><p data-page-node-id="Ml9IhfM8WHY8C4aDcb01Jg"><!--pnid:kNV6HogZf7a66MY7N3SrOV-->真知棒的专属小天地，点一下卡片，马上到！</p></div>
+    </div>
+    <div data-page-node-id="SJ1pnGFEmGmm2FfywP9Ai9" class="navmap-grid">
+      <button data-page-node-id="w0WKHpmrImK3m0JCH1tZU8" class="navmap-card" data-goto="secHome" type="button"><span data-page-node-id="4Og8k0M6sy0vJFv0NDEhRH" class="mc-ic mc1"><svg data-page-node-id="9Ypxl4rO8zDuqKag1LhlZQ" viewBox="0 0 24 24"><path data-page-node-id="OjSbiRAd1ol8yKlMsZjGAx" d="M3 10.5 12 3l9 7.5"/><path data-page-node-id="Xrz6y2fn8KZ72xxNm7RiOc" d="M5 9.5V21h14V9.5"/><path data-page-node-id="g6VaBqLi0ky4xgnOpGd9kg" d="M9 21v-6h6v6"/></svg></span><span data-page-node-id="qojdaxmKfeyBJMWz7XIkM4" class="mc-txt"><span data-page-node-id="jqZuZlN1v4paIooBo2npMY" class="mc-name"><!--pnid:qOPvBy8o2eTcjAHOcsl7D8-->主页</span><span data-page-node-id="9WMBLCaECe54a7Q5gz3PKT" class="mc-desc"><!--pnid:gKjbjOwT0bYiT6vyHMFjM5-->快乐从这里出发，星星攒起来～</span></span><span data-page-node-id="JhNVqRx39Mbi1uK9ACjEwm" class="mc-go"><!--pnid:kdn9lMkcgHOTVs7NQVTQNX-->点这里去 →</span></button>
+      <button data-page-node-id="sJRlUwSzvGQit0NEkDmRTp" class="navmap-card" data-goto="secPet" type="button"><span data-page-node-id="JWwyBTOMm0MR0abxnbLfLz" class="mc-ic mc2"><svg data-page-node-id="Fo1nXTeNGFWfF759uJUo9x" viewBox="0 0 24 24"><path data-page-node-id="cXCcan7d9Ado9uSPiCAiuN" d="M12 21s-7-4.6-9.5-9.2C.6 8.3 2.4 4.5 6 4.5c2.2 0 3.6 1.2 6 3.6 2.4-2.4 3.8-3.6 6-3.6 3.6 0 5.4 3.8 3.5 7.3C19 16.4 12 21 12 21z"/></svg></span><span data-page-node-id="AmmcXEU4Cs1FNZ377vlKI2" class="mc-txt"><span data-page-node-id="1SMW5xN8HDhaHrQueBvNyP" class="mc-name"><!--pnid:PBWuOebdHVReMmrQtc2Mh6-->小窝 · 喂宝宝</span><span data-page-node-id="oEKOmbauR9rZBBcxQzMSah" class="mc-desc"><!--pnid:HJAsA3QHkaI0rgBDEI00sj-->照顾真源宝宝，用星星买好吃的喂它</span></span><span data-page-node-id="phRaIKnTpcwO24u0tsP4BP" class="mc-go"><!--pnid:Z2N0OjTBBiTcgItR2reHYl-->点这里去 →</span></button>
+      <button data-page-node-id="shRPi4xqT0VRDj95BvogIB" class="navmap-card" data-goto="todayNavGo" type="button"><span data-page-node-id="7Y5gEx9bvZLCH776RAEHOg" class="mc-ic mc3"><svg data-page-node-id="jcEHwo8c2Z89EqRdWGr6VF" viewBox="0 0 24 24"><rect data-page-node-id="FKJiCRimnlKA5ixGwc39iX" height="18" rx="2" width="16" x="4" y="3"/><path data-page-node-id="nd8gt3sJvpEPcn71C1oBaW" d="M8 8l2 2 3-3"/><path data-page-node-id="Gejdpixx6wq3Vy4pvAcL6j" d="M8 14h8"/><path data-page-node-id="Ag6Xd4ffICQdNqxqLqs7Yl" d="M8 18h6"/></svg></span><span data-page-node-id="wY00cKSieyIA7E9Ju9KOMS" class="mc-txt"><span data-page-node-id="5JftB6TsqqtolGBoKtu21M" class="mc-name"><!--pnid:PnMLD1HmwbjT1nlEfLsa5y-->我要处理的事情</span><span data-page-node-id="ap8jhqiqRc3Vbn1FFTpLyX" class="mc-desc"><!--pnid:HXTDjvAxIXr8ASPgPMQsLl-->睡觉打卡、背单词、算数学，都能攒星星</span></span><span data-page-node-id="ucMFfFujWlX8IQrXpbXD5p" class="mc-go"><!--pnid:gZ0P39JYRxmgkj1FpdqwQB-->点这里去 →</span></button>
+      <button data-page-node-id="YD0lRYan4SryUDTy8RBneb" class="navmap-card" data-goto="secDog" type="button"><span data-page-node-id="Y822JeWy4Z7eZrVNuVYLsc" class="mc-ic mc4"><svg data-page-node-id="FJv7g1vEf2eUTLTGqMSUPe" viewBox="0 0 24 24"><circle data-page-node-id="JKYUkV3iXdOIwT8sW079Zi" cx="8" cy="8" r="2"/><circle data-page-node-id="dRdV6mmMkB0XG1SHD2BDkK" cx="16" cy="8" r="2"/><circle data-page-node-id="KlyYuMzmyhhsvTsmti4Ekf" cx="6" cy="14" r="2"/><circle data-page-node-id="ENnGcSyruCKFdKN8FylJFV" cx="18" cy="14" r="2"/><ellipse data-page-node-id="dN21VZ8Ln6sDzV0oP6eDB4" cx="12" cy="17" rx="4" ry="3"/></svg></span><span data-page-node-id="9df2yRLPpYnSwsUXjg2R0B" class="mc-txt"><span data-page-node-id="g5GxErMjhPCVrRVgYTfB85" class="mc-name"><!--pnid:aJLCJ0pV0JB7i8ipcwA3Qt-->小狗伙伴</span><span data-page-node-id="HR1Tt6y9DWsAgiFrYMzuig" class="mc-desc"><!--pnid:XOehBpvanFT2RMjX3Fm9OK-->陪小狗玩，喂骨头看它跑步</span></span><span data-page-node-id="IK05YMakuyVVhsAep1mhiD" class="mc-go"><!--pnid:o9B0VJ4VM1lXt5MUkenIXP-->点这里去 →</span></button>
+      <button data-page-node-id="qYRrAUbT6D02c9031VK4M5" class="navmap-card" data-goto="gameEntry" type="button"><span data-page-node-id="AikgPGaGxb8wAT4XCYC2aX" class="mc-ic mc7"><svg data-page-node-id="HO67ZNNwUf5CWuJhneTNoN" viewBox="0 0 24 24"><path data-page-node-id="Q7FYMFFvCZrlOobPPOeeQM" d="M6.5 8h11a4.5 4.5 0 0 1 4.4 3.6l1 5A2.5 2.5 0 0 1 20.5 19c-1 0-1.7-.5-2.5-1.5L16.5 15h-9l-1.5 2.5C5.2 18.5 4.5 19 3.5 19a2.5 2.5 0 0 1-2.4-2.4l1-5A4.5 4.5 0 0 1 6.5 8z"/><path data-page-node-id="W0nTJ7UycflrjvW4cOCz0K" d="M7 11v3M5.5 12.5h3M16 11.5h.01M18 13.5h.01" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="1.6"/></svg></span><span data-page-node-id="Sc45bwxas7OgEFlUjoIDEW" class="mc-txt"><span data-page-node-id="Fy5Hu6nP9aweqvW1bKOwSp" class="mc-name"><!--pnid:GZ1wC4ksUhCljBS48tThUk-->游戏</span><span data-page-node-id="vzQURSfLEQ9M7rhIsONN8m" class="mc-desc"><!--pnid:CnmqGiX05NGjGQyrp6YRwh-->6 个好玩的游戏，玩着玩着攒星星</span></span><span data-page-node-id="30I4BG4b7bwcV58DjSOxmo" class="mc-go"><!--pnid:s1g9LjUCtZ8VlTQfr8KxWt-->点这里去 →</span></button>
+    </div>
+    <div data-page-node-id="FZEiWDh6l5qHk0zUnIBNPm" class="navmap-foot"><!--pnid:ltnn9CpR7FxCe2gDF4iEKq-->这里一共有 <b data-page-node-id="QzDn1AMTq5Hn6VKA1ZndLQ"><!--pnid:267RaKYm4yaeipVOieaPpN-->5 大板块</b><!--pnid:wd8GjDWnAHZTF0yzNVZm0J-->，点任意卡片就能直接进去，里面都有介绍和好玩的内容～</div>
+  </div>
+
+  <div data-page-node-id="B6tcaKBsATRK9pCEAW9RM2" class="navmap wb-page" id="todayNav">
+    <div data-page-node-id="VcnA0PLbbwFS3SfEgcRIr5" class="navmap-head">
+      <div data-page-node-id="rtaNvyCJMjGIYeFHFORXmE" class="navmap-logo"><svg data-page-node-id="VWaECGXdce4jKJMUjnqVOH" viewBox="0 0 24 24"><rect data-page-node-id="BVgCZ9L8og30QEqOO9GWPv" height="18" rx="2" width="16" x="4" y="3"/><path data-page-node-id="EZPlUeNFwRxN8qCFZpayHT" d="M8 8l2 2 3-3"/><path data-page-node-id="ZPFZvgfDwnU4aD9GEK1ckB" d="M8 14h8"/><path data-page-node-id="a9O686q5NSg47A1wGeJ4bP" d="M8 18h6"/></svg></div>
+      <div data-page-node-id="LxGLIrJk49UL1wUqsZbS32"><h2 data-page-node-id="IWxUY880vn47twcS0jZhpK"><!--pnid:MHz96hW64vcdWKeyoG52bQ-->我要处理的事情</h2><p data-page-node-id="6frBdQ16sVtuRG7T72k73d"><!--pnid:I7JoASV7D6QgPWtMVF8mqQ-->点一张卡片，开始今天的练习吧～</p></div>
+    </div>
+    <div data-page-node-id="5eGMMZE0HCWRQCWvDW0wXV" class="navmap-grid">
+      <button data-page-node-id="10qfuYiP2MWBeJ9dBEadZD" class="navmap-card" data-goto="secToday" type="button"><span data-page-node-id="x2M1xj5qZtwnYZ6xQjfiAC" class="mc-ic mc3"><svg data-page-node-id="vTugUhgNJGTnyJZTaD7TNi" viewBox="0 0 24 24"><path data-page-node-id="dQL0dIdKXZjrGlHQZMxYzv" d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg></span><span data-page-node-id="vJO03uOJTWIdkDD8uypDZU" class="mc-name"><!--pnid:kTep62TlYkJncxSEiFXKcN-->睡觉</span><span data-page-node-id="EV095jHJqJOXN4jwwEYmmp" class="mc-go"><!--pnid:LNM4HjbgQ7tuYdY1Lx7RCP-->点这里去 →</span></button>
+      <button data-page-node-id="Zp06A49FHXUJnPkEPwMhrD" class="navmap-card" data-goto="secSleep" type="button"><span data-page-node-id="0DQsCjlFecO11VxEBZapce" class="mc-ic mc2"><svg data-page-node-id="mOJ04gbamvitJHq3SUuyCr" viewBox="0 0 24 24"><rect data-page-node-id="JJeKiygbqLTlcAKfzYgEXm" height="18" rx="3" width="18" x="3" y="3"/><path data-page-node-id="1CQgwNNqGH2lzTjqhg9K0Q" d="M8 12l2.5 2.5L16 9"/></svg></span><span data-page-node-id="iwRcMyKLwTCuaM9O7YvoZv" class="mc-name"><!--pnid:M9519QTDNVuzwrWVU1Qo7R-->打卡</span><span data-page-node-id="TxUvB1rwj3sqzCRYMHEgf5" class="mc-go"><!--pnid:IRRDovmKguQKwZquDj3Z4W-->点这里去 →</span></button>
+      <button data-page-node-id="SYUb5QigQ41uGpKuaCYYPZ" class="navmap-card" data-goto="wordCard" type="button"><span data-page-node-id="6nRzUcg5qx6f8OiPBb4iRR" class="mc-ic mc5"><svg data-page-node-id="eWZKWCUDXvruNVRnO1LlWF" viewBox="0 0 24 24"><path data-page-node-id="EqHybtf0iTCBjs3V5vqe7b" d="M4 4h7a3 3 0 0 1 3 3v13a3 3 0 0 0-3-3H4z"/><path data-page-node-id="rENcvC1LVFW0qZX7PiG79y" d="M20 4h-3a3 3 0 0 0-3 3v13a3 3 0 0 1 3-3h3z"/></svg></span><span data-page-node-id="sM3Am4EeJZQ45tqmfjBWFF" class="mc-name"><!--pnid:nwH7XXb6jQjOedv1nouriw-->背诵英语单词</span><span data-page-node-id="jN2JfdfxTEONM5AZoZOlTq" class="mc-go"><!--pnid:TCl7mh4cOcjURYSXHobTDd-->点这里去 →</span></button>
+      <button data-page-node-id="uf1IFKozUs09t37zaydkw2" class="navmap-card" data-goto="secMath" type="button"><span data-page-node-id="CL4C3vNDBoRk4AcMq0ofsv" class="mc-ic mc1"><svg data-page-node-id="GHieMQ4GTcsPDbB6PmZe5W" viewBox="0 0 24 24"><rect data-page-node-id="DVrIfrIBljFODZuKMaHj5J" height="20" rx="3" width="16" x="4" y="2"/><path data-page-node-id="kBcgL17gr4Y8jBNS3I3yIK" d="M8 7h8M8 12h2M14 12h2M8 17h2M14 17h2"/></svg></span><span data-page-node-id="cahZedFXICC0HrUX9rgdH2" class="mc-name"><!--pnid:n4dxLDUZZkAJtoGYBqrqLZ-->数学计算</span><span data-page-node-id="rijTakNOFzajaCQuNlPUOl" class="mc-go"><!--pnid:eRqumyEpzBiC8bRlvwTBTq-->点这里去 →</span></button>
+    </div>
+    <div data-page-node-id="u1ryWGhmewpax6b4HMvq2V" class="navmap-foot"><!--pnid:WJgj6C953nj3d2ZwGOfPxY-->四件事分开练，点一张卡片进去，做完点「返回」回来～</div>
+  </div>
+
+  <!--pnid:Z3BWEtfR5cwaoBZVbvXg8J--><!-- 学宠形象 -->
+  <div data-page-node-id="Tmt7KTafqP9EqALNz9PuxE" class="card hero" id="secHome">
+    <div data-page-node-id="UMn9uo8lldU4BRyzT4cn4T" class="hero-inner">
+      <img decoding="async" data-page-node-id="pkn8ZDYHiXpc37QDjnBCjE" alt="学宠真源宝宝" class="hero-img" src="assets/eb30e759fe119b13057a.jpg">
+      <div data-page-node-id="zEKySmLW9vOY7q98wgXueR" class="hero-info">
+        <div data-page-node-id="JMluJnVixR9soR0U01yjxO" class="hero-name"><!--pnid:AnT3swCETCYvvYZ8l6jMjC-->真源宝宝</div>
+        <div data-page-node-id="FPpFviYffheZp2bD3md1KW" class="hero-tags">
+          <span data-page-node-id="OQmZfRWtIn4gCzlCOMjJC2" class="badge tag-blue"><!--pnid:zw20KFq79YG9CxP9grD63w-->真知棒的学宠</span>
+          <span data-page-node-id="O4JdCshYUQPu5SibahOXCa" class="badge tag-brown"><!--pnid:pvXFAjkw1VWDktx9BTgAAq-->性格 · 活泼</span>
+        </div>
+        <div data-page-node-id="vBd5h7ckXlR1yaudC0SsQd" class="hero-say" id="petSay"><!--pnid:fVMweaRRqfiw3uSG35DCQb-->你好呀，我是真源宝宝！</div>
+      </div>
+    </div>
+  </div>
+
+  <!--pnid:I4rr9guTjBRDgdgoNzKw38--><!-- 学宠规则（已并入主页） -->
+  <div data-page-node-id="j9MbKDSexvyUV8ucoqnwiw" class="card rule-card" id="secRule">
+    <div data-page-node-id="RHsXsltSmgT2LiBh76b3Z4" class="card-title">
+      <svg data-page-node-id="hNgPkjxmqlArddXfUOG0dR" class="ic" fill="none" stroke="#A9713A" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewBox="0 0 24 24"><path data-page-node-id="zW4vKDsB3F0LfjvZPoFwnF" d="M8 11a3 3 0 1 1 0-6 3.5 3.5 0 0 1 3.5 3.5M16 11a3 3 0 1 0 0-6 3.5 3.5 0 0 0-3.5 3.5"/><path data-page-node-id="PPOGdrd4rXKgGRIFOy7TXi" d="M4 13h16l-2.5 2.5c-1 1-2.5 1.5-4 1.5h-3c-1.5 0-3-.5-4-1.5L4 13z"/><path data-page-node-id="O141FzMt4dTZ2v6Y1EII2D" d="M9 17v2.5M15 17v2.5"/></svg><!--pnid:kuqYop4sG6SqhBieb3LF05-->
+      学宠规则 · 第 1 条
+    </div>
+    <div data-page-node-id="NhXayKuivywyj1dcesOGKd" class="rule-text">
+      <b data-page-node-id="CPaLfgVMGj3WJ0RN5z8jSF"><!--pnid:xYzyIh6lURgVbntKMKGofP-->真源宝宝的约定：</b><!--pnid:2CBVZyMK7dpMy5R3e5sYVt-->每天晚上 <b data-page-node-id="6bYMLrsbAW5fHWLY0PWgku"><!--pnid:mr0E42qSug70UIYKnC2EYY-->10 点前</b><!--pnid:XSilQCGGgjV3ApZ9dYUE9v-->打卡说晚安，真源宝宝就帮你盖好小被子、陪你进入甜甜的梦乡；偶尔忘了也没关系，第二天继续打卡，它一样喜欢你！
+    </div>
+  </div>
+
+  <!--pnid:3j921Qf8YZ7sI7F0WAL346--><!-- 学宠小窝：喂食互动 -->
+  <div data-page-node-id="wFJa9vKRfdeLoiqXGHKTBK" class="card" id="secPet">
+    <div data-page-node-id="NO0qRrnGO59QUYsfuCjoZr" class="card-title">
+      <svg data-page-node-id="OgHjtSuic46dA0xgNdxTI9" class="ic" fill="none" stroke="#63B57F" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewBox="0 0 24 24"><path data-page-node-id="vzo7VLuiJcsAJ4wXTwVEz5" d="M12 21s-7-4.6-9.5-9.2C.6 8.3 2.4 4.5 6 4.5c2.2 0 3.6 1.2 6 3.6 2.4-2.4 3.8-3.6 6-3.6 3.6 0 5.4 3.8 3.5 7.3C19 16.4 12 21 12 21z"/></svg><!--pnid:9VxM8ZNXfjxjk1qcl6SwqO-->
+      真源宝宝的小窝 · 喂它吃东西
+    </div>
+    <div data-page-node-id="JrjIeERp7zcqa2OXDYsNjE" class="pet-zone">
+      <div data-page-node-id="ZN7bvJfvNVQ8h8rIlDN27c" class="pet-stage" id="petStage">
+        <div data-page-node-id="HDsV3EK6GXGHh1mOR3toHc" class="pet-bubble" id="petBubble"></div>
+        <img decoding="async" data-page-node-id="Zf7Kk0zY9jEBe3kLCLtkWi" alt="真源宝宝" class="pet-zone-img" id="petZoneImg" src="assets/eb30e759fe119b13057a.jpg">
+      </div>
+      <div data-page-node-id="j1250nbTw2n4qhWjDBC6ZU" class="pet-side">
+        <div data-page-node-id="Nm4Fofm4xVLYzwgyo1laI8" class="pet-star-row">
+          <svg data-page-node-id="ZNVdjoGacdkt4dpqQgkYmU" fill="#F2B84B" stroke="#D99B2B" stroke-width="1" viewBox="0 0 24 24"><polygon data-page-node-id="y0ZXeKy2QgIWS8BZTPKRx5" points="12 2 15 9 22 9.3 16.5 14 18.5 21.5 12 17 5.5 21.5 7.5 14 2 9.3 9 9"/></svg><!--pnid:Dy28vumB8LnN7LQ8vdeKyJ-->
+          可用星星：<span data-page-node-id="10lgS6E45tHUZJ2k2JRrjN" id="petStars"><!--pnid:ddHeb5UatYxRHWf6rwUFps-->0</span><!--pnid:bI6tWtOYGqXtOaVsD3STNc--> 颗
+        </div>
+        <div data-page-node-id="zoLoiEExw3j2xzWib3ZQmV" class="pet-mood" id="petMood"><!--pnid:cjy5Xd4ulfpFQPOPRw92Se-->打卡、赢井字棋、完成一幅画，都能攒 1 颗星星哦！</div>
+              <div data-page-node-id="3NKPvnrKIJqu70VaejD9ef" class="food-row">
+        <button data-page-node-id="keep" class="food-btn" id="foodBtn1" style="padding:6px 2px 5px">
+          <img decoding="async" data-page-node-id="NjM5k8XFFmSxetm20gsHHs" alt="薯条" src="assets/1c1e38086ed4905af4b2.png">
+          <span data-page-node-id="uoj02nqnIUezDnLb7BrLaD" class="fname"><!--pnid:mir4gYMXcobvvusRri989F-->薯条</span><span data-page-node-id="o7nOv8zsh40mNN7e5vAsGf" class="fcost"><!--pnid:ID4celQCODEqx5MdtFnScK-->2 星</span>
+        </button>
+        <button data-page-node-id="ArdM6wlKPiMQMgyT8zJgWp" class="food-btn" id="foodBtn2" style="padding:6px 2px 5px">
+          <img decoding="async" data-page-node-id="mVBKUg5RNx13KeD9a32yqZ" alt="汉堡" src="assets/044f1d4404928323e4a5.png">
+          <span data-page-node-id="UtCXhIMkIG68IlPAmoI31o" class="fname"><!--pnid:XM1wH8uGdl2lamQdXbVZC0-->汉堡</span><span data-page-node-id="nr9zT1okmm1c5yY3iCMBox" class="fcost"><!--pnid:3XFiNtO2mzZ7mJmasF7W3d-->4 星</span>
+        </button>
+        <button data-page-node-id="fBEHML1mLdmzYGuOBpohkB" class="food-btn" id="foodBtn3" style="padding:6px 2px 5px">
+          <img decoding="async" data-page-node-id="bxLP2zIwDuygP983e8zmkT" alt="冰淇淋" src="assets/4c34ade65e8075e13793.png">
+          <span data-page-node-id="rSTe4NhYoeFtsdLeBvhhDv" class="fname"><!--pnid:1jauRualWBrpghMaQSCrkW-->冰淇淋</span><span data-page-node-id="a2KpUs0A6NT3mEaWva7Ejv" class="fcost"><!--pnid:FJmwzxqTnflbIlh66qeKVi-->3 星</span>
+        </button>
+        <button data-page-node-id="vBZdbx0Dp6Xed0myeqZLQn" class="food-btn" id="foodBtn4" style="padding:6px 2px 5px">
+          <img decoding="async" data-page-node-id="43tLy2dEZo0Tqpv3AKQkaf" alt="面条" src="assets/afa6040a135eee1b8497.png">
+          <span data-page-node-id="XqXXZtzHwmtNJfPlQYdjIf" class="fname"><!--pnid:n1RAWIvDUVCFh6fiA87FbZ-->面条</span><span data-page-node-id="ITqVcEm9X6ZyPobZMQCeUT" class="fcost"><!--pnid:7TOe07H6J2oIchxkM5uQB8-->1 星</span>
+        </button>
+      </div>
+        <div data-page-node-id="3GVnVXspMr736YunJDVLg2" class="pet-fed-count" id="petFedCount"><!--pnid:XCM9zCfDo9qLfNX6Ev8bf2-->已经喂了 0 次啦</div>
+      </div>
+    </div>
+  </div>
+
+  <!--pnid:ulmp0FE5z077J8NNeKo6ji--><!-- 今天要处理 -->
+  <div data-page-node-id="CPAu1yPe22ZGqhteAmOJ6d" class="card today-card" id="secToday">
+    <div data-page-node-id="op9m1gCo2iam55MWK73ogB" class="card-title">
+      <svg data-page-node-id="pqPd9nsRMga4wfgUAsPp11" class="ic" fill="none" stroke="#2F7A4C" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewBox="0 0 24 24"><circle data-page-node-id="MrpLr5R7v059BBUyeOBSlA" cx="12" cy="12" r="10"/><polyline data-page-node-id="UodQi1u2TcoF0zePSDzKpI" points="12 6 12 12 16 14"/></svg><!--pnid:ZOK0TOEQQqMCgx1DkkljSi-->
+      今天要处理 <span data-page-node-id="iS6NR7XfWqa4J7N62V0swx" id="todayDate" style="font-size:13px; color:var(--sub); font-weight:500; margin-left:auto"></span>
+    </div>
+    <div data-page-node-id="PxFDRdNz6vGnYfFnb9Bm7A" class="countdown" id="countdownBox">
+      <svg data-page-node-id="Ou2irNbP1JzpbyAoEVqsB1" class="ic" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewBox="0 0 24 24"><path data-page-node-id="LjUohmgBzSjCaf60gtGgUx" d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+      <div data-page-node-id="mYV7gtNh1Vkyj0Q1jK2xdV" class="num"><span data-page-node-id="0jFmFyNX6qi1zJjTHrhiA2" id="cdText"><!--pnid:LJzQIS5nt5s13TYimy98wh-->计算中…</span><small data-page-node-id="6Oer1xs6MX48mGC6YlStqb"><!--pnid:xzOX9yXchzaUpXzxOBchLA-->睡觉时间：晚上 10:00</small></div>
+    </div>
+    <div data-page-node-id="ptjiu4n2HYiEzqbWhsQRV2" id="todayNotes"></div>
+  </div>
+
+  <!--pnid:L9fsYVl2WcCw29awMgy51V--><!--pnid:DOGBOARD--><!--pnid:va1GMaTavKuSHlEGQlCAbR--><!-- 小狗伙伴 -->
+  <div data-page-node-id="KvIEX8jmZ98f2kGF5BopSb" class="card" id="secDog">
+    <div data-page-node-id="IRNeGaHyd6o4pFGRuSbT5N" class="card-title"><svg data-page-node-id="Jyoueg1TLZaiupR5mS4mG9" class="ic" fill="none" stroke="#63B57F" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewBox="0 0 24 24"><path data-page-node-id="7kwt3VjfTOQDI1h4d7VYpq" d="M10 5.2C9.5 3.4 7.6 2 5.5 2 3 2 1 4 1 6.5c0 4 3.5 7.5 7.5 7.5 1.5 0 2.9-.4 4.1-1.1M14 5.2C14.5 3.4 16.4 2 18.5 2 21 2 23 4 23 6.5c0 4-3.5 7.5-7.5 7.5-1.5 0-2.9-.4-4.1-1.1"/><circle data-page-node-id="IkTz8LhLLlzBoyiT6X9Jtb" cx="5.5" cy="7" r="1"/><circle data-page-node-id="D71IBGIwrDXNqwNn3DBsk8" cx="18.5" cy="7" r="1"/><path data-page-node-id="Xaa531qRONdtbcmmjWjR4v" d="M12 10c-2 0-4 2-4 4.5S10 21 12 21s4-2 4-4.5S14 10 12 10z"/></svg><!--pnid:1GbmjOQkwnVqq2Nolrizk5-->
+      小狗伙伴 · 陪你到处跑
+    </div>
+    <div data-page-node-id="3RDEqEuCkCm8AJ9ytm9Z3e" class="dog-card-body">
+      <div data-page-node-id="HahEB4CAYo0YQRFB9SCKyg" class="dog-avatar" id="dogAvatar"></div>
+      <div data-page-node-id="7Ku3r71QTfxqvS2f2MI0FD" class="dog-info">
+        <div data-page-node-id="kuEE5FuZmSQPaWrN9vOSkq" class="dog-tip"><!--pnid:PAmCTS8l3m0UWQhskVKm9I-->点「跑起来」，小狗就在玻璃笼子里跑来跑去，四条腿还会动哦！点「摸摸小狗」，它会跟你说话～</div>
+        <div data-page-node-id="el6yBbJIwmFQalJmG6ifpL" class="dog-btns">
+          <button data-page-node-id="GB58lLh6mHumvqqHsO99Ck" class="dog-btn" id="dogRunBtn"><!--pnid:5RKm5vIbTTgm0D889T3Mxc-->跑起来</button>
+          <button data-page-node-id="zdl3C4hRwe2wgyTBA2Ng0a" class="dog-btn stop" id="dogPatBtn"><!--pnid:xFOz8ncZgr8DADki3T6v2L-->摸摸小狗</button>
+        </div>
+      </div>
+      <div data-page-node-id="QjROxmAdffUxc23RBzOzzs" class="dog-cage-wrap">
+        <div data-page-node-id="mY4QXfMIdvOlhyHw8BVfOX" class="dog-cage-title"><svg data-page-node-id="n91tyOkBilUlzORI5mAvGr" fill="none" stroke="#A9713A" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewBox="0 0 24 24"><rect data-page-node-id="GDStnF4tJoHLNw2ojOEJjD" height="16" rx="2" width="18" x="3" y="4"/><path data-page-node-id="2zec0rsJEAoIcmlGMqszl6" d="M9 4v16M15 4v16M3 12h18"/></svg><!--pnid:nRay8ORUSIOyw1m3iIDFFz-->小狗的玻璃笼子 · 在里面跑来跑去</div>
+        <div data-page-node-id="nQnFwfJWSWDmSUIKEP1grC" class="dog-cage" id="dogCage">
+          <div data-page-node-id="awamuLJgWrWBmz4z4T5DmX" class="cage-bars"></div>
+          <div data-page-node-id="qrDGsUHZ1z1ole6k1ZqFrw" class="cage-glass-shine"></div>
+          <div data-page-node-id="9iglg9A5WanUWtUnfQBaG8" class="cage-rail top"></div>
+          <div data-page-node-id="ijo6Wn0VHtF7DG8TaTcBDg" class="cage-rail mid"></div>
+          <div data-page-node-id="HPJXhfqVihmd2LZWTFyKs2" class="cage-say" id="cageSay"><!--pnid:aRQzmjRUsoJ87JV1HE99H2-->汪汪！</div>
+          <div data-page-node-id="8x0vPaTkeXsffQn9N1dPto" class="cage-dog" id="cageDog"></div>
+          <div data-page-node-id="HGIkc6NHmb1x69BNII8Dt6" aria-label="骨头" class="cage-food" id="cageFoodBone"><svg data-page-node-id="QGVM6fTilpyk0JAQSUTjdE" viewBox="0 0 64 64"><path data-page-node-id="4jAEJ61esr2vDRZzhwbq0b" d="M14 20a10 10 0 1 1 8-16 10 10 0 0 1-8 16zm36 0a10 10 0 1 0-8-16 10 10 0 0 0 8 16zM14 44a10 10 0 1 0 8 16 10 10 0 0 0-8-16zm36 0a10 10 0 1 1-8 16 10 10 0 0 1 8-16z" fill="#F7E7C3" stroke="#A9713A" stroke-width="2.5"/><rect data-page-node-id="Uuc3PwdhJmEIGFmb0ZoGbR" fill="#F7E7C3" height="28" rx="12" stroke="#A9713A" stroke-width="2.5" transform="rotate(45 32 32)" width="28" x="18" y="18"/></svg></div>
+          <div data-page-node-id="Bg2OxCqjSudNQ3NMSCECnc" aria-label="狗粮罐头" class="cage-food" id="cageFoodCan"><svg data-page-node-id="8IWQ0LqlJnDqmWIiiPeE8O" viewBox="0 0 64 64"><ellipse data-page-node-id="FyibMoHSeZgNeVU70fHuGO" cx="32" cy="16" fill="#D9DEE3" rx="20" ry="7" stroke="#8A7F74" stroke-width="2.5"/><path data-page-node-id="rD9nJ3FSDPHfvhFjsPZvst" d="M12 16v30c0 4 9 7 20 7s20-3 20-7V16" fill="#EEF1F4" stroke="#8A7F74" stroke-width="2.5"/><ellipse data-page-node-id="dWEsi6h53UpmggcSwhWFWO" cx="32" cy="46" fill="#D9DEE3" rx="20" ry="7" stroke="#8A7F74" stroke-width="2.5"/><path data-page-node-id="TWeDSRs8slpjiU3m0Z8jkJ" d="M13 26c3 4 10 6 19 6s16-2 19-6" fill="none" stroke="#4E9E6A" stroke-width="3"/><text data-page-node-id="k0dADcUD0IZ0Lb8lzw9Ebq" fill="#A9713A" font-size="11" font-weight="700" text-anchor="middle" x="32" y="42"><!--pnid:0k9G0XpqijB8KzPqeFVTx2-->狗粮</text></svg></div>
+        </div>
+        <div data-page-node-id="x8sk92GZYpSz9ww4u1zU3q" class="dog-food-row">
+          <button data-page-node-id="phvua9kl4LfN4CcABdLlSk" class="dog-food-btn" id="feedBoneBtn">
+            <svg data-page-node-id="U44RiuJTQQx79tIeRNQody" viewBox="0 0 64 64"><path data-page-node-id="TxkHA3cHAK84dJEHYsCSxQ" d="M14 20a10 10 0 1 1 8-16 10 10 0 0 1-8 16zm36 0a10 10 0 1 0-8-16 10 10 0 0 0 8 16zM14 44a10 10 0 1 0 8 16 10 10 0 0 0-8-16zm36 0a10 10 0 1 1-8 16 10 10 0 0 1 8-16z" fill="#F7E7C3" stroke="#A9713A" stroke-width="2.5"/><rect data-page-node-id="KqGR2lmhnpovTh4XTwPoPm" fill="#F7E7C3" height="28" rx="12" stroke="#A9713A" stroke-width="2.5" transform="rotate(45 32 32)" width="28" x="18" y="18"/></svg>
+            <span data-page-node-id="8USMynAKXWqfclo4V5uvKt" class="fname"><!--pnid:lzrGEcurfpUpqf9D7tFayu-->喂骨头</span>
+          </button>
+          <button data-page-node-id="DuhIQG0SICiDgi3vl0e9pq" class="dog-food-btn" id="feedCanBtn">
+            <svg data-page-node-id="2xvAiL3SUI6sjU7xGItLHm" viewBox="0 0 64 64"><ellipse data-page-node-id="VpLZMaC1r4GGYwkQGyVMGz" cx="32" cy="16" fill="#D9DEE3" rx="20" ry="7" stroke="#8A7F74" stroke-width="2.5"/><path data-page-node-id="SDlnSvHX6uiqWlFq4qxY2v" d="M12 16v30c0 4 9 7 20 7s20-3 20-7V16" fill="#EEF1F4" stroke="#8A7F74" stroke-width="2.5"/><ellipse data-page-node-id="XFngA8lG1182Kxd5gpVsMt" cx="32" cy="46" fill="#D9DEE3" rx="20" ry="7" stroke="#8A7F74" stroke-width="2.5"/><path data-page-node-id="jGLpr3PoRmTMylRgcQBA0n" d="M13 26c3 4 10 6 19 6s16-2 19-6" fill="none" stroke="#4E9E6A" stroke-width="3"/><text data-page-node-id="qqlh5NpujxYRCuYxTpO03g" fill="#A9713A" font-size="11" font-weight="700" text-anchor="middle" x="32" y="42"><!--pnid:hajUaTO7loTXsAfQg6xgwF-->狗粮</text></svg>
+            <span data-page-node-id="keeIc0YYepwxwehKrVmKjZ" class="fname"><!--pnid:QRQUqCHNvllc6ybPoGzOV9-->喂狗粮罐头</span>
+          </button>
+        </div>
+        <div data-page-node-id="dw3EP3oezln3ituYn6KlRH" class="dog-food-count" id="dogFeedCount"><!--pnid:E326yvlPjLYiTrhGh76hY5-->已经喂了 0 次啦</div>
+      </div>
+    </div>
+  </div>
+
+  <!--pnid:gwd9OEtHaHfncy6zcSkLXU--><!-- 更多工具入口（以后一个一个做） -->
+  <div data-page-node-id="Eq39lBB2COg6MpL5n6N2Ke" class="card" id="secSleep">
+    <div data-page-node-id="0gESjalDRyzxiIAnlBl7s5" class="card-title">
+      <svg data-page-node-id="Y8h0it2pSfHt49YGSdjZQT" class="ic" fill="none" stroke="#A9713A" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewBox="0 0 24 24"><path data-page-node-id="asEs9pwGaGLfZ4MymIOI3P" d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg><!--pnid:rv69CJm9Ywe3J1M5QQRIrc-->
+      工具 1 · 睡觉打卡
+    </div>
+    <div data-page-node-id="igjhpybuaAKevfK34D7zsp" class="streak-row">
+      <div data-page-node-id="FBJMrncJ1Sk9d3mUfojWhx" class="stat-box">
+        <div data-page-node-id="Vg6OUWw8XB1Eki6KbogiiF" class="big" id="streakNum"><!--pnid:9pnr7OXT5BbJjYOj2PHsbW-->0</div>
+        <div data-page-node-id="EleQOpBgEwpVqPaMiwKB53" class="lab"><!--pnid:ln5FbhzZcNonuJIMrYasid-->连续打卡（天）</div>
+      </div>
+      <div data-page-node-id="awdU0MxomrBRf3zRR18o2q" class="stat-box blue">
+        <div data-page-node-id="nSWkZ02HkRWO6reZn0MLbE" class="big" id="monthNum"><!--pnid:DyWxHWGgAnyLtDX8nUG2e7-->0</div>
+        <div data-page-node-id="mVpzfOZFim8uRvRyhtLj8C" class="lab"><!--pnid:2NDaoi4N3HOLyLlwQ2g6X5-->本月星星（颗）</div>
+      </div>
+    </div>
+    <button data-page-node-id="NSupLsfoWTONUKPXaZjME3" class="checkin-btn" id="checkinBtn">
+      <svg data-page-node-id="XkY7olrzZgZSCNU54i5HJx" class="ic" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewBox="0 0 24 24"><path data-page-node-id="JCtqe1S6bDeKS1jGhm00le" d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+      <span data-page-node-id="pfmDSyvXjSuzBr8JPT8qLi" id="checkinBtnText"><!--pnid:Zl5zUrU50Mjme7b4NKa8Oa-->我睡觉啦！打卡</span>
+    </button>
+    <div data-page-node-id="jYDFOkc77le61ZIkJPBgIj" class="week-strip" id="weekStrip"></div>
+    <p data-page-node-id="DQ1UVooRb9PItleCo8P4GL" id="recordTip" style="font-size:13px; color:var(--sub); margin-top:12px; text-align:center"><!--pnid:YaVrhr3EYVLeIMhylWE154-->打卡一次 = 收集一颗星星</p>
+  </div>
+
+  <!--pnid:g0VCm18mEara7b2X0Z7Lz1--><!-- GAME_TABBAR_START -->
+  <div data-page-node-id="xZHhRmpGAJVxh0OFW3P7IR" class="game-tabbar" id="gameTabbar">
+    <button data-page-node-id="4Na8gjqOs6BisjQmZ76rNw" class="gtab" data-page="ttt" type="button"><!--pnid:jV6kfrUD61siM4dkJduh04-->井字棋</button>
+    <button data-page-node-id="SECfHaRFEP6y6qyn9vDR9G" class="gtab" data-page="draw" type="button"><!--pnid:pc1MDHBWm4QbHCjyDsenQB-->画板</button>
+    <button data-page-node-id="8lqUufiCnKnUcloA2L63ne" class="gtab" data-page="slime" type="button"><!--pnid:wB3hxCrdG0gxlXUk2OVU8Z-->史莱姆</button>
+    <button data-page-node-id="71g3Xafm0ycZftJfTjZd6X" class="gtab" data-page="bead" type="button"><!--pnid:KV5Eum4aLsw1p8F022uLz2-->拼豆</button>
+    <button data-page-node-id="kjJs2MntPSpjtKvqZH7Z5n" class="gtab" data-page="crunch" type="button"><!--pnid:Qn5LbOYM0xazDdxnWrEUXu-->脆皮捏捏</button>
+  </div>
+  <!--pnid:U7pTGwjcT58H259cmiTXsn--><!-- GAME_TABBAR_END -->
+  <!--pnid:V4Pc2A8xKx7StgQAAWIMRr--><!-- 井字棋游戏 -->
+  <div data-page-node-id="cU7GAOzVKPenfWb42KtoOs" class="card" id="secTtt">
+    <div data-page-node-id="W1mG1hDVEvebpqPTbuWiZO" class="card-title">
+      <svg data-page-node-id="1XS0QQModBCXLMpn0yhAGY" class="ic" fill="none" stroke="#63B57F" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewBox="0 0 24 24"><rect data-page-node-id="NzbEG0mCZrDKW6I8NCWBN2" height="12" rx="4" width="20" x="2" y="7"/><line data-page-node-id="OCufIndV10KdLUql5AipT7" x1="7" x2="7" y1="11" y2="15"/><line data-page-node-id="HliEUADSkkwGj7tT5TS6wG" x1="5" x2="9" y1="13" y2="13"/><circle data-page-node-id="eBvn12sIYXMqfuNmw8QJBW" cx="16" cy="11.5" r="1"/><circle data-page-node-id="X1UheapfeZjJKKP0u7KE4O" cx="18.5" cy="14.5" r="1"/></svg><!--pnid:nRmjGPfgLbHImNW664bfQV-->
+      游戏 · 井字棋挑战真源宝宝
+    </div>
+    <div data-page-node-id="irEruOAAeYc6zA9ROqQnCo" class="ttt-grid" id="tttGrid"></div>
+    <div data-page-node-id="0yrty3zVjfBe1lbLj6cWpc" class="ttt-msg" id="tttMsg"><!--pnid:xgby4WGQSWAjIIWHdXloc6-->你先下，点任意格子！</div>
+    <div data-page-node-id="HvsHJGmWsgzobOJvQ7z312" class="streak-row">
+      <div data-page-node-id="KCHkmQCCgwraHeVmUb6m1Q" class="stat-box"><div data-page-node-id="r7qAbu5yAjR8wwsvHW1o9G" class="big" id="tttWin"><!--pnid:ILXzG0Yiayd6Ch9nEVtSfa-->0</div><div data-page-node-id="dDi7vJi2NKFayOoJB6CySF" class="lab"><!--pnid:7nFDErJikwDqhgocSf3Cgt-->你赢（局）</div></div>
+      <div data-page-node-id="WJ4s4TjyIbcpVik4ViWYmH" class="stat-box blue"><div data-page-node-id="9r8STHGf1yGZHvAihC2LNR" class="big" id="tttDraw"><!--pnid:Ix4YI5X4t21Arsi2RggN0V-->0</div><div data-page-node-id="MTkWoJsOJdtFwuU6DOlY3i" class="lab"><!--pnid:fyOhF4lrfmyVs752Ua3cSV-->平局</div></div>
+      <div data-page-node-id="WpKaVWEIbMCT7EHirsG6My" class="stat-box"><div data-page-node-id="FnTZiMhH6dfmJiErm3GtKh" class="big" id="tttLose"><!--pnid:odi1JVvL39myxifmRmiQoE-->0</div><div data-page-node-id="eIgUZuq4ZzSRHJGv7s6sE2" class="lab"><!--pnid:o2Y6EPq274wq6tHzSojlUh-->真源宝宝赢</div></div>
+    </div>
+    <div data-page-node-id="Oc1J8UdkyCOejou8z9HL8T" style="text-align:center; margin-top:12px">
+      <button data-page-node-id="Vy6O80Nj4RIMpOfv00Iki2" class="set-btn" id="tttResetBtn">
+        <svg data-page-node-id="YhTgfT0AaTXdDY6nxuCAUM" class="ic" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewBox="0 0 24 24"><polyline data-page-node-id="KpZxGaw31bHlsILyOhNtOg" points="23 4 23 10 17 10"/><path data-page-node-id="2tw95c7HUcHlwZ0tv9SNfC" d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg><!--pnid:L8y6PHCQKgbgtnHfoFa03g-->
+        再来一局
+      </button>
+    </div>
+  </div>
+
+    <!--pnid:dkJoPlnO5hjrAl97cAu5DJ--><!-- 画画游戏 -->
+    <div data-page-node-id="oEnQXr7VmQdSzptBTiqa9U" class="card" id="secDraw">
+      <div data-page-node-id="WnsKz2YBJdPP4x7dxW8Rjs" class="card-title">
+        <svg data-page-node-id="RcjIU9pI3NSukvWuGh8a6P" class="ic" fill="none" stroke="#63B57F" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewBox="0 0 24 24"><path data-page-node-id="hFCNX7GofiF65JmjaI0IMJ" d="M12 19l7-7 3 3-7 7-3-3z"/><path data-page-node-id="LVNZWWu7Yrs1qTcCUTjTnB" d="M18 13l-1.5-7.5L2 2l3.5 14.5L13 18l5-5z"/><path data-page-node-id="bGvUH4fylqQkvjSQj30Jlm" d="M2 2l7.586 7.586"/><circle data-page-node-id="x2ZjD0PVc9DQpdNb2qeLjz" cx="11" cy="11" r="2"/></svg><!--pnid:C5lh5EZjtMEVUZVTavFQTJ-->
+        游戏 · 画画小画板
+      </div>
+      <div data-page-node-id="Tnor9Qjh1CjCYqV0JSycAH" class="draw-tools" id="drawColors"></div>
+      <div data-page-node-id="CgGLqrnDZju5aafMoNrFeG" class="draw-tools">
+        <button data-page-node-id="tu6XP5Yq0IlOzsIYIp3TyJ" aria-label="细笔" class="draw-size on" id="dsz1"><span data-page-node-id="jaAarOvfPfUXYk7orKn5HH" class="dot" style="width:6px; height:6px"></span></button>
+        <button data-page-node-id="krINyxaT8diLrsM0N3uyin" aria-label="中笔" class="draw-size" id="dsz2"><span data-page-node-id="eGlrtP0W25wApJLtU7UwDH" class="dot" style="width:11px; height:11px"></span></button>
+        <button data-page-node-id="DaZzxzsGd6UMuy8vGDaHjC" aria-label="粗笔" class="draw-size" id="dsz3"><span data-page-node-id="5BL2rNX5wIfykGwFpfDOU2" class="dot" style="width:18px; height:18px"></span></button>
+        <button data-page-node-id="6XxEa3FBewb0g6NAaa0VBM" class="draw-btn" id="drawUndo"><svg data-page-node-id="0A7PQ5n0VNhWEBVDEiOEiS" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewBox="0 0 24 24"><path data-page-node-id="chLZfn5OxVjNA4S0VXudR9" d="M3 7v6h6"/><path data-page-node-id="kj9uBX0P4HOPq3MwsKhstV" d="M21 17a9 9 0 0 0-9-9 9 9 0 0 0-6 2.3L3 13"/></svg><!--pnid:vKauR64un4XjFmuX7BD7RO-->撤销</button>
+        <button data-page-node-id="ks9NOETGEpfrXnDdg9MpAb" class="draw-btn" id="drawClear"><svg data-page-node-id="8q77Tgl9GSw2NhEt2jdd0z" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewBox="0 0 24 24"><polyline data-page-node-id="MrjWCCVS7J9jusy7cHWXv3" points="3 6 5 6 21 6"/><path data-page-node-id="eCHoA29V71ugMk7RBGSdVC" d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/></svg><!--pnid:iY1dmgBonvaADTvitJ84nx-->清空</button>
+      </div>
+      <div data-page-node-id="EDHeOb36QXPMDcQ1604yiA" class="draw-canvas-wrap">
+        <canvas data-page-node-id="mcH0wYWJfB7S0Z8ZFkrO08" height="800" id="drawCanvas" width="640"></canvas>
+      </div>
+      <div data-page-node-id="QXe1pw0KA7rXbRbKGS6Yt2" class="draw-tools">
+        <button data-page-node-id="JsYS5R9PsbYTWUai3YXwN7" class="draw-btn draw-btn-save" id="drawSave"><svg data-page-node-id="ULuBvbYUoicxjmafKBVgUS" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewBox="0 0 24 24"><path data-page-node-id="p4q4B0q2gLX5xpJasqPYyC" d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline data-page-node-id="L4OepaRBhYYsR6xKaScWDq" points="17 21 17 13 7 13 7 21"/><polyline data-page-node-id="59AgVErfVTOB707Ddd0P2t" points="7 3 7 8 15 8"/></svg><!--pnid:Fd0LtQ5b1YGTp3drg9vzvb-->保存</button>
+        <button data-page-node-id="1KA69ktpn8CDzJb5WXqWJ8" class="draw-btn draw-btn-done" id="drawDone"><svg data-page-node-id="0NCWE0VIrzSwx7j6EPQrF1" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewBox="0 0 24 24"><path data-page-node-id="gIqldO1xnU2bQIe3J43rhE" d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline data-page-node-id="0LaDP1vMGTbLKGGhsTCebu" points="22 4 12 14.01 9 11.01"/></svg><!--pnid:CarVrB9rlO3Ry3uJH0uGl4-->完成</button>
+      </div>
+      <div data-page-node-id="l0ApCYzHX3MLo2KxClYuAw" id="drawWorksBox">
+        <div data-page-node-id="2kz2cijd6tFZlkPu6SVPlH" class="draw-works-title"><!--pnid:bvyUaxOywN4NBR5LA6Hsep-->我的作品</div>
+        <div data-page-node-id="p5OIkxCQTEPAQCsmSmaqnm" class="draw-works" id="drawWorks"></div>
+        <div data-page-node-id="Pfi8vWRpA9cKykm9EFNbAu" class="draw-works-empty" id="drawWorksEmpty"><!--pnid:CNtuwqWupZmZiF7erR4S3u-->还没有作品哦，画一幅画按「保存」试试吧！</div>
+      </div>
+      <div data-page-node-id="wr5RN4F9YVPmo9gbIze0o5" class="draw-task">
+        <svg data-page-node-id="dDKikPhggNsSuz2eWgvHqk" fill="none" stroke="#D99B2B" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewBox="0 0 24 24"><circle data-page-node-id="KMzKuSi14c89Sks8NLgyyO" cx="12" cy="12" r="10"/><path data-page-node-id="yq8sWkJwQMR4dZ2r0emXHU" d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3"/><line data-page-node-id="trlfFJuPwqAxlx19p0yi2r" x1="12" x2="12.01" y1="17" y2="17"/></svg>
+        <span data-page-node-id="IOMPWOfO1oWEUBqEy4Fesu" class="txt" id="drawTaskTxt"><!--pnid:RbmWdworRww2pPtr31a3S4-->真源宝宝说：今天画一只小柴犬吧！</span>
+      </div>
+      <div data-page-node-id="mmm02KGIVFuVzNflyUtB9m" style="text-align:center; margin-top:10px">
+        <button data-page-node-id="asareanwewPmhj8N95gtp6" class="set-btn" id="drawTaskBtn">
+          <svg data-page-node-id="7KiIuU6LvXXiTI0iUq2XQ1" class="ic" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewBox="0 0 24 24"><path data-page-node-id="8bnK8snjZWz3RzzHYELLA5" d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg><!--pnid:uVAN23LloT0AAaQ2aMtSi8-->
+          换一个画画任务
+        </button>
+      </div>
+    </div>
+
+
+  <!--pnid:v2lU1Y9MSPunloEEjZkHrK--><!--pnid:SLIME_BLOCK--><!--pnid:HMz0ThJRXQBq0eXmJeYFaJ--><!-- 史莱姆捏捏乐 -->
+  <div data-page-node-id="C6JkJPrj06wEiCcRFxNOKr" class="card" id="secSlime">
+    <div data-page-node-id="M2Yc1xQQIQhnmDhYAgbxIt" class="card-title">
+      <svg data-page-node-id="CjpzWjYRS1Uh16hlVAJEAl" class="ic" fill="none" stroke="#63B57F" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewBox="0 0 24 24"><path data-page-node-id="fvMyVNTYQwbSrjVdc9sq5Z" d="M4 15c0-5 3.6-9 8-9s8 4 8 9c0 1.7-1.6 3-3.6 3H7.6C5.6 18 4 16.7 4 15z"/><path data-page-node-id="5eOruzPyNNU5bExH4Ehnza" d="M9 13h.01M15 13h.01"/><path data-page-node-id="YOzW3Oi2ADJ1J3asb4XZSg" d="M10 16c1.2 1 2.8 1 4 0"/></svg><!--pnid:8CpJ5SJQaFKU7VFAmSUJGm-->
+      游戏 · 史莱姆捏捏乐
+    </div>
+    <div data-page-node-id="1Y5gsANy9uBSBwGTaXVzDr" class="slime-stage" id="slimeStage">
+      <div data-page-node-id="YqeQfc4KHroMACbtf8HN5d" class="slime-hint"><!--pnid:eJBbSIqVtHDtamUAjs1Nud-->用手指按住拖拽它 · 戳一戳会弹回来</div>
+      <canvas data-page-node-id="9qrIJWafgxxAtIPTAoJemz" height="600" id="slimeCanvas" width="720"></canvas>
+    </div>
+    <div data-page-node-id="xHMKg5yywVxjAREk6VJbfd" class="slime-bar">
+      <button data-page-node-id="c0VSJ2uxzZbhhRdU4BKWhi" class="slime-btn" id="slimePoke" type="button"><!--pnid:3WmXdetCbU1uRDqVq1szyg-->戳一下</button>
+      <button data-page-node-id="yo3DZscYJB528gg0BBq3kY" class="slime-btn alt" id="slimeFlavor" type="button"><!--pnid:sHPVTwxeOdlzo6dZFcRk9b-->换口味</button>
+      <button data-page-node-id="GarsYlUMXio1mHi4ljJAiN" class="slime-btn ghost" id="slimeReset" type="button"><!--pnid:jy75VGR89ydYFPiNV57HLA-->重新开始</button>
+    </div>
+    <div data-page-node-id="uRnm4FOuhmVICQugV0iHW9" class="slime-stat"><!--pnid:ol4cYUAB6MroMBwa9Z1Yfn-->已经捏了 <b data-page-node-id="iE9gChzxdkh92xqDlMgD5H" id="slimeCount"><!--pnid:xIuL9SVX3IMnhPUfpOeh05-->0</b><!--pnid:G1dVGGM68rqAErlfiUDf3h--> 次<span data-page-node-id="reuu5jEZ1wLfv9nEWad1sK" class="slime-flavor" id="slimeFlavorName"><!--pnid:Wv1jJA6U943hLHSKr6Dfg0-->抹茶味</span></div>
+    <div data-page-node-id="1CQJUiONxiqtZ54eJOkVMz" class="slime-stat" style="font-size:12px; color:var(--sub); font-weight:500"><!--pnid:1vlq0XEHOMwZ2Owk5hGdvy-->每捏 <b data-page-node-id="DlDUnGAHQDecDCH9Atrmwe" style="font-size:14px"><!--pnid:yTETrblQXwnDMAwZYEOZpn-->20</b><!--pnid:IUgnZ02IMU90rC4ebbzaYR--> 次得 1 颗星星，可以喂真源宝宝哦</div>
+  </div>
+
+  <!--pnid:uD4f0XHPg7bNrJktKNV6xb--><!-- 背诵英语单词 -->
+  <div data-page-node-id="CoUNboKeOGwWGLLkASM5is" class="card" id="wordCard">
+    <div data-page-node-id="lezsPL82iAhPzU5ujOBGCw" class="card-title">
+      <svg data-page-node-id="7ujiyuyJ1GioegKaDxhkPy" class="ic" fill="none" stroke="#63B57F" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewBox="0 0 24 24"><path data-page-node-id="lE7ypFwtmSUWrDmKiSZoM4" d="M12 6.5C10.5 4.8 8 4 2 4v13c6 0 8.5.8 10 2.5 1.5-1.7 4-2.5 10-2.5V4c-6 0-8.5.8-10 2.5z"/><line data-page-node-id="gbRZPTGyjgHt2Jr6IV3kZt" x1="12" x2="12" y1="6.5" y2="19.5"/></svg><!--pnid:uZy0ltLF0uwQPWRdaYWT6k-->
+      学习 · 背诵英语单词
+    </div>
+    <div data-page-node-id="TuUew6mGpZBFyioB8W1WHR" class="word-progress">
+      <div data-page-node-id="JeyMQUUY6H99wC8sThTBMu" class="word-bar"><div data-page-node-id="BmxV7kGW9l2hYhq30gMVUT" class="word-bar-in" id="wordBarIn"></div></div>
+      <div data-page-node-id="r0s2Fotgb35y1vREUEJDMv" class="word-count" id="wordCount"><!--pnid:vHLkMe0jFmn29RWAiViQME-->已记住 0 / 24</div>
+    </div>
+    <div data-page-node-id="yk6G2pm4xNkuh5NRuafoJ3" class="word-card">
+      <div data-page-node-id="yPTonizBWWmPreVC6rsCkk" class="word-flip" id="wordFlip">
+        <div data-page-node-id="D4p3E4AuCisdMJAQnu3khc" class="word-face front">
+          <div data-page-node-id="KaPomcLZhiT8RIN5rbuua3" class="word-tip"><!--pnid:YhmirFqSN2v4QDE543GVfQ-->点一下卡片，看中文意思</div>
+          <div data-page-node-id="Wt34g8zonutkPSBvAOVDGq" class="word-en" id="wordEn"><!--pnid:D9mQ8BjEobsFMfq0FFyaYG-->apple</div>
+          <div data-page-node-id="CVOfYVrFE3mgsyMWIjjdK1" class="word-tip"><!--pnid:RweNjucHcEap3N0xtZ3j9U-->大声读三遍，记得更牢</div>
+        </div>
+        <div data-page-node-id="cKns58hicldpirT6JPg8ua" class="word-face back">
+          <div data-page-node-id="vzp7ZtUkhJd1GCSjybjV3O" class="word-tip"><!--pnid:cPLQhDsQ4OnKzl728Gls8p-->中文意思是</div>
+          <div data-page-node-id="iuQbMretvxuuBNLAtX8GiX" class="word-cn" id="wordCn"><!--pnid:BT6GMU4QhG2aA5p0wCfebN-->苹果</div>
+          <div data-page-node-id="4w0FxKmMYGtSVIBsQKrrXo" class="word-tip"><!--pnid:ceewoGaGiD39sm2IxiYX9H-->记住它就点「我记住啦」</div>
+        </div>
+      </div>
+    </div>
+    <div data-page-node-id="bYkqX1kuoPSzY68fIaIX2t" class="word-actions">
+      <button data-page-node-id="5jlS3jOA3U2J72Go2JbYDo" class="word-btn ghost" id="wordPrev"><!--pnid:3NMjg9MaRsclXUOsnlc0io-->上一个</button>
+      <button data-page-node-id="RYNdwRqjHQFTTOTJBM0Mgb" class="word-btn next" id="wordNext"><!--pnid:EnIAa6vR2DtL2BUY1Ee58H-->下一个</button>
+      <button data-page-node-id="VtOHfycaLJj2wQptxYyABK" class="word-btn know" id="wordKnow"><!--pnid:Z4Wd6MQeZhmEfDS8O5DWzy-->我记住啦</button>
+    </div>
+    <div data-page-node-id="C15ui90M58wPuWL8VabeoT" class="word-star-tip"><!--pnid:0q1msygTBzKKx0njC60w0J-->每记住 <b data-page-node-id="ykDpOJqXGjxYrHICmtYhsf"><!--pnid:MARVO67eRyq3Sdlzi9S1Z7-->5</b><!--pnid:dsi7JWgyaEzShbbUIYAWPR--> 个单词，就能攒 <b data-page-node-id="5BqvpWiOSISMB2jvb81m7q"><!--pnid:l1HHqyHfgaYtt1OxgYi1t7-->1</b><!--pnid:G1awIrcEsObGDgvRyviugi--> 颗星星喂真源宝宝哦！</div>
+    <div data-page-node-id="cRNKhO9DXyWowhxiaatP6A" style="text-align:center; margin-top:10px">
+      <button data-page-node-id="1H9SHcZnRElUMyOMxAyNdv" class="set-btn" id="wordResetBtn"><!--pnid:cJZivUdJ0xgc3qrxviF5P6-->重新开始学</button>
+    </div>
+  </div>
+
+
+
+  <!--pnid:0dDJLvkMdV9WAmgRF8n1o0--><!--pnid:MATH_BLOCK--><!--pnid:NYMxVxizDp1cOFlQOTM0rg--><!-- 数学计算：我来出题你来算 -->
+  <div data-page-node-id="GSvNMX61jZwss0bm7B7m9k" class="card math-card" id="secMath">
+    <div data-page-node-id="iV6FCSZovmjvRNB7sIyUBS" class="card-title">
+      <svg data-page-node-id="rK4PsXivzJm6FgZPLEQnfJ" class="ic" fill="none" stroke="#63B57F" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewBox="0 0 24 24"><path data-page-node-id="Gfn6wLo4PY7S2aDiXfjGHQ" d="M4 7h6M7 4v6"/><path data-page-node-id="1Tv9k7igOuZmCll7AKk5tb" d="M14 6h6"/><path data-page-node-id="VG6g2tk6XDo3Cnb8eKmzJ2" d="M4 17h6"/><path data-page-node-id="A20Gnhtk0FNP6npToEW38x" d="M14.5 14.5l5 5M19.5 14.5l-5 5"/></svg><!--pnid:Hrn6PVzEf0xKyq3ieEyikB-->
+      学习 · 数学计算（我来出题你来算）
+    </div>
+    <div data-page-node-id="iqJ7Y3vvHolduR9MdsLYxG" class="math-levels">
+      <button data-page-node-id="S5GsZiZkM6Cv6rNF8Rs7LB" class="math-lv on" id="mathLv1" type="button"><!--pnid:wsNz79dbX8bTNsxSzv7qbp-->🌱 简单</button>
+      <button data-page-node-id="148JKPMJQadQgB64X7zUAm" class="math-lv" id="mathLv2" type="button"><!--pnid:fOdeeFQRApnQdIHSNBl4iN-->🚀 挑战</button>
+    </div>
+    <div data-page-node-id="cokhxlAObdPh1n3W0kSAYK" class="math-qbox">
+      <div data-page-node-id="4E1LrgjHijT584EBVHWQi6" class="math-qtip" id="mathQtip"><!--pnid:dJ4wqdkGxqmVGzEIjLhEfj-->第 1 题 · 算出答案</div>
+      <div data-page-node-id="uckVlsYI0ozHdnA59HAoIk" class="math-q"><span data-page-node-id="uLIMo9a9wMMn3UhJoXvPJA" id="mathQ"><!--pnid:OIlTecYt57QG1wWPRPvOmO-->8 × 7 = </span><span data-page-node-id="2Cy83YpCiWe3k4vOUgngCR" class="qm"><!--pnid:Ga33wgU5D7ha6iNgqh41IZ-->?</span></div>
+    </div>
+    <div data-page-node-id="BokXhyJyOqTYChzxiTLSsq" class="math-input-row">
+      <input data-page-node-id="TO5xuFk8A3VOV5aotJzrjR" autocomplete="off" class="math-input" id="mathInput" inputmode="numeric" placeholder="答案" type="number">
+      <button data-page-node-id="jA3sgnFq6TNY3FteGUIyxi" class="math-submit" id="mathSubmit" type="button"><!--pnid:xvvVn4oH6u6rhE7pJqJuWn-->确定</button>
+    </div>
+    <div data-page-node-id="YyBBXr0m6454m0t7rLKjv4" class="math-feedback" id="mathFeedback"></div>
+    <div data-page-node-id="e3G3PqOqLq0D3NtSFEf4jR" class="math-stats">
+      <div data-page-node-id="33fWxtswoEGnbKC7L6IFis" class="stat-box"><div data-page-node-id="t5yXdZ5fHq7M9t4rBl0tnB" class="big" id="mathTotal"><!--pnid:PHGjDZcxU8RnJlFQeYtXXw-->0</div><div data-page-node-id="U4zOBIDbgKYuUQ58l39Bfu" class="lab"><!--pnid:98EdBwav0Lqr3GJoIZxk3i-->答对（题）</div></div>
+      <div data-page-node-id="W6nC24GM7p6sOexqfiv5JY" class="stat-box blue"><div data-page-node-id="Dfry7cxDvkylIXuVH5LeTU" class="big" id="mathStreak"><!--pnid:Ko50b1X5zoHlnPMC4UHZyQ-->0</div><div data-page-node-id="63xSUn0s2g2PGtCo9X5ZNU" class="lab"><!--pnid:n5yTXuGoEnDUK7RVRzfN6w-->连对（题）</div></div>
+      <div data-page-node-id="Jx5jj4sBhjb0CXA29tWzdc" class="stat-box"><div data-page-node-id="eYWQyaOMxBbNCnfn01fCJt" class="big" id="mathRate"><!--pnid:oHJLUL397HWXcpqBpuKQTz-->0%</div><div data-page-node-id="VX4PgOMuoVyTsIuhEe8m1V" class="lab"><!--pnid:zbzMjlLalA1H6VVpa4K8Uf-->正确率</div></div>
+    </div>
+    <div data-page-node-id="oMuKkrlhjOvbbp4l2Y46UP" class="math-actions">
+      <button data-page-node-id="XCVYSVzVEz2Teisp590oFd" class="math-act" id="mathNext" type="button"><!--pnid:RlKeARsxEZCjdxFNGLuM71-->换一题 →</button>
+      <button data-page-node-id="TSIMDNTduTg033XrT5A2cs" class="math-act ghost" id="mathReset" type="button"><!--pnid:0fK8rGnJl5Lqz1wPAx0KS2-->重新开始</button>
+    </div>
+    <div data-page-node-id="QdUt6D6ISKIPsCgfTHvW80" class="math-star-tip"><!--pnid:Aka6wuvvsoSEh1WEI3U61r-->每答对 <b data-page-node-id="djj6oeTHgNf9DI8H2uHTCG"><!--pnid:J7V5RBl5wcZf2U3PmrKYHP-->5</b><!--pnid:cbH804Tp9R2jcSZRTbjkVA--> 道题，就能攒 <b data-page-node-id="GLpgdbpKqDGsyKrUDZAkgo"><!--pnid:IMlnhPchBAhklBbeyaVkIV-->1</b><!--pnid:6asq1Ev1cFROtBXtPY2fey--> 颗星星 ⭐（简单和挑战都算哦）</div>
+  </div>
+
+  <!--pnid:gR9391rT5QccCXEgKnE4xC--><!-- 拼豆乐园 -->
+  <div data-page-node-id="BEAD_SEC" class="card" id="secBead">
+    <div data-page-node-id="azkofSgI238Th66mODN9Bg" class="card-title">
+      <svg data-page-node-id="3VO7X54U4FFEPI7h3Pj28N" class="ic" fill="none" stroke="#63B57F" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewBox="0 0 24 24"><circle data-page-node-id="Q3DNyekM7xMPEuRrGv5jB7" cx="8" cy="8" r="3"/><circle data-page-node-id="oVl3poFAQVCuA0meatT894" cx="16" cy="8" r="3"/><circle data-page-node-id="wpkohSV4MreIvsRlQZHQbW" cx="8" cy="16" r="3"/><circle data-page-node-id="rk9sYofpaVGv2xYYvI9oam" cx="16" cy="16" r="3"/></svg><!--pnid:P3n13kcwFWnBOIjsT4MUAi-->
+      游戏 · 拼豆乐园
+    </div>
+    <div data-page-node-id="m436fypPcFPJKHELdXvAJI" class="bead-wrap">
+      <div data-page-node-id="RSr8eQMNfiV60GeUdpudVQ" class="bead-star-tip"><!--pnid:RHTyxcqAN0K5C2gTSeL2GL-->选颜色 → 点格子放豆子，再点一下就擦掉 · 完成 1 幅作品得 <b data-page-node-id="Xdo64CGi07vdW4RXphqFCM"><!--pnid:QiH2fP7ujV1vQf4tnk5mv4-->1</b><!--pnid:IMH3WpAPzCwfcyk5xTWgfl--> 颗星星</div>
+      <div data-page-node-id="dOMiMRZLCov2uT09WfaD1a" class="bead-grid" id="beadGrid"></div>
+      <div data-page-node-id="xifmNfP1Gvy6mPQPDaC8PR" class="bead-palette" id="beadPalette"></div>
+      <div data-page-node-id="8AqBMeyd8agPouiZibD6LQ" class="bead-tools">
+        <button data-page-node-id="aaQk5S2f5qHOHoeoot3VfC" class="bead-btn gold" id="beadFinish" type="button"><!--pnid:Tg2y5tcz3cWbQngy8qiCzU-->完成作品 ⭐</button>
+        <button data-page-node-id="qNbGev3K5otzPqnDAxl9fN" class="bead-btn ghost" id="beadClear" type="button"><!--pnid:eq768kxBFZt1u0Iqs1lx0Q-->清空画板</button>
+      </div>
+      <div data-page-node-id="28NYCndZNDmdXl1Gl1FW1D" class="bead-tpls" id="beadTpls"></div>
+      <div data-page-node-id="VFgE4o6CxLIWkIT5gIjErE" class="bead-works-title"><!--pnid:L5r5vQDcXAC2JQVewT20FT-->我的拼豆作品</div>
+      <div data-page-node-id="o7Z3c4ytBFrM82zpCdFW3j" class="bead-works" id="beadWorks"></div>
+      <div data-page-node-id="kpljN5tu6BYfhbiPE9U3w9" class="bead-works-empty" id="beadWorksEmpty"><!--pnid:AG6WX8YkxKk1u6V7zGlkA2-->还没有作品哦，拼好一幅按「完成作品」试试吧！</div>
+    </div>
+  </div>
+
+
+  <!--pnid:55V3VfAkBzxVKq8KNplVsM--><!-- 脆皮捏捏乐 -->
+  <div data-page-node-id="CRUNCH_SEC" class="card" id="secCrunch">
+    <div data-page-node-id="KxKJNpSFP92p1ZxZhcruuC" class="card-title">
+      <svg data-page-node-id="KGRt3v8vJG2oxcmuqXmB6Y" class="ic" fill="none" stroke="#63B57F" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewBox="0 0 24 24"><path data-page-node-id="vEMtaeR4sEazDdciWF5SAR" d="M12 3l2.4 3.1 3.8.6-1.4 3.6 1.4 3.6-3.8.6L12 17.4 9.6 14.5l-3.8-.6 1.4-3.6-1.4-3.6 3.8-.6z"/><path data-page-node-id="vM9QPHiCa4OeIBn9LeArP0" d="M9 9l6 6M15 9l-6 6"/></svg><!--pnid:5qSYEWzeJgch1wzXaKwn1y-->
+      游戏 · 脆皮捏捏乐
+    </div>
+    <div data-page-node-id="fGJZjlc21L7cNjjWfj8vIF" class="crunch-hint"><!--pnid:B0j8kAnxryLtAxeMuTVT7V-->按住团子用力捏 · 或者点「捏碎它」听个响，咔嚓！</div>
+    <div data-page-node-id="Zbll19rzwMXsU64WZS1oW1" class="crunch-info">
+      <span data-page-node-id="FUEGwBDbsSdBgSf9tjU9FZ"><!--pnid:mhLlXhkMLWWU3QT1jEnMj8-->已捏碎 <b data-page-node-id="MGOd8VxocNlfDlV4QGbJpZ" id="crunchCount"><!--pnid:6roj1oIp3iqYDkB9pyHaO1-->0</b><!--pnid:457YFJG75kD1MngLEZ3nAV--> 次</span>
+      <span data-page-node-id="qaLvHv8jOVFVh6kd3nSnTr" class="flavor" id="crunchFlavorName"><!--pnid:cc7vmLjaUy5IhABXaowQBg-->巧克力脆皮</span>
+    </div>
+    <div data-page-node-id="FYJJXzi5rxfKgtQsYYvLUR" class="crunch-stage" id="crunchStage">
+      <canvas data-page-node-id="Uc1JF3F3pmyph9xlLq7rnV" height="560" id="crunchCanvas" width="720"></canvas>
+    </div>
+    <div data-page-node-id="DON7Q2QO12i5zNiO2FzydI" class="crunch-tools">
+      <button data-page-node-id="ts7CvtSTFp0X3hZojguVh7" class="crunch-btn pop" id="crunchShatter" type="button"><!--pnid:IG6UCWSVaIQh8Bmh3xrYPV-->捏碎它 💥</button>
+      <button data-page-node-id="FvBlu8CPYvRnZp6giOUgvm" class="crunch-btn ghost" id="crunchFlavorBtn" type="button"><!--pnid:NvAm0kZ20jHyNVH9gfYYGx-->换口味 🍫</button>
+      <button data-page-node-id="5Nbf2Qafyc4hqbnsd5lyh0" class="crunch-btn ghost" id="crunchReset" type="button"><!--pnid:RskkpvydjHOAgC8PHagjJj-->复原团子</button>
+    </div>
+    <div data-page-node-id="WVLLoqVRJEEC9ye0BSrvRj" class="crunch-star-tip"><!--pnid:M72ovOutW2FTiVKBOqX1yp-->每捏碎 <b data-page-node-id="HWYQFraObVQsCFxBMpAgwj"><!--pnid:Ql30rNpjQtEgeSYyqUNwdw-->5</b><!--pnid:p0UyIC6se0YAHwbVVfK4dd--> 次，就能攒 <b data-page-node-id="CJbo3YQQ9ZaWlAwDR8ogmC"><!--pnid:aSpE9Eot1wBk0bVH7yYZ10-->1</b><!--pnid:KIcnVbNHlrdIwpVXyTmvqI--> 颗星星喂真源宝宝哦！</div>
+  </div>
+
+  <div data-page-node-id="bVn4tzLVjh2Bw50V4S7hrj" class="foot"><!--pnid:xohh852P3Dj0aWquNQbAUa-->
+    为真知棒搭建 · 真源宝宝陪你每天进步<br data-page-node-id="Rn2Nn7dWO6Fb6kNMNKJjs9"><!--pnid:AYhPJ4uikBC3Drx4VMJXOm-->
+    加油，今天也要开心地学习呀～
+  </div>
+</div>
+
+<div data-page-node-id="RAo0yawap0x42JTc52YweT" id="roamDog"><div data-page-node-id="mws5Zw91y2hPwmhwufwekS" class="roam-dog-say" id="roamDogSay"><!--pnid:fO5NAItdbCQHg4BT0LJ7Ap-->汪汪！</div><div data-page-node-id="fkH0bynlMgSWzc4FbH3HPK" class="roam-dog-figure" id="roamDogFigure"></div></div>
+<div data-page-node-id="dxAhpKF7kDHVs4oZtbeM7O" id="toast"></div>
+<div data-page-node-id="ap024QfafwAO6BM6vPhUeN" id="mask"><div data-page-node-id="AiHz1H5kteo87owHLbOw1T" class="modal" id="modalBox"></div></div>
+<div data-page-node-id="cWfhFbXPvXEI9U2NZWWFsw" id="burst"></div>
+
+<template data-page-node-id="t1uwYZH190LYbL8FAYfMSr" id="tplStarOn"><svg data-page-node-id="AsP2nM0RsXzII2SJTge6ZH" class="st" fill="#F2B84B" stroke="#D99B2B" stroke-width="1" viewBox="0 0 24 24"><polygon data-page-node-id="eykbyFPYlPFsj6eknA24YR" points="12 2 15 9 22 9.3 16.5 14 18.5 21.5 12 17 5.5 21.5 7.5 14 2 9.3 9 9"/></svg></template>
+<template data-page-node-id="itLxH8g1BHq79yardEEBhQ" id="tplStarOff"><svg data-page-node-id="8xOlr5OP2JuKTc2mLZEYUF" class="st" fill="#E8E2D8" stroke="#D8D0C2" stroke-width="1" viewBox="0 0 24 24"><polygon data-page-node-id="vWXuB2OfOwOBfUgY73wGyf" points="12 2 15 9 22 9.3 16.5 14 18.5 21.5 12 17 5.5 21.5 7.5 14 2 9.3 9 9"/></svg></template>
+<template data-page-node-id="pPFS2ROGaXjirK3le8Y6Yr" id="tplNoteDone"><svg data-page-node-id="jUFt3Yaj3oNypA5M9V0wHp" class="ic" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewBox="0 0 24 24"><path data-page-node-id="kBzI2wQ07lnTmBuZIcKFrk" d="M20 6L9 17l-5-5"/></svg></template>
+<template data-page-node-id="eEeScY6TVjZWLDr2NE3AHl" id="tplNoteMiss"><svg data-page-node-id="9RnxUJA9ksKP4QdsLM1ek4" class="ic" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewBox="0 0 24 24"><circle data-page-node-id="pWwYrMMeVma2SY3NNdZLu2" cx="12" cy="12" r="10"/><line data-page-node-id="Y8XTQPmoKYTTmscCSwlZwU" x1="12" x2="12" y1="8" y2="12"/><line data-page-node-id="MW4qX8mhTAoRxsWrcSaRmH" x1="12" x2="12.01" y1="16" y2="16"/></svg></template>
+<template data-page-node-id="E6fQTzuHwFQVwNDYAsoaw5" id="tplBurstStar"><svg data-page-node-id="JtiENZIsnx59wxPWNi1iZJ" fill="#F2B84B" stroke="#D99B2B" stroke-width="1" viewBox="0 0 24 24"><polygon data-page-node-id="pXeLGZttmvWk5GtocqqZQv" points="12 2 15 9 22 9.3 16.5 14 18.5 21.5 12 17 5.5 21.5 7.5 14 2 9.3 9 9"/></svg></template>
+
+<template data-page-node-id="CnYiDFBwiLdDQEJsFfRI7f" id="tplModalSample">
+  <svg data-page-node-id="rUcucPOBGpWMFToDSAaLfO" class="m-ic" fill="none" stroke="#A9713A" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewBox="0 0 24 24"><circle data-page-node-id="oPkhE3HGA5xjs3R4GLuRzS" cx="12" cy="12" r="10"/><path data-page-node-id="3eaaLJqOf3UDDYOzMpt3XM" d="M12 8v4M12 16h.01"/></svg>
+  <h3 data-page-node-id="Tw8RLhmroiUxE5bDCaSumH"><!--pnid:ovltQgDOKgfcCs8cWqZuEk-->清空示例数据？</h3><p data-page-node-id="tkt1NXQL6sppfK58gEhKa7"><!--pnid:LBTPVQG6VEXUuSyaiTB70g-->示例打卡会被删掉，你自己打的打卡不受影响。</p>
+  <div data-page-node-id="JR9Sq3JRH3CS1FZJwRzg3p" class="modal-btns"><button data-page-node-id="UAEYI23soT6HooKE6ENp9S" class="btn-plain" data-act="cancel"><!--pnid:0q3LAgfDBjsg6627CondIx-->先不了</button><button data-page-node-id="fVCV4bDhHHRrRNtxLkLF8U" class="btn-go" data-act="ok"><!--pnid:YQgY02g8MEyjMcIMcotqGX-->清空示例</button></div>
+</template>
+<template data-page-node-id="rwPtuQ6TFsrDSSrW3ViZ3P" id="tplModalClear1">
+  <svg data-page-node-id="ODSOEpjmvoCsqlF4bxnZdy" class="m-ic" fill="none" stroke="#E25B4A" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewBox="0 0 24 24"><path data-page-node-id="0bsW8tvu7O4eZOYrUaTwuu" d="M10.3 3.9L1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><line data-page-node-id="YThvMb9UQxkakDNCaV2AtI" x1="12" x2="12" y1="9" y2="13"/><line data-page-node-id="5OXYyqb3wuG8G4b8VThjSI" x1="12" x2="12.01" y1="17" y2="17"/></svg>
+  <h3 data-page-node-id="SwsoBvbo0QdLuSc2Nai282"><!--pnid:yBvdowfSpiCKQY0r26gGEo-->真的要清空全部吗？</h3><p data-page-node-id="1iClU18DZSrtMJjsl3v7xH"><!--pnid:1BfHIQ6IoEk5AkpyVxk4Af-->所有打卡记录都会删掉，真源宝宝会舍不得的哦。建议先「导出备份」。</p>
+  <div data-page-node-id="46jaul2U00ozVotSel2mLz" class="modal-btns"><button data-page-node-id="W5dta1gex0wOAZ1g2ocEfe" class="btn-plain" data-act="cancel"><!--pnid:uB0DaVyOeCn0oVxxzAR4lc-->先不了</button><button data-page-node-id="PqZQ4VJwXlbtMDxQ1kbMRr" class="btn-go" data-act="next"><!--pnid:sX7vmNm3VszpIdw5NkOI5G-->继续</button></div>
+</template>
+<template data-page-node-id="IUFc2GRoMOoBUYpHwmEL44" id="tplModalClear2">
+  <svg data-page-node-id="Pk71bCJCWKfZBq1q51oZRo" class="m-ic" fill="none" stroke="#E25B4A" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewBox="0 0 24 24"><circle data-page-node-id="ReUKSsRwoZWztVwByysVSq" cx="12" cy="12" r="10"/><line data-page-node-id="c3FVB7kHcM3evegeLGQfeE" x1="15" x2="9" y1="9" y2="15"/><line data-page-node-id="5JYz8gC6kBtLeZ2pPlhxaM" x1="9" x2="15" y1="9" y2="15"/></svg>
+  <h3 data-page-node-id="rLTrqGblU6Hcx9eHjlbUep"><!--pnid:PG1Dn1sHYsOBZSBtC9oMXq-->再确认一次</h3><p data-page-node-id="xVOSduTRmUyFFOTsmWedd4"><!--pnid:ogyoPc8NGxkaRigeClGr5N-->清空后不能恢复（除非之前导出过备份）。确定清空全部打卡吗？</p>
+  <div data-page-node-id="ZpYHyc95z6FRpXoYLiRASL" class="modal-btns"><button data-page-node-id="4gIXYk5x5ipdhu66vehhsO" class="btn-plain" data-act="cancel"><!--pnid:Gwwyll6NZwu4JIbZ3Izh1y-->先不了</button><button data-page-node-id="3BpeTXkzgSjsN5900xxrdo" class="btn-go" data-act="ok"><!--pnid:2grCBuF7PZO3arbdU9apWh-->确定清空</button></div>
+</template>
+<template data-page-node-id="FHK7Z4ZiicJr9xjg5iY5xn" id="tplTttX"><svg data-page-node-id="XNhizRlhxT93L8KgWtf6PS" fill="none" stroke="#2F7A4C" stroke-linecap="round" stroke-width="3" viewBox="0 0 24 24"><line data-page-node-id="TmpGHnIgKgL3mVjqEBonlK" x1="5" x2="19" y1="5" y2="19"/><line data-page-node-id="4KYH8m2XfOqi9FDfPmx5Oz" x1="19" x2="5" y1="5" y2="19"/></svg></template>
+<template data-page-node-id="HlalIxlpyStd045PoIhzJq" id="tplHeart"><svg data-page-node-id="23GSh3pdBGPlzRfAJTGha8" fill="#E88BB0" stroke="#D96A9A" stroke-width="1" viewBox="0 0 24 24"><path data-page-node-id="bDLygaVBOiedxBmFnt2QGV" d="M12 21s-7-4.6-9.5-9.2C.6 8.3 2.4 4.5 6 4.5c2.2 0 3.6 1.2 6 3.6 2.4-2.4 3.8-3.6 6-3.6 3.6 0 5.4 3.8 3.5 7.3C19 16.4 12 21 12 21z"/></svg></template>
+<template data-page-node-id="ybRsUOkl53tOHW2GB1GoXY" id="tplTttO"><svg data-page-node-id="ZqepaLpBhp3ES4V0N3Xn3U" fill="none" stroke="#A9713A" stroke-width="3" viewBox="0 0 24 24"><circle data-page-node-id="yjP0liRIqfZmKLXXPIta4K" cx="12" cy="12" r="7"/></svg></template>
+  <button data-page-node-id="XJ9IiEHlGillghot194ENk" aria-label="回到导航地图" class="navmap-fab" id="navMapFab" title="回到导航地图" type="button"><svg data-page-node-id="MvDpsV8shyLdOBogssvGK0" viewBox="0 0 24 24"><path data-page-node-id="VcgufGIbK0zMUKe63z5VYp" d="M3 10.5 12 3l9 7.5"/><path data-page-node-id="XTdHU5sVdkELYH2KB3fJZ3" d="M5 9.5V21h14V9.5"/><path data-page-node-id="BArQK5WzJ9Hv5k69smjf1S" d="M9 21v-6h6v6"/></svg></button>
+
+
+<script data-page-node-id="7sc3OOplFaRPqdQmvQJpZf" data-pnid-children="X4P8SKecIjgGC1z4UeCBFm">
+(function(){
+"use strict";
+/* ========= 数据层 ========= */
+var KEY='wb_xixi_checkins';
+var KEY_CLR='wb_xixi_sample_cleared';
+
+function loadCheckins(){
+  try{
+    var v=JSON.parse(localStorage.getItem(KEY)||'[]');
+    if(!Array.isArray(v)) return [];
+    return v.filter(function(x){return x&&typeof x.date==='string'&&typeof x.time==='string';});
+  }catch(e){return [];}
+}
+function saveCheckins(a){ localStorage.setItem(KEY,JSON.stringify(a)); }
+
+function pad(n){return (n<10?'0':'')+n;}
+function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
+function fmtDate(d){return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());}
+function fmtTime(d){return pad(d.getHours())+':'+pad(d.getMinutes());}
+function addDays(d,n){var t=new Date(d);t.setDate(t.getDate()+n);return t;}
+
+/* 预置示例数据：4 条打卡示例，昨天留空（有一条“漏打卡”展示） */
+function seedSamples(){
+  if(localStorage.getItem(KEY_CLR)==='1') return;
+  var arr=loadCheckins();
+  if(arr.length>0) return;
+  var samples=[
+    {date:fmtDate(addDays(new Date(),-2)),time:'21:36',sample:true},
+    {date:fmtDate(addDays(new Date(),-3)),time:'21:42',sample:true},
+    {date:fmtDate(addDays(new Date(),-4)),time:'21:58',sample:true},
+    {date:fmtDate(addDays(new Date(),-6)),time:'21:30',sample:true}
+  ];
+  saveCheckins(samples);
+}
+
+/* ========= 计算层 ========= */
+function hasCheck(arr,ds){
+  for(var i=0;i<arr.length;i++){if(arr[i].date===ds)return true;}
+  return false;
+}
+function computeStreak(arr){
+  var set={};arr.forEach(function(x){set[x.date]=1;});
+  var streak=0,t=new Date();
+  if(!set[fmtDate(t)]) t=addDays(t,-1);
+  while(set[fmtDate(t)]){streak++;t=addDays(t,-1);}
+  return streak;
+}
+function monthStars(arr){
+  var now=new Date(),m=now.getMonth(),y=now.getFullYear(),n=0;
+  arr.forEach(function(x){
+    var p=x.date.split('-');
+    if(+p[0]===y&&(+p[1]-1)===m)n++;
+  });
+  return n;
+}
+function last7(arr){
+  var set={};arr.forEach(function(x){set[x.date]=1;});
+  var out=[];
+  for(var i=6;i>=0;i--){
+    var t=addDays(new Date(),-i);
+    var ds=fmtDate(t);
+    out.push({
+      date:ds,
+      wd:'日一二三四五六'.charAt(t.getDay()),
+      checked:!!set[ds],
+      isToday:i===0,
+      missed:!set[ds]&&i>0
+    });
+  }
+  return out;
+}
+function bedtimeState(){
+  var now=new Date();
+  var bed=new Date(now);bed.setHours(22,0,0,0);
+  if(now<bed){
+    var ms=bed-now,mins=Math.floor(ms/60000),h=Math.floor(mins/60),m=mins%60;
+    return {phase:'before',h:h,m:m,checked:false};
+  }
+  return {phase:'late',checked:false};
+}
+
+/* ========= 渲染层（各自读数据，互不调用） ========= */
+function renderGreeting(){
+  var h=new Date().getHours(),g;
+  if(h<11)g='早上好';else if(h<14)g='中午好';else if(h<18)g='下午好';else g='晚上好';
+  document.getElementById('petSay').textContent=g+'，真知棒！'+petSpeech();
+}
+function petSpeech(){
+  var s=bedtimeState(),arr=loadCheckins();
+  if(hasCheck(arr,fmtDate(new Date())))return '今晚已打卡，晚安，做个好梦！';
+  if(s.phase==='late')return '已经过10点啦，我困了，你也快睡吧！';
+  if(s.phase==='before'&&s.h===0)return '快到睡觉时间啦，我先打个哈欠～';
+  return '还有时间玩，但别忘啦，10点要睡觉哦！';
+}
+function renderToday(){
+  var s=bedtimeState(),box=document.getElementById('countdownBox'),txt=document.getElementById('cdText');
+  box.classList.remove('warn','late');
+  if(s.phase==='before'){
+    txt.textContent='距离睡觉还有 '+s.h+' 小时 '+s.m+' 分';
+    if(s.h===0)box.classList.add('warn');
+  }else{
+    box.classList.add('late');
+    txt.textContent='已经过晚上 10 点啦，真源宝宝在等你';
+  }
+  var today=fmtDate(new Date()),yest=fmtDate(addDays(new Date(),-1));
+  var arr=loadCheckins(),notesEl=document.getElementById('todayNotes');
+  notesEl.innerHTML='';
+  if(hasCheck(arr,today)){
+    addNote(notesEl,'done','今晚已打卡，真源宝宝说晚安啦','tplNoteDone');
+  }else if(!hasCheck(arr,yest)){
+    addNote(notesEl,'miss','昨天漏打卡了，今天早点睡补上哦','tplNoteMiss');
+  }
+  document.getElementById('todayDate').textContent=fmtDate(new Date());
+}
+function addNote(parent,cls,text,tplId){
+  var d=document.createElement('div');
+  d.className='todo-note '+cls;
+  var tpl=document.getElementById(tplId);
+  if(tpl)d.appendChild(tpl.content.firstElementChild.cloneNode(true));
+  var sp=document.createElement('span');
+  sp.textContent=text;
+  d.appendChild(sp);
+  parent.appendChild(d);
+}
+function renderCheckin(){
+  var arr=loadCheckins(),today=fmtDate(new Date());
+  var checked=hasCheck(arr,today);
+  var btn=document.getElementById('checkinBtn'),txt=document.getElementById('checkinBtnText');
+  if(checked){
+    var t='';arr.forEach(function(x){if(x.date===today)t=x.time;});
+    btn.classList.add('done');
+    btn.disabled=true;
+    txt.textContent='今晚已打卡 · '+t;
+  }else{
+    btn.classList.remove('done');
+    btn.disabled=false;
+    txt.textContent='我睡觉啦！打卡';
+  }
+  document.getElementById('streakNum').textContent=computeStreak(arr);
+  document.getElementById('monthNum').textContent=monthStars(arr);
+  var strip=document.getElementById('weekStrip');
+  strip.innerHTML='';
+  last7(arr).forEach(function(d){
+    var day=document.createElement('div');
+    day.className='week-day'+(d.isToday?' today':'')+(d.missed?' missed':'');
+    var wd=document.createElement('span');
+    wd.className='wd';
+    wd.textContent=d.isToday?'今天':('周'+d.wd);
+    day.appendChild(wd);
+    var tpl=document.getElementById(d.checked?'tplStarOn':'tplStarOff');
+    if(tpl)day.appendChild(tpl.content.firstElementChild.cloneNode(true));
+    strip.appendChild(day);
+  });
+  var n=arr.length;
+  document.getElementById('backupBanner').classList.toggle('show',n>=30);
+  document.getElementById('recordTip').textContent='已收集 '+n+' 颗星星 · 打卡一次 = 一颗星星';
+}
+function refreshAll(){
+  renderGreeting();
+  renderToday();
+  renderCheckin();
+  petRender();
+  wordRender();
+}
+
+/* ========= 交互层（改数据 → refreshAll） ========= */
+var toastTimer=null;
+function toast(msg){
+  var t=document.getElementById('toast');
+  t.textContent=msg;t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer=setTimeout(function(){t.classList.remove('show');},2600);
+}
+var burstBox=document.getElementById('burst');
+function burstStars(){
+  var btn=document.getElementById('checkinBtn');
+  var r=btn.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2;
+  var tpl=document.getElementById('tplBurstStar');
+  for(var i=0;i<10;i++){
+    var sp=document.createElement('div');
+    sp.className='sp';
+    if(tpl)sp.appendChild(tpl.content.firstElementChild.cloneNode(true));
+    var ang=(Math.PI*2*i)/10;
+    sp.style.left=cx+'px';sp.style.top=cy+'px';
+    sp.style.setProperty('--dx',(Math.cos(ang)*90)+'px');
+    sp.style.setProperty('--dy',(Math.sin(ang)*90-40)+'px');
+    burstBox.appendChild(sp);
+  }
+  setTimeout(function(){burstBox.innerHTML='';},1100);
+}
+function doCheckin(){
+  var arr=loadCheckins(),today=fmtDate(new Date());
+  if(hasCheck(arr,today))return;
+  arr.push({date:today,time:fmtTime(new Date())});
+  saveCheckins(arr);
+  refreshAll();
+  var h=new Date().getHours(),msg;
+  if(h<20)msg='打卡成功！晚上记得10点前睡哦';
+  else if(h<22)msg='太棒啦！10点前睡觉达成，星星+1';
+  else msg='打卡成功，今晚要早点睡哦';
+  toast(msg);
+}
+function openModal(tplId){
+  var box=document.getElementById('modalBox');
+  box.innerHTML='';
+  var tpl=document.getElementById(tplId);
+  if(tpl)box.appendChild(tpl.content.firstElementChild.cloneNode(true));
+  var cancel=box.querySelector('[data-act="cancel"]');
+  if(cancel)cancel.addEventListener('click',closeModal);
+  document.getElementById('mask').classList.add('show');
+}
+function closeModal(){document.getElementById('mask').classList.remove('show');}
+function exportJSON(){
+  var data={app:'溪溪的成长乐园',pet:'真源宝宝',exportedAt:new Date().toISOString(),checkins:loadCheckins(),words:wordLoad(),wordStars:wordStarLoad(),slimeCount:slimeLoad(),slimeStars:slimeStarLoad(),beadWorks:beadWorkLoad(),beadStars:beadStarLoad(),crunchCount:crunchCountLoad(),crunchStars:crunchStarLoad(),crunchFlavor:crunchFlavorLoad(),mathTotal:mathNumLoad(MATH_TOTAL_KEY),mathWrong:mathNumLoad(MATH_WRONG_KEY),mathStars:mathNumLoad(MATH_STAR_KEY)};
+  var blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});
+  var a=document.createElement('a');
+  a.href=URL.createObjectURL(blob);
+  a.download='xixi-backup-'+fmtDate(new Date())+'.json';
+  document.body.appendChild(a);a.click();a.remove();
+  toast('备份已导出，记得收好哦');
+}
+function importJSON(file){
+  var reader=new FileReader();
+  reader.onload=function(){
+    try{
+      var v=JSON.parse(reader.result);
+      if(!v||!Array.isArray(v.checkins))throw 0;
+      var old=loadCheckins(),set={};
+      old.forEach(function(x){set[x.date]=x;});
+      var add=0;
+      v.checkins.forEach(function(x){
+        if(x&&typeof x.date==='string'&&typeof x.time==='string'&&!set[x.date]){
+          set[x.date]={date:x.date,time:x.time};add++;
+        }
+      });
+      var merged=[];for(var k in set)merged.push(set[k]);
+      merged.sort(function(a,b){return a.date<b.date?-1:1;});
+      saveCheckins(merged);
+      if(Array.isArray(v.words)){wordSave(v.words.filter(function(x){return typeof x==='string';}));}
+      if(typeof v.wordStars==='number'&&isFinite(v.wordStars)){localStorage.setItem(WORD_STAR_KEY,String(Math.max(0,Math.floor(v.wordStars))));}
+      if(typeof v.slimeCount==='number'&&isFinite(v.slimeCount)){localStorage.setItem(SLIME_KEY,String(Math.max(0,Math.floor(v.slimeCount))));}
+      if(typeof v.slimeStars==='number'&&isFinite(v.slimeStars)){localStorage.setItem(SLIME_STAR_KEY,String(Math.max(0,Math.floor(v.slimeStars))));}
+      if(Array.isArray(v.beadWorks)){beadWorkSave(v.beadWorks.filter(function(x){return Array.isArray(x)&&x.length===196;}).slice(0,12));}
+      if(typeof v.beadStars==='number'&&isFinite(v.beadStars)){localStorage.setItem(BEAD_STAR_KEY,String(Math.max(0,Math.floor(v.beadStars))));}
+      if(typeof v.crunchCount==='number'&&isFinite(v.crunchCount)){localStorage.setItem(CRUNCH_KEY,String(Math.max(0,Math.floor(v.crunchCount))));}
+      if(typeof v.crunchStars==='number'&&isFinite(v.crunchStars)){localStorage.setItem(CRUNCH_STAR_KEY,String(Math.max(0,Math.floor(v.crunchStars))));}
+      if(typeof v.crunchFlavor==='number'&&isFinite(v.crunchFlavor)){localStorage.setItem(CRUNCH_FLAVOR_KEY,String(Math.max(0,Math.min(CRUNCH_FLAVORS.length-1,Math.floor(v.crunchFlavor)))));}
+      if(typeof v.mathTotal==='number'&&isFinite(v.mathTotal)){localStorage.setItem(MATH_TOTAL_KEY,String(Math.max(0,Math.floor(v.mathTotal))));}
+      if(typeof v.mathWrong==='number'&&isFinite(v.mathWrong)){localStorage.setItem(MATH_WRONG_KEY,String(Math.max(0,Math.floor(v.mathWrong))));}
+      if(typeof v.mathStars==='number'&&isFinite(v.mathStars)){localStorage.setItem(MATH_STAR_KEY,String(Math.max(0,Math.floor(v.mathStars))));}
+      refreshAll();
+      toast('恢复成功，新增 '+add+' 条打卡');
+    }catch(e){toast('这个文件不对哦，要用导出的备份文件');}
+  };
+  reader.readAsText(file);
+}
+function clearSamples(){
+  var arr=loadCheckins(),kept=[];
+  arr.forEach(function(x){if(!x.sample)kept.push(x);});
+  saveCheckins(kept);
+  wordSave([]);
+  localStorage.setItem(KEY_CLR,'1');
+  refreshAll();
+  toast('示例数据已清空，接下来都是你自己的记录啦');
+}
+function clearAll(){
+  saveCheckins([]);
+  wordSave([]);
+  refreshAll();
+  toast('已全部清空，真源宝宝等你重新开始');
+}
+
+/* ========= 背诵英语单词 ========= */
+var WORD_KEY='wb_xixi_words';
+var WORD_STAR_KEY='wb_xixi_word_stars';
+var WORDS=[
+  {en:'apple',cn:'苹果'},{en:'banana',cn:'香蕉'},{en:'orange',cn:'橙子'},
+  {en:'cat',cn:'猫'},{en:'dog',cn:'狗'},{en:'rabbit',cn:'兔子'},
+  {en:'bird',cn:'鸟'},{en:'fish',cn:'鱼'},
+  {en:'book',cn:'书'},{en:'pen',cn:'钢笔'},{en:'pencil',cn:'铅笔'},{en:'bag',cn:'书包'},
+  {en:'desk',cn:'书桌'},{en:'chair',cn:'椅子'},
+  {en:'sun',cn:'太阳'},{en:'moon',cn:'月亮'},{en:'star',cn:'星星'},{en:'sky',cn:'天空'},
+  {en:'red',cn:'红色'},{en:'blue',cn:'蓝色'},{en:'green',cn:'绿色'},{en:'yellow',cn:'黄色'},
+  {en:'mother',cn:'妈妈'},{en:'father',cn:'爸爸'}
+];
+var wordIndex=0,wordFlipped=false;
+function wordLoad(){
+  try{
+    var v=JSON.parse(localStorage.getItem(WORD_KEY)||'[]');
+    if(!Array.isArray(v))return [];
+    return v.filter(function(x){return typeof x==='string';});
+  }catch(e){return [];}
+}
+function wordSave(a){localStorage.setItem(WORD_KEY,JSON.stringify(a));}
+function wordStarLoad(){
+  try{var v=parseInt(localStorage.getItem(WORD_STAR_KEY)||'0',10);return isNaN(v)?0:v;}
+  catch(e){return 0;}
+}
+function wordStarAdd(){localStorage.setItem(WORD_STAR_KEY,String(wordStarLoad()+1));}
+function wordSeed(){
+  if(localStorage.getItem(KEY_CLR)==='1')return;
+  if(localStorage.getItem(WORD_KEY)!==null)return;
+  wordSave(['apple','banana','cat']);
+}
+function wordKnown(en){return wordLoad().indexOf(en)>=0;}
+function wordRender(){
+  var enEl=document.getElementById('wordEn');
+  if(!enEl)return;
+  var w=WORDS[wordIndex];
+  enEl.textContent=w.en;
+  document.getElementById('wordCn').textContent=w.cn;
+  document.getElementById('wordFlip').classList.toggle('on',wordFlipped);
+  var done=wordKnown(w.en);
+  var kb=document.getElementById('wordKnow');
+  kb.classList.toggle('done',done);
+  kb.textContent=done?'已记住 ✓':'我记住啦';
+  var n=wordLoad().length,total=WORDS.length;
+  document.getElementById('wordCount').textContent='已记住 '+n+' / '+total;
+  document.getElementById('wordBarIn').style.width=(total?Math.round(n/total*100):0)+'%';
+}
+function wordFlipCard(){wordFlipped=!wordFlipped;document.getElementById('wordFlip').classList.toggle('on',wordFlipped);}
+function wordStep(d){wordFlipped=false;wordIndex=(wordIndex+d+WORDS.length)%WORDS.length;wordRender();}
+function wordKnow(){
+  var w=WORDS[wordIndex],a=wordLoad();
+  if(a.indexOf(w.en)>=0){toast('这个词你已经记住啦，继续下一个吧！');return;}
+  a.push(w.en);wordSave(a);
+  var gotStar=(a.length%5===0);
+  if(gotStar)wordStarAdd();
+  if(wordIndex<WORDS.length-1)wordIndex++;
+  wordFlipped=false;
+  refreshAll();
+  toast(gotStar?'太棒啦！又攒了 1 颗星星给真源宝宝！':'记住啦！再记住 '+(5-a.length%5)+' 个就有星星咯');
+}
+function wordReset(){
+  wordSave([]);wordIndex=0;wordFlipped=false;
+  refreshAll();toast('好，我们从第一个单词重新开始！');
+}
+function wordInit(){
+  wordSeed();
+  document.getElementById('wordFlip').addEventListener('click',wordFlipCard);
+  document.getElementById('wordPrev').addEventListener('click',function(){wordStep(-1);});
+  document.getElementById('wordNext').addEventListener('click',function(){wordStep(1);});
+  document.getElementById('wordKnow').addEventListener('click',wordKnow);
+  document.getElementById('wordResetBtn').addEventListener('click',wordReset);
+  var entry=document.getElementById('wordEntry');
+  if(entry)entry.addEventListener('click',function(){wbGo('today');});
+  wordRender();
+}
+
+/* ========= 井字棋 ========= */
+var TTT_KEY='wb_xixi_ttt_score';
+var tttBoard=[],tttOver=false,tttLocked=false,tttWinLine=null;
+var TTT_LINES=[[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
+
+function tttLoadScore(){
+  try{
+    var v=JSON.parse(localStorage.getItem(TTT_KEY)||'{}');
+    return {win:v.win||0,lose:v.lose||0,draw:v.draw||0};
+  }catch(e){return {win:0,lose:0,draw:0};}
+}
+function tttSaveScore(s){localStorage.setItem(TTT_KEY,JSON.stringify(s));}
+
+/* 赢井字棋攒星星 */
+var TTT_STAR_KEY='wb_xixi_ttt_stars';
+function tttStarLoad(){
+  try{var v=parseInt(localStorage.getItem(TTT_STAR_KEY)||'0',10);return isNaN(v)?0:v;}
+  catch(e){return 0;}
+}
+function tttStarAdd(){localStorage.setItem(TTT_STAR_KEY,String(tttStarLoad()+1));}
+
+function tttInit(){
+  tttBoard=['','','','','','','','',''];
+  tttOver=false;tttLocked=false;tttWinLine=null;
+  var grid=document.getElementById('tttGrid');
+  grid.innerHTML='';
+  for(var i=0;i<9;i++){
+    (function(idx){
+      var c=document.createElement('button');
+      c.className='ttt-cell';
+      c.setAttribute('aria-label','第'+(idx+1)+'格');
+      c.addEventListener('click',function(){tttPlay(idx);});
+      grid.appendChild(c);
+    })(i);
+  }
+  tttRender();
+  tttSetMsg('','你先下，点任意格子！');
+}
+function tttRender(){
+  var cells=document.getElementById('tttGrid').children;
+  for(var i=0;i<9;i++){
+    var c=cells[i],v=tttBoard[i];
+    var cls='ttt-cell'+(v==='x'?' x':'')+(v==='o'?' o':'');
+    if(tttWinLine&&tttWinLine.indexOf(i)>-1)cls+=' win';
+    c.className=cls;
+    c.innerHTML='';
+    if(v){
+      var tpl=document.getElementById(v==='x'?'tplTttX':'tplTttO');
+      if(tpl)c.appendChild(tpl.content.firstElementChild.cloneNode(true));
+    }
+  }
+  var s=tttLoadScore();
+  document.getElementById('tttWin').textContent=s.win;
+  document.getElementById('tttDraw').textContent=s.draw;
+  document.getElementById('tttLose').textContent=s.lose;
+}
+function tttSetMsg(cls,text){
+  var m=document.getElementById('tttMsg');
+  m.className='ttt-msg'+(cls?' '+cls:'');
+  m.textContent=text;
+}
+function tttWinner(b){
+  for(var i=0;i<TTT_LINES.length;i++){
+    var l=TTT_LINES[i];
+    if(b[l[0]]&&b[l[0]]===b[l[1]]&&b[l[1]]===b[l[2]])return {p:b[l[0]],line:l};
+  }
+  for(var j=0;j<9;j++){if(!b[j])return null;}
+  return {p:'draw',line:null};
+}
+function tttFindLine(p){
+  for(var i=0;i<TTT_LINES.length;i++){
+    var l=TTT_LINES[i],cnt=0,empty=-1;
+    for(var j=0;j<3;j++){
+      var v=tttBoard[l[j]];
+      if(v===p)cnt++;
+      else if(!v)empty=l[j];
+    }
+    if(cnt===2&&empty>-1)return empty;
+  }
+  return null;
+}
+function tttAIMove(){
+  var m=tttFindLine('o');
+  if(m===null)m=tttFindLine('x');
+  if(m===null){
+    var empties=[];
+    for(var i=0;i<9;i++){if(!tttBoard[i])empties.push(i);}
+    if(empties.length===0)return;
+    if(Math.random()<0.5){
+      m=empties[Math.floor(Math.random()*empties.length)];
+    }else{
+      var pref=[4,0,2,6,8,1,3,5,7];
+      m=empties[0];
+      for(var j=0;j<pref.length;j++){
+        if(empties.indexOf(pref[j])>-1){m=pref[j];break;}
+      }
+    }
+  }
+  if(m!==null)tttBoard[m]='o';
+}
+function tttEnd(result){
+  tttOver=true;
+  tttWinLine=result.line;
+  var s=tttLoadScore();
+  if(result.p==='x'){s.win++;tttStarAdd();tttSetMsg('win','你赢啦！奖励1颗星星，真源宝宝为你鼓掌！');petRender();}
+  else if(result.p==='o'){s.lose++;tttSetMsg('lose','真源宝宝赢啦，再挑战一次！');}
+  else{s.draw++;tttSetMsg('draw','平局，势均力敌！');}
+  tttSaveScore(s);
+  tttRender();
+}
+function tttPlay(idx){
+  if(tttOver||tttLocked||tttBoard[idx])return;
+  tttBoard[idx]='x';
+  tttRender();
+  var r=tttWinner(tttBoard);
+  if(r){tttEnd(r);return;}
+  tttLocked=true;
+  tttSetMsg('think','真源宝宝在想…');
+  setTimeout(function(){
+    tttAIMove();
+    tttRender();
+    tttLocked=false;
+    var r2=tttWinner(tttBoard);
+    if(r2){tttEnd(r2);}
+    else{tttSetMsg('','轮到你啦，下 X');}
+  },500);
+}
+
+/* ========= 画画游戏 ========= */
+var DRAW_COLORS=['#3E6296','#7FA6D9','#A9713A','#E25B4A','#F2B84B','#6BA368','#8A5FB0','#E88BB0','#5C5C5C','#3D2B1A','#2E86AB','#F5C89A'];
+var drawTasks=[
+  '今天画一只小柴犬吧！','画一个大太阳和白云','画你的家，有窗户和大门',
+  '画一条游泳的小鱼','画一棵结满苹果的树','画一个开心大笑的自己',
+  '画一只戴着帽子的猫','画一辆开得很快的小汽车','画一朵会飞的花',
+  '画一片大海和沙滩','画好吃的冰淇淋','画星星和月亮的夜晚'
+];
+var drawCanvas=null,drawCtx=null,drawColor=DRAW_COLORS[0],drawSize=6,drawEraser=false,drawDrawing=false,drawUndoStack=[],drawDirty=false;
+
+function drawInit(){
+  drawCanvas=document.getElementById('drawCanvas');
+  drawCtx=drawCanvas.getContext('2d');
+  drawCtx.fillStyle='#ffffff';
+  drawCtx.fillRect(0,0,drawCanvas.width,drawCanvas.height);
+  drawCtx.lineCap='round';
+  drawCtx.lineJoin='round';
+  var box=document.getElementById('drawColors');
+  box.innerHTML='';
+  DRAW_COLORS.forEach(function(c,i){
+    var b=document.createElement('button');
+    b.className='draw-color'+(i===0?' on':'');
+    b.style.background=c;
+    b.setAttribute('aria-label','颜色'+(i+1));
+    b.addEventListener('click',function(){
+      drawColor=c;drawEraser=false;
+      var all=box.children;
+      for(var j=0;j<all.length;j++){all[j].classList.remove('on');}
+      b.classList.add('on');
+    });
+    box.appendChild(b);
+  });
+  ['dsz1','dsz2','dsz3'].forEach(function(id,i){
+    document.getElementById(id).addEventListener('click',function(){
+      drawSize=[6,12,22][i];
+      ['dsz1','dsz2','dsz3'].forEach(function(x){document.getElementById(x).classList.remove('on');});
+      document.getElementById(id).classList.add('on');
+    });
+  });
+  document.getElementById('drawUndo').addEventListener('click',drawUndo);
+  document.getElementById('drawClear').addEventListener('click',function(){
+    drawSnapshot();
+    drawCtx.fillStyle='#ffffff';
+    drawCtx.fillRect(0,0,drawCanvas.width,drawCanvas.height);
+    drawDirty=false;
+    toast('画板清空啦，重新开始！');
+  });
+  document.getElementById('drawSave').addEventListener('click',drawSaveWork);
+  document.getElementById('drawDone').addEventListener('click',drawFinish);
+  drawRenderWorks();
+  document.getElementById('drawTaskBtn').addEventListener('click',function(){
+    var t=drawTasks[Math.floor(Math.random()*drawTasks.length)];
+    document.getElementById('drawTaskTxt').textContent='真源宝宝说：'+t;
+    toast('新任务来啦！');
+  });
+  drawBindPointer();
+  drawPushUndo();
+}
+function drawSnapshot(){
+  try{
+    drawUndoStack.push(drawCanvas.toDataURL());
+    if(drawUndoStack.length>20)drawUndoStack.shift();
+  }catch(e){}
+}
+function drawPushUndo(){drawSnapshot();}
+function drawUndo(){
+  if(drawUndoStack.length<=1){toast('已经回到最初的画板啦');return;}
+  drawUndoStack.pop();
+  var url=drawUndoStack[drawUndoStack.length-1];
+  var img=new Image();
+  img.onload=function(){
+    drawCtx.fillStyle='#ffffff';
+    drawCtx.fillRect(0,0,drawCanvas.width,drawCanvas.height);
+    drawCtx.drawImage(img,0,0);
+  };
+  img.src=url;
+}
+function drawPos(e){
+  var src=e;
+  if(e.touches&&e.touches.length>0){src=e.touches[0];}
+  else if(e.changedTouches&&e.changedTouches.length>0){src=e.changedTouches[0];}
+  var r=drawCanvas.getBoundingClientRect();
+  return {
+    x:(src.clientX-r.left)*(drawCanvas.width/r.width),
+    y:(src.clientY-r.top)*(drawCanvas.height/r.height)
+  };
+}
+function drawBindPointer(){
+  function start(e){
+    drawDrawing=true;
+    drawDirty=true;
+    drawSnapshot();
+    var p=drawPos(e);
+    drawCtx.strokeStyle=drawEraser?'#ffffff':drawColor;
+    drawCtx.lineWidth=drawEraser?drawSize*2.5:drawSize;
+    drawCtx.beginPath();
+    drawCtx.moveTo(p.x,p.y);
+    drawCtx.lineTo(p.x+0.01,p.y+0.01);
+    drawCtx.stroke();
+    e.preventDefault();
+  }
+  function move(e){
+    if(!drawDrawing)return;
+    var p=drawPos(e);
+    drawCtx.lineTo(p.x,p.y);
+    drawCtx.stroke();
+    e.preventDefault();
+  }
+  function end(){drawDrawing=false;}
+  drawCanvas.addEventListener('mousedown',start);
+  window.addEventListener('mousemove',move);
+  window.addEventListener('mouseup',end);
+  drawCanvas.addEventListener('touchstart',start,{passive:false});
+  drawCanvas.addEventListener('touchmove',move,{passive:false});
+  drawCanvas.addEventListener('touchend',end);
+  drawCanvas.addEventListener('touchcancel',end);
+}
+
+/* 我的作品 + 完成奖励星星 */
+var DRAW_WORKS_KEY='wb_xixi_draw_works';
+var DRAW_STAR_KEY='wb_xixi_draw_stars';
+function drawWorksLoad(){
+  try{var v=JSON.parse(localStorage.getItem(DRAW_WORKS_KEY)||'[]');return Array.isArray(v)?v:[];}
+  catch(e){return [];}
+}
+function drawWorksStore(a){localStorage.setItem(DRAW_WORKS_KEY,JSON.stringify(a));}
+function drawStarLoad(){
+  try{var v=parseInt(localStorage.getItem(DRAW_STAR_KEY)||'0',10);return isNaN(v)?0:v;}
+  catch(e){return 0;}
+}
+function drawStarAdd(){localStorage.setItem(DRAW_STAR_KEY,String(drawStarLoad()+1));}
+function drawSaveWork(){
+  try{
+    var small=document.createElement('canvas');
+    small.width=320;small.height=400;
+    var c=small.getContext('2d');
+    c.fillStyle='#ffffff';c.fillRect(0,0,320,400);
+    c.drawImage(drawCanvas,0,0,320,400);
+    var arr=drawWorksLoad();
+    arr.push(small.toDataURL('image/jpeg',0.72));
+    if(arr.length>12)arr.shift();
+    drawWorksStore(arr);
+    drawRenderWorks();
+    toast('作品保存好啦，放进我的作品里了！');
+  }catch(e){toast('保存没成功，再试一次吧');}
+}
+function drawFinish(){
+  if(!drawDirty){toast('先画点东西，再按完成哦！');return;}
+  drawDirty=false;
+  drawStarAdd();
+  toast('完成啦！奖励1颗星星，快去喂真源宝宝吧！');
+  petRender();
+}
+function drawRenderWorks(){
+  var box=document.getElementById('drawWorks');
+  var empty=document.getElementById('drawWorksEmpty');
+  var arr=drawWorksLoad();
+  box.innerHTML='';
+  empty.style.display=arr.length?'none':'block';
+  arr.forEach(function(url,i){
+    var d=document.createElement('div');
+    d.className='work';
+    var img=document.createElement('img');
+    img.src=url;img.alt='作品'+(i+1);
+    var del=document.createElement('button');
+    del.className='del';del.textContent='×';
+    del.setAttribute('aria-label','删除作品'+(i+1));
+    del.addEventListener('click',function(){
+      var a=drawWorksLoad();
+      a.splice(i,1);
+      drawWorksStore(a);
+      drawRenderWorks();
+      toast('这幅画删掉啦');
+    });
+    d.appendChild(img);d.appendChild(del);
+    box.appendChild(d);
+  });
+}
+
+/* ========= 学宠小窝（喂食） ========= */
+var PET_KEY='wb_xixi_pet_food';
+var PET_FOODS=[
+  {btn:'foodBtn1',cost:2,name:'薯条',say:'咔滋咔滋！金黄的薯条最好吃啦！谢谢你，真知棒！'},
+  {btn:'foodBtn2',cost:4,name:'汉堡',say:'哇！大汉堡！我要一大口吃掉它！'},
+  {btn:'foodBtn3',cost:3,name:'冰淇淋',say:'冰冰凉凉的冰淇淋！夏天吃这个最棒啦！'},
+  {btn:'foodBtn4',cost:1,name:'面条',say:'呼噜呼噜～一大碗面条下肚，肚子饱饱的！'}
+];
+var petSayTimer=null;
+function petLoad(){
+  try{
+    var v=JSON.parse(localStorage.getItem(PET_KEY)||'{}');
+    return {spent:v.spent||0,fed:v.fed||0};
+  }catch(e){return {spent:0,fed:0};}
+}
+function petSave(d){localStorage.setItem(PET_KEY,JSON.stringify(d));}
+
+/* ===== 数学计算（单向调用：数据层 -> 计算层 -> 渲染层） ===== */
+var MATH_TOTAL_KEY='wb_xixi_math_total';
+var MATH_STAR_KEY='wb_xixi_math_stars';
+var MATH_WRONG_KEY='wb_xixi_math_wrong';
+var mathLevel=1, mathQ=null, mathStreak=0, mathStarAwarded=0, mathLocked=false;
+function mathNumLoad(key){try{var v=parseInt(localStorage.getItem(key)||'0',10);return isFinite(v)&&v>=0?v:0;}catch(e){return 0;}}
+function mathNumSave(key,v){try{localStorage.setItem(key,String(v));}catch(e){}}
+function mathStarAdd(){mathNumSave(MATH_STAR_KEY,mathNumLoad(MATH_STAR_KEY)+1);}
+function mathRnd(a,b){return a+Math.floor(Math.random()*(b-a+1));}
+function mathGenQ(level){
+  var t=mathRnd(0,3),a,b,ans,txt;
+  if(level===1){
+    if(t===0){a=mathRnd(10,80);b=mathRnd(10,Math.max(10,100-a));ans=a+b;txt=a+' + '+b;}
+    else if(t===1){a=mathRnd(20,99);b=mathRnd(1,a);ans=a-b;txt=a+' - '+b;}
+    else if(t===2){a=mathRnd(2,9);b=mathRnd(2,9);ans=a*b;txt=a+' × '+b;}
+    else{b=mathRnd(2,9);ans=mathRnd(2,9);a=b*ans;txt=a+' ÷ '+b;}
+  }else{
+    if(t===0){a=mathRnd(100,600);b=mathRnd(100,399);ans=a+b;txt=a+' + '+b;}
+    else if(t===1){a=mathRnd(300,999);b=mathRnd(100,a-1);ans=a-b;txt=a+' - '+b;}
+    else if(t===2){a=mathRnd(11,99);b=mathRnd(2,9);ans=a*b;txt=a+' × '+b;}
+    else{b=mathRnd(2,9);ans=mathRnd(11,99);a=b*ans;txt=a+' ÷ '+b;}
+  }
+  return {text:txt,answer:ans};
+}
+function mathRenderQuestion(){
+  if(!mathQ)return;
+  var q=document.getElementById('mathQ');if(q)q.textContent=mathQ.text+' = ';
+  var tip=document.getElementById('mathQtip');
+  if(tip)tip.textContent='第 '+(mathNumLoad(MATH_TOTAL_KEY)+mathNumLoad(MATH_WRONG_KEY)+1)+' 题 · '+(mathLevel===1?'简单':'挑战')+'难度';
+  var inp=document.getElementById('mathInput');if(inp){inp.value='';}
+  var fb=document.getElementById('mathFeedback');if(fb){fb.textContent='';fb.className='math-feedback';}
+  mathLocked=false;
+}
+function mathRenderStats(){
+  var total=mathNumLoad(MATH_TOTAL_KEY),wrong=mathNumLoad(MATH_WRONG_KEY);
+  var d=document.getElementById('mathTotal');if(d)d.textContent=String(total);
+  var st=document.getElementById('mathStreak');if(st)st.textContent=String(mathStreak);
+  var rate=(total+wrong)>0?Math.round(total*100/(total+wrong)):0;
+  var r=document.getElementById('mathRate');if(r)r.textContent=rate+'%';
+}
+function mathRefresh(){mathRenderQuestion();mathRenderStats();}
+function mathNext(){mathQ=mathGenQ(mathLevel);mathRefresh();try{document.getElementById('mathInput').focus();}catch(e){}}
+function mathSubmit(){
+  if(mathLocked)return;
+  var inp=document.getElementById('mathInput');var raw=inp?inp.value.trim():'';
+  if(raw===''){toast('先填上答案再点确定哦');return;}
+  var v=Number(raw);
+  if(!isFinite(v)){toast('答案要填数字哦');return;}
+  var fb=document.getElementById('mathFeedback');
+  if(v===mathQ.answer){
+    mathLocked=true;
+    mathNumSave(MATH_TOTAL_KEY,mathNumLoad(MATH_TOTAL_KEY)+1);
+    mathStreak++;
+    var total=mathNumLoad(MATH_TOTAL_KEY);
+    var milestone=Math.floor(total/5);
+    if(milestone>mathStarAwarded){mathStarAdd();mathStarAwarded=milestone;if(fb){fb.className='math-feedback ok';fb.textContent='答对啦！又攒了 1 颗星星 ⭐';}toast('答对 5 题啦！奖励 1 颗星星 ⭐');}
+    else{if(fb){fb.className='math-feedback ok';fb.textContent='答对啦！真棒，继续下一题～';}}
+    mathRenderStats();
+    try{petRender();}catch(e){}
+    setTimeout(function(){mathNext();},700);
+  }else{
+    mathNumSave(MATH_WRONG_KEY,mathNumLoad(MATH_WRONG_KEY)+1);
+    mathStreak=0;
+    if(fb){fb.className='math-feedback no';fb.innerHTML='再想想～ 正确答案是 <span class="ans">'+mathQ.answer+'</span>，下一题加油！';}
+    mathRenderStats();
+    mathLocked=true;
+    setTimeout(function(){mathNext();},1400);
+  }
+}
+function mathSetLevel(level){
+  mathLevel=level;
+  var b1=document.getElementById('mathLv1'),b2=document.getElementById('mathLv2');
+  if(b1)b1.classList.toggle('on',level===1);
+  if(b2)b2.classList.toggle('on',level===2);
+  mathNext();
+}
+function mathInit(){
+  var b1=document.getElementById('mathLv1'),b2=document.getElementById('mathLv2');
+  if(b1)b1.addEventListener('click',function(){mathSetLevel(1);});
+  if(b2)b2.addEventListener('click',function(){mathSetLevel(2);});
+  var sub=document.getElementById('mathSubmit');if(sub)sub.addEventListener('click',mathSubmit);
+  var inp=document.getElementById('mathInput');
+  if(inp)inp.addEventListener('keydown',function(e){if(e.key==='Enter'){mathSubmit();}});
+  var nx=document.getElementById('mathNext');if(nx)nx.addEventListener('click',mathNext);
+  var rst=document.getElementById('mathReset');if(rst)rst.addEventListener('click',function(){
+    mathNumSave(MATH_TOTAL_KEY,0);mathNumSave(MATH_WRONG_KEY,0);mathStreak=0;mathStarAwarded=0;mathNext();toast('数学计算重新开始啦！');
+  });
+  mathStarAwarded=Math.floor(mathNumLoad(MATH_TOTAL_KEY)/5);
+  mathQ=mathGenQ(mathLevel);
+  mathRefresh();
+}
+
+function petStarAvail(){
+  var arr=loadCheckins();
+  var total=0;
+  for(var i=0;i<arr.length;i++){if(!arr[i].missed)total++;}
+  return Math.max(0,total+tttStarLoad()+drawStarLoad()+wordStarLoad()+slimeStarLoad()+beadStarLoad()+crunchStarLoad()+mathNumLoad(MATH_STAR_KEY)-petLoad().spent);
+}
+function petMoodText(){
+  var avail=petStarAvail(),d=petLoad();
+  if(d.fed===0)return '我有点饿啦，用星星买点吃的给我吧！';
+  if(avail>=3)return '我吃得饱饱的！谢谢你给我买好吃的～';
+  return '谢谢你喂我！打卡、赢棋、完成画作都能攒星星，记得常来看我哦！';
+}
+function petRender(){
+  document.getElementById('petStars').textContent=petStarAvail();
+  document.getElementById('petFedCount').textContent='已经喂了 '+petLoad().fed+' 次啦';
+  document.getElementById('petMood').textContent=petMoodText();
+  var avail=petStarAvail();
+  PET_FOODS.forEach(function(fd){
+    document.getElementById(fd.btn).classList.toggle('no',avail<fd.cost);
+  });
+}
+function petBubbleSay(text){
+  var b=document.getElementById('petBubble');
+  b.textContent=text;
+  b.classList.add('show');
+  if(petSayTimer)clearTimeout(petSayTimer);
+  petSayTimer=setTimeout(function(){b.classList.remove('show');},2600);
+}
+function petJumpAnim(){
+  var img=document.getElementById('petZoneImg');
+  img.classList.remove('jump','wiggle');
+  void img.offsetWidth;
+  img.classList.add('jump');
+}
+function petHeartPop(){
+  var stage=document.getElementById('petStage').getBoundingClientRect();
+  var tpl=document.getElementById('tplHeart');
+  for(var i=0;i<5;i++){
+    (function(i){
+      var sp=document.createElement('div');
+      sp.className='heart-pop';
+      sp.appendChild(tpl.content.firstElementChild.cloneNode(true));
+      sp.style.left=(stage.left+stage.width*0.3+Math.random()*stage.width*0.4)+'px';
+      sp.style.top=(stage.top+stage.height*0.35)+'px';
+      document.body.appendChild(sp);
+      setTimeout(function(){sp.remove();},1000+i*60);
+    })(i);
+  }
+}
+function petFeed(idx,btnEl){
+  var fd=PET_FOODS[idx],d=petLoad(),avail=petStarAvail();
+  if(avail<fd.cost){toast('星星不够啦，打卡、赢井字棋或完成画作都能攒星星！');return;}
+  d.spent+=fd.cost;d.fed++;
+  petSave(d);
+  var br=btnEl.getBoundingClientRect(),st=document.getElementById('petStage').getBoundingClientRect();
+  var fly=document.createElement('div');
+  fly.className='fly-food';
+  var src=btnEl.querySelector('img')||btnEl.querySelector('svg');
+  if(src)fly.appendChild(src.cloneNode(true));
+  fly.style.left=(br.left+br.width/2-13)+'px';
+  fly.style.top=(br.top-10)+'px';
+  document.body.appendChild(fly);
+  void fly.offsetWidth;
+  fly.style.left=(st.left+st.width/2-13)+'px';
+  fly.style.top=(st.top+st.height*0.45)+'px';
+  fly.style.transform='scale(.5)';
+  fly.style.opacity='0';
+  setTimeout(function(){
+    fly.remove();
+    petJumpAnim();
+    petHeartPop();
+    petBubbleSay(fd.say);
+    petRender();
+  },620);
+}
+function petInit(){
+  PET_FOODS.forEach(function(fd,idx){
+    document.getElementById(fd.btn).addEventListener('click',function(){
+      petFeed(idx,this);
+    });
+  });
+  document.getElementById('petStage').addEventListener('click',function(){
+    var img=document.getElementById('petZoneImg');
+    img.classList.remove('jump','wiggle');
+    void img.offsetWidth;
+    img.classList.add('wiggle');
+    var chats=['汪汪！你今天游泳了吗？','摸摸我吧，我最喜欢你啦！','记得晚上 10 点前睡觉哦！','我们一起加油打卡吧！','嘿嘿，被你发现了，我在摇尾巴～'];
+    petBubbleSay(chats[Math.floor(Math.random()*chats.length)]);
+  });
+  petRender();
+}
+
+/* ========= 初始化 ========= */
+/* ========= 小狗伙伴（独立模块，单向调用） ========= */
+var DOG_KEY='wb_xixi_dog';
+var roamDog=null,dogTimer=null,dogSayTimer=null,dogOn=false,dogDragging=false,dogMoved=false;
+var dogSays=['汪汪！真知棒最好啦！','摇尾巴～陪你玩！','汪！我们一起玩吧！','摸摸我，我很乖哦！','汪汪汪，开心！'];
+function dogLoad(){try{var v=JSON.parse(localStorage.getItem(DOG_KEY)||'{}');return {on:!!v.on};}catch(e){return {on:false};}}
+function dogSave(){try{localStorage.setItem(DOG_KEY,JSON.stringify({on:dogOn}));}catch(e){}}
+function dogSay(t){
+  var b=document.getElementById('roamDogSay');
+  if(!b)return;
+  b.textContent=t;b.classList.add('show');
+  if(dogSayTimer)clearTimeout(dogSayTimer);
+  dogSayTimer=setTimeout(function(){b.classList.remove('show');},2400);
+}
+var cageSayTimer=null;
+function cageCry(t){
+  var say=document.getElementById('cageSay');
+  if(!say)return;
+  say.textContent=t;say.classList.add('show');
+  if(cageSayTimer)clearTimeout(cageSayTimer);
+  cageSayTimer=setTimeout(function(){say.classList.remove('show');},2400);
+}
+function dogWander(){
+  if(!dogOn||dogDragging||!roamDog)return;
+  var w=window.innerWidth||document.documentElement.clientWidth;
+  var h=window.innerHeight||document.documentElement.clientHeight;
+  var x=12+Math.random()*Math.max(30,w-92);
+  var y=80+Math.random()*Math.max(30,h-200);
+  roamDog.style.left=x+'px';roamDog.style.top=y+'px';
+}
+function dogToggleRun(){
+  var btn=document.getElementById('dogRunBtn');
+  var cageDog=document.getElementById('cageDog');
+  dogOn=!dogOn;
+  if(dogOn){
+    if(cageDog)cageDog.classList.add('running');
+    btn.textContent='停下来';btn.className='dog-btn';
+    cageCry('汪汪！我要在笼子里跑步啦！');
+    toast('小狗在玻璃笼子里跑起来啦！');
+  }else{
+    if(cageDog)cageDog.classList.remove('running');
+    btn.textContent='跑起来';btn.className='dog-btn stop';
+  }
+  dogSave();
+}
+function dogPat(){
+  var t=dogSays[Math.floor(Math.random()*dogSays.length)];
+  cageCry(t);
+  var cageDog=document.getElementById('cageDog');
+  if(!cageDog)return;
+  cageDog.classList.remove('hopped');void cageDog.offsetWidth;cageDog.classList.add('hopped');
+  setTimeout(function(){cageDog.classList.remove('hopped');},620);
+}
+/* 笼子里喂小狗 */
+var DOG_FEED_KEY='wb_xixi_dog_feed';
+var feedSayTimer=null;
+function dogFeedLoad(){try{var v=parseInt(localStorage.getItem(DOG_FEED_KEY)||'0',10);return isNaN(v)?0:v;}catch(e){return 0;}}
+function dogFeedRender(){var el=document.getElementById('dogFeedCount');if(el)el.textContent='已经喂了 '+dogFeedLoad()+' 次啦';}
+function dogFeed(type){
+  var food=document.getElementById(type==='bone'?'cageFoodBone':'cageFoodCan');
+  var cageDog=document.getElementById('cageDog');
+  var say=document.getElementById('cageSay');
+  if(!food||!cageDog)return;
+  food.classList.remove('show');void food.offsetWidth;food.classList.add('show');
+  cageDog.classList.remove('hopped');void cageDog.offsetWidth;cageDog.classList.add('hopped');
+  setTimeout(function(){cageDog.classList.remove('hopped');},620);
+  var words=type==='bone'?['汪！骨头真香，谢谢真知棒！','咔嚓咔嚓，我最爱啃骨头啦！']:['汪！狗粮罐头好好吃！','吃饱饱，我要在笼子里跑圈圈～'];
+  say.textContent=words[Math.floor(Math.random()*words.length)];
+  say.classList.add('show');
+  if(feedSayTimer)clearTimeout(feedSayTimer);
+  feedSayTimer=setTimeout(function(){say.classList.remove('show');food.classList.remove('show');},2200);
+  localStorage.setItem(DOG_FEED_KEY,String(dogFeedLoad()+1));
+  dogFeedRender();
+  toast(type==='bone'?'喂了一根骨头给小狗～':'喂了一罐狗粮给小狗～');
+}
+/* 生成一只完整的卡通柴犬（有头、身体、四条腿、尾巴），腿可交替摆动 */
+function dogFullSVG(){
+  return '<svg viewBox="0 0 150 120" xmlns="http://www.w3.org/2000/svg">'
+  +'<g stroke="#8A5A2B" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round">'
+  /* 卷尾巴（左） */
+  +'<path d="M34 60 C18 56 16 38 30 38 C40 38 40 52 32 52" fill="#F0A860"/>'
+  /* 后腿（远） */
+  +'<g class="legB"><rect x="42" y="82" width="14" height="30" rx="7" fill="#D98F47"/><ellipse cx="49" cy="110" rx="9" ry="5" fill="#FFF3E2"/></g>'
+  /* 前腿（远） */
+  +'<g class="legA"><rect x="90" y="82" width="14" height="30" rx="7" fill="#D98F47"/><ellipse cx="97" cy="110" rx="9" ry="5" fill="#FFF3E2"/></g>'
+  /* 身体（横向） */
+  +'<ellipse cx="72" cy="60" rx="45" ry="27" fill="#F0A860"/>'
+  /* 白肚皮 */
+  +'<ellipse cx="72" cy="73" rx="30" ry="14" fill="#FFF3E2" stroke="none"/>'
+  /* 后腿（近） */
+  +'<g class="legA"><rect x="50" y="83" width="14" height="30" rx="7" fill="#F0A860"/><ellipse cx="57" cy="111" rx="9" ry="5" fill="#FFF3E2"/></g>'
+  /* 前腿（近） */
+  +'<g class="legB"><rect x="96" y="83" width="14" height="30" rx="7" fill="#F0A860"/><ellipse cx="103" cy="111" rx="9" ry="5" fill="#FFF3E2"/></g>'
+  /* 头（右侧，朝前） */
+  +'<g>'
+  +'<path d="M98 32 L92 8 L114 26 Z" fill="#E89B52"/>'
+  +'<path d="M122 26 L134 10 L134 36 Z" fill="#E89B52"/>'
+  +'<path d="M101 28 L98 15 L110 26 Z" fill="#F6C9A8" stroke="none"/>'
+  +'<path d="M124 26 L131 15 L131 31 Z" fill="#F6C9A8" stroke="none"/>'
+  +'<circle cx="116" cy="48" r="24" fill="#F0A860"/>'
+  /* 口鼻（向右突出） */
+  +'<ellipse cx="132" cy="56" rx="14" ry="11" fill="#FFF3E2" stroke="none"/>'
+  /* 一只侧眼 */
+  +'<circle cx="112" cy="44" r="3.2" fill="#3D2B1A" stroke="none"/>'
+  +'<circle cx="113" cy="43" r="1.1" fill="#fff" stroke="none"/>'
+  +'<ellipse cx="107" cy="54" rx="4" ry="2.5" fill="#F2A9A0" stroke="none" opacity=".65"/>'
+  /* 鼻子（最前） */
+  +'<ellipse cx="143" cy="52" rx="3" ry="2.3" fill="#3D2B1A" stroke="none"/>'
+  +'<path d="M140 57 Q135 63 130 58" fill="none" stroke="#3D2B1A" stroke-width="1.8"/>'
+  +'<path d="M133 60 Q136 69 139 60 Z" fill="#EF7A85" stroke="none"/>'
+  +'</g>'
+  +'</g>'
+  +'</svg>';
+}
+function dogInjectSVG(){
+  var svg=dogFullSVG();
+  var a=document.getElementById('dogAvatar');if(a)a.innerHTML=svg;
+  var c=document.getElementById('cageDog');if(c)c.innerHTML=svg;
+  var r=document.getElementById('roamDogFigure');if(r)r.innerHTML=svg;
+}
+
+function dogInit(){
+  dogInjectSVG();
+  roamDog=document.getElementById('roamDog');
+  document.getElementById('dogRunBtn').addEventListener('click',dogToggleRun);
+  document.getElementById('dogPatBtn').addEventListener('click',dogPat);
+  document.getElementById('feedBoneBtn').addEventListener('click',function(){dogFeed('bone');});
+  document.getElementById('feedCanBtn').addEventListener('click',function(){dogFeed('can');});
+  dogFeedRender();
+  var sx=0,sy=0,ox=0,oy=0;
+  roamDog.addEventListener('pointerdown',function(e){
+    dogDragging=true;dogMoved=false;
+    sx=e.clientX;sy=e.clientY;
+    var r=roamDog.getBoundingClientRect();ox=r.left;oy=r.top;
+    roamDog.classList.add('dragging');
+    try{roamDog.setPointerCapture(e.pointerId);}catch(err){}
+    e.preventDefault();
+  });
+  roamDog.addEventListener('pointermove',function(e){
+    if(!dogDragging)return;
+    if(Math.abs(e.clientX-sx)+Math.abs(e.clientY-sy)>6)dogMoved=true;
+    var w=window.innerWidth||document.documentElement.clientWidth;
+    var h=window.innerHeight||document.documentElement.clientHeight;
+    var x=ox+(e.clientX-sx),y=oy+(e.clientY-sy);
+    x=Math.max(0,Math.min(x,w-72));y=Math.max(0,Math.min(y,h-72));
+    roamDog.style.left=x+'px';roamDog.style.top=y+'px';
+    e.preventDefault();
+  });
+  function dogUp(){dogDragging=false;roamDog.classList.remove('dragging');}
+  roamDog.addEventListener('pointerup',dogUp);
+  roamDog.addEventListener('pointercancel',dogUp);
+  roamDog.addEventListener('click',function(){
+    if(dogMoved){dogMoved=false;return;}
+    if(dogOn)dogSay('汪！我们一起玩吧～');
+  });
+  var d=dogLoad();
+  if(d.on){
+    dogOn=true;
+    var cageDog=document.getElementById('cageDog');
+    if(cageDog)cageDog.classList.add('running');
+    document.getElementById('dogRunBtn').textContent='停下来';
+    document.getElementById('dogRunBtn').className='dog-btn';
+  }
+}
+
+
+
+
+/* ===== 史莱姆捏捏乐（单向调用：init → loop/render；交互 → 改数据 → render） ===== */
+var SLIME_KEY='wb_xixi_slime_count';
+var SLIME_STAR_KEY='wb_xixi_slime_stars';
+var SLIME_FLAVORS=[
+  {name:'抹茶味',base:'#7CC98A',dark:'#3E9E5A',light:'#C7ECCF',cheek:'#F1999F'},
+  {name:'草莓味',base:'#F29DB2',dark:'#D9607E',light:'#FBD3DE',cheek:'#E4566E'},
+  {name:'葡萄味',base:'#B79CE0',dark:'#8A68C4',light:'#E2D6F5',cheek:'#9B6FC7'},
+  {name:'柠檬味',base:'#F2D371',dark:'#D9A82E',light:'#F9EBBF',cheek:'#E8A93C'},
+  {name:'蓝莓味',base:'#8FB8E8',dark:'#527FBF',light:'#D3E4F7',cheek:'#6E9BD4'}
+];
+var slimeCanvas=null,slimeCtx=null,slimePts=[],slimeN=26;
+var slimeCX=0,slimeCY=0,slimeRX=0,slimeRY=0;
+var slimeFlavor=0,slimeCount=0,slimeSquish=0,slimeDragging=false,slimePointer={x:0,y:0,active:false};
+var slimeFace='happy',slimeFaceT=0,slimeLastT=0,slimeStarAwarded=0,slimeRaf=0;
+function slimeLoad(){var v=parseInt(localStorage.getItem(SLIME_KEY)||'0',10);return isFinite(v)&&v>0?v:0;}
+function slimeStarLoad(){var v=parseInt(localStorage.getItem(SLIME_STAR_KEY)||'0',10);return isFinite(v)&&v>0?v:0;}
+function slimeSave(){localStorage.setItem(SLIME_KEY,String(slimeCount));}
+function slimeStarAdd(){localStorage.setItem(SLIME_STAR_KEY,String(slimeStarLoad()+1));}
+function slimeLayout(){
+  var w=slimeCanvas.width,h=slimeCanvas.height;
+  slimeCX=w/2;slimeCY=h*0.56;slimeRX=w*0.30;slimeRY=h*0.30;
+}
+function slimeResetPts(){
+  slimePts=[];
+  for(var i=0;i<slimeN;i++){
+    var a=i/slimeN*Math.PI*2;
+    slimePts.push({x:slimeCX+Math.cos(a)*slimeRX,y:slimeCY+Math.sin(a)*slimeRY,vx:0,vy:0,a:a});
+  }
+}
+function slimeFlavorGet(){return SLIME_FLAVORS[slimeFlavor%SLIME_FLAVORS.length];}
+function slimeRenderStats(){
+  var c=document.getElementById('slimeCount');if(c)c.textContent=slimeCount;
+  var f=document.getElementById('slimeFlavorName');if(f)f.textContent=slimeFlavorGet().name;
+}
+function slimeDrawBody(){
+  var ctx=slimeCtx,f=slimeFlavorGet();
+  ctx.clearRect(0,0,slimeCanvas.width,slimeCanvas.height);
+  // 阴影
+  ctx.save();
+  ctx.globalAlpha=0.15;ctx.fillStyle='#506E55';
+  ctx.beginPath();ctx.ellipse(slimeCX,slimeCY+slimeRY*0.92,slimeRX*0.85,slimeRY*0.16,0,0,Math.PI*2);ctx.fill();
+  ctx.restore();
+  // 平滑闭合曲线
+  var pts=slimePts,n=pts.length;
+  ctx.beginPath();
+  var mx=(pts[n-1].x+pts[0].x)/2,my=(pts[n-1].y+pts[0].y)/2;
+  ctx.moveTo(mx,my);
+  for(var i=0;i<n;i++){
+    var cur=pts[i],nxt=pts[(i+1)%n];
+    ctx.quadraticCurveTo(cur.x,cur.y,(cur.x+nxt.x)/2,(cur.y+nxt.y)/2);
+  }
+  ctx.closePath();
+  var g=ctx.createRadialGradient(slimeCX-slimeRX*0.3,slimeCY-slimeRY*0.4,slimeRY*0.1,slimeCX,slimeCY,slimeRX*1.2);
+  g.addColorStop(0,f.light);g.addColorStop(0.55,f.base);g.addColorStop(1,f.dark);
+  ctx.fillStyle=g;ctx.fill();
+  ctx.lineWidth=4;ctx.strokeStyle=f.dark;ctx.stroke();
+  // 高光
+  ctx.save();ctx.globalAlpha=.55;ctx.fillStyle='#fff';
+  ctx.beginPath();ctx.ellipse(slimeCX-slimeRX*0.42,slimeCY-slimeRY*0.42,slimeRX*0.16,slimeRY*0.10,-0.5,0,Math.PI*2);ctx.fill();ctx.restore();
+  // 腮红
+  ctx.save();ctx.globalAlpha=.6;ctx.fillStyle=f.cheek;
+  ctx.beginPath();ctx.ellipse(slimeCX-slimeRX*0.5,slimeCY+slimeRY*0.12,slimeRX*0.13,slimeRY*0.08,0,0,Math.PI*2);ctx.fill();
+  ctx.beginPath();ctx.ellipse(slimeCX+slimeRX*0.5,slimeCY+slimeRY*0.12,slimeRX*0.13,slimeRY*0.08,0,0,Math.PI*2);ctx.fill();ctx.restore();
+  // 眼睛 + 表情
+  var eyeY=slimeCY-slimeRY*0.05,eyeDX=slimeRX*0.30;
+  ctx.fillStyle='#3D2B1A';
+  if(slimeFace==='squish'){
+    ctx.lineWidth=6;ctx.strokeStyle='#3D2B1A';ctx.lineCap='round';
+    ctx.beginPath();ctx.moveTo(slimeCX-eyeDX-10,eyeY);ctx.lineTo(slimeCX-eyeDX+10,eyeY);ctx.stroke();
+    ctx.beginPath();ctx.moveTo(slimeCX+eyeDX-10,eyeY);ctx.lineTo(slimeCX+eyeDX+10,eyeY);ctx.stroke();
+    ctx.beginPath();ctx.ellipse(slimeCX,slimeCY+slimeRY*0.22,slimeRX*0.11,slimeRY*0.13,0,0,Math.PI*2);ctx.fill();
+  }else{
+    ctx.beginPath();ctx.ellipse(slimeCX-eyeDX,eyeY,slimeRX*0.075,slimeRY*0.11,0,0,Math.PI*2);ctx.fill();
+    ctx.beginPath();ctx.ellipse(slimeCX+eyeDX,eyeY,slimeRX*0.075,slimeRY*0.11,0,0,Math.PI*2);ctx.fill();
+    ctx.fillStyle='#fff';
+    ctx.beginPath();ctx.arc(slimeCX-eyeDX-5,eyeY-6,slimeRX*0.028,0,Math.PI*2);ctx.fill();
+    ctx.beginPath();ctx.arc(slimeCX+eyeDX-5,eyeY-6,slimeRX*0.028,0,Math.PI*2);ctx.fill();
+    ctx.strokeStyle='#3D2B1A';ctx.lineWidth=5;ctx.lineCap='round';
+    ctx.beginPath();ctx.arc(slimeCX,slimeCY+slimeRY*0.10,slimeRX*0.16,0.15*Math.PI,0.85*Math.PI);ctx.stroke();
+  }
+}
+function slimeStep(now){
+  var dt=slimeLastT?(now-slimeLastT)/16.67:1;slimeLastT=now;if(dt>3)dt=3;
+  var sq=slimeSquish;
+  var rx=slimeRX*(1+0.12*sq),ry=slimeRY*(1-0.16*sq);
+  for(var i=0;i<slimeN;i++){
+    var p=slimePts[i];
+    var tx=slimeCX+Math.cos(p.a)*rx;
+    var ty=slimeCY+Math.sin(p.a)*ry + Math.sin(now/500+i*0.6)*1.5;
+    var k=0.18;
+    p.vx+=(tx-p.x)*k*dt;p.vy+=(ty-p.y)*k*dt;
+    // 相邻点弹性（平滑）
+    var prev=slimePts[(i-1+slimeN)%slimeN],next=slimePts[(i+1)%slimeN];
+    p.vx+=(prev.x+next.x-2*p.x)*0.06*dt;
+    p.vy+=(prev.y+next.y-2*p.y)*0.06*dt;
+    // 拖拽：把接近指针的点拉向指针
+    if(slimePointer.active){
+      var dx=slimePointer.x-p.x,dy=slimePointer.y-p.y,dist=Math.sqrt(dx*dx+dy*dy);
+      if(dist<slimeRX*0.7){
+        var pull=(1-dist/(slimeRX*0.7))*0.45;
+        p.vx+=dx*pull*dt;p.vy+=dy*pull*dt;
+      }
+    }
+    p.vx*=0.82;p.vy*=0.82;
+    p.x+=p.vx*dt;p.y+=p.vy*dt;
+  }
+  slimeSquish*=0.90;
+  if(slimeFaceT>0){slimeFaceT-=dt;if(slimeFaceT<=0)slimeFace='happy';}
+  slimeDrawBody();
+  slimeRaf=requestAnimationFrame(slimeStep);
+}
+function slimePokeAction(){
+  slimeCount++;slimeSave();
+  slimeSquish=1;slimeFace='squish';slimeFaceT=18;
+  slimeRenderStats();
+  // 星星：捏满20次给1颗（防重复：按已达成的里程碑判断）
+  var milestone=Math.floor(slimeCount/20);
+  if(milestone>slimeStarAwarded){slimeStarAdd();slimeStarAwarded=milestone;toast('捏满 '+milestone*20+' 次啦！奖励 1 颗星星 ⭐');petRender();}
+}
+function slimePointerPos(e){
+  var src=e;
+  if(e.touches&&e.touches.length>0)src=e.touches[0];
+  else if(e.changedTouches&&e.changedTouches.length>0)src=e.changedTouches[0];
+  var r=slimeCanvas.getBoundingClientRect();
+  return {x:(src.clientX-r.left)*(slimeCanvas.width/r.width),y:(src.clientY-r.top)*(slimeCanvas.height/r.height)};
+}
+function slimeInit(){
+  slimeCanvas=document.getElementById('slimeCanvas');
+  if(!slimeCanvas){return;}
+  slimeCtx=slimeCanvas.getContext('2d');
+  slimeCount=slimeLoad();
+  slimeStarAwarded=Math.floor(slimeCount/20);
+  slimeLayout();slimeResetPts();slimeRenderStats();
+  var stage=document.getElementById('slimeStage');
+  function down(e){var p=slimePointerPos(e);slimePointer={x:p.x,y:p.y,active:true};e.preventDefault();}
+  function move(e){if(!slimePointer.active)return;var p=slimePointerPos(e);slimePointer.x=p.x;slimePointer.y=p.y;e.preventDefault();}
+  function up(e){
+    if(slimePointer.active){
+      // 轻点（未拖动）算作戳一下
+      var moved=Math.abs(slimePointer.x-slimeCX)+Math.abs(slimePointer.y-slimeCY);
+      slimePointer.active=false;
+      if(e.type==='touchend'||e.type==='pointerup'){slimePokeAction();}
+    }
+  }
+  stage.addEventListener('pointerdown',down);
+  stage.addEventListener('pointermove',move);
+  stage.addEventListener('pointerup',up);
+  stage.addEventListener('pointercancel',function(){slimePointer.active=false;});
+  document.getElementById('slimePoke').addEventListener('click',slimePokeAction);
+  document.getElementById('slimeFlavor').addEventListener('click',function(){
+    slimeFlavor=(slimeFlavor+1)%SLIME_FLAVORS.length;slimeSquish=0.7;slimeRenderStats();
+  });
+  document.getElementById('slimeReset').addEventListener('click',function(){
+    slimeCount=0;slimeSave();slimeStarAwarded=0;slimeResetPts();slimeRenderStats();toast('史莱姆重新准备好啦！');
+  });
+  if(!slimeRaf)slimeRaf=requestAnimationFrame(slimeStep);
+}
+
+/* ===== 分页面引擎：首页=地图，功能页各自独立，支持返回 ===== */
+var WB_PAGES = {
+  home:     ['navMap','secHome','secRule','secBackup'],
+  pet:      ['secPet'],
+  today:    ['todayNav'],
+  sleep:    ['secToday'],
+  checkin:  ['secSleep'],
+  word:     ['wordCard'],
+  math:     ['gameTabbar','secMath'],
+  dog:      ['secDog'],
+  game:     ['gameTabbar','secTtt'],
+  ttt:      ['gameTabbar','secTtt'],
+  draw:     ['gameTabbar','secDraw'],
+  slime:    ['gameTabbar','secSlime'],
+  bead:     ['gameTabbar','secBead'],
+  crunch:   ['gameTabbar','secCrunch']
+};
+var WB_TARGET = {
+  secHome:'home', secPet:'pet', secDog:'dog', secRule:'home', gameEntry:'game',
+  todayNavGo:'today', secToday:'sleep', secSleep:'checkin', wordCard:'word', secMath:'math',
+  secTtt:'ttt', secDraw:'draw', secSlime:'slime', secBead:'bead', secCrunch:'crunch'
+};
+var wbCurrent = 'home';
+function wbShowPage(page){
+  if(!WB_PAGES[page]){page='home';}
+  wbCurrent = page;
+  var activeIds = WB_PAGES[page] || [];
+  var allIds = [];
+  for(var k in WB_PAGES){allIds = allIds.concat(WB_PAGES[k]);}
+  for(var i=0;i<allIds.length;i++){
+    var el = document.getElementById(allIds[i]);
+    if(!el){continue;}
+    if(activeIds.indexOf(allIds[i])>=0){el.classList.add('wb-on');}
+    else{el.classList.remove('wb-on');}
+  }
+  var isHome = (page==='home');
+  var back = document.getElementById('wbBack');
+  if(back){back.classList.toggle('wb-on',!isHome);}
+  var tip = document.getElementById('wbHomeTip');
+  if(tip){tip.style.display = isHome?'block':'none';}
+  var gtabBar=document.getElementById('gameTabbar');
+  if(gtabBar){
+    var gtabBtns=gtabBar.querySelectorAll('.gtab');
+    var gtabPage=(page==='game')?'ttt':page;
+    for(var gi=0;gi<gtabBtns.length;gi++){gtabBtns[gi].classList.toggle('on',gtabBtns[gi].getAttribute('data-page')===gtabPage);}
+  }
+  var fab = document.getElementById('navMapFab');
+  if(fab){fab.style.display = isHome?'none':'flex';}
+  try{window.scrollTo(0,0);}catch(e){}
+}
+function wbGo(page){
+  wbShowPage(page);
+  try{history.pushState({wb:page},'','#'+page);}catch(e){}
+}
+function wbGoTarget(id){ wbGo(WB_TARGET[id]||'home'); }
+function wbInitPages(){
+  // 给所有板块打上 wb-page 标记，默认隐藏（首页由 wbShowPage 激活）
+  var allIds=[];
+  for(var k in WB_PAGES){allIds=allIds.concat(WB_PAGES[k]);}
+  for(var i=0;i<allIds.length;i++){
+    var el=document.getElementById(allIds[i]);
+    if(el){el.classList.add('wb-page');}
+  }
+  var cards=document.querySelectorAll('.navmap-card[data-goto]');
+  for(var i=0;i<cards.length;i++){
+    (function(c){c.addEventListener('click',function(){wbGoTarget(c.getAttribute('data-goto'));});})(cards[i]);
+  }
+  function wbBackPage(){
+    return ['sleep','checkin','word','math'].indexOf(wbCurrent)>=0 ? 'today' : 'home';
+  }
+  var gtbBar=document.getElementById('gameTabbar');
+  if(gtbBar){
+    var gtbBtns=gtbBar.querySelectorAll('.gtab');
+    for(var gj=0;gj<gtbBtns.length;gj++){
+      (function(b){b.addEventListener('click',function(){wbGo(b.getAttribute('data-page'));});})(gtbBtns[gj]);
+    }
+  }
+  var back=document.getElementById('wbBack');
+  if(back){back.addEventListener('click',function(){wbGo(wbBackPage());});}
+  var fab=document.getElementById('navMapFab');
+  if(fab){fab.addEventListener('click',function(){wbGo(wbBackPage());});}
+  window.addEventListener('popstate',function(e){
+    var p=(e.state&&e.state.wb)||((location.hash||'').replace(/^#/,''));
+    wbShowPage(p);
+  });
+  var hp=(location.hash||'').replace(/^#/,'');
+  wbShowPage(hp||'home');
+}
+
+/* ===== 导航地图（旧版滚动，已由分页取代，保留兼容 hash） ===== */
+function navMapGo(id){
+  var el=document.getElementById(id);
+  if(!el){return;}
+  el.scrollIntoView({behavior:'smooth',block:'start'});
+}
+function navMapInit(){
+  var cards=document.querySelectorAll('.navmap-card[data-goto]');
+  for(var i=0;i<cards.length;i++){
+    (function(c){c.addEventListener('click',function(){navMapGo(c.getAttribute('data-goto'));});})(cards[i]);
+  }
+  var fab=document.getElementById('navMapFab');
+  if(fab){fab.addEventListener('click',function(){navMapGo('navMap');});}
+  try{
+    var h=decodeURIComponent((location.hash||'').replace(/^#/,''));
+    if(h){setTimeout(function(){navMapGo(h);},450);}
+  }catch(e){}
+}
+
+document.addEventListener('DOMContentLoaded',function(){
+  seedSamples();
+  refreshAll();
+  wbInitPages();
+
+  document.getElementById('checkinBtn').addEventListener('click',doCheckin);
+  tttInit();
+  wordInit();
+  document.getElementById('tttResetBtn').addEventListener('click',function(){
+    tttInit();
+    toast('新的一局开始，你先下！');
+  });
+  petInit();
+  drawInit();
+  dogInit();
+  slimeInit();
+  beadInit();
+  crunchInit();
+  mathInit();
+
+  document.getElementById('mask').addEventListener('click',function(e){
+    if(e.target===this)closeModal();
+  });
+
+  var entries=document.querySelectorAll('.entry-card');
+  for(var i=0;i<entries.length;i++){
+    if(entries[i].id==='wordEntry'){continue;}
+    entries[i].addEventListener('click',function(){
+      toast('「'+this.getAttribute('data-name')+'」以后做哦，先把睡觉打卡玩好吧！');
+    });
+  }
+
+  setInterval(renderToday,30000);
+});
+})();
+
+/* ========= 拼豆乐园 ========= */
+var BEAD_N = 14;
+var BEAD_KEY = 'wb_xixi_bead_works';
+var BEAD_STAR_KEY = 'wb_xixi_bead_stars';
+var BEAD_COLORS = [
+  {n:'草莓红',c:'#E25B4A'},{n:'橘子橙',c:'#F2A03C'},{n:'香蕉黄',c:'#F2CF3C'},
+  {n:'苹果绿',c:'#8FD49A'},{n:'森林绿',c:'#4E9E6A'},{n:'湖水蓝',c:'#7FC4E8'},
+  {n:'深海蓝',c:'#4E7FC0'},{n:'葡萄紫',c:'#A17BC8'},{n:'蜜桃粉',c:'#F09EBE'},
+  {n:'巧克力',c:'#B67B45'},{n:'黑豆',c:'#3A3430'},{n:'奶油白',c:'#FFFFFF'}
+];
+var BEAD_TPLS = [
+  {n:'❤️ 爱心',main:0,rows:[
+    '..............','..##......##..','.####....####.','######..######','##############',
+    '##############','.############.','..##########..','...########...','....######....',
+    '.....####.....','......##......','..............','..............']},
+  {n:'⭐ 星星',main:2,rows:[
+    '..............','......##......','.....####.....','....######....','##############',
+    '.############.','..##########..','...########...','...########...','..###....###..',
+    '.###......###.','###........###','..............','..............']},
+  {n:'🍎 苹果',main:0,other:4,rows:[
+    '..............','.......oo.....','......ooo.....','.....##o##....','...#########..',
+    '..###########.','..###########.','##############','##############','##############',
+    '.############.','..##########..','...########...','..............']},
+  {n:'🐱 小猫',main:1,rows:[
+    '..............','..##......##..','.####....####.','.############.','##############',
+    '##.########.##','##############','####.##.######','##############','.############.',
+    '..##########..','...########...','..............','..............']}
+];
+var beadGrid = [], beadColor = 0, beadEraser = false, beadDirty = false;
+
+function beadStarLoad(){var v=parseInt(localStorage.getItem(BEAD_STAR_KEY)||'0',10);return isFinite(v)&&v>0?v:0;}
+function beadStarAdd(){localStorage.setItem(BEAD_STAR_KEY,String(beadStarLoad()+1));}
+function beadWorkLoad(){
+  try{var v=JSON.parse(localStorage.getItem(BEAD_KEY)||'[]');return Array.isArray(v)?v.filter(function(x){return Array.isArray(x)&&x.length===BEAD_N*BEAD_N;}).slice(0,12):[];}catch(e){return [];}
+}
+function beadWorkSave(arr){
+  try{localStorage.setItem(BEAD_KEY,JSON.stringify(arr.slice(0,12)));}catch(e){}
+}
+function beadNewGrid(){var a=[];for(var i=0;i<BEAD_N*BEAD_N;i++)a.push(-1);return a;}
+function beadSeed(){
+  if(localStorage.getItem('wb_xixi_bead_seeded'))return;
+  var w=beadWorkLoad();
+  if(w.length===0){
+    var demo=beadNewGrid();
+    var t=BEAD_TPLS[0];
+    for(var r=0;r<BEAD_N;r++)for(var c=0;c<BEAD_N;c++){
+      if(t.rows[r][c]==='#')demo[r*BEAD_N+c]=t.main;
+    }
+    w.push(demo);beadWorkSave(w);
+  }
+  localStorage.setItem('wb_xixi_bead_seeded','1');
+}
+function beadRenderGrid(){
+  var g=document.getElementById('beadGrid');
+  if(!g)return;
+  g.innerHTML='';
+  for(var i=0;i<BEAD_N*BEAD_N;i++){
+    var cell=document.createElement('div');
+    cell.className='bead-cell';cell.setAttribute('data-i',String(i));
+    if(beadGrid[i]>=0){cell.classList.add('filled');cell.style.background=BEAD_COLORS[beadGrid[i]].c;}
+    g.appendChild(cell);
+  }
+}
+function beadSetCell(i){
+  if(i<0||i>=beadGrid.length)return;
+  var v=beadEraser?-1:beadColor;
+  if(beadGrid[i]===v)beadGrid[i]=-1;else beadGrid[i]=v;
+  beadDirty=true;beadRenderGrid();
+}
+function beadRenderPalette(){
+  var p=document.getElementById('beadPalette');
+  if(!p)return;
+  p.innerHTML='';
+  BEAD_COLORS.forEach(function(col,i){
+    var b=document.createElement('button');
+    b.type='button';b.className='bead-color'+(beadColor===i&&!beadEraser?' sel':'');
+    b.style.background=col.c;b.title=col.n;b.setAttribute('data-c',String(i));
+    p.appendChild(b);
+  });
+  var er=document.createElement('button');
+  er.type='button';er.className='bead-eraser'+(beadEraser?' sel':'');
+  er.setAttribute('data-erase','1');er.textContent='🧽';er.title='橡皮擦';
+  p.appendChild(er);
+}
+function beadMiniHTML(arr){
+  var h='<div class="bead-mini">';
+  for(var i=0;i<arr.length;i++){
+    var v=arr[i];
+    h+='<i style="background:'+(v>=0?BEAD_COLORS[v].c:'#F6FBF5')+'"></i>';
+  }
+  return h+'</div>';
+}
+function beadRenderWorks(){
+  var box=document.getElementById('beadWorks'),empty=document.getElementById('beadWorksEmpty');
+  if(!box)return;
+  var w=beadWorkLoad();box.innerHTML='';
+  empty.style.display=w.length?'none':'block';
+  w.forEach(function(arr,idx){
+    var d=document.createElement('div');d.className='bead-work';
+    d.innerHTML=beadMiniHTML(arr)+'<button class="del" data-del="'+idx+'" type="button">×</button>';
+    box.appendChild(d);
+  });
+}
+function beadApplyTpl(t){
+  var a=beadNewGrid();
+  for(var r=0;r<BEAD_N;r++)for(var c=0;c<BEAD_N;c++){
+    var ch=t.rows[r]&&t.rows[r][c];
+    if(ch==='#')a[r*BEAD_N+c]=t.main;
+    else if(ch==='o'&&typeof t.other==='number')a[r*BEAD_N+c]=t.other;
+  }
+  beadGrid=a;beadDirty=true;beadRenderGrid();
+  toast('已放好「'+t.n+'」的图样，接着点缀吧！');
+}
+function beadInit(){
+  if(!document.getElementById('beadGrid'))return;
+  beadSeed();
+  beadGrid=beadNewGrid();
+  beadRenderGrid();beadRenderPalette();beadRenderWorks();
+  document.getElementById('beadGrid').addEventListener('click',function(e){
+    var cell=e.target.closest('.bead-cell');
+    if(cell)beadSetCell(parseInt(cell.getAttribute('data-i'),10));
+  });
+  document.getElementById('beadPalette').addEventListener('click',function(e){
+    var b=e.target.closest('button');if(!b)return;
+    if(b.getAttribute('data-erase')==='1'){beadEraser=true;}
+    else{beadColor=parseInt(b.getAttribute('data-c'),10)||0;beadEraser=false;}
+    beadRenderPalette();
+  });
+  var tp=document.getElementById('beadTpls');tp.innerHTML='';
+  BEAD_TPLS.forEach(function(t,idx){
+    var b=document.createElement('button');
+    b.type='button';b.className='bead-tpl';b.textContent=t.n;b.setAttribute('data-tpl',String(idx));
+    tp.appendChild(b);
+  });
+  tp.addEventListener('click',function(e){
+    var b=e.target.closest('[data-tpl]');
+    if(b)beadApplyTpl(BEAD_TPLS[parseInt(b.getAttribute('data-tpl'),10)]);
+  });
+  document.getElementById('beadClear').addEventListener('click',function(){
+    beadGrid=beadNewGrid();beadRenderGrid();toast('画板清空啦，重新拼一个吧！');
+  });
+  document.getElementById('beadFinish').addEventListener('click',function(){
+    var cnt=0;for(var i=0;i<beadGrid.length;i++)if(beadGrid[i]>=0)cnt++;
+    if(cnt<3){toast('先多放几颗豆子再完成哦～');return;}
+    var w=beadWorkLoad();w.unshift(beadGrid.slice());beadWorkSave(w);
+    beadStarAdd();beadDirty=false;
+    beadRenderWorks();
+    if(typeof petRender==='function')petRender();
+    toast('作品保存好啦！得到 1 颗星星 ⭐');
+  });
+  document.getElementById('beadWorks').addEventListener('click',function(e){
+    var b=e.target.closest('[data-del]');if(!b)return;
+    var w=beadWorkLoad();w.splice(parseInt(b.getAttribute('data-del'),10),1);
+    beadWorkSave(w);beadRenderWorks();toast('这幅作品删掉啦');
+  });
+}
+
+
+/* ========= 脆皮捏捏乐（加固版） ========= */
+var CRUNCH_KEY='wb_xixi_crunch_count';
+var CRUNCH_STAR_KEY='wb_xixi_crunch_stars';
+var CRUNCH_FLAVOR_KEY='wb_xixi_crunch_flavor';
+var CRUNCH_FLAVORS=[
+  {n:'巧克力脆皮',c:'#8B5E3C',dark:'#5E3D24',light:'#B4835A'},
+  {n:'草莓脆皮',c:'#E8788A',dark:'#C25670',light:'#F5A7B5'},
+  {n:'抹茶脆皮',c:'#7FB069',dark:'#54854A',light:'#A8D193'},
+  {n:'柠檬脆皮',c:'#F2CE4A',dark:'#CFAA2C',light:'#F9E58C'},
+  {n:'香芋脆皮',c:'#B39DDB',dark:'#8E77C4',light:'#D2C2EC'}
+];
+var crunchCount=0, crunchFlavor=0;
+var crunchState='idle';
+var crunchPress=0;
+var crunchFrags=[], crunchDust=[];
+var crunchDown=false, crunchLastX=0, crunchLastY=0, crunchHold=0, crunchRestT=0, crunchReformT=0;
+var crunchCanvas=null, crunchRAF=0, crunchStarted=false, crunchLastTick=0, crunchHeartbeat=0;
+
+function crunchCountLoad(){try{var v=parseInt(localStorage.getItem(CRUNCH_KEY)||'0',10);return isFinite(v)&&v>0?v:0;}catch(e){return 0;}}
+function crunchStarLoad(){try{var v=parseInt(localStorage.getItem(CRUNCH_STAR_KEY)||'0',10);return isFinite(v)&&v>0?v:0;}catch(e){return 0;}}
+function crunchStarAdd(){try{localStorage.setItem(CRUNCH_STAR_KEY,String(crunchStarLoad()+1));}catch(e){}}
+function crunchFlavorLoad(){try{var v=parseInt(localStorage.getItem(CRUNCH_FLAVOR_KEY)||'0',10);return isFinite(v)&&v>=0&&v<CRUNCH_FLAVORS.length?v:0;}catch(e){return 0;}}
+
+/* 兼容写法：不支持 ctx.ellipse 的内核用 scale+arc 画椭圆 */
+function crunchEllipse(ctx,x,y,rx,ry,rot){
+  if(ctx.ellipse){ctx.ellipse(x,y,rx,ry,rot||0,0,Math.PI*2);return;}
+  ctx.save();ctx.translate(x,y);ctx.rotate(rot||0);ctx.scale(rx||1,ry||1);
+  ctx.beginPath();ctx.arc(0,0,1,0,Math.PI*2);ctx.restore();
+}
+/* rAF 不可用时退化为 setTimeout */
+function crunchNextFrame(fn){
+  try{return requestAnimationFrame(fn);}catch(e){}
+  return setTimeout(fn,33);
+}
+
+function crunchDrawBody(ctx,cx,cy,r,press){
+  var f=CRUNCH_FLAVORS[crunchFlavor];
+  var sy=1-press*0.30, sx=1+press*0.16;
+  ctx.save();
+  ctx.translate(cx,cy);ctx.scale(sx,sy);
+  ctx.globalAlpha=0.16;ctx.fillStyle='#3A3430';
+  ctx.beginPath();crunchEllipse(ctx,0,r*0.92,r*0.82,r*0.13,0);ctx.fill();
+  ctx.globalAlpha=1;
+  var g=ctx.createRadialGradient(-r*0.34,-r*0.38,r*0.08,0,0,r*1.15);
+  g.addColorStop(0,f.light);g.addColorStop(0.55,f.c);g.addColorStop(1,f.dark);
+  ctx.fillStyle=g;ctx.beginPath();ctx.arc(0,0,r,0,Math.PI*2);ctx.fill();
+  ctx.fillStyle=f.dark;ctx.globalAlpha=0.22;
+  var pts=[[-.52,-.18,.16],[-.28,.42,.13],[.30,-.45,.15],[.48,.24,.14],[-.05,-.62,.12],[.12,.60,.11],[-.60,.28,.10],[.62,-.12,.10]];
+  for(var i=0;i<pts.length;i++){
+    ctx.beginPath();crunchEllipse(ctx,pts[i][0]*r,pts[i][1]*r,pts[i][2]*r,pts[i][2]*r*0.72,0.5);ctx.fill();
+  }
+  ctx.globalAlpha=1;
+  if(press>0.12){
+    ctx.strokeStyle=f.dark;ctx.globalAlpha=0.55+0.35*press;ctx.lineWidth=1.5+2.2*press;ctx.lineCap='round';
+    var cracks=[[-.55,-.2,-.18,-.05,.05,-.3],[.2,-.6,.05,-.25,.3,-.1],[-.4,.5,-.12,.22,.15,.42],[.5,.35,.22,.15,.38,-.05]];
+    var show=Math.min(4,Math.ceil(press*4));
+    for(var c=0;c<show;c++){
+      ctx.beginPath();ctx.moveTo(cracks[c][0]*r,cracks[c][1]*r);
+      ctx.lineTo(cracks[c][2]*r,cracks[c][3]*r);ctx.lineTo(cracks[c][4]*r,cracks[c][5]*r);ctx.stroke();
+    }
+    ctx.globalAlpha=1;
+  }
+  ctx.fillStyle='#FFFFFF';ctx.globalAlpha=0.45;
+  ctx.beginPath();crunchEllipse(ctx,-r*0.36,-r*0.4,r*0.20,r*0.10,-0.6);ctx.fill();
+  ctx.globalAlpha=1;
+  ctx.fillStyle='#3A3430';
+  ctx.beginPath();crunchEllipse(ctx,-r*0.26,-r*0.04,r*0.055,r*0.075,0);ctx.fill();
+  ctx.beginPath();crunchEllipse(ctx,r*0.26,-r*0.04,r*0.055,r*0.075,0);ctx.fill();
+  ctx.fillStyle='#E8788A';ctx.globalAlpha=0.5;
+  ctx.beginPath();crunchEllipse(ctx,-r*0.42,r*0.14,r*0.11,r*0.06,0);ctx.fill();
+  ctx.beginPath();crunchEllipse(ctx,r*0.42,r*0.14,r*0.11,r*0.06,0);ctx.fill();
+  ctx.globalAlpha=1;
+  ctx.strokeStyle='#3A3430';ctx.lineWidth=2.4;ctx.lineCap='round';
+  ctx.beginPath();ctx.arc(0,r*0.10,r*0.13,0.25,Math.PI-0.25);ctx.stroke();
+  ctx.restore();
+}
+
+function crunchMakeFrags(cx,cy,r){
+  var f=CRUNCH_FLAVORS[crunchFlavor];
+  crunchFrags=[];crunchDust=[];
+  var N=12;
+  for(var i=0;i<N;i++){
+    var a0=i/N*Math.PI*2, a1=(i+1)/N*Math.PI*2;
+    var pts=[{x:Math.cos(a0)*r*0.14,y:Math.sin(a0)*r*0.14}];
+    for(var k=0;k<=4;k++){
+      var a=a0+(a1-a0)*k/4, rr=r*(0.82+Math.random()*0.2);
+      pts.push({x:Math.cos(a)*rr,y:Math.sin(a)*rr});
+    }
+    var mx=0,my=0;
+    for(var j=0;j<pts.length;j++){mx+=pts[j].x;my+=pts[j].y;}
+    mx/=pts.length;my/=pts.length;
+    var rel=[];
+    for(var j2=0;j2<pts.length;j2++)rel.push({x:pts[j2].x-mx,y:pts[j2].y-my});
+    var dir=(a0+a1)/2, sp=2.6+Math.random()*3.8;
+    crunchFrags.push({
+      x:cx+mx,y:cy+my,pts:rel,
+      vx:Math.cos(dir)*sp,vy:Math.sin(dir)*sp-4.2,
+      rot:0,vr:(Math.random()-0.5)*0.30,
+      color:(i%3===0?f.dark:(i%3===1?f.c:f.light)),alpha:1
+    });
+  }
+  for(var d=0;d<18;d++){
+    var ang=Math.random()*Math.PI*2, sp2=2+Math.random()*5;
+    crunchDust.push({x:cx,y:cy,vx:Math.cos(ang)*sp2,vy:Math.sin(ang)*sp2-3,
+      r:2+Math.random()*4,color:f.light,alpha:1});
+  }
+}
+
+function crunchShatter(){
+  if(!crunchCanvas)return;
+  if(crunchState==='shattered')crunchReform(true);
+  var cx=crunchCanvas.width/2, cy=crunchCanvas.height*0.50, r=Math.min(crunchCanvas.width,crunchCanvas.height)*0.30;
+  crunchMakeFrags(cx,cy,r);
+  crunchState='shattered';crunchPress=0;crunchRestT=0;crunchReformT=0;
+  var before=crunchCountLoad();
+  var after=before+1;
+  try{localStorage.setItem(CRUNCH_KEY,String(after));}catch(e){}
+  crunchCount=after;
+  var el=document.getElementById('crunchCount');if(el)el.textContent=String(after);
+  var gotStar=(Math.floor(after/5)>Math.floor(before/5));
+  if(gotStar){
+    crunchStarAdd();
+    if(typeof petRender==='function')petRender();
+    toast('捏碎 5 次啦！得到 1 颗星星 ⭐');
+  }else{
+    toast('咔嚓！碎成一片啦～');
+  }
+}
+
+function crunchReform(now){
+  crunchState='reform';crunchReformT=now?1:0;
+}
+
+function crunchStep(){
+  if(!crunchCanvas)return;
+  crunchLastTick=Date.now();
+  try{crunchFrame();}
+  catch(e){try{crunchFallback();}catch(e2){}}
+  crunchRAF=crunchNextFrame(crunchStep);
+}
+
+function crunchFrame(){
+  var ctx=crunchCanvas.getContext('2d');
+  var W=crunchCanvas.width,H=crunchCanvas.height;
+  ctx.clearRect(0,0,W,H);
+  var cx=W/2, cy=H*0.50, r=Math.min(W,H)*0.30;
+
+  if(crunchState==='idle'){
+    if(crunchDown){crunchHold++;crunchPress=Math.min(1,crunchPress+0.011+crunchHold*0.00004);}
+    else{crunchPress*=0.86;crunchHold=0;}
+    if(crunchPress>=1){crunchShatter();}
+    var breathe=Math.sin(Date.now()/520)*0.018;
+    crunchDrawBody(ctx,cx,cy,r,crunchPress+breathe);
+  }
+  else if(crunchState==='shattered'){
+    var g=0.42, floor=H*0.90, moving=false;
+    for(var i=0;i<crunchFrags.length;i++){
+      var fr=crunchFrags[i];
+      fr.vy+=g;fr.x+=fr.vx;fr.y+=fr.vy;fr.rot+=fr.vr;
+      if(fr.y>floor){fr.y=floor;fr.vy*=-0.40;fr.vx*=0.70;fr.vr*=0.55;if(Math.abs(fr.vy)<0.7){fr.vy=0;fr.vx*=0.72;fr.vr*=0.5;}}
+      if(Math.abs(fr.vx)>0.06||Math.abs(fr.vy)>0.06)moving=true;
+      ctx.save();ctx.translate(fr.x,fr.y);ctx.rotate(fr.rot);
+      ctx.beginPath();ctx.moveTo(fr.pts[0].x,fr.pts[0].y);
+      for(var k=1;k<fr.pts.length;k++)ctx.lineTo(fr.pts[k].x,fr.pts[k].y);
+      ctx.closePath();ctx.fillStyle=fr.color;ctx.fill();
+      ctx.globalAlpha=0.18;ctx.strokeStyle='#3D2B1A';ctx.lineWidth=1;ctx.stroke();
+      ctx.restore();
+    }
+    for(var d=0;d<crunchDust.length;d++){
+      var du=crunchDust[d];du.vy+=0.28;du.x+=du.vx;du.y+=du.vy;du.alpha*=0.975;
+      ctx.globalAlpha=Math.max(0,du.alpha);ctx.fillStyle=du.color;
+      ctx.beginPath();ctx.arc(du.x,du.y,du.r,0,Math.PI*2);ctx.fill();
+    }
+    ctx.globalAlpha=1;
+    if(!moving){crunchRestT++;if(crunchRestT>78)crunchReform(false);}
+    else crunchRestT=0;
+  }
+  else if(crunchState==='reform'){
+    crunchReformT+=0.035;
+    var t=Math.min(1,crunchReformT);
+    for(var i2=0;i2<crunchFrags.length;i2++){
+      var fr2=crunchFrags[i2];
+      fr2.x+=(cx-fr2.x)*0.14;fr2.y+=(cy-fr2.y)*0.14;fr2.rot*=0.85;fr2.alpha=1-t;
+      ctx.save();ctx.globalAlpha=Math.max(0,fr2.alpha);ctx.translate(fr2.x,fr2.y);ctx.rotate(fr2.rot);
+      ctx.beginPath();ctx.moveTo(fr2.pts[0].x,fr2.pts[0].y);
+      for(var k2=1;k2<fr2.pts.length;k2++)ctx.lineTo(fr2.pts[k2].x,fr2.pts[k2].y);
+      ctx.closePath();ctx.fillStyle=fr2.color;ctx.fill();ctx.restore();
+    }
+    ctx.globalAlpha=1;
+    ctx.save();ctx.globalAlpha=t;crunchDrawBody(ctx,cx,cy,r*(0.9+0.1*t),0);ctx.restore();
+    if(t>=1){crunchState='idle';crunchFrags=[];crunchDust=[];crunchPress=0;}
+  }
+}
+
+/* 兜底绘制：任何异常时用最基础 API 画一个圆团子，保证不空白 */
+function crunchFallback(){
+  var ctx=crunchCanvas.getContext('2d');
+  var W=crunchCanvas.width,H=crunchCanvas.height;
+  var cx=W/2,cy=H*0.5,r=Math.min(W,H)*0.3;
+  var f=CRUNCH_FLAVORS[crunchFlavor];
+  ctx.clearRect(0,0,W,H);
+  ctx.fillStyle=f.c;ctx.beginPath();ctx.arc(cx,cy,r,0,Math.PI*2);ctx.fill();
+  ctx.fillStyle=f.dark;ctx.globalAlpha=0.25;
+  ctx.beginPath();ctx.arc(cx-r*0.4,cy+r*0.3,r*0.16,0,Math.PI*2);ctx.fill();
+  ctx.beginPath();ctx.arc(cx+r*0.42,cy-r*0.28,r*0.14,0,Math.PI*2);ctx.fill();
+  ctx.globalAlpha=1;
+  ctx.fillStyle='#3A3430';
+  ctx.beginPath();ctx.arc(cx-r*0.25,cy-r*0.05,r*0.055,0,Math.PI*2);ctx.fill();
+  ctx.beginPath();ctx.arc(cx+r*0.25,cy-r*0.05,r*0.055,0,Math.PI*2);ctx.fill();
+  ctx.strokeStyle='#3A3430';ctx.lineWidth=2.5;ctx.lineCap='round';
+  ctx.beginPath();ctx.arc(cx,cy+r*0.1,r*0.13,0.3,Math.PI-0.3);ctx.stroke();
+}
+
+function crunchPointerPos(e){
+  var rect=crunchCanvas.getBoundingClientRect();
+  var src=e;
+  if(e.touches&&e.touches.length>0)src=e.touches[0];
+  else if(e.changedTouches&&e.changedTouches.length>0)src=e.changedTouches[0];
+  return {x:(src.clientX-rect.left)/rect.width*crunchCanvas.width,
+          y:(src.clientY-rect.top)/rect.height*crunchCanvas.height};
+}
+
+function crunchBind(){
+  var stage=document.getElementById('crunchStage');
+  if(stage){
+    stage.addEventListener('pointerdown',function(e){
+      if(crunchState!=='idle')return;
+      crunchDown=true;crunchHold=0;crunchPress=Math.max(crunchPress,0.12);
+      try{stage.setPointerCapture(e.pointerId);}catch(err){}
+      e.preventDefault();
+    });
+    stage.addEventListener('pointermove',function(e){
+      if(!crunchDown||crunchState!=='idle')return;
+      var p=crunchPointerPos(e);
+      var dist=Math.sqrt((p.x-crunchLastX)*(p.x-crunchLastX)+(p.y-crunchLastY)*(p.y-crunchLastY));
+      crunchPress=Math.min(1,crunchPress+dist/(crunchCanvas.width*0.9));
+      crunchLastX=p.x;crunchLastY=p.y;
+      e.preventDefault();
+    });
+    var up=function(){crunchDown=false;crunchHold=0;};
+    stage.addEventListener('pointerup',up);
+    stage.addEventListener('pointercancel',up);
+    stage.addEventListener('pointerleave',function(){if(!crunchDown)up();});
+    stage.addEventListener('touchstart',function(e){if(crunchState==='idle'){crunchDown=true;crunchHold=0;crunchPress=Math.max(crunchPress,0.12);e.preventDefault();}},{passive:false});
+    stage.addEventListener('touchmove',function(e){
+      if(!crunchDown||crunchState!=='idle')return;
+      var p=crunchPointerPos(e);
+      var dist=Math.sqrt((p.x-crunchLastX)*(p.x-crunchLastX)+(p.y-crunchLastY)*(p.y-crunchLastY));
+      crunchPress=Math.min(1,crunchPress+dist/(crunchCanvas.width*0.9));
+      crunchLastX=p.x;crunchLastY=p.y;e.preventDefault();
+    },{passive:false});
+    stage.addEventListener('touchend',up);
+  }
+  var b1=document.getElementById('crunchShatter');
+  if(b1)b1.addEventListener('click',crunchShatter);
+  var b2=document.getElementById('crunchReset');
+  if(b2)b2.addEventListener('click',function(){crunchReform(false);toast('团子复原好啦～');});
+  var b3=document.getElementById('crunchFlavorBtn');
+  if(b3)b3.addEventListener('click',function(){
+    crunchFlavor=(crunchFlavor+1)%CRUNCH_FLAVORS.length;
+    try{localStorage.setItem(CRUNCH_FLAVOR_KEY,String(crunchFlavor));}catch(e){}
+    var fl=document.getElementById('crunchFlavorName');if(fl)fl.textContent=CRUNCH_FLAVORS[crunchFlavor].n;
+    if(crunchState!=='idle')crunchReform(true);
+    toast('换成'+CRUNCH_FLAVORS[crunchFlavor].n+'啦！');
+  });
+}
+
+function crunchInit(){
+  crunchCanvas=document.getElementById('crunchCanvas');
+  if(!crunchCanvas)return;
+  try{
+    crunchCount=crunchCountLoad();crunchFlavor=crunchFlavorLoad();
+    var el=document.getElementById('crunchCount');if(el)el.textContent=String(crunchCount);
+    var fl=document.getElementById('crunchFlavorName');if(fl)fl.textContent=CRUNCH_FLAVORS[crunchFlavor].n;
+  }catch(e){}
+  try{crunchBind();}catch(e){}
+  if(!crunchStarted){
+    crunchStarted=true;
+    crunchLastX=crunchCanvas.width/2;crunchLastY=crunchCanvas.height*0.5;
+    crunchStep();
+  }
+  /* 心跳守护：循环意外停止时自动重启 */
+  if(!crunchHeartbeat){
+    crunchHeartbeat=setInterval(function(){
+      if(crunchCanvas&&Date.now()-crunchLastTick>1600){crunchStep();}
+    },2000);
+  }
+}
+</script>
+</body>
+</html>

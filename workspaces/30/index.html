@@ -1,0 +1,422 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>英语单词拼写乐园 · English Spelling</title>
+<style>
+  :root{
+    --bg1:#eef2ff; --bg2:#fdf2f8; --bg3:#ecfeff;
+    --ink:#1e293b; --muted:#64748b; --line:#e2e8f0;
+    --primary:#6366f1; --primary2:#8b5cf6;
+    --ok:#22c55e; --bad:#ef4444; --warn:#f59e0b;
+    --card:#ffffff;
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0;
+    font-family:"PingFang SC","Microsoft YaHei",system-ui,-apple-system,sans-serif;
+    background:linear-gradient(135deg,var(--bg1) 0%,var(--bg2) 55%,var(--bg3) 100%);
+    color:var(--ink); min-height:100vh;
+  }
+  .app{max-width:1080px;margin:0 auto;padding:22px 18px 44px}
+  @media(max-width:520px){
+    .app{padding:16px 12px 34px}
+    .brand{font-size:19px}
+    .grade{width:100%;justify-content:space-between}
+    .grade>span{padding-left:6px}
+    .grade button{padding:8px 9px;font-size:13px;flex:1}
+    .controls .btn{flex:1;justify-content:center;padding:10px 8px;font-size:13px}
+    .cell{width:44px;height:50px;font-size:24px}
+  }
+
+  header{display:flex;flex-wrap:wrap;gap:14px;align-items:center;justify-content:space-between;margin-bottom:14px}
+  .brand{font-size:23px;font-weight:800;display:flex;align-items:center;gap:9px;letter-spacing:.3px}
+  .brand em{font-style:normal;font-size:12px;font-weight:700;color:var(--muted);background:#fff;border:1px solid var(--line);padding:5px 11px;border-radius:20px}
+  .grade{display:flex;align-items:center;gap:4px;background:#fff;padding:6px;border:1px solid var(--line);border-radius:16px;box-shadow:0 4px 16px rgba(99,102,241,.08)}
+  .grade>span{font-size:13px;color:var(--muted);padding:0 7px 0 4px;font-weight:600}
+  .grade button{border:0;background:transparent;padding:8px 12px;border-radius:11px;font-size:14px;font-weight:700;color:var(--muted);cursor:pointer;transition:.18s;white-space:nowrap}
+  .grade button:hover{background:#f1f5f9;color:var(--ink)}
+  .grade button.active{background:linear-gradient(135deg,var(--primary),var(--primary2));color:#fff;box-shadow:0 4px 10px rgba(99,102,241,.32)}
+
+  .steps{display:flex;flex-wrap:wrap;gap:8px;align-items:center;background:rgba(255,255,255,.72);border:1px solid var(--line);border-radius:14px;padding:10px 14px;font-size:13px;color:var(--muted);margin-bottom:16px}
+  .steps b{color:var(--primary);margin-right:3px}
+  .steps .sep{color:#cbd5e1}
+
+  .bar{display:flex;flex-wrap:wrap;gap:14px;align-items:center;justify-content:space-between;background:#fff;border:1px solid var(--line);border-radius:16px;padding:12px 16px;margin-bottom:16px;box-shadow:0 4px 16px rgba(15,23,42,.04)}
+  .bar .stat{font-size:14px;font-weight:700}
+  .bar .stat strong{font-size:20px;color:var(--primary);margin:0 2px}
+  .progress{flex:1;min-width:180px;max-width:420px;height:10px;background:#eef2ff;border-radius:20px;overflow:hidden}
+  .progress>i{display:block;height:100%;width:0;background:linear-gradient(90deg,#818cf8,#c084fc,#34d399);border-radius:20px;transition:width .45s ease}
+  .ghost{border:1px solid var(--line);background:#fff;color:var(--muted);font-size:13px;font-weight:700;padding:8px 13px;border-radius:11px;cursor:pointer;transition:.18s}
+  .ghost:hover{border-color:var(--primary);color:var(--primary)}
+
+  .card{background:var(--card);border:1px solid var(--line);border-radius:22px;box-shadow:0 12px 34px rgba(15,23,42,.07);padding:22px;display:grid;grid-template-columns:1fr 1fr;gap:26px}
+  @media(max-width:800px){.card{grid-template-columns:1fr;gap:20px;padding:18px}}
+
+  .panel-title{font-size:14px;font-weight:800;color:var(--muted);letter-spacing:.5px;margin:0 0 14px;display:flex;align-items:center;gap:7px}
+  .panel-title span{width:22px;height:22px;border-radius:7px;background:#eef2ff;color:var(--primary);display:grid;place-items:center;font-size:12px}
+
+  .object{background:linear-gradient(160deg,#fff7ed,#fdf4ff);border:1px dashed #fcd34d;border-radius:18px;padding:18px;text-align:center}
+  .emoji{font-size:76px;line-height:1.2;filter:drop-shadow(0 8px 10px rgba(0,0,0,.1))}
+  .cn{font-size:18px;font-weight:800;margin-top:2px}
+  .tip{font-size:12px;color:var(--muted);margin-top:9px}
+
+  .word-display{display:flex;flex-wrap:wrap;gap:7px;justify-content:center;margin:15px 0 14px;min-height:52px}
+  .tile{min-width:42px;height:50px;padding:0 8px;border-radius:12px;background:#fff;border:2px solid #c7d2fe;box-shadow:0 3px 0 #c7d2fe;display:grid;place-items:center;font-size:26px;font-weight:800;font-family:ui-monospace,SFMono-Regular,Menus,monospace;transition:.25s}
+  .tile.covered{background:repeating-linear-gradient(45deg,#f1f5f9,#f1f5f9 7px,#e2e8f0 7px,#e2e8f0 14px);border-color:#cbd5e1;box-shadow:0 3px 0 #cbd5e1;color:#94a3b8;font-size:22px}
+  .tile.pop{animation:pop .35s ease}
+  @keyframes pop{0%{transform:scale(.7);opacity:0}100%{transform:scale(1);opacity:1}}
+
+  .controls{display:flex;flex-wrap:wrap;gap:9px;justify-content:center}
+  .btn{border:0;border-radius:12px;padding:11px 15px;font-size:14px;font-weight:800;cursor:pointer;transition:.18s;display:inline-flex;align-items:center;gap:6px}
+  .btn:active{transform:translateY(1px)}
+  .btn.speaker{background:linear-gradient(135deg,#60a5fa,#818cf8);color:#fff;box-shadow:0 5px 14px rgba(96,165,250,.35)}
+  .btn.cover{background:linear-gradient(135deg,#fbbf24,#f97316);color:#fff;box-shadow:0 5px 14px rgba(251,191,36,.35)}
+  .btn.show{background:#eef2ff;color:var(--primary);border:1px solid #c7d2fe}
+  .btn.check{background:linear-gradient(135deg,#34d399,#10b981);color:#fff;box-shadow:0 5px 14px rgba(52,211,153,.35);padding:12px 22px;font-size:15px}
+  .btn.light{background:#f1f5f9;color:var(--muted)}
+  .btn:disabled{opacity:.45;cursor:not-allowed;box-shadow:none}
+  .btn.speaker.speaking{animation:pulse .7s infinite alternate}
+  @keyframes pulse{to{transform:scale(1.07)}}
+
+  .grid{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:16px 0}
+  .cell{width:52px;height:58px;text-align:center;font-size:28px;font-weight:800;font-family:ui-monospace,SFMono-Regular,Menus,monospace;color:var(--primary);border:2px dashed #cbd5e1;border-radius:13px;background:#f8fafc;transition:.18s;outline:none;text-transform:lowercase}
+  .cell:focus{border:2px solid var(--primary);background:#eef2ff;box-shadow:0 0 0 4px rgba(99,102,241,.13)}
+  .cell.correct{border:2px solid var(--ok);background:#dcfce7;color:#15803d}
+  .cell.wrong{border:2px solid var(--bad);background:#fee2e2;color:#b91c1c;animation:shake .35s}
+  @keyframes shake{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+
+  .row{display:flex;flex-wrap:wrap;gap:9px;justify-content:center}
+  .msg{min-height:42px;display:flex;align-items:center;justify-content:center;gap:10px;text-align:center;font-size:14px;font-weight:700;color:var(--muted);margin:12px 0 6px}
+  .msg.ok{color:#15803d}.msg.bad{color:#b91c1c}.msg.info{color:var(--primary)}
+  .msg button{border:0;background:var(--ok);color:#fff;border-radius:10px;padding:8px 13px;font-size:13px;font-weight:800;cursor:pointer}
+
+  .keyboard{margin-top:12px;border-top:1px solid var(--line);padding-top:12px}
+  .keyboard .hint{font-size:11px;color:#94a3b8;text-align:center;margin-bottom:9px}
+  .krow{display:flex;gap:5px;justify-content:center;margin-bottom:5px;flex-wrap:wrap}
+  .key{min-width:32px;height:34px;padding:0 6px;border:1px solid var(--line);background:#fff;border-radius:8px;font-size:13px;font-weight:700;color:var(--ink);cursor:pointer;box-shadow:0 2px 0 #e2e8f0;transition:.12s}
+  .key:hover{background:#eef2ff;border-color:#c7d2fe;color:var(--primary)}
+  .key.wide{min-width:52px;font-size:12px;background:#f1f5f9}
+
+  nav{display:flex;align-items:center;gap:12px;margin-top:18px;flex-wrap:wrap}
+  nav .btn{background:#fff;border:1px solid var(--line);box-shadow:0 3px 10px rgba(15,23,42,.05)}
+  nav .btn:hover{border-color:var(--primary);color:var(--primary)}
+  .chips{flex:1;display:flex;gap:7px;flex-wrap:wrap;justify-content:center;min-width:200px}
+  .chip{border:1px solid var(--line);background:#fff;border-radius:20px;padding:7px 11px;font-size:12px;font-weight:700;color:var(--muted);cursor:pointer;transition:.18s;white-space:nowrap}
+  .chip:hover{border-color:var(--primary);color:var(--primary)}
+  .chip.current{background:var(--primary);border-color:var(--primary);color:#fff}
+  .chip.learned::after{content:" ✓";color:var(--ok)}
+  .chip.current.learned::after{color:#fff}
+
+  .confetti{position:fixed;top:-14px;width:9px;height:14px;z-index:99;pointer-events:none;border-radius:2px;animation:fall linear forwards}
+  @keyframes fall{to{transform:translateY(105vh) rotate(720deg);opacity:.2}}
+  .toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%);background:#1e293b;color:#fff;padding:11px 20px;border-radius:12px;font-size:14px;font-weight:700;z-index:100;box-shadow:0 8px 24px rgba(0,0,0,.25);animation:fadein .25s}
+  @keyframes fadein{from{opacity:0;transform:translate(-50%,10px)}to{opacity:1;transform:translate(-50%,0)}}
+</style>
+<link rel="stylesheet" href="../../responsive-performance.css"><style>@media(max-width:760px){.card{grid-template-columns:minmax(0,1fr)!important}.card>section{min-width:0;max-width:100%}.controls{flex-wrap:wrap;gap:8px}.grid,.word-display{max-width:100%;flex-wrap:wrap}.chips{min-width:0;flex-basis:100%;order:3}nav{justify-content:space-between}.msg{flex-wrap:wrap}.cell{width:38px!important;height:46px!important;font-size:22px!important}}</style><style>@media(max-width:760px){.card{grid-template-columns:minmax(0,1fr)!important}.card>section{min-width:0;max-width:100%}.controls{flex-wrap:wrap;gap:8px}.grid,.word-display{max-width:100%;flex-wrap:wrap}.chips{min-width:0;flex-basis:100%;order:3}nav{justify-content:space-between}.msg{flex-wrap:wrap}.cell{width:38px!important;height:46px!important;font-size:22px!important}}@media(max-width:760px){.grade{flex-wrap:wrap!important;justify-content:flex-start!important;gap:6px!important}.grade button{flex:1 0 27%;min-height:40px}}</style><link rel="stylesheet" href="../../site-navigation.css"><script defer src="../../site-navigation.js" data-lab-return data-parent="../../index.html" data-label="返回学习工作台" data-home-tab="workspaces"></script></head>
+<body>
+<div class="app">
+  <header>
+    <div class="brand">🔤 英语单词拼写乐园 <em>English Spelling</em></div>
+    <div class="grade" id="gradeBar"><span>年级</span></div>
+  </header>
+
+  <div class="steps">
+    <span><b>①</b> 看事物和名称</span><span class="sep">→</span>
+    <span><b>②</b> 点喇叭听发音</span><span class="sep">→</span>
+    <span><b>③</b> 点遮盖键藏起字母</span><span class="sep">→</span>
+    <span><b>④</b> 在格子里默写，写对就背会一个单词</span>
+  </div>
+
+  <div class="bar">
+    <div class="stat">本年级已学会 <strong id="learnedCount">0</strong> / <span id="totalCount">0</span> 个单词</div>
+    <div class="progress"><i id="progressFill"></i></div>
+    <button class="ghost" id="resetBtn">重置本年级进度</button>
+  </div>
+
+  <main class="card">
+    <section>
+      <h2 class="panel-title"><span>1</span>看一看 · 听一听</h2>
+      <div class="object">
+        <div class="emoji" id="emoji">🐱</div>
+        <div class="cn" id="cnName">猫</div>
+        <div class="tip">它的英文名称是：</div>
+        <div class="word-display" id="wordDisplay"></div>
+        <div class="controls">
+          <button class="btn speaker" id="speakBtn">🔊 朗读</button>
+          <button class="btn cover" id="coverBtn">🙈 遮盖字母</button>
+          <button class="btn show" id="showBtn" disabled>👀 显示字母</button>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <h2 class="panel-title"><span>2</span> 写一写 · 背下来</h2>
+      <div class="grid" id="grid"></div>
+      <div class="row">
+        <button class="btn check" id="checkBtn">✅ 检查</button>
+        <button class="btn light" id="hintBtn">💡 提示</button>
+        <button class="btn light" id="clearBtn">🧽 清空</button>
+      </div>
+      <div class="msg" id="msg">先在格子里写出你记住的字母，再点“检查”。</div>
+      <div class="keyboard">
+        <div class="hint">也可以直接点击下面的字母键，或用电脑键盘输入</div>
+        <div id="keys"></div>
+      </div>
+    </section>
+  </main>
+
+  <nav>
+    <button class="btn" id="prevBtn">← 上一个</button>
+    <div class="chips" id="chips"></div>
+    <button class="btn" id="nextBtn">下一个 →</button>
+  </nav>
+</div>
+
+<script>
+/* ---------- 各年级词库 ---------- */
+const WORDS = {
+  1:[
+    ['cat','猫','🐱'],['dog','狗','🐶'],['pig','猪','🐷'],['sun','太阳','☀️'],
+    ['egg','鸡蛋','🥚'],['bus','公交车','🚌'],['hat','帽子','🎩'],['cup','杯子','🥤'],
+    ['pen','钢笔','🖊️'],['box','盒子','📦'],['car','小汽车','🚗'],['bag','书包','🎒']
+  ],
+  2:[
+    ['fish','鱼','🐟'],['bird','鸟','🐦'],['panda','熊猫','🐼'],['tiger','老虎','🐯'],
+    ['apple','苹果','🍎'],['mango','芒果','🥭'],['book','书','📖'],['desk','课桌','🪑'],
+    ['milk','牛奶','🥛'],['cake','蛋糕','🍰'],['star','星星','⭐'],['moon','月亮','🌙']
+  ],
+  3:[
+    ['banana','香蕉','🍌'],['monkey','猴子','🐵'],['rabbit','兔子','🐰'],['school','学校','🏫'],
+    ['teacher','老师','👩‍🏫'],['pencil','铅笔','✏️'],['ruler','尺子','📏'],['bread','面包','🍞'],
+    ['water','水','💧'],['flower','花','🌸'],['window','窗户','🪟'],['family','家庭','👨‍👩‍👧']
+  ],
+  4:[
+    ['butterfly','蝴蝶','🦋'],['computer','电脑','💻'],['library','图书馆','📚'],['mountain','高山','⛰️'],
+    ['ocean','海洋','🌊'],['village','村庄','🏘️'],['weather','天气','🌦️'],['chocolate','巧克力','🍫'],
+    ['dinosaur','恐龙','🦖'],['hospital','医院','🏥'],['airport','机场','✈️'],['breakfast','早餐','🍳']
+  ],
+  5:[
+    ['adventure','冒险','🧭'],['environment','环境','🌍'],['technology','科技','🔬'],['education','教育','🎓'],
+    ['imagination','想象力','💭'],['communication','沟通','📱'],['celebration','庆祝','🎉'],['discovery','发现','🔎'],
+    ['protection','保护','🛡️'],['tradition','传统','🏮'],['population','人口','👥'],['journey','旅程','🚆']
+  ],
+  6:[
+    ['achievement','成就','🏆'],['civilization','文明','🏛️'],['determination','决心','💪'],['experiment','实验','🧪'],
+    ['generation','一代人','👥'],['innovation','创新','💡'],['knowledge','知识','📖'],['literature','文学','📜'],
+    ['observation','观察','🔭'],['responsibility','责任','⚖️'],['sustainable','可持续的','🌱'],['understanding','理解','🤝']
+  ]
+};
+
+/* ---------- 状态 ---------- */
+const KEY = 'english-spelling-progress-v1';
+let progress = {};
+try{ progress = JSON.parse(localStorage.getItem(KEY) || '{}') || {}; }catch(e){ progress = {}; }
+let grade = 1, index = 0, covered = false;
+const celebrated = {};
+const $ = id => document.getElementById(id);
+const list = () => WORDS[grade];
+const word = () => list()[index];
+const learned = () => progress[grade] || [];
+
+function save(){ localStorage.setItem(KEY, JSON.stringify(progress)); }
+function ensureProgress(){ if(!Array.isArray(progress[grade])) progress[grade] = []; return progress[grade]; }
+function isLearned(i){ return learned().includes(i); }
+
+/* ---------- 渲染 ---------- */
+function renderGrades(){
+  $('gradeBar').innerHTML = '<span>年级</span>' + [1,2,3,4,5,6].map(g =>
+    `<button data-g="${g}" class="${g===grade?'active':''}">${g} 年级</button>`).join('');
+  $('gradeBar').querySelectorAll('button').forEach(b => b.onclick = () => {
+    grade = +b.dataset.g; index = 0; renderGrades(); renderAll();
+  });
+}
+function renderWord(){
+  const [en,cn,emoji] = word();
+  covered = false;
+  $('emoji').textContent = emoji;
+  $('cnName').textContent = cn;
+  $('wordDisplay').innerHTML = [...en].map(ch =>
+    `<div class="tile pop">${ch}</div>`).join('');
+  $('grid').innerHTML = [...en].map((ch,i) =>
+    `<input class="cell" maxlength="1" autocomplete="off" aria-label="第 ${i+1} 个字母" data-i="${i}">`).join('');
+  bindCells();
+  $('coverBtn').disabled = false;
+  $('showBtn').disabled = true;
+  setMsg('记住这些字母，然后点“遮盖字母”藏起来吧。','info');
+  renderChips();
+}
+function renderChips(){
+  $('chips').innerHTML = list().map((w,i) =>
+    `<button class="chip ${i===index?'current':''} ${isLearned(i)?'learned':''}" data-i="${i}">${w[0]}</button>`).join('');
+  $('chips').querySelectorAll('.chip').forEach(b => b.onclick = () => { index = +b.dataset.i; renderWord(); });
+}
+function renderProgress(){
+  const total = list().length, n = learned().filter(i => i < total).length;
+  $('learnedCount').textContent = n;
+  $('totalCount').textContent = total;
+  $('progressFill').style.width = (n/total*100) + '%';
+  if(n === total && !celebrated[grade]){ celebrated[grade] = true; toast('🎊 太厉害了！本年级单词全部背会！'); }
+}
+function renderAll(){ renderWord(); renderProgress(); }
+
+/* ---------- 字母输入 ---------- */
+function bindCells(){
+  const cells = [...document.querySelectorAll('.cell')];
+  cells.forEach((cell,i) => {
+    cell.addEventListener('input', () => {
+      cell.value = cell.value.toLowerCase().replace(/[^a-z]/g,'').slice(-1);
+      if(cell.value && i < cells.length-1) cells[i+1].focus();
+      clearStates();
+    });
+    cell.addEventListener('keydown', e => {
+      if(e.key === 'Backspace' && !cell.value && i > 0){ e.preventDefault(); cells[i-1].value=''; cells[i-1].focus(); }
+      if(e.key === 'Enter') check();
+    });
+    cell.addEventListener('paste', e => {
+      e.preventDefault();
+      const text = (e.clipboardData||window.clipboardData).getData('text').toLowerCase().replace(/[^a-z]/g,'');
+      [...text].forEach((ch,j) => { if(cells[i+j]) cells[i+j].value = ch; });
+      clearStates();
+      cells[Math.min(i+text.length,cells.length-1)].focus();
+    });
+  });
+  cells[0].focus();
+}
+function cells(){ return [...document.querySelectorAll('.cell')]; }
+function clearStates(){ cells().forEach(c => c.classList.remove('correct','wrong')); }
+function typed(){ return cells().map(c => c.value).join(''); }
+
+/* ---------- 功能 ---------- */
+function toggleCover(){
+  covered = !covered;
+  $('wordDisplay').innerHTML = [...word()[0]].map(ch =>
+    `<div class="tile ${covered?'covered':''} pop">${covered?'•':ch}</div>`).join('');
+  $('coverBtn').disabled = covered;
+  $('showBtn').disabled = !covered;
+  setMsg(covered ? '字母已经藏好啦！现在凭记忆在格子里写出来。' : '字母又显示出来了，再看一眼吧。','info');
+  if(!covered) cells()[0].focus();
+}
+function speak(){
+  const text = word()[0];
+  if(!('speechSynthesis' in window)){ toast('当前浏览器不支持朗读，请使用 Chrome 或 Edge'); return; }
+  speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(text);
+  u.lang = 'en-US'; u.rate = .78; u.pitch = 1;
+  const btn = $('speakBtn');
+  btn.classList.add('speaking');
+  u.onend = u.onerror = () => btn.classList.remove('speaking');
+  speechSynthesis.speak(u);
+}
+function check(){
+  const answer = word()[0], val = typed();
+  if(!val){ setMsg('先写一写字母，再点检查哦 ✍️','bad'); return; }
+  clearStates();
+  if(val === answer){
+    cells().forEach(c => c.classList.add('correct'));
+    if(!isLearned(index)){ ensureProgress().push(index); save(); renderProgress(); renderChips(); }
+    setMsg(`🎉 完全正确！你背会了 “${answer}” 这个单词！`,'ok');
+    const next = document.createElement('button');
+    next.textContent = '继续下一个 →';
+    next.onclick = () => go(1);
+    $('msg').appendChild(next);
+    successFx();
+  }else{
+    let pos = 0;
+    while(pos < answer.length && val[pos] === answer[pos]) pos++;
+    if(cells()[pos]) cells()[pos].classList.add('wrong');
+    setMsg(`还差一点点！第 ${pos+1} 个字母再想想 👀`,'bad');
+    setTimeout(clearStates, 900);
+  }
+}
+function hint(){
+  const answer = word()[0], cs = cells();
+  const i = [...answer].findIndex((ch,j) => cs[j].value !== ch);
+  if(i === -1){ setMsg('已经全部写对啦，点“检查”看看吧 ✅','info'); return; }
+  cs[i].value = answer[i];
+  cs[i].classList.add('correct');
+  setMsg(`提示：第 ${i+1} 个字母是 “${answer[i].toUpperCase()}”`,'info');
+  cs[Math.min(i+1,cs.length-1)].focus();
+}
+function clearGrid(){ cells().forEach(c => { c.value=''; c.classList.remove('correct','wrong'); }); cells()[0].focus(); setMsg('清空了，重新写一写吧。','info'); }
+function go(step){
+  index = (index + step + list().length) % list().length;
+  renderWord();
+}
+function setMsg(text, type){
+  const m = $('msg');
+  m.className = 'msg ' + (type||'');
+  m.textContent = text;
+}
+function toast(text){
+  const t = document.createElement('div'); t.className='toast'; t.textContent=text;
+  document.body.appendChild(t); setTimeout(()=>t.remove(),2600);
+}
+function successFx(){
+  const colors = ['#f43f5e','#fbbf24','#34d399','#60a5fa','#c084fc'];
+  for(let i=0;i<34;i++){
+    const c = document.createElement('div'); c.className='confetti';
+    c.style.left = Math.random()*100+'vw';
+    c.style.background = colors[i%colors.length];
+    c.style.animationDuration = (1.4+Math.random()*1.2)+'s';
+    c.style.animationDelay = (Math.random()*.3)+'s';
+    document.body.appendChild(c);
+    setTimeout(()=>c.remove(),3000);
+  }
+  try{
+    const ctx = new (window.AudioContext||window.webkitAudioContext)();
+    [523,659,784].forEach((f,i)=>{
+      const o=ctx.createOscillator(), g=ctx.createGain();
+      o.type='sine'; o.frequency.value=f;
+      o.connect(g); g.connect(ctx.destination);
+      g.gain.setValueAtTime(.0001,ctx.currentTime+i*.12);
+      g.gain.exponentialRampToValueAtTime(.14,ctx.currentTime+i*.12+.02);
+      g.gain.exponentialRampToValueAtTime(.0001,ctx.currentTime+i*.12+.2);
+      o.start(ctx.currentTime+i*.12); o.stop(ctx.currentTime+i*.12+.22);
+    });
+  }catch(e){}
+}
+
+/* ---------- 虚拟键盘 ---------- */
+function renderKeys(){
+  const rows = ['qwertyuiop','asdfghjkl','zxcvbnm'];
+  $('keys').innerHTML = rows.map(r =>
+    `<div class="krow">${[...r].map(c=>`<button class="key" data-k="${c}">${c}</button>`).join('')}`+
+    (r===rows[2]?'<button class="key wide" data-k="back">⌫ 删除</button>':'')+'</div>').join('');
+  $('keys').querySelectorAll('.key').forEach(b => b.onclick = () => {
+    const cs = cells();
+    let target = document.activeElement && document.activeElement.classList.contains('cell')
+      && !document.activeElement.value ? document.activeElement
+      : cs.find(c=>!c.value);
+    if(!target) target = cs[cs.length-1];
+    if(b.dataset.k === 'back'){
+      if(!target.value && cs.indexOf(target)>0) target = cs[cs.indexOf(target)-1];
+      target.value = ''; target.focus();
+    }else{
+      target.value = b.dataset.k;
+      const i = cs.indexOf(target);
+      if(i < cs.length-1) cs[i+1].focus();
+    }
+    clearStates();
+  });
+}
+
+/* ---------- 绑定 ---------- */
+$('speakBtn').onclick = speak;
+$('coverBtn').onclick = toggleCover;
+$('showBtn').onclick = toggleCover;
+$('checkBtn').onclick = check;
+$('hintBtn').onclick = hint;
+$('clearBtn').onclick = clearGrid;
+$('prevBtn').onclick = () => go(-1);
+$('nextBtn').onclick = () => go(1);
+$('resetBtn').onclick = () => {
+  if(confirm('确定清空「'+grade+' 年级」的学习进度吗？')){
+    progress[grade] = []; save(); renderProgress(); renderChips(); toast('本年级进度已重置');
+  }
+};
+renderGrades(); renderKeys(); renderAll();
+</script>
+</body>
+</html>

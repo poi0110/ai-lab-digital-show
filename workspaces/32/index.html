@@ -1,0 +1,1129 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>恐龙工作台</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: "PingFang SC", "Microsoft YaHei", sans-serif;
+    /* 学宠颜色：龙龙是绿色的，火苗是橙色的 */
+    background: linear-gradient(180deg, #c8ecd2 0%, #e8f6dc 55%, #ffe9c9 100%);
+    min-height: 100vh;
+    color: #2d4a3a;
+  }
+  .page { max-width: 760px; margin: 0 auto; padding: 24px 16px 60px; }
+
+  /* ===== 平板尺寸适配：铺满屏幕 ===== */
+  @media (min-width: 768px) {
+    .page { max-width: 96vw; padding: 40px 4vw 80px; }
+    header h1 { font-size: 64px; }
+    header p { font-size: 28px; }
+    .pet-box { width: 100%; max-width: 720px; }
+    .room { height: 400px; }
+    .dino { width: clamp(70px, 12%, 140px); }
+    .bubble { font-size: 22px; padding: 8px 16px; }
+    .pet-name { font-size: 34px; }
+    .pet-mood { font-size: 24px; }
+    .rule-card { font-size: 28px; padding: 26px 30px; }
+    .rule-card .title { font-size: 32px; }
+    .tool-card { padding: 34px 30px; border-radius: 32px; }
+    .tool-card h2 { font-size: 38px; }
+    .tool-card .sub { font-size: 24px; }
+    .clock, .timer { font-size: 80px; }
+    .big-btn { font-size: 34px; padding: 22px 54px; border-radius: 26px; }
+    .feed-btn { font-size: 28px; padding: 18px 36px; border-radius: 22px; }
+    .feedback, .sleep-status { font-size: 28px; }
+    .star-row { font-size: 28px; }
+    .bar { width: 340px; height: 30px; }
+    .happy-row, .progress-row { font-size: 26px; }
+    .question { font-size: 60px; }
+    .answers button { font-size: 40px; padding: 22px 48px; }
+    .hw-input { font-size: 26px; width: 440px; }
+    .hw-add, .hw-photo { font-size: 26px; padding: 16px 30px; }
+    .hw-text { font-size: 28px; }
+    .hw-img { width: 96px; height: 96px; }
+    .hw-done-btn { font-size: 24px; padding: 14px 26px; }
+    .hw-badge { font-size: 24px; }
+    .bed-row { font-size: 28px; }
+    .bed-row select { font-size: 30px; padding: 10px 18px; }
+    .sleep-btn { font-size: 30px; padding: 20px 46px; }
+    .goal-btn { font-size: 28px; padding: 18px 36px; }
+    footer { font-size: 20px; }
+  }
+
+  /* 手机也不挤 */
+  @media (max-width: 400px) {
+    .hw-input { width: 240px; }
+    .clock { font-size: 44px; }
+    .question { font-size: 40px; }
+  }
+
+  /* ===== 首页 ===== */
+  header { text-align: center; padding: 20px 0 8px; }
+  header h1 {
+    font-size: 42px; color: #3f9d5c; text-shadow: 2px 2px 0 #ffffff;
+    letter-spacing: 4px;
+  }
+  header p { font-size: 20px; margin-top: 8px; color: #5a7a66; }
+  header { margin-bottom: 26px; }
+
+  .pet-box {
+    background: transparent;
+    border: none;
+    border-radius: 0;
+    padding: 0;
+    margin: 10px auto;
+    width: 360px;
+    box-shadow: none;
+    text-align: center;
+  }
+  .pet-box img { width: 100%; border-radius: 20px; display: block; }
+  .pet-box.bounce img { animation: bounce .6s ease; }
+  @keyframes bounce {
+    0% { transform: scale(1); } 40% { transform: scale(1.12) rotate(-3deg); } 100% { transform: scale(1); }
+  }
+  .pet-name { font-size: 26px; font-weight: bold; color: #3f9d5c; margin-top: 10px; }
+  .pet-mood {
+    display: inline-block; margin-top: 6px; font-size: 18px;
+    background: #ffe3c2; color: #d9641e; border-radius: 999px; padding: 4px 16px;
+    border: 2px solid #ff9a4d;
+  }
+
+  /* ===== 龙龙的小房间 ===== */
+  .room {
+    position: relative; height: 330px;
+    background: transparent;
+    border-radius: 0; overflow: visible;
+    border: none;
+  }
+  .dino {
+    position: absolute; bottom: 6px; left: 20px; width: clamp(60px, 12%, 120px);
+    transition: left 1.8s ease-in-out, transform .4s ease;
+    cursor: pointer; z-index: 2;
+  }
+  .dino.jump { animation: jump .5s ease; }
+  @keyframes jump {
+    0% { margin-bottom: 0; } 40% { margin-bottom: 34px; } 100% { margin-bottom: 0; }
+  }
+  .bubble {
+    position: absolute; bottom: 90px; left: 30px; z-index: 3;
+    background: #ffffff; border: 2px solid #ff9a4d; border-radius: 14px;
+    padding: 5px 12px; font-size: 18px; font-weight: bold; color: #d9641e;
+    transition: left 1.8s ease-in-out; white-space: nowrap;
+  }
+
+  /* ===== 喂养互动区 ===== */
+  .feed-btns { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
+  .feed-btn {
+    font-size: 24px; font-weight: bold; padding: 14px 26px;
+    border: none; border-radius: 18px; cursor: pointer;
+    background: #ffe3c2; color: #b3561a; border: 3px solid #ff9a4d;
+    transition: transform .15s;
+  }
+  .feed-btn:hover { transform: scale(1.08); }
+  .feed-btn:active { transform: scale(.93); }
+  .happy-row { display: flex; align-items: center; justify-content: center; gap: 10px; margin-top: 16px; font-size: 22px; }
+
+  /* ===== 作业规划器 ===== */
+  .hw-row { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; margin-bottom: 14px; }
+  .hw-input {
+    font-size: 22px; padding: 12px 16px; border-radius: 14px;
+    border: 3px solid #a8dcb8; width: 320px; max-width: 100%; flex: 1;
+  }
+  .hw-add {
+    font-size: 22px; font-weight: bold; padding: 12px 22px;
+    border: none; border-radius: 14px; cursor: pointer;
+    background: linear-gradient(135deg, #55b06a, #3f9d5c); color: #fff;
+  }
+  .hw-photo {
+    font-size: 22px; font-weight: bold; padding: 12px 22px;
+    border-radius: 14px; cursor: pointer; display: inline-block;
+    background: #ffe3c2; color: #b3561a; border: 3px solid #ff9a4d;
+  }
+  .hw-list { text-align: left; margin-top: 6px; }
+  .hw-item {
+    display: flex; align-items: center; gap: 12px;
+    background: #f4faf6; border: 2px solid #cfe9d8; border-radius: 16px;
+    padding: 10px 14px; margin: 8px 0;
+  }
+  .hw-item.done { opacity: .65; }
+  .hw-item.done .hw-text { text-decoration: line-through; }
+  .hw-text { font-size: 22px; flex: 1; }
+  .hw-img { width: 64px; height: 64px; object-fit: cover; border-radius: 10px; border: 2px solid #a8dcb8; }
+  .hw-done-btn {
+    font-size: 20px; font-weight: bold; padding: 10px 18px;
+    border: none; border-radius: 12px; cursor: pointer;
+    background: linear-gradient(135deg, #ff9a4d, #e8631e); color: #fff;
+  }
+  .hw-badge {
+    font-size: 20px; background: #dff3e6; color: #3f9d5c;
+    border-radius: 999px; padding: 4px 14px; font-weight: bold;
+  }
+
+  /* ===== 睡觉提醒 ===== */
+  .clock { font-size: 56px; font-weight: bold; color: #5b4a8f; letter-spacing: 4px; margin: 10px 0; }
+  .bed-row { display: flex; align-items: center; justify-content: center; gap: 10px; font-size: 22px; margin-bottom: 10px; flex-wrap: wrap; }
+  .bed-row select {
+    font-size: 24px; font-weight: bold; padding: 8px 14px;
+    border-radius: 12px; border: 3px solid #b9a8e8; background: #f5f2ff; color: #5b4a8f;
+  }
+  .sleep-btn {
+    font-size: 26px; font-weight: bold; padding: 16px 34px;
+    border: none; border-radius: 20px; cursor: pointer; color: #fff;
+    background: linear-gradient(135deg, #8f7ad9, #5b4a8f);
+    transition: transform .15s;
+  }
+  .sleep-btn:hover { transform: scale(1.06); }
+  .sleep-status { font-size: 24px; font-weight: bold; min-height: 40px; margin-top: 12px; line-height: 1.5; }
+
+  /* ===== 阅读提醒 ===== */
+  .read-goal { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; margin-bottom: 12px; }
+  .goal-btn {
+    font-size: 24px; font-weight: bold; padding: 14px 28px;
+    border: 3px solid #f2b53c; border-radius: 18px; cursor: pointer;
+    background: #fff7d6; color: #b06a00; transition: transform .15s;
+  }
+  .goal-btn:hover { transform: scale(1.08); }
+  .goal-btn.on { background: #f2b53c; color: #fff; }
+
+  /* ===== 返回按钮 ===== */
+  .back-btn {
+    float: right; font-size: 20px; font-weight: bold;
+    padding: 8px 18px; border-radius: 999px; cursor: pointer;
+    background: #f5f2ff; color: #5b4a8f; border: 3px solid #8f7ad9;
+    transition: transform .15s;
+  }
+  .back-btn:hover { transform: scale(1.08); }
+  .tool-card::after, .rule-card::after { content: ""; display: block; clear: both; }
+  @media (min-width: 768px) {
+    .back-btn { font-size: 24px; padding: 10px 22px; }
+  }
+
+  /* ===== 导航图标签 ===== */
+  .top-area { display: flex; flex-direction: column; gap: 8px; align-items: center; }
+  .top-area > .pet-box { width: 100%; max-width: 420px; }
+  .nav-box {
+    width: 100%;
+    max-width: 100%;
+    background: transparent;
+    border: none;
+    border-radius: 0;
+    padding: 6px 0;
+    box-shadow: none;
+  }
+  .nav-title { font-size: 28px; font-weight: bold; color: #d9641e; text-align: center; margin-bottom: 14px; }
+  .nav-grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; max-width: 680px; margin: 0 auto; }
+  .nav-tag {
+    font-size: 14px; font-weight: bold; padding: 10px 2px;
+    border-radius: 12px; border: 2px solid; cursor: pointer;
+    transition: transform .15s; line-height: 1.2; word-break: keep-all;
+  }
+  .nav-tag:hover { transform: scale(1.05); }
+  .nav-tag { background: #e6f7ec; border-color: #55b06a; color: #2d6b47; text-align: center; }
+  .nav-tag:hover { background: #c8ecd2; }
+  .mod-tag {
+    display: inline-block; font-size: 20px; font-weight: bold;
+    background: #dff3e6; color: #2d6b47; border-radius: 999px;
+    padding: 5px 18px; margin-bottom: 10px;
+  }
+  .card-flash { animation: flashCard 1.2s ease; }
+  @keyframes flashCard {
+    0% { box-shadow: 0 0 0 0 rgba(255,154,77,.9); }
+    100% { box-shadow: 0 0 0 18px rgba(255,154,77,0); }
+  }
+  @media (min-width: 768px) {
+    .nav-tag { font-size: 17px; padding: 12px 3px; }
+    .nav-title { font-size: 32px; }
+    .mod-tag { font-size: 24px; }
+  }
+
+  /* ===== 电子画板 ===== */
+  .draw-tools { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; align-items: center; margin: 10px 0; }
+  .color-row { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; margin: 8px 0; }
+  .color-btn {
+    width: 44px; height: 44px; border-radius: 50%; cursor: pointer;
+    border: 4px solid #fff; box-shadow: 0 2px 6px rgba(0,0,0,.2);
+    transition: transform .12s;
+  }
+  .color-btn:hover { transform: scale(1.15); }
+  .color-btn.on { border-color: #333; transform: scale(1.12); }
+  .size-btn, .draw-act {
+    font-size: 22px; font-weight: bold; padding: 10px 20px;
+    border-radius: 14px; cursor: pointer; border: 3px solid;
+    transition: transform .12s;
+  }
+  .size-btn:hover, .draw-act:hover { transform: scale(1.06); }
+  .size-btn { background: #e6f7ec; border-color: #55b06a; color: #2d6b47; }
+  .size-btn.on { background: #55b06a; color: #fff; }
+  .draw-act.eraser { background: #ffe3c2; border-color: #ff9a4d; color: #b3561a; }
+  .draw-act.eraser.on { background: #ff9a4d; color: #fff; }
+  .draw-act.undo { background: #f5f2ff; border-color: #8f7ad9; color: #5b4a8f; }
+  .draw-act.clear { background: #ffe8f0; border-color: #e87a9a; color: #b3456a; }
+  .draw-act.save { background: #e8f0ff; border-color: #5b8fd9; color: #2d5a8f; }
+  #drawCanvas {
+    width: 100%; height: auto; background: #fff;
+    border: 4px solid #a8dcb8; border-radius: 18px;
+    touch-action: none; cursor: crosshair; display: block;
+  }
+  @media (min-width: 768px) {
+    .color-btn { width: 54px; height: 54px; }
+    .size-btn, .draw-act { font-size: 26px; padding: 12px 24px; }
+  }
+
+  /* ===== 成对模块布局 ===== */
+  .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; align-items: stretch; }
+  .pair > .tool-card, .pair > .rule-card { margin: 0; height: 100%; }
+  @media (max-width: 800px) {
+    .pair { grid-template-columns: 1fr; }
+  }
+
+  @media (max-width: 800px) {
+    .nav-grid { grid-template-columns: repeat(6, minmax(70px, 1fr)); overflow-x: auto; }
+  }
+
+  .draw-act.lock { background: #dff3e6; border-color: #3f9d5c; color: #1f7a4d; }
+  .draw-act.lock.locked { background: #e8543f; border-color: #e8543f; color: #fff; }
+  #drawCanvas.locked { cursor: not-allowed; opacity: .6; }
+
+  /* ===== 单页视图 ===== */
+  .app-panel { display: none; }
+  .app-panel.active { display: block; }
+
+  /* ===== 学宠规则 ===== */
+  .rule-card {
+    background: #fff7d6;
+    border: 4px dashed #f2a13c;
+    border-radius: 24px;
+    padding: 18px 20px;
+    margin: 20px 0;
+    font-size: 22px;
+    line-height: 1.6;
+    text-align: center;
+  }
+  .rule-card .title { font-size: 24px; font-weight: bold; color: #b06a00; margin-bottom: 6px; }
+
+  /* ===== 工具区 ===== */
+  .section-title { font-size: 26px; color: #3f9d5c; margin: 26px 0 12px; text-align: center; }
+
+  .tool-card {
+    background: #ffffff;
+    border-radius: 28px;
+    padding: 24px 20px;
+    margin: 16px 0;
+    box-shadow: 0 8px 20px rgba(63,157,92,.12);
+    text-align: center;
+  }
+  .tool-card h2 { font-size: 28px; color: #2d6b47; margin-bottom: 6px; }
+  .tool-card .sub { font-size: 18px; color: #6b8f7c; margin-bottom: 16px; }
+
+  /* 工具1：作业计时 */
+  .big-btn {
+    font-size: 28px;
+    font-weight: bold;
+    padding: 18px 40px;
+    border: none;
+    border-radius: 22px;
+    cursor: pointer;
+    transition: transform .15s;
+    color: #fff;
+  }
+  .big-btn:hover { transform: scale(1.06); }
+  .big-btn.start { background: linear-gradient(135deg, #55b06a, #3f9d5c); }
+  .big-btn.finish { background: linear-gradient(135deg, #ff9a4d, #e8631e); }
+  .big-btn:disabled { background: #cccccc; cursor: not-allowed; transform: none; }
+
+  .timer {
+    font-size: 52px;
+    font-weight: bold;
+    color: #2d6b47;
+    letter-spacing: 4px;
+    margin: 14px 0;
+    min-height: 66px;
+  }
+  .timer.running { color: #e8631e; }
+
+  .feedback { font-size: 24px; min-height: 44px; margin-top: 12px; line-height: 1.5; font-weight: bold; }
+  .feedback.good { color: #3f9d5c; }
+  .feedback.angry { color: #e8631e; }
+
+  .star-row { margin-top: 14px; font-size: 24px; color: #b06a00; }
+
+  /* 还没做的工具入口 */
+  .locked-card {
+    background: #eef2ee;
+    border: 3px dashed #b5c9ba;
+    border-radius: 28px;
+    padding: 20px;
+    margin: 16px 0;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    color: #8fa899;
+  }
+  .locked-card .name { font-size: 24px; font-weight: bold; }
+  .locked-card .tag {
+    font-size: 18px; background: #dbe7de; border-radius: 999px; padding: 6px 16px;
+  }
+
+  footer { text-align: center; font-size: 16px; color: #7ca892; margin-top: 30px; }
+</style>
+<link rel="stylesheet" href="../../responsive-performance.css"><link rel="stylesheet" href="../../site-navigation.css"><script defer src="../../site-navigation.js" data-lab-return data-parent="../../index.html" data-label="返回学习工作台" data-home-tab="workspaces"></script></head>
+<body>
+<div class="page">
+  <!-- ========= 首页 ========= -->
+  <div class="app-panel active" id="panelHome">  <!-- ========= 首页 ========= -->
+  <header>
+    <h1>🦖 恐龙工作台</h1>
+    <p>草芽的专属小天地，和龙龙一起加油！</p>
+  </header>
+
+  <div class="top-area">
+  <div class="pet-box" id="petBox">
+    <div class="room" id="room">
+      <div class="bubble" id="bubble">哼！🔥</div>
+      <img decoding="async" id="dino" class="dino" src="assets/e5f5a32374fa3fcef6f8.png" alt="我的学宠龙龙">
+    </div>
+    <div class="pet-name" id="petName">龙龙</div>
+    <div class="pet-mood" id="petMood">性格：暴躁 🔥（点它一下试试！）</div>
+  </div>
+    <div class="nav-box" id="navBox">
+      <div class="nav-grid">
+        <button class="nav-tag" onclick="goTo('modFeed')">🍖 喂养龙龙<br>📜 规则</button>
+        <button class="nav-tag" onclick="goTo('modPlan')">📝 作业规划</button>
+        <button class="nav-tag" onclick="goTo('modTimer')">⏰ 作业加速</button>
+        <button class="nav-tag" onclick="goTo('modRead')">📖 阅读提醒</button>
+        <button class="nav-tag" onclick="goTo('modSleep')">🌙 睡觉提醒</button>
+        <button class="nav-tag" onclick="goTo('modDraw')">🎨 电子画板</button>
+      </div>
+    </div>
+  </div>
+  <footer>草芽专属 · 一个一个来，龙龙陪着你 🦖</footer>
+  </div>
+  <!-- ========= modFeed 独立页 ========= -->
+  <div class="app-panel" id="panel-modFeed"><div class="tool-card" id="modFeed">
+    <button class="back-btn" onclick="goBack()">🏠 回首页</button>
+    <div class="mod-tag">01 喂养区</div>
+    <h2>🍖 喂养龙龙</h2>
+    <div class="sub">喂它吃东西、摸摸它、陪它玩，龙龙的开心值就会涨！</div>
+
+    <div class="feed-btns">
+      <button class="feed-btn" onclick="feedDragon(&quot;饭&quot;)">🍖 喂饭</button>
+      <button class="feed-btn" onclick="feedDragon(&quot;火苗&quot;)">🔥 喂火苗</button>
+      <button class="feed-btn" onclick="touchDragon()">🤚 摸摸头</button>
+      <button class="feed-btn" onclick="playDragon()">🎾 陪它玩</button>
+    </div>
+
+    <div class="feedback" id="feedFeedback">龙龙在房间里走来走去……</div>
+
+    <div class="happy-row">
+      <span>💗</span>
+      <div class="bar"><div class="bar-fill" id="happyFill"></div></div>
+      <span id="happyText">0%</span>
+    </div>
+  </div>
+  <div class="rule-card" id="modRule">
+    <div class="mod-tag">规则 📜</div>
+    <div class="title">📜 龙龙规则 1</div>
+    龙龙脾气很暴躁！你<b>每做完一件事</b>，就来夸夸它、喂它一口火苗 🔥<br>
+    它吃饱了开心了，才肯陪你继续学习哦～
+  </div>  <footer>草芽专属 · 一个一个来，龙龙陪着你 🦖</footer>
+  </div>
+
+  <!-- ========= modPlan 独立页 ========= -->
+  <div class="app-panel" id="panel-modPlan"><div class="tool-card" id="modPlan">
+    <button class="back-btn" onclick="goBack()">🏠 回首页</button>
+    <div class="mod-tag">03 作业规划</div>
+    <h2>📝 作业规划器</h2>
+    <div class="sub">把今天的作业一条条加进来，做完一项，龙龙开心值 +15！</div>
+
+    <div class="hw-row">
+      <input class="hw-input" id="hwText" placeholder="写作业名字，比如：口算一页" maxlength="30">
+      <button class="hw-add" onclick="addTask()">➕ 添加</button>
+    </div>
+
+    <div class="hw-row">
+      <label class="hw-photo">📷 打开相机拍照
+        <input type="file" id="hwPhoto" accept="image/*" capture="environment" style="display:none">
+      </label>
+      <span class="hw-badge" id="hwCount">今天 0 项作业</span>
+    </div>
+
+    <div class="hw-list" id="hwList"></div>
+  </div>  <footer>草芽专属 · 一个一个来，龙龙陪着你 🦖</footer>
+  </div>
+  <!-- ========= modTimer 独立页 ========= -->
+  <div class="app-panel" id="panel-modTimer"><div class="tool-card" id="modTimer">
+    <button class="back-btn" onclick="goBack()">🏠 回首页</button>
+    <div class="mod-tag">04 作业计时</div>
+    <h2>⏰ 作业加速器</h2>
+    <div class="sub">一点开始，写完再点结束。写得越快，龙龙越开心！</div>
+
+    <div class="timer" id="timer">00:00</div>
+
+    <button class="big-btn start" id="startBtn" onclick="startHomework()">🚀 开始写作业</button>
+    <button class="big-btn finish" id="finishBtn" onclick="finishHomework()" disabled>✅ 写完啦！</button>
+
+    <div class="feedback" id="feedback">龙龙在等你，快点开始吧！</div>
+    <div class="star-row" id="starRow">⭐ 今天的星星：0 颗</div>
+  </div>  <footer>草芽专属 · 一个一个来，龙龙陪着你 🦖</footer>
+  </div>
+  <!-- ========= modRead 独立页 ========= -->
+  <div class="app-panel" id="panel-modRead"><div class="tool-card" id="modRead">
+    <button class="back-btn" onclick="goBack()">🏠 回首页</button>
+    <div class="mod-tag">05 阅读</div>
+    <h2>📖 阅读提醒</h2>
+    <div class="sub">先选今天要读多久，开始读书，读够了打卡领星星！</div>
+
+    <div class="read-goal">
+      <button class="goal-btn" id="goal15" onclick="setGoal(15)">读 15 分钟</button>
+      <button class="goal-btn" id="goal20" onclick="setGoal(20)">读 20 分钟</button>
+      <button class="goal-btn" id="goal30" onclick="setGoal(30)">读 30 分钟</button>
+    </div>
+
+    <div class="timer" id="readTimer">00:00</div>
+
+    <button class="big-btn start" id="readStartBtn" onclick="startReading()">📚 开始读书</button>
+    <button class="big-btn finish" id="readFinishBtn" onclick="finishReading()" disabled>📖 我读完啦！</button>
+
+    <div class="feedback" id="readFeedback">先选一个目标，再开始读书吧！</div>
+    <div class="star-row" id="readStarRow"></div>
+  </div>  <footer>草芽专属 · 一个一个来，龙龙陪着你 🦖</footer>
+  </div>
+  <!-- ========= modSleep 独立页 ========= -->
+  <div class="app-panel" id="panel-modSleep"><div class="tool-card" id="modSleep">
+    <button class="back-btn" onclick="goBack()">🏠 回首页</button>
+    <div class="mod-tag">06 睡觉</div>
+    <h2>🌙 睡觉提醒</h2>
+    <div class="sub">先定好睡觉时间，龙龙一到点就提醒你去睡觉！</div>
+
+    <div class="clock" id="clockNow">--:--</div>
+
+    <div class="bed-row">
+      ⏰ 我的睡觉时间：
+      <select id="bedHour"></select> 点
+      <select id="bedMin">
+        <option value="0">00</option>
+        <option value="30">30</option>
+      </select> 分
+    </div>
+
+    <div class="sleep-status" id="sleepStatus">龙龙在看着时间呢……</div>
+
+    <button class="sleep-btn" onclick="sleepNow()">😴 我去睡觉啦</button>
+
+    <div class="star-row" id="sleepStarRow"></div>
+  </div>  <footer>草芽专属 · 一个一个来，龙龙陪着你 🦖</footer>
+  </div>
+  <!-- ========= modDraw 独立页 ========= -->
+  <div class="app-panel" id="panel-modDraw"><div class="tool-card" id="modDraw">
+    <div class="mod-tag">07 电子画板</div>
+    <button class="back-btn" onclick="goBack()">🏠 回首页</button>
+    <h2>🎨 电子画板</h2>
+    <div class="sub">选颜色、选粗细，画完还能保存哦！画得好，龙龙开心值 +10 💗</div>
+
+    <div class="color-row" id="colorRow"></div>
+
+    <div class="draw-tools">
+      <button class="size-btn" data-size="4" onclick="setSize(4)">✏️ 细</button>
+      <button class="size-btn on" data-size="10" onclick="setSize(10)">🖊️ 中</button>
+      <button class="size-btn" data-size="20" onclick="setSize(20)">🖌️ 粗</button>
+    </div>
+
+    <div class="draw-tools">
+      <button class="draw-act eraser" id="eraserBtn" onclick="toggleEraser()">🧽 橡皮擦</button>
+      <button class="draw-act undo" onclick="undoDraw()">↩️ 撤销</button>
+      <button class="draw-act clear" onclick="clearDraw()">🗑️ 清空</button>
+      <button class="draw-act save" onclick="saveDraw()">💾 保存</button>
+      <button class="draw-act lock" id="lockBtn" onclick="toggleLock()">🔓 解锁</button>
+    </div>
+
+    <canvas id="drawCanvas" width="900" height="450"></canvas>
+    <div class="feedback" id="drawFeedback">在上面画一画吧！</div>
+  </div>  <footer>草芽专属 · 一个一个来，龙龙陪着你 🦖</footer>
+  </div>
+
+<script>
+  // ===== 计时器 =====
+  let startTime = null;
+  let timerId = null;
+
+  const timerEl = document.getElementById("timer");
+  const startBtn = document.getElementById("startBtn");
+  const finishBtn = document.getElementById("finishBtn");
+  const feedbackEl = document.getElementById("feedback");
+  const starRow = document.getElementById("starRow");
+  const petBox = document.getElementById("petBox");
+
+  // 今天的星星保存在小电脑里，不会弄丢
+  const today = new Date().toISOString().slice(0, 10);
+  const storeKey = "konglong_stars_" + today;
+  let stars = Number(localStorage.getItem(storeKey) || 0);
+  showStars();
+
+  function showStars() {
+    starRow.textContent = "⭐ 今天的星星：" + stars + " 颗";
+  }
+
+  function fmt(sec) {
+    const m = String(Math.floor(sec / 60)).padStart(2, "0");
+    const s = String(sec % 60).padStart(2, "0");
+    return m + ":" + s;
+  }
+
+  function startHomework() {
+    startTime = Date.now();
+    timerEl.classList.add("running");
+    startBtn.disabled = true;
+    finishBtn.disabled = false;
+    feedbackEl.textContent = "🔥 龙龙开始喷火计时啦，冲呀！";
+    feedbackEl.className = "feedback angry";
+    petBox.classList.remove("bounce");
+    void petBox.offsetWidth;
+    petBox.classList.add("bounce");
+    timerId = setInterval(() => {
+      timerEl.textContent = fmt(Math.floor((Date.now() - startTime) / 1000));
+    }, 500);
+  }
+
+  function finishHomework() {
+    clearInterval(timerId);
+    finishBtn.disabled = true;
+    startBtn.disabled = false;
+    timerEl.classList.remove("running");
+
+    const minutes = (Date.now() - startTime) / 60000;
+    const used = Math.floor((Date.now() - startTime) / 1000);
+    timerEl.textContent = fmt(used);
+
+    if (minutes <= 30) {
+      stars++;
+      localStorage.setItem(storeKey, stars);
+      showStars();
+      feedbackEl.textContent = "🎉 " + fmt(used) + " 就写完了！龙龙吃得饱饱的，夸你真棒！得 1 颗星！⭐";
+      feedbackEl.className = "feedback good";
+    } else {
+      feedbackEl.textContent = "😤 用了 " + fmt(used) + "，龙龙气得喷火！哼，下次要快一点点哦！";
+      feedbackEl.className = "feedback angry";
+    }
+    petBox.classList.remove("bounce");
+    void petBox.offsetWidth;
+    petBox.classList.add("bounce");
+  }
+
+  // ===== 龙龙在房间里随便走 =====
+  const dino = document.getElementById("dino");
+  const room = document.getElementById("room");
+  const bubble = document.getElementById("bubble");
+  const words = ["哼！🔥", "别惹我！", "嘎呜～", "我超凶的！", "草芽你好！"];
+  let movingEl = dino;
+
+  function wander() {
+    const maxLeft = room.clientWidth - movingEl.offsetWidth - 20;
+    const x = Math.floor(Math.random() * Math.max(maxLeft, 10));
+    const now = parseFloat(movingEl.style.left || 20);
+    movingEl.style.transform = (x < now) ? "scaleX(-1)" : "scaleX(1)";
+    movingEl.style.left = x + "px";
+    bubble.style.left = (x + 5) + "px";
+    setTimeout(wander, 2000 + Math.random() * 2600);
+  }
+  wander();
+
+  // 页面放大或缩小时，把龙龙和气泡拉回房间里面，保证能看到全貌
+  window.addEventListener("resize", () => {
+    const maxLeft = Math.max(room.clientWidth - movingEl.offsetWidth - 20, 10);
+    const cur = parseFloat(movingEl.style.left || 20);
+    if (cur > maxLeft) {
+      movingEl.style.left = maxLeft + "px";
+      bubble.style.left = (maxLeft + 5) + "px";
+    }
+  });
+
+  function petPoke() {
+    bubble.textContent = words[Math.floor(Math.random() * words.length)];
+    movingEl.classList.remove("jump");
+    void movingEl.offsetWidth;
+    movingEl.classList.add("jump");
+  }
+  dino.addEventListener("click", petPoke);
+
+  // ===== 喂养龙龙 =====
+  let happy = Number(localStorage.getItem("konglong_happy") || 0);
+  const happyFill = document.getElementById("happyFill");
+  const happyText = document.getElementById("happyText");
+  const feedFeedback = document.getElementById("feedFeedback");
+
+  function showHappy(msg) {
+    happyFill.style.width = happy + "%";
+    happyText.textContent = happy + "%";
+    if (msg) feedFeedback.textContent = msg;
+    if (happy >= 100) feedFeedback.textContent = "🎉 龙龙的开心值满啦！它今天超开心（虽然嘴上还哼哼）！";
+  }
+  showHappy();
+
+  function dinoReact(word) {
+    bubble.textContent = word;
+    movingEl.classList.remove("jump");
+    void movingEl.offsetWidth;
+    movingEl.classList.add("jump");
+  }
+
+  function feedDragon(what) {
+    happy = Math.min(100, happy + 10);
+    localStorage.setItem("konglong_happy", happy);
+    if (what === "饭") showHappy("龙龙大口吃掉了饭！开心值 +10 💗");
+    else showHappy("龙龙一口吞下火苗，火苗是它的零食！开心值 +10 💗");
+    dinoReact(what === "饭" ? "好吃！嘎呜～" : "啊呜！我最爱火苗！🔥");
+  }
+
+  function touchDragon() {
+    happy = Math.min(100, happy + 5);
+    localStorage.setItem("konglong_happy", happy);
+    showHappy("你摸了摸龙龙的头，它嘴上说哼，尾巴却摇了摇！开心值 +5 💗");
+    dinoReact("哼……还挺舒服。");
+  }
+
+  function playDragon() {
+    happy = Math.min(100, happy + 5);
+    localStorage.setItem("konglong_happy", happy);
+    showHappy("你和龙龙玩了一会儿球！开心值 +5 💗");
+    dinoReact("再来再来！接球！");
+  }
+
+  // ===== 作业规划器 =====
+  let tasks = JSON.parse(localStorage.getItem("konglong_tasks") || "[]");
+
+  // 草芽的整理：只留第 1 项，删掉第 2 到第 7 项（只做一次）
+  const cleanupKey = "konglong_cleanup_done";
+  if (!localStorage.getItem(cleanupKey)) {
+    if (tasks.length > 1) {
+      tasks = [tasks[0], ...tasks.slice(7)];
+      localStorage.setItem("konglong_tasks", JSON.stringify(tasks));
+    }
+    localStorage.setItem(cleanupKey, "yes");
+  }
+
+  const hwText = document.getElementById("hwText");
+  const hwList = document.getElementById("hwList");
+  const hwCount = document.getElementById("hwCount");
+  const hwPhoto = document.getElementById("hwPhoto");
+
+  function saveTasks() { localStorage.setItem("konglong_tasks", JSON.stringify(tasks)); }
+
+  function showCount() {
+    const left = tasks.filter(t => !t.done).length;
+    hwCount.textContent = "今天 " + tasks.length + " 项作业，还剩 " + left + " 项";
+  }
+
+  function renderTasks() {
+    hwList.innerHTML = "";
+    tasks.forEach(t => {
+      const item = document.createElement("div");
+      item.className = "hw-item" + (t.done ? " done" : "");
+      if (t.img) {
+        const img = document.createElement("img");
+        img.className = "hw-img"; img.src = t.img;
+        item.appendChild(img);
+      }
+      const span = document.createElement("span");
+      span.className = "hw-text";
+      span.textContent = (t.done ? "✅ " : "📌 ") + t.text;
+      item.appendChild(span);
+      if (!t.done) {
+        const btn = document.createElement("button");
+        btn.className = "hw-done-btn";
+        btn.textContent = "做完啦！";
+        btn.onclick = () => finishTask(t.id);
+        item.appendChild(btn);
+      } else {
+        const star = document.createElement("span");
+        star.textContent = "⭐";
+        item.appendChild(star);
+      }
+      hwList.appendChild(item);
+    });
+    showCount();
+  }
+
+  function addTask() {
+    const text = hwText.value.trim();
+    if (!text) { feedFeedback ? null : null; hwText.placeholder = "先写上作业名字哦！"; return; }
+    tasks.push({ id: Date.now(), text: text, img: null, done: false });
+    saveTasks(); renderTasks();
+    hwText.value = "";
+    dinoReact("又来任务了？哼！加油做！");
+  }
+
+  // 拍照上传：照片自动变成一项作业卡片
+  hwPhoto.addEventListener("change", e => {
+    const file = e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = ev => {
+      // 把照片缩小保存，不占太多空间
+      const img = new Image();
+      img.onload = () => {
+        const canvas = document.createElement("canvas");
+        const scale = Math.min(1, 300 / img.width);
+        canvas.width = img.width * scale;
+        canvas.height = img.height * scale;
+        canvas.getContext("2d").drawImage(img, 0, 0, canvas.width, canvas.height);
+        const small = canvas.toDataURL("image/jpeg", 0.6);
+        const photoNo = tasks.filter(t => t.img).length + 1;
+        const nowTime = new Date();
+        const timeStr = nowTime.getHours() + " 点 " + (nowTime.getMinutes() < 10 ? "0" : "") + nowTime.getMinutes() + " 分";
+        tasks.push({ id: Date.now(), text: "📷 拍照作业 第" + photoNo + " 张（" + timeStr + "）", img: small, done: false });
+        saveTasks(); renderTasks();
+        dinoReact("收到照片！我帮你排好啦！");
+        feedFeedback.textContent = "📷 拍好啦！照片已自动排进下面的作业列表（第 " + photoNo + " 张）！";
+      };
+      img.src = ev.target.result;
+    };
+    reader.readAsDataURL(file);
+    hwPhoto.value = "";
+  });
+
+  function finishTask(id) {
+    const t = tasks.find(x => x.id === id);
+    if (!t || t.done) return;
+    t.done = true;
+    saveTasks(); renderTasks();
+    happy = Math.min(100, happy + 15);
+    localStorage.setItem("konglong_happy", happy);
+    showHappy("🎉 完成一项「" + t.text + "」！龙龙开心值 +15 💗");
+    dinoReact("做完了？算你厉害！");
+  }
+
+  hwText.addEventListener("keydown", e => { if (e.key === "Enter") addTask(); });
+  renderTasks();
+
+  // ===== 睡觉提醒 =====
+  const clockNow = document.getElementById("clockNow");
+  const bedHour = document.getElementById("bedHour");
+  const bedMin = document.getElementById("bedMin");
+  const sleepStatus = document.getElementById("sleepStatus");
+  const sleepStarRow = document.getElementById("sleepStarRow");
+
+  // 睡觉时间存在小电脑里
+  let bedH = Number(localStorage.getItem("konglong_bedH") || 21);
+  let bedM = Number(localStorage.getItem("konglong_bedM") || 0);
+  for (let h = 18; h <= 23; h++) {
+    const opt = document.createElement("option");
+    opt.value = h; opt.textContent = h;
+    bedHour.appendChild(opt);
+  }
+  bedHour.value = bedH; bedMin.value = bedM;
+
+  function saveBed() {
+    bedH = Number(bedHour.value); bedM = Number(bedMin.value);
+    localStorage.setItem("konglong_bedH", bedH);
+    localStorage.setItem("konglong_bedM", bedM);
+    updateSleep();
+  }
+  bedHour.addEventListener("change", saveBed);
+  bedMin.addEventListener("change", saveBed);
+
+  // 每晚只能领一次睡觉星星
+  const sleepKey = "konglong_sleep_" + today;
+  function showSleepStar() {
+    const got = localStorage.getItem(sleepKey);
+    sleepStarRow.textContent = got
+      ? "⭐ 今晚的睡觉星星已经拿到啦，晚安！"
+      : "⭐ 睡觉星星：今晚还没拿";
+  }
+
+  function updateSleep() {
+    const now = new Date();
+    const hh = String(now.getHours()).padStart(2, "0");
+    const mm = String(now.getMinutes()).padStart(2, "0");
+    clockNow.textContent = hh + " : " + mm;
+    const nowMin = now.getHours() * 60 + now.getMinutes();
+    const bedTotal = bedH * 60 + bedM;
+    const diff = bedTotal - nowMin;
+    if (diff > 60) {
+      sleepStatus.textContent = "😊 还早呢，可以再玩一会儿～";
+      sleepStatus.style.color = "#3f9d5c";
+    } else if (diff > 0) {
+      sleepStatus.textContent = "⚠️ 快到睡觉时间啦，还剩 " + Math.floor(diff / 60) + " 小时 " + (diff % 60) + " 分，先去刷牙哦！";
+      sleepStatus.style.color = "#c98a00";
+    } else {
+      sleepStatus.textContent = "🔥 过了睡觉时间 " + Math.floor(-diff / 60) + " 小时 " + ((-diff) % 60) + " 分！龙龙气得喷火啦，快去睡觉！";
+      sleepStatus.style.color = "#e8631e";
+    }
+    showSleepStar();
+  }
+  updateSleep();
+  setInterval(updateSleep, 15000);
+
+  function sleepNow() {
+    const now = new Date();
+    const nowMin = now.getHours() * 60 + now.getMinutes();
+    const bedTotal = bedH * 60 + bedM;
+    if (localStorage.getItem(sleepKey)) {
+      dinoReact("你今晚已经睡过啦，快闭上眼睛！");
+      sleepStatus.textContent = "😴 已经打过卡啦，快闭上眼睛做个好梦～";
+      sleepStatus.style.color = "#5b4a8f";
+      return;
+    }
+    if (nowMin >= bedTotal - 30 && nowMin <= bedTotal + 30) {
+      localStorage.setItem(sleepKey, "yes");
+      stars++;
+      localStorage.setItem(storeKey, stars);
+      happy = Math.min(100, happy + 15);
+      localStorage.setItem("konglong_happy", happy);
+      starRow.textContent = "⭐ 今天的星星：" + stars + " 颗";
+      showHappy("🌙 准时睡觉！真棒！星星 +1，龙龙开心值 +15！晚安～");
+      dinoReact("晚安，草芽！做个好梦！");
+      sleepStatus.textContent = "🌙 准时上床！你太棒了！";
+      sleepStatus.style.color = "#3f9d5c";
+    } else {
+      dinoReact("现在睡不对时间！再看看钟！");
+      sleepStatus.textContent = "🤔 现在还不是睡觉时间哦，等钟到了再打卡～";
+      sleepStatus.style.color = "#c98a00";
+    }
+    showSleepStar();
+  }
+
+  // ===== 阅读提醒 =====
+  let goalMin = Number(localStorage.getItem("konglong_readGoal") || 20);
+  let readStart = null;
+  let readTimerId = null;
+
+  const readTimerEl = document.getElementById("readTimer");
+  const readStartBtn = document.getElementById("readStartBtn");
+  const readFinishBtn = document.getElementById("readFinishBtn");
+  const readFeedback = document.getElementById("readFeedback");
+  const readStarRow = document.getElementById("readStarRow");
+
+  function highlightGoal() {
+    [15, 20, 30].forEach(n => {
+      document.getElementById("goal" + n).classList.toggle("on", n === goalMin);
+    });
+  }
+  function setGoal(n) {
+    goalMin = n;
+    localStorage.setItem("konglong_readGoal", n);
+    highlightGoal();
+    readFeedback.textContent = "好！今天读书目标：" + n + " 分钟！";
+    dinoReact(n + " 分钟？我会盯着你的！");
+  }
+  highlightGoal();
+
+  // 每天只能领一次阅读星星
+  const readKey = "konglong_read_" + today;
+  function showReadStar() {
+    readStarRow.textContent = localStorage.getItem(readKey)
+      ? "⭐ 今天的阅读星星已经拿到啦，你真棒！"
+      : "⭐ 今天的阅读星星：还没拿";
+  }
+  showReadStar();
+
+  function startReading() {
+    readStart = Date.now();
+    readTimerEl.classList.add("running");
+    readStartBtn.disabled = true;
+    readFinishBtn.disabled = false;
+    readFeedback.textContent = "📚 龙龙帮你计时啦，安安静静读书吧！";
+    dinoReact("读书的时候不许吵我！");
+    readTimerId = setInterval(() => {
+      readTimerEl.textContent = fmt(Math.floor((Date.now() - readStart) / 1000));
+    }, 500);
+  }
+
+  function finishReading() {
+    clearInterval(readTimerId);
+    readFinishBtn.disabled = true;
+    readStartBtn.disabled = false;
+    readTimerEl.classList.remove("running");
+
+    const usedMin = (Date.now() - readStart) / 60000;
+    const used = Math.floor((Date.now() - readStart) / 1000);
+    readTimerEl.textContent = fmt(used);
+
+    if (localStorage.getItem(readKey)) {
+      readFeedback.textContent = "📖 今天已经读过啦！明天再来，天天读书才是好习惯～";
+      dinoReact("明天也要读哦！");
+      return;
+    }
+
+    if (usedMin >= goalMin) {
+      localStorage.setItem(readKey, "yes");
+      stars++;
+      localStorage.setItem(storeKey, stars);
+      happy = Math.min(100, happy + 15);
+      localStorage.setItem("konglong_happy", happy);
+      starRow.textContent = "⭐ 今天的星星：" + stars + " 颗";
+      readFeedback.textContent = "🎉 读了 " + fmt(used) + "，达标 " + goalMin + " 分钟！星星 +1，龙龙开心值 +15！";
+      dinoReact("爱读书的小孩，我服了！");
+    } else {
+      readFeedback.textContent = "⏳ 才读了 " + fmt(used) + "，还没到 " + goalMin + " 分钟哦！龙龙摇头了，再读一会儿吧～";
+      dinoReact("还差一点点，继续！");
+    }
+    showReadStar();
+  }
+
+  // ===== 导航图：点标签跳到模块 =====
+  function goTo(id) {
+    document.querySelectorAll(".app-panel").forEach(p => p.classList.remove("active"));
+    const page = document.getElementById("panel-" + id);
+    if (page) page.classList.add("active");
+    window.scrollTo(0, 0);
+  }
+
+  // ===== 返回导航图 =====
+  function goBack() {
+    document.querySelectorAll(".app-panel").forEach(p => p.classList.remove("active"));
+    const home = document.getElementById("panelHome");
+    if (home) home.classList.add("active");
+    window.scrollTo(0, 0);
+  }
+
+
+  // ===== 电子画板 =====
+  const drawCanvas = document.getElementById("drawCanvas");
+  const drawCtx = drawCanvas.getContext("2d");
+  const colorRow = document.getElementById("colorRow");
+  const drawFeedback = document.getElementById("drawFeedback");
+  const eraserBtn = document.getElementById("eraserBtn");
+  const COLORS = [
+    { c: "#e8631e", n: "橙" }, { c: "#e8543f", n: "红" }, { c: "#f2d03c", n: "黄" },
+    { c: "#55b06a", n: "绿" }, { c: "#5b9fd9", n: "蓝" }, { c: "#8f7ad9", n: "紫" },
+    { c: "#e87a9a", n: "粉" }, { c: "#a06a3c", n: "棕" }, { c: "#333333", n: "黑" }, { c: "#ffffff", n: "白" }
+  ];
+  let drawColor = COLORS[0].c;
+  let drawSize = 10;
+  let isEraser = false;
+  let isDrawing = false;
+  let drawHistory = [];
+
+  // 白底
+  function fillWhite() {
+    drawCtx.fillStyle = "#ffffff";
+    drawCtx.fillRect(0, 0, drawCanvas.width, drawCanvas.height);
+  }
+  fillWhite();
+
+  // 颜色按钮
+  COLORS.forEach((item, i) => {
+    const b = document.createElement("button");
+    b.className = "color-btn" + (i === 0 ? " on" : "");
+    b.style.background = item.c;
+    b.title = item.n;
+    b.onclick = () => {
+      drawColor = item.c;
+      isEraser = false;
+      eraserBtn.classList.remove("on");
+      document.querySelectorAll(".color-btn").forEach(x => x.classList.remove("on"));
+      b.classList.add("on");
+      drawFeedback.textContent = "🎨 选了" + item.n + "色，画吧！";
+    };
+    colorRow.appendChild(b);
+  });
+
+  function setSize(n) {
+    drawSize = n;
+    document.querySelectorAll(".size-btn").forEach(x => {
+      x.classList.toggle("on", Number(x.dataset.size) === n);
+    });
+  }
+
+  function toggleEraser() {
+    isEraser = !isEraser;
+    eraserBtn.classList.toggle("on", isEraser);
+    drawFeedback.textContent = isEraser ? "🧽 橡皮擦打开啦" : "✏️ 画笔画回来啦";
+  }
+
+  function getPos(e) {
+    const rect = drawCanvas.getBoundingClientRect();
+    return {
+      x: (e.clientX - rect.left) * (drawCanvas.width / rect.width),
+      y: (e.clientY - rect.top) * (drawCanvas.height / rect.height)
+    };
+  }
+
+  function pushHistory() {
+    drawHistory.push(drawCanvas.toDataURL());
+    if (drawHistory.length > 20) drawHistory.shift();
+  }
+
+  drawCanvas.addEventListener("pointerdown", e => {
+    if (boardLocked) { drawFeedback.textContent = "🔒 画板锁住了，先点解锁按钮哦～"; return; }
+    e.preventDefault();
+    isDrawing = true;
+    pushHistory();
+    const p = getPos(e);
+    drawCtx.beginPath();
+    drawCtx.moveTo(p.x, p.y);
+    drawCtx.lineTo(p.x + 0.1, p.y + 0.1);
+    drawCtx.strokeStyle = isEraser ? "#ffffff" : drawColor;
+    drawCtx.lineWidth = drawSize;
+    drawCtx.lineCap = "round";
+    drawCtx.lineJoin = "round";
+    drawCtx.stroke();
+  });
+
+  drawCanvas.addEventListener("pointermove", e => {
+    if (!isDrawing) return;
+    e.preventDefault();
+    const p = getPos(e);
+    drawCtx.lineTo(p.x, p.y);
+    drawCtx.strokeStyle = isEraser ? "#ffffff" : drawColor;
+    drawCtx.lineWidth = drawSize;
+    drawCtx.stroke();
+  });
+
+  ["pointerup", "pointercancel", "pointerleave"].forEach(evt => {
+    drawCanvas.addEventListener(evt, () => { isDrawing = false; });
+  });
+
+  function undoDraw() {
+    if (!drawHistory.length) { drawFeedback.textContent = "还没有可以撤销的画哦～"; return; }
+    const img = new Image();
+    img.onload = () => {
+      fillWhite();
+      drawCtx.drawImage(img, 0, 0);
+    };
+    img.src = drawHistory.pop();
+    drawFeedback.textContent = "↩️ 撤销了一步";
+  }
+
+  function clearDraw() {
+    pushHistory();
+    fillWhite();
+    drawFeedback.textContent = "🗑️ 画板清空啦，重新画吧！";
+  }
+
+  function saveDraw() {
+    const link = document.createElement("a");
+    link.download = "草芽的画.png";
+    link.href = drawCanvas.toDataURL("image/png");
+    link.click();
+    happy = Math.min(100, happy + 10);
+    localStorage.setItem("konglong_happy", happy);
+    showHappy("🎨 你画了一幅画！龙龙开心值 +10 💗");
+    dinoReact("画得真好！给我看看！");
+    drawFeedback.textContent = "💾 画保存好啦，快给龙龙看看！";
+  }
+
+  // ===== 画板锁定/解锁 =====
+  let boardLocked = false;
+  function toggleLock() {
+    boardLocked = !boardLocked;
+    const btn = document.getElementById("lockBtn");
+    const canvas = document.getElementById("drawCanvas");
+    if (boardLocked) {
+      btn.textContent = "🔒 锁定";
+      btn.classList.add("locked");
+      canvas.classList.add("locked");
+      drawFeedback.textContent = "🔒 画板已锁定，不能画画啦，点解锁继续～";
+    } else {
+      btn.textContent = "🔓 解锁";
+      btn.classList.remove("locked");
+      canvas.classList.remove("locked");
+      drawFeedback.textContent = "🔓 画板解锁啦，可以画画咯！";
+    }
+  }
+</script>
+</body>
+</html>

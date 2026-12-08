@@ -1,0 +1,2724 @@
+<!DOCTYPE html>
+<!-- 优优的工作台 · 通过 WorkBuddy 资料库能力搭建与发布，数据保存在本机浏览器 -->
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>优优的工作台</title>
+
+
+<style>
+:root{
+  --bg:#F7F3EA;          /* 暖米白 · 背景 */
+  --bg-soft:#FBF8F2;
+  --card:#FFFFFF;
+  --mint:#A8CDC4;        /* 薄荷绿 · 裙子 */
+  --mint-deep:#6E9C90;
+  --mint-soft:#E6F1ED;
+  --cream:#F2E1B8;       /* 奶油黄 · 头发 */
+  --cream-soft:#FBF3DF;
+  --pink:#F2C6BE;        /* 淡粉 · 腮红 */
+  --pink-soft:#FCEAE6;
+  --ink:#5A5248;         /* 深棕 · 正文 */
+  --ink-soft:#8A8175;
+  --danger:#D96B5C;      /* 逾期红 */
+  --line:rgba(110,156,144,.22);
+  --radius:20px;
+  --radius-sm:14px;
+  --shadow:0 8px 28px rgba(110,156,144,.14);
+  --shadow-sm:0 4px 14px rgba(110,156,144,.10);
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+html{-webkit-text-size-adjust:100%;}
+body{
+  font-family:'Nunito','PingFang SC','Microsoft YaHei',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;
+  color:var(--ink);
+  background:
+    radial-gradient(circle at 12% 8%, rgba(242,225,184,.45), transparent 34%),
+    radial-gradient(circle at 88% 22%, rgba(168,205,196,.35), transparent 38%),
+    var(--bg);
+  line-height:1.7;
+  min-height:100vh;
+  padding-bottom:calc(32px + env(safe-area-inset-bottom));
+}
+img{max-width:100%;height:auto;display:block;}
+.wrap{max-width:920px;margin:0 auto;padding:0 20px;}
+
+/* ============ 顶部 ============ */
+.topbar{
+  display:flex;align-items:center;justify-content:space-between;gap:16px;
+  flex-wrap:wrap;padding:24px 0 12px;
+}
+.brand{display:flex;align-items:center;gap:12px;}
+.brand-badge{
+  width:44px;height:44px;border-radius:14px;flex:none;
+  background:linear-gradient(135deg,var(--cream),var(--mint));
+  display:flex;align-items:center;justify-content:center;
+  box-shadow:var(--shadow-sm);
+}
+.brand-title{font-size:20px;font-weight:700;letter-spacing:-.02em;line-height:1.2;}
+.brand-sub{font-size:12px;color:var(--ink-soft);letter-spacing:.04em;}
+.data-tools{display:flex;gap:8px;flex-wrap:wrap;}
+.tool-btn{
+  min-height:44px;padding:0 14px;border-radius:12px;cursor:pointer;
+  font-family:inherit;font-size:14px;font-weight:700;
+  border:1px solid var(--line);background:var(--card);color:var(--mint-deep);
+  display:inline-flex;align-items:center;gap:6px;transition:.2s;
+}
+.tool-btn:hover{background:var(--mint-soft);transform:translateY(-1px);}
+.tool-btn:active{transform:scale(.97);}
+.tool-btn.danger{color:var(--danger);}
+.tool-btn svg{width:16px;height:16px;}
+
+/* ============ Hero 首页 ============ */
+.hero{
+  background:linear-gradient(135deg,#FFFFFF 0%,var(--cream-soft) 100%);
+  border:1px solid var(--line);border-radius:var(--radius);
+  box-shadow:var(--shadow);padding:28px;
+  display:grid;grid-template-columns:1.25fr .9fr;gap:28px;align-items:center;
+  margin-top:8px;
+}
+.hero-left{min-width:0;}
+.hello-tag{
+  display:inline-block;font-size:12px;font-weight:700;color:var(--mint-deep);
+  background:var(--mint-soft);padding:5px 12px;border-radius:999px;letter-spacing:.08em;
+}
+.hero-title{
+  font-size:clamp(30px,5vw,46px);font-weight:700;line-height:1.12;
+  letter-spacing:-.03em;margin:14px 0 6px;
+}
+.hero-title .name{color:var(--mint-deep);}
+.hero-desc{color:var(--ink-soft);font-size:15px;max-width:34ch;}
+.persona{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px;}
+.pill{
+  font-size:13px;font-weight:700;padding:6px 14px;border-radius:999px;
+  background:var(--pink-soft);color:#B4705F;border:1px solid rgba(242,198,190,.5);
+}
+.pill.mint{background:var(--mint-soft);color:var(--mint-deep);border-color:var(--line);}
+.hero-right{display:flex;justify-content:center;}
+.pet-frame{
+  position:relative;width:100%;max-width:260px;aspect-ratio:1;
+  border-radius:50%;
+  background:radial-gradient(circle at 50% 40%,#FFFFFF,var(--cream-soft));
+  border:6px solid #FFFFFF;box-shadow:var(--shadow);
+  display:flex;align-items:center;justify-content:center;overflow:hidden;
+}
+.pet-frame img{width:100%;height:100%;object-fit:cover;}
+.star-deco{position:absolute;color:var(--cream);}
+.star-deco.s1{top:6%;left:-6%;width:34px;height:34px;}
+.star-deco.s2{bottom:8%;right:-8%;width:26px;height:26px;}
+
+/* ============ 规则卡 ============ */
+.rule-card{
+  margin-top:16px;background:var(--card);border:1px solid var(--line);
+  border-left:4px solid var(--pink);border-radius:var(--radius-sm);
+  padding:16px 18px;box-shadow:var(--shadow-sm);
+  display:flex;gap:12px;align-items:flex-start;
+}
+.rule-icon{width:34px;height:34px;flex:none;color:var(--pink);}
+.rule-label{font-size:12px;font-weight:700;color:var(--pink);letter-spacing:.1em;}
+.rule-text{font-size:15px;color:var(--ink);margin-top:2px;}
+
+/* ============ 通用 section ============ */
+.section{margin-top:36px;}
+.section-head{display:flex;align-items:baseline;gap:10px;margin-bottom:16px;flex-wrap:wrap;}
+.section-no{font-size:13px;font-weight:700;color:var(--mint-deep);letter-spacing:.1em;}
+.section-title{font-size:22px;font-weight:700;letter-spacing:-.02em;}
+.section-sub{font-size:13px;color:var(--ink-soft);}
+
+/* ============ 今天要处理 ============ */
+.today-box{
+  background:linear-gradient(135deg,var(--pink-soft),#FFFFFF);
+  border:1px solid rgba(242,198,190,.55);border-radius:var(--radius);
+  padding:20px;box-shadow:var(--shadow-sm);
+}
+.today-head{display:flex;align-items:center;gap:8px;margin-bottom:14px;}
+.today-head svg{width:20px;height:20px;color:var(--danger);}
+.today-head h2{font-size:17px;font-weight:700;}
+.today-count{font-size:12px;color:var(--ink-soft);margin-left:auto;}
+.today-list{display:flex;flex-direction:column;gap:10px;}
+.today-item{
+  display:flex;align-items:center;gap:12px;flex-wrap:wrap;
+  background:var(--card);border:1px solid var(--line);border-radius:var(--radius-sm);
+  padding:12px 14px;
+}
+.today-item.overdue{border-color:rgba(217,107,92,.5);background:#FFF8F6;}
+.ti-main{flex:1;min-width:0;}
+.ti-name{font-size:15px;font-weight:700;}
+.ti-meta{font-size:12px;color:var(--ink-soft);margin-top:2px;display:flex;gap:8px;flex-wrap:wrap;}
+.tag-overdue{color:var(--danger);font-weight:700;}
+.tag-today{color:var(--mint-deep);font-weight:700;}
+.tag-date{color:var(--ink-soft);}
+.tag-done-check{color:#fff;background:var(--mint-deep);padding:1px 8px;border-radius:999px;font-weight:700;}
+.hw-meta span[data-action], .ti-meta span[data-action]{cursor:pointer;border-bottom:1px dashed currentColor;}
+.done-btn{
+  min-height:44px;padding:0 16px;border:none;border-radius:12px;cursor:pointer;
+  font-family:inherit;font-size:14px;font-weight:700;color:#fff;
+  background:linear-gradient(135deg,var(--mint),var(--mint-deep));
+  display:inline-flex;align-items:center;justify-content:center;gap:6px;flex:none;
+}
+.done-btn svg{width:16px;height:16px;}
+  transition:.2s;white-space:nowrap;
+}
+.done-btn:hover{transform:translateY(-1px);box-shadow:0 6px 16px rgba(110,156,144,.35);}
+.done-btn:active{transform:scale(.96);}
+.empty{
+  text-align:center;color:var(--ink-soft);font-size:14px;padding:22px 10px;
+}
+
+/* ============ 做作业工具 ============ */
+.hw-grid{display:grid;grid-template-columns:1.5fr .9fr;gap:20px;align-items:start;}
+.card{
+  background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
+  padding:20px;box-shadow:var(--shadow-sm);
+}
+.card-title{font-size:16px;font-weight:700;margin-bottom:14px;display:flex;align-items:center;gap:8px;}
+.card-title svg{width:18px;height:18px;color:var(--mint-deep);}
+.form-row{display:grid;grid-template-columns:1fr 1.4fr;gap:10px;}
+.field{display:flex;flex-direction:column;gap:6px;min-width:0;}
+.field.full{grid-column:1/-1;}
+.field label{font-size:12px;font-weight:700;color:var(--ink-soft);}
+.field input,.field select{
+  font-family:inherit;font-size:16px;color:var(--ink);
+  min-height:46px;padding:8px 12px;border-radius:12px;
+  border:1px solid var(--line);background:var(--bg-soft);width:100%;transition:.2s;
+}
+.field input:focus,.field select:focus{outline:none;border-color:var(--mint);background:#fff;box-shadow:0 0 0 3px var(--mint-soft);}
+.add-btn{
+  grid-column:1/-1;min-height:48px;margin-top:2px;border:none;border-radius:12px;cursor:pointer;
+  font-family:inherit;font-size:15px;font-weight:700;color:#fff;
+  background:linear-gradient(135deg,var(--mint),var(--mint-deep));transition:.2s;
+  display:flex;align-items:center;justify-content:center;gap:8px;
+}
+.add-btn:hover{transform:translateY(-1px);box-shadow:0 6px 16px rgba(110,156,144,.35);}
+.add-btn:active{transform:scale(.98);}
+.add-btn svg{width:18px;height:18px;}
+
+
+.hw-list{display:flex;flex-direction:column;gap:10px;margin-top:18px;}
+.hw-item{
+  display:flex;align-items:flex-start;gap:12px;padding:12px 14px;
+  border:1px solid var(--line);border-radius:var(--radius-sm);background:var(--bg-soft);
+  transition:.2s;
+}
+.hw-item:hover{background:#fff;box-shadow:var(--shadow-sm);}
+.hw-item.done{opacity:.62;}
+.hw-item.done .hw-name{text-decoration:line-through;color:var(--ink-soft);}
+.check{
+  position:relative;width:40px;height:40px;flex:none;border-radius:10px;cursor:pointer;
+  border:2px solid var(--mint);background:#fff;display:flex;align-items:center;justify-content:center;
+  transition:.2s;padding:0;overflow:hidden;
+}
+.check:hover{background:var(--mint-soft);}
+.check:active{transform:scale(.9);}
+.check svg{width:22px;height:22px;color:#fff;opacity:0;}
+.hw-item.done .check{background:var(--mint-deep);border-color:var(--mint-deep);}
+.hw-item.done .check svg{opacity:1;}
+.check .check-img{width:100%;height:100%;object-fit:contain;opacity:0;padding:1px;animation:tickPop .3s ease-out;}
+.hw-item.done .check .check-img{opacity:1;}
+@keyframes tickPop{0%{transform:scale(.3);opacity:0;}70%{transform:scale(1.15);}100%{transform:scale(1);opacity:1;}}
+.hw-item.done .check.has-tick{background:#fff;border-color:var(--mint-deep);}
+.check .chk-cv{
+  position:absolute;inset:0;width:100%;height:100%;display:block;
+  touch-action:none;cursor:crosshair;z-index:2;
+}
+.today-item .check{margin-top:0;}
+
+/* ===== 画对勾区 ===== */
+.tick-section{margin-top:20px;}
+.tick-picker{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;}
+.tick-chip{
+  padding:9px 14px;border-radius:999px;border:1.5px solid var(--line);
+  background:var(--bg-soft);font-family:inherit;font-size:13px;font-weight:700;
+  color:var(--ink);cursor:pointer;min-height:40px;max-width:100%;
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap;transition:.2s;
+}
+.tick-chip:hover{border-color:var(--mint);}
+.tick-chip.active{border-color:var(--mint-deep);background:var(--mint-soft);color:var(--mint-deep);}
+.tick-board{display:flex;gap:18px;margin-top:14px;align-items:flex-start;flex-wrap:wrap;}
+.tick-canvas-box{
+  border:2px dashed var(--mint-deep);border-radius:14px;background:#fff;
+  width:170px;height:170px;flex:none;overflow:hidden;
+}
+#tickCanvas{width:100%;height:100%;display:block;touch-action:none;cursor:crosshair;}
+.tick-side{flex:1;min-width:200px;}
+.tick-tip{font-size:13.5px;color:var(--ink-soft);line-height:1.8;}
+.tick-tip b{color:var(--mint-deep);}
+.tick-empty{font-size:13px;color:var(--ink-soft);background:var(--mint-soft);border-radius:10px;padding:10px 12px;}
+
+/* ===== 一次输入全部作业弹窗 ===== */
+#hwBulkText{
+  width:100%;box-sizing:border-box;font-family:inherit;font-size:16px;color:var(--ink);
+  padding:10px 12px;border-radius:12px;border:1px solid var(--line);
+  background:var(--bg-soft);resize:vertical;min-height:120px;line-height:1.7;
+}
+#hwBulkText:focus{outline:none;border-color:var(--mint);background:#fff;box-shadow:0 0 0 3px var(--mint-soft);}
+.list-hint{font-size:13px;color:var(--ink-soft);background:var(--mint-soft);border-radius:10px;padding:8px 12px;margin-top:14px;display:flex;align-items:center;gap:8px;}
+.list-hint svg{width:16px;height:16px;flex:none;color:var(--mint-deep);}
+
+/* ===== 全部做完庆祝弹层 ===== */
+.party-mask{
+  position:fixed;inset:0;background:rgba(58,50,40,.45);z-index:120;
+  display:none;align-items:center;justify-content:center;padding:20px;
+}
+.party-mask.show{display:flex;}
+.party-card{
+  background:#fff;border-radius:22px;padding:28px 24px 24px;max-width:340px;width:100%;
+  text-align:center;box-shadow:0 18px 50px rgba(58,50,40,.3);
+  animation:partyPop .45s cubic-bezier(.2,1.4,.4,1);
+}
+@keyframes partyPop{0%{transform:scale(.6);opacity:0;}100%{transform:scale(1);opacity:1;}}
+.party-pet{width:120px;height:120px;object-fit:contain;animation:partyBounce 1.2s ease-in-out infinite;}
+@keyframes partyBounce{0%,100%{transform:translateY(0);}50%{transform:translateY(-10px);}}
+.party-title{font-size:20px;font-weight:800;color:var(--ink);margin-top:10px;}
+.party-msg{font-size:14px;color:var(--ink-soft);margin-top:8px;line-height:1.6;}
+.party-btn{
+  margin-top:16px;min-height:46px;width:100%;border:none;border-radius:12px;cursor:pointer;
+  font-family:inherit;font-size:15px;font-weight:700;color:#fff;
+  background:linear-gradient(135deg,var(--mint),var(--mint-deep));
+}
+@keyframes sparkleFloat{
+  0%{transform:translate(0,0) scale(0);opacity:0;}
+  25%{opacity:1;}
+  100%{transform:translate(var(--sx),var(--sy)) scale(1);opacity:0;}
+}
+.sparkle{position:absolute;font-size:22px;animation:sparkleFloat 1.4s ease-out forwards;pointer-events:none;}
+.party-wrap{position:relative;}
+.hw-body{flex:1;min-width:0;}
+.hw-name{font-size:15px;font-weight:700;word-break:break-word;}
+.hw-meta{font-size:12px;color:var(--ink-soft);margin-top:2px;display:flex;gap:8px;flex-wrap:wrap;}
+.hw-subject{background:var(--cream-soft);color:#9A7B3F;padding:1px 8px;border-radius:999px;font-weight:700;}
+.del{
+  width:32px;height:32px;flex:none;border:none;background:transparent;cursor:pointer;
+  color:var(--ink-soft);border-radius:8px;display:flex;align-items:center;justify-content:center;transition:.2s;
+}
+.del:hover{background:var(--pink-soft);color:var(--danger);}
+.del:active{transform:scale(.9);}
+.del svg{width:17px;height:17px;}
+
+/* 统计侧栏 */
+.stat-card{display:flex;flex-direction:column;align-items:center;text-align:center;}
+.ring-wrap{position:relative;width:150px;height:150px;}
+.ring-wrap svg{width:150px;height:150px;transform:rotate(-90deg);}
+.ring-track{stroke:var(--mint-soft);}
+.ring-bar{stroke:var(--mint-deep);transition:stroke-dashoffset .5s ease;}
+.ring-center{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;}
+.ring-num{font-size:34px;font-weight:700;color:var(--mint-deep);line-height:1;}
+.ring-cap{font-size:12px;color:var(--ink-soft);margin-top:4px;}
+.stat-rows{width:100%;margin-top:16px;display:flex;flex-direction:column;gap:8px;}
+.stat-row{display:flex;justify-content:space-between;font-size:14px;padding:8px 12px;background:var(--bg-soft);border-radius:10px;}
+.stat-row b{color:var(--mint-deep);}
+.stat-row.over b{color:var(--danger);}
+
+/* ============ 画画 ============ */
+.canvas-wrap{
+  position:relative;background:#fff;border:1px solid var(--line);
+  border-radius:var(--radius-sm);overflow:hidden;touch-action:none;
+}
+#paintCanvas{width:100%;height:auto;display:block;cursor:crosshair;touch-action:none;background:#fff;}
+.toolbar{display:flex;flex-wrap:wrap;gap:16px;margin-bottom:16px;align-items:center;}
+.tool-group{display:flex;align-items:center;gap:8px;flex-wrap:wrap;}
+.tool-label{font-size:12px;font-weight:700;color:var(--ink-soft);}
+.swatches{display:flex;gap:8px;flex-wrap:wrap;}
+.swatch{
+  width:34px;height:34px;border-radius:50%;cursor:pointer;
+  border:3px solid #fff;box-shadow:0 0 0 1px var(--line);transition:.15s;
+}
+.swatch:hover{transform:scale(1.12);}
+.swatch:active{transform:scale(.94);}
+.swatch.active{box-shadow:0 0 0 3px var(--mint-deep);transform:scale(1.08);}
+.swatch-sep{
+  width:100%;display:flex;align-items:center;gap:8px;
+  font-size:11px;font-weight:700;color:var(--ink-soft);margin-top:2px;
+}
+.swatch-sep::after{content:'';flex:1;height:1px;background:var(--line);}
+.size-btn{
+  min-width:44px;height:44px;border-radius:12px;cursor:pointer;
+  border:1px solid var(--line);background:#fff;color:var(--ink);
+  font-family:inherit;font-weight:700;font-size:14px;transition:.2s;
+  display:flex;align-items:center;justify-content:center;
+}
+.size-btn:hover{background:var(--mint-soft);}
+.size-btn.active{background:var(--mint);color:#fff;border-color:var(--mint);}
+.size-btn:active{transform:scale(.94);}
+.tool-action{
+  min-height:44px;padding:0 14px;border-radius:12px;cursor:pointer;
+  font-family:inherit;font-size:14px;font-weight:700;border:1px solid var(--line);
+  background:var(--card);color:var(--mint-deep);display:inline-flex;align-items:center;gap:6px;transition:.2s;
+}
+.tool-action:hover{background:var(--mint-soft);}
+.tool-action:active{transform:scale(.97);}
+.tool-action:disabled{opacity:.45;cursor:not-allowed;background:var(--card);color:var(--ink-soft);}
+.tool-action svg{width:16px;height:16px;}
+.tool-action.save{background:linear-gradient(135deg,var(--mint),var(--mint-deep));color:#fff;border:none;}
+.tool-action.save:hover{box-shadow:0 6px 16px rgba(110,156,144,.35);}
+.tool-action.active{background:var(--pink);color:#fff;border-color:var(--pink);}
+
+/* 模式切换 Tab */
+.mode-tabs{display:flex;gap:8px;margin:16px 0 4px;}
+.mode-tab{
+  flex:1;min-height:44px;border-radius:12px;cursor:pointer;
+  border:1px solid var(--line);background:#fff;color:var(--ink-soft);
+  font-family:inherit;font-size:14px;font-weight:700;transition:.2s;
+  display:inline-flex;align-items:center;justify-content:center;gap:7px;
+}
+.mode-tab svg{width:18px;height:18px;}
+.mode-tab:hover{background:var(--mint-soft);}
+.mode-tab.active{background:linear-gradient(135deg,var(--mint),var(--mint-deep));color:#fff;border-color:transparent;box-shadow:0 4px 12px rgba(110,156,144,.28);}
+.mode-tab:active{transform:scale(.98);}
+#beadCanvas{
+  width:100%;max-width:480px;margin:0 auto;height:auto;display:block;
+  cursor:crosshair;touch-action:none;background:#FBF8F1;
+}
+.bead-tip{
+  font-size:12px;color:var(--ink-soft);text-align:center;margin:10px 0 0;
+  background:var(--cream-soft);border:1px solid var(--cream);border-radius:10px;padding:8px 10px;
+}
+
+.gallery-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:16px;}
+.gallery-item{
+  position:relative;background:var(--bg-soft);border:1px solid var(--line);
+  border-radius:var(--radius-sm);padding:8px;cursor:pointer;transition:.2s;
+}
+.gallery-item:hover{box-shadow:var(--shadow-sm);transform:translateY(-2px);}
+.gallery-item img{width:100%;aspect-ratio:3/2;object-fit:cover;border-radius:10px;background:#fff;}
+.gallery-meta{font-size:11px;color:var(--ink-soft);text-align:center;margin-top:6px;}
+.gallery-del{
+  position:absolute;top:2px;right:2px;width:34px;height:34px;border-radius:50%;
+  border:none;background:rgba(255,255,255,.92);color:var(--danger);cursor:pointer;
+  display:flex;align-items:center;justify-content:center;transition:.2s;
+}
+.gallery-del:hover{background:var(--pink-soft);}
+.gallery-del:active{transform:scale(.9);}
+.gallery-del svg{width:16px;height:16px;}
+.card-title .count{font-size:13px;color:var(--ink-soft);font-weight:400;}
+
+/* ============ 其他入口 ============ */
+.entry-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;}
+.entry-card{
+  position:relative;overflow:hidden;text-align:left;cursor:default;
+  background:var(--card);border:1px dashed var(--line);border-radius:var(--radius);
+  padding:22px;box-shadow:var(--shadow-sm);transition:.2s;
+}
+.entry-icon{
+  width:48px;height:48px;border-radius:14px;display:flex;align-items:center;justify-content:center;
+  margin-bottom:12px;
+}
+.entry-icon svg{width:26px;height:26px;}
+.entry-icon.draw{background:var(--pink-soft);color:#C98574;}
+.entry-icon.bead{background:var(--mint-soft);color:var(--mint-deep);}
+.entry-icon.read{background:var(--cream-soft);color:#B4934E;}
+.entry-name{font-size:17px;font-weight:700;}
+.entry-desc{font-size:13px;color:var(--ink-soft);margin-top:4px;}
+.soon{
+  position:absolute;top:16px;right:16px;font-size:11px;font-weight:700;
+  color:var(--ink-soft);background:var(--bg-soft);border:1px solid var(--line);
+  padding:3px 10px;border-radius:999px;
+}
+.soon.open{color:var(--mint-deep);background:var(--mint-soft);border-color:var(--line);}
+.entry-card.as-entry{cursor:pointer;border-style:solid;}
+.entry-card.as-entry:hover{box-shadow:var(--shadow);transform:translateY(-2px);}
+.entry-card.as-entry:active{transform:scale(.99);}
+.entry-arrow{position:absolute;bottom:16px;right:18px;color:var(--mint-deep);font-size:13px;font-weight:700;}
+
+/* ============ 大图预览 ============ */
+.lightbox{position:fixed;inset:0;background:rgba(90,82,72,.55);display:none;align-items:center;justify-content:center;padding:20px;z-index:101;}
+.lightbox.show{display:flex;}
+.lightbox img{max-width:100%;max-height:78vh;border-radius:16px;box-shadow:var(--shadow);background:#fff;}
+.lightbox-close{
+  position:absolute;top:20px;right:20px;min-width:44px;height:44px;border-radius:50%;
+  border:none;background:#fff;color:var(--ink);font-size:22px;cursor:pointer;transition:.2s;
+}
+.lightbox-close:hover{background:var(--pink-soft);}
+
+/* ============ 页脚 ============ */
+.foot{text-align:center;color:var(--ink-soft);font-size:12px;margin-top:36px;line-height:1.9;}
+
+/* ============ 鼓励气泡 ============ */
+.toast{
+  position:fixed;left:50%;bottom:calc(28px + env(safe-area-inset-bottom));transform:translate(-50%,20px);
+  background:#fff;border:2px solid var(--mint);border-radius:16px;box-shadow:var(--shadow);
+  padding:12px 18px;display:flex;align-items:center;gap:10px;max-width:min(90vw,420px);
+  opacity:0;pointer-events:none;transition:.3s;z-index:99;
+}
+.toast.show{opacity:1;transform:translate(-50%,0);}
+.toast img{width:40px;height:40px;border-radius:50%;object-fit:cover;flex:none;}
+.toast p{font-size:14px;font-weight:700;color:var(--mint-deep);}
+
+/* ============ 确认弹窗 ============ */
+.mask{position:fixed;inset:0;background:rgba(90,82,72,.35);display:none;align-items:center;justify-content:center;padding:20px;z-index:100;}
+.mask.show{display:flex;}
+.modal{background:#fff;border-radius:var(--radius);padding:26px;max-width:380px;width:100%;box-shadow:var(--shadow);text-align:center;}
+.modal h3{font-size:18px;margin-bottom:8px;}
+.modal p{font-size:14px;color:var(--ink-soft);margin-bottom:20px;}
+.modal-btns{display:flex;gap:10px;}
+.modal-btns button{flex:1;min-height:46px;border-radius:12px;font-family:inherit;font-size:15px;font-weight:700;cursor:pointer;transition:.2s;}
+.btn-ghost{border:1px solid var(--line);background:#fff;color:var(--ink);}
+.btn-ghost:hover{background:var(--bg-soft);}
+.btn-solid{border:none;background:var(--danger);color:#fff;}
+.btn-solid:hover{filter:brightness(1.05);}
+.btn-solid:active,.btn-ghost:active{transform:scale(.97);}
+
+#ironMask .modal{max-width:600px;}
+.iron-options{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:4px;}
+.iron-opt{
+  border:2px solid var(--line);background:#fff;border-radius:14px;padding:14px 5px;
+  cursor:pointer;font-family:inherit;transition:.2s;display:flex;flex-direction:column;align-items:center;gap:5px;
+}
+.iron-opt:hover{border-color:var(--mint);background:var(--mint-soft);transform:translateY(-2px);}
+.iron-opt:active{transform:scale(.97);}
+.iron-opt-ico{width:40px;height:40px;border-radius:11px;display:flex;align-items:center;justify-content:center;margin-bottom:2px;}
+.iron-opt-ico svg{width:22px;height:22px;}
+.iron-opt-ico.fine{background:var(--mint-soft);color:var(--mint-deep);}
+.iron-opt-ico.coarse{background:var(--cream-soft);color:#B4934E;}
+.iron-opt-ico.plain{background:#EFEAE2;color:#8C8175;}
+.iron-opt-ico.towel{background:#E7F0F6;color:#6E96AC;}
+.iron-opt-ico.powder{background:#F6EDE1;color:#B98A5E;}
+.iron-opt-ico.bath{background:#E8F2EA;color:#6E9C7A;}
+.iron-opt-ico.grid{background:#F0E8F2;color:#9A78A8;}
+.iron-opt b{font-size:14px;color:var(--ink);}
+.iron-opt small{font-size:11px;color:var(--ink-soft);line-height:1.3;}
+
+/* 图案模板弹窗 */
+#patternMask .modal{max-width:600px;}
+.pattern-options{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:4px;}
+.pat-opt{
+  border:2px solid var(--line);background:#fff;border-radius:14px;padding:12px 6px;
+  cursor:pointer;font-family:inherit;transition:.2s;display:flex;flex-direction:column;align-items:center;gap:6px;
+}
+.pat-opt:hover{border-color:var(--mint);background:var(--mint-soft);transform:translateY(-2px);}
+.pat-opt:active{transform:scale(.97);}
+.pat-opt canvas{width:72px;height:72px;border-radius:10px;background:#FBF8F1;border:1px solid var(--line);image-rendering:pixelated;}
+.pat-opt b{font-size:14px;color:var(--ink);}
+.pat-opt small{font-size:11px;color:var(--ink-soft);}
+.pat-btns{display:flex;gap:6px;margin-top:2px;}
+.pat-btns button{
+  border:1.5px solid var(--line);background:#fff;color:var(--ink);border-radius:999px;
+  padding:6px 13px;font-size:12px;font-weight:700;cursor:pointer;font-family:inherit;transition:.2s;
+}
+.pat-btns button:hover{border-color:var(--mint);background:var(--mint-soft);}
+.pat-btns button:active{transform:scale(.95);}
+.pat-btns button.primary{background:var(--mint);color:#fff;border-color:var(--mint);}
+
+.backup-hint{
+  display:none;margin-top:14px;padding:10px 14px;border-radius:12px;
+  background:var(--cream-soft);border:1px solid var(--cream);font-size:13px;color:#9A7B3F;
+}
+.backup-hint.show{display:block;}
+
+/* ============ 响应式 ============ */
+@media(max-width:768px){
+  .hero{grid-template-columns:1fr;gap:20px;padding:22px;}
+  .hero-right{order:-1;}
+  .pet-frame{max-width:190px;}
+  .hw-grid{grid-template-columns:1fr;}
+  .entry-grid{grid-template-columns:1fr;}
+  .iron-options{grid-template-columns:repeat(2,1fr);}
+  #ironMask .modal{max-width:360px;}
+  .pattern-options{grid-template-columns:repeat(2,1fr);}
+  #patternMask .modal{max-width:360px;}
+  .gallery-grid{grid-template-columns:repeat(2,1fr);}
+  .toolbar{gap:12px;}
+  .form-row{grid-template-columns:1fr;}
+  .stat-card{flex-direction:row;justify-content:space-around;flex-wrap:wrap;gap:16px;}
+  .ring-wrap{width:120px;height:120px;}
+  .ring-wrap svg{width:120px;height:120px;}
+  .stat-rows{width:auto;flex:1;min-width:160px;}
+  .topbar{padding-top:18px;}
+}
+@media(max-width:420px){
+  .data-tools{width:100%;}
+  .tool-btn{flex:1;justify-content:center;padding:0 8px;font-size:13px;}
+}
+
+/* ============ 顶部彩色图标导航 ============ */
+.quick-nav{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:18px 0 2px;}
+.quick-btn{
+  display:flex;flex-direction:column;align-items:center;gap:8px;
+  padding:14px 6px 12px;border-radius:18px;font-family:inherit;
+  background:var(--card);border:1px solid var(--line);
+  box-shadow:var(--shadow-sm);cursor:pointer;transition:.2s;
+}
+.quick-btn:hover{transform:translateY(-3px);box-shadow:var(--shadow);}
+.quick-btn:active{transform:scale(.96);}
+.quick-ico{
+  width:54px;height:54px;border-radius:18px;display:flex;
+  align-items:center;justify-content:center;
+  box-shadow:inset 0 -3px 0 rgba(0,0,0,.04);
+}
+.quick-ico svg{width:30px;height:30px;}
+.quick-ico.hw{background:var(--pink-soft);color:#C9786E;}
+.quick-ico.draw{background:#EDE3F7;color:#8B6BB1;}
+.quick-ico.bead{background:var(--mint-soft);color:var(--mint-deep);}
+.quick-ico.read{background:var(--cream-soft);color:#B4934E;}
+.quick-label{font-size:14px;font-weight:700;color:var(--ink);}
+.quick-soon{font-size:11px;color:var(--ink-soft);font-weight:600;}
+@media(max-width:560px){
+  .quick-nav{gap:8px;}
+  .quick-btn{padding:12px 3px 10px;border-radius:14px;}
+  .quick-ico{width:44px;height:44px;border-radius:14px;}
+  .quick-ico svg{width:24px;height:24px;}
+  .quick-label{font-size:12px;}
+}
+
+/* ============ 右下角悬浮首页按钮 ============ */
+.home-fab{
+  position:fixed;right:24px;bottom:calc(24px + env(safe-area-inset-bottom));
+  width:52px;height:52px;border-radius:50%;border:none;cursor:pointer;
+  background:linear-gradient(135deg,var(--mint),var(--mint-deep));color:#fff;
+  box-shadow:0 6px 18px rgba(90,130,118,.35);
+  display:flex;align-items:center;justify-content:center;z-index:60;
+  opacity:0;visibility:hidden;transform:translateY(12px);
+  transition:opacity .25s, transform .25s, visibility .25s;
+}
+.home-fab.show{opacity:1;visibility:visible;transform:translateY(0);}
+.home-fab.show:hover{transform:translateY(-3px);}
+.home-fab.show:active{transform:scale(.94);}
+.home-fab svg{width:24px;height:24px;}
+@media(max-width:768px){
+  .home-fab{right:16px;bottom:calc(18px + env(safe-area-inset-bottom));width:48px;height:48px;}
+}
+
+/* ============ 多页面视图切换 ============ */
+.page{display:none;}
+.page.active{display:block;animation:fadeIn .25s ease;}
+@keyframes fadeIn{from{opacity:0;transform:translateY(8px);}to{opacity:1;transform:none;}}
+.page-head{display:flex;align-items:center;gap:12px;margin:4px 0 18px;}
+.back-btn{
+  display:inline-flex;align-items:center;gap:6px;
+  padding:9px 15px;border-radius:999px;font-family:inherit;
+  font-size:14px;font-weight:700;cursor:pointer;
+  background:var(--card);border:1px solid var(--line);color:var(--mint-deep);
+  box-shadow:var(--shadow-sm);transition:.2s;
+}
+.back-btn:hover{background:var(--mint-soft);transform:translateX(-2px);}
+.back-btn:active{transform:scale(.96);}
+.back-btn svg{width:16px;height:16px;}
+.page-head h1{font-size:22px;font-weight:800;color:var(--ink);margin:0;}
+.coming-soon{
+  text-align:center;padding:60px 20px;background:var(--card);
+  border:1px dashed var(--line);border-radius:var(--radius);box-shadow:var(--shadow-sm);
+}
+.coming-soon .cs-icon{
+  width:80px;height:80px;border-radius:24px;margin:0 auto 18px;
+  background:var(--cream-soft);color:#B4934E;display:flex;align-items:center;justify-content:center;
+}
+.coming-soon .cs-icon svg{width:44px;height:44px;}
+.coming-soon h2{font-size:20px;margin:0 0 8px;color:var(--ink);}
+.coming-soon p{font-size:14px;color:var(--ink-soft);margin:0;}
+</style>
+<link rel="stylesheet" href="../../responsive-performance.css"><link rel="stylesheet" href="../../site-navigation.css"><script defer src="../../site-navigation.js" data-lab-return data-parent="../../index.html" data-label="返回学习工作台" data-home-tab="workspaces"></script></head>
+<body>
+<div class="wrap">
+
+  <!-- ==================== 首页 ==================== -->
+  <div class="page active" id="page-home">
+
+  <!-- 顶部 + 首屏数据按钮 -->
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-badge">
+        <svg viewBox="0 0 24 24" fill="currentColor" width="24" height="24"><path d="M12 2l2.4 6.9L21 11l-6.6 2.1L12 20l-2.4-6.9L3 11l6.6-2.1L12 2z"/></svg>
+      </div>
+      <div>
+        <div class="brand-title">优优的工作台</div>
+        <div class="brand-sub">YOUYOU · 温柔陪伴每一天</div>
+      </div>
+    </div>
+    <div class="data-tools">
+      <button class="tool-btn" data-action="export" title="导出 JSON 备份">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0l-4-4m4 4l4-4M4 17v3h16v-3"/></svg>导出备份
+      </button>
+      <button class="tool-btn" data-action="import" title="导入恢复">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V3m0 0L8 7m4-4l4 4M4 17v3h16v-3"/></svg>导入恢复
+      </button>
+      <input type="file" id="importFile" accept="application/json,.json" style="display:none;">
+    </div>
+  </header>
+
+  <div class="backup-hint" id="backupHint">数据已经攒了不少啦，记得点右上角「导出备份」保存一份哦～</div>
+
+  <!-- 首页 Hero -->
+  <section class="hero">
+    <div class="hero-left">
+      <span class="hello-tag">我的学宠伙伴</span>
+      <h1 class="hero-title">嗨，我是 <span class="name">优优</span><br>陪你一起长大</h1>
+      <p class="hero-desc">我是你的温柔小伙伴，会陪你完成作业，也会为你收藏每一个小小的进步。</p>
+      <div class="persona">
+        <span class="pill">性格 · 温柔</span>
+        <span class="pill mint">专属学宠</span>
+      </div>
+    </div>
+    <div class="hero-right">
+      <div class="pet-frame">
+        <svg class="star-deco s1" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.4 6.9L21 11l-6.6 2.1L12 20l-2.4-6.9L3 11l6.6-2.1L12 2z"/></svg>
+        <svg class="star-deco s2" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.4 6.9L21 11l-6.6 2.1L12 20l-2.4-6.9L3 11l6.6-2.1L12 2z"/></svg>
+        <img decoding="async" src="assets/db29fcc314b9dcee2ac2.png" alt="学宠优优：奶油黄头发、薄荷绿裙子的小女孩">
+      </div>
+    </div>
+  </section>
+
+  <!-- 学宠规则 -->
+  <div class="rule-card">
+    <svg class="rule-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l2.4 6.9L21 11l-6.6 2.1L12 20l-2.4-6.9L3 11l6.6-2.1L12 2z"/></svg>
+    <div>
+      <div class="rule-label">优优的小规则</div>
+      <div class="rule-text" id="ruleText">每当我认真完成一项作业，优优就会笑着夸夸我，还帮我记下今天的小进步。</div>
+    </div>
+  </div>
+
+  <!-- 彩色图标导航：点一下跳到对应区块 -->
+  <nav class="quick-nav" aria-label="快捷导航">
+    <button type="button" class="quick-btn" data-action="nav" data-to="homeworkSection" aria-label="去作业区">
+      <span class="quick-ico hw"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><path d="M14 2v6h6"/><path d="M8 13h3v3H8zM13 13h3M13 16h2"/><path d="M8 18l1 1 2-2"/></svg></span>
+      <span class="quick-label">做作业</span>
+    </button>
+    <button type="button" class="quick-btn" data-action="nav" data-to="drawSection" data-mode="free" aria-label="去画画区">
+      <span class="quick-ico draw"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a9 9 0 100 18c1 0 1.8-.8 1.8-1.8 0-.5-.2-.9-.5-1.2-.3-.3-.5-.7-.5-1.2 0-1 .8-1.8 1.8-1.8H17c2.2 0 4-1.8 4-4 0-4-4-7-9-7z"/><circle cx="7.5" cy="11" r="1.2" fill="currentColor" stroke="none"/><circle cx="10" cy="7.5" r="1.2" fill="currentColor" stroke="none"/><circle cx="15" cy="7.5" r="1.2" fill="currentColor" stroke="none"/></svg></span>
+      <span class="quick-label">画画</span>
+    </button>
+    <button type="button" class="quick-btn" data-action="nav" data-to="drawSection" data-mode="bead" aria-label="去拼豆区">
+      <span class="quick-ico bead"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="7" cy="7" r="3"/><circle cx="17" cy="7" r="3"/><circle cx="7" cy="17" r="3"/><circle cx="17" cy="17" r="3"/></svg></span>
+      <span class="quick-label">拼豆</span>
+    </button>
+    <button type="button" class="quick-btn" data-action="nav" data-to="moreSection" aria-label="去读书记录区">
+      <span class="quick-ico read"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5a2 2 0 012-2h13v18H6a2 2 0 01-2-2V5z"/><path d="M8 7h7M8 11h7"/></svg></span>
+      <span class="quick-label">读书记录</span>
+      <span class="quick-soon">即将开放</span>
+    </button>
+  </nav>
+
+  </div><!-- /page-home -->
+
+  <!-- ==================== 作业页 ==================== -->
+  <div class="page" id="page-homework">
+    <div class="page-head">
+      <button type="button" class="back-btn" data-action="goHome"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>返回首页</button>
+      <h1>做作业</h1>
+    </div>
+
+  <!-- 做作业工具 -->
+  <section class="section" id="homeworkSection">
+    <div class="section-head">
+      <span class="section-no">02</span>
+      <h2 class="section-title">做作业</h2>
+      <span class="section-sub">把作业记下来，完成一项就划掉一项</span>
+    </div>
+    <div class="hw-grid">
+      <div class="card">
+        <div class="card-title">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16v16H4z"/><path d="M8 9h8M8 13h8M8 17h5"/></svg>
+          我的作业清单
+        </div>
+        <form id="addForm" class="form-row" autocomplete="off">
+          <div class="field">
+            <label for="due">截止日期（下面填的作业都用这一天）</label>
+            <input type="date" id="due" required>
+          </div>
+          <div class="field full">
+            <label for="hwBulkText">今日作业：一项写一行，写完优优帮你整理，一项一项列出来</label>
+            <textarea id="hwBulkText" rows="6" placeholder="一行写一项作业，例如：&#10;语文：抄写生字每个 3 遍&#10;数学口算 20 题&#10;明天交：英语听读 Unit 3"></textarea>
+          </div>
+          <button type="submit" class="add-btn">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg>
+            输完啦，优优帮我整理
+          </button>
+        </form>
+        <div class="list-hint" id="listHint">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-9"/></svg>
+          做完一项作业，就在它前面的方框里<b>画一个对勾</b>（点一下方框、或点一下日期也行）；全部做完，优优会来恭喜你！
+        </div>
+        <div class="hw-list" id="hwList"></div>
+      </div>
+
+      <aside class="card stat-card">
+        <div class="ring-wrap">
+          <svg viewBox="0 0 120 120">
+            <circle class="ring-track" cx="60" cy="60" r="52" fill="none" stroke-width="11"/>
+            <circle class="ring-bar" id="ringBar" cx="60" cy="60" r="52" fill="none" stroke-width="11" stroke-linecap="round" stroke-dasharray="326.7" stroke-dashoffset="326.7"/>
+          </svg>
+          <div class="ring-center">
+            <div class="ring-num" id="ringNum">0%</div>
+            <div class="ring-cap">完成进度</div>
+          </div>
+        </div>
+        <div class="stat-rows">
+          <div class="stat-row"><span>全部作业</span><b id="statTotal">0</b></div>
+          <div class="stat-row"><span>已完成</span><b id="statDone">0</b></div>
+          <div class="stat-row over"><span>逾期未完成</span><b id="statOverdue">0</b></div>
+          <div class="stat-row"><button class="tool-btn danger" data-action="clearExample" style="width:100%;justify-content:center;">清空示例数据</button></div>
+          <div class="stat-row"><button class="tool-btn danger" data-action="clearAll" style="width:100%;justify-content:center;">清空全部数据</button></div>
+        </div>
+      </aside>
+    </div>
+
+    <!-- 画对勾区：亲手画一个对勾完成作业 -->
+    <div class="card tick-section">
+      <div class="card-title">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-9"/></svg>
+        画对勾区 · 亲手画一个对勾
+      </div>
+      <div class="tick-picker" id="tickPicker"></div>
+      <div class="tick-board">
+        <div class="tick-canvas-box">
+          <canvas id="tickCanvas" width="320" height="320"></canvas>
+        </div>
+        <div class="tick-side">
+          <div class="tick-tip">先在上面点一下要打勾的作业，再用手指或鼠标在方格里<b>画一个对勾</b>——画完这项作业就自动完成，你画的勾会一直留在作业旁边！画歪了也没关系，优优觉得每一个勾都很棒。</div>
+          <button type="button" class="tool-btn" data-action="tickClear" style="margin-top:10px;">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14"/></svg>
+            擦掉重画
+          </button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  </div><!-- /page-homework -->
+
+  <!-- ==================== 画画页 ==================== -->
+  <div class="page" id="page-draw">
+    <div class="page-head">
+      <button type="button" class="back-btn" data-action="goHome"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>返回首页</button>
+      <h1>画画</h1>
+    </div>
+    <div id="drawMount"></div>
+  </div><!-- /page-draw -->
+
+  <!-- ==================== 拼豆页 ==================== -->
+  <div class="page" id="page-bead">
+    <div class="page-head">
+      <button type="button" class="back-btn" data-action="goHome"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>返回首页</button>
+      <h1>拼豆</h1>
+    </div>
+    <div id="beadMount"></div>
+  </div><!-- /page-bead -->
+
+  <!-- 共享画板：进入画画/拼豆页时挂载到对应容器 -->
+  <section class="section" id="drawSection" style="display:none;">
+    <div class="card">
+      <div class="card-title">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a9 9 0 100 18c1 0 1.8-.8 1.8-1.8 0-.5-.2-.9-.5-1.2-.3-.3-.5-.7-.5-1.2 0-1 .8-1.8 1.8-1.8H17c2.2 0 4-1.8 4-4 0-4-4-7-9-7z"/><circle cx="7.5" cy="11" r="1.2" fill="currentColor" stroke="none"/><circle cx="10" cy="7.5" r="1.2" fill="currentColor" stroke="none"/><circle cx="15" cy="7.5" r="1.2" fill="currentColor" stroke="none"/><circle cx="17.5" cy="11.5" r="1.2" fill="currentColor" stroke="none"/></svg>
+        我的画板
+      </div>
+      <div class="mode-tabs" id="modeTabs" style="display:none;">
+        <button type="button" class="mode-tab active" data-mode="free" aria-label="自由画模式">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19l7-7 3 3-7 7-3-3z"/><path d="M18 13l-1.5-7.5L2 2l3.5 14.5L13 18l5-5z"/><path d="M2 2l7.586 7.586"/><circle cx="11" cy="11" r="2"/></svg>
+          自由画
+        </button>
+        <button type="button" class="mode-tab" data-mode="bead" aria-label="拼豆模式">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="7" cy="7" r="3"/><circle cx="17" cy="7" r="3"/><circle cx="7" cy="17" r="3"/><circle cx="17" cy="17" r="3"/></svg>
+          拼豆
+        </button>
+      </div>
+      <div class="toolbar">
+        <div class="tool-group">
+          <span class="tool-label">颜色</span>
+          <div class="swatches" id="swatches"></div>
+        </div>
+        <div class="tool-group" id="sizeGroup">
+          <span class="tool-label">粗细</span>
+          <button type="button" class="size-btn" data-size="3">细</button>
+          <button type="button" class="size-btn active" data-size="7">中</button>
+          <button type="button" class="size-btn" data-size="14">粗</button>
+        </div>
+        <div class="tool-group">
+          <button type="button" class="tool-action" id="undoBtn" data-action="undo" disabled>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 010 12h-3"/></svg>
+            撤回
+          </button>
+          <button type="button" class="tool-action" id="eraserBtn" data-action="eraser">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 20l-4-4 9-9 6 6-7 7H8z"/><path d="M11 7l6 6M15 20h6"/></svg>
+            橡皮擦
+          </button>
+          <button type="button" class="tool-action" data-action="clearCanvas">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg>
+            清空
+          </button>
+          <button type="button" class="tool-action" id="patternBtn" data-action="openPatterns" style="display:none;">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="8" height="8" rx="1.5"/><rect x="13" y="3" width="8" height="8" rx="1.5"/><rect x="3" y="13" width="8" height="8" rx="1.5"/><path d="M17 14v6M14 17h6"/></svg>
+            图案
+          </button>
+          <button type="button" class="tool-action" id="ironBtn" data-action="iron" style="display:none;">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6a3 3 0 013-3h10a3 3 0 013 3v3H4V6z"/><path d="M4 9v5a3 3 0 003 3h11a2 2 0 002-2v-2"/><path d="M7 17v2"/></svg>
+            烫豆
+          </button>
+          <button type="button" class="tool-action save" data-action="saveDrawing">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0l-4-4m4 4l4-4M4 17v3h16v-3"/></svg>
+            保存作品
+          </button>
+        </div>
+      </div>
+      <div class="canvas-wrap">
+        <canvas id="paintCanvas" width="720" height="460"></canvas>
+        <canvas id="beadCanvas" width="480" height="480" style="display:none;"></canvas>
+      </div>
+      <p class="bead-tip" id="beadTip" style="display:none;">① 选颜色点格子放豆子（长按可连续摆，橡皮擦可取豆）→ ② 点「烫豆」挑布料定型：细纱光滑、毛巾软绒、格子布一格格等 7 种质感 → ③ 点「保存作品」收进画廊～</p>
+      <div class="card-title" style="margin-top:22px;">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 14l5-5 4 4 3-3 6 6"/></svg>
+        <span id="galleryTitle">我的画画画廊</span> <span class="count" id="galleryCount"></span>
+      </div>
+      <div class="gallery-grid" id="galleryGrid"></div>
+    </div>
+  </section>
+
+  <!-- ==================== 读书记录页 ==================== -->
+  <div class="page" id="page-read">
+    <div class="page-head">
+      <button type="button" class="back-btn" data-action="goHome"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>返回首页</button>
+      <h1>读书记录</h1>
+    </div>
+    <div class="coming-soon">
+      <div class="cs-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5a2 2 0 012-2h13v18H6a2 2 0 01-2-2V5z"/><path d="M8 7h7M8 11h7"/></svg></div>
+      <h2>小书架还在搭建中</h2>
+      <p>记下读过的好书和最喜欢的一句话，攒成自己的小书架。优优正在认真准备，马上就开放啦～</p>
+    </div>
+  </div><!-- /page-read -->
+
+  <footer class="foot">
+    <div>数据保存在本机浏览器 · 换设备使用前请先「导出备份」</div>
+    <div>优优的工作台 · 温柔陪伴每一天</div>
+  </footer>
+</div>
+
+<!-- 右下角悬浮首页按钮 -->
+<button type="button" class="home-fab" id="homeFab" data-action="goHome" aria-label="回到首页顶部" title="回到首页">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5L12 3l9 7.5"/><path d="M5.5 9.2V20a1 1 0 001 1h11a1 1 0 001-1V9.2"/><path d="M9.5 21v-6h5v6"/></svg>
+</button>
+
+<!-- 鼓励气泡 -->
+<div class="toast" id="toast">
+  <img decoding="async" src="assets/db29fcc314b9dcee2ac2.png" alt="优优">
+  <p id="toastText"></p>
+</div>
+
+<!-- 确认弹窗 -->
+<div class="mask" id="mask">
+  <div class="modal" role="dialog" aria-modal="true">
+    <h3 id="modalTitle">确认操作</h3>
+    <p id="modalMsg"></p>
+    <div class="modal-btns">
+      <button class="btn-ghost" data-action="modalCancel">再想想</button>
+      <button class="btn-solid" data-action="modalOk">确定</button>
+    </div>
+  </div>
+</div>
+
+<!-- 全部做完庆祝弹层 -->
+<div class="party-mask" id="partyMask">
+  <div class="party-card party-wrap" role="dialog" aria-modal="true">
+    <img decoding="async" class="party-pet" id="partyPet" alt="优优" src="">
+    <div class="party-title">恭喜你全部做完啦！</div>
+    <div class="party-msg" id="partyMsg"></div>
+    <button type="button" class="party-btn" data-action="partyClose">耶！继续加油</button>
+  </div>
+</div>
+
+<!-- 烫豆选择弹窗 -->
+<div class="mask" id="ironMask">
+  <div class="modal" role="dialog" aria-modal="true">
+    <h3>烫豆定型</h3>
+    <p>选一种布料，把拼好的豆子烫出不同质感～</p>
+    <div class="iron-options">
+      <button type="button" class="iron-opt" data-action="ironFine">
+        <span class="iron-opt-ico fine">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6a3 3 0 013-3h10a3 3 0 013 3v3H4V6z"/><path d="M4 9v5a3 3 0 003 3h11a2 2 0 002-2v-2"/></svg>
+        </span>
+        <b>细纱布</b>
+        <small>表面光滑平整</small>
+      </button>
+      <button type="button" class="iron-opt" data-action="ironCoarse">
+        <span class="iron-opt-ico coarse">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M3 15h18M9 3v18M15 3v18"/></svg>
+        </span>
+        <b>粗纱布</b>
+        <small>细密布纹</small>
+      </button>
+      <button type="button" class="iron-opt" data-action="ironPlain">
+        <span class="iron-opt-ico plain">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16v14H4z"/><path d="M4 5l3-2h16l-3 2M20 5l-3-2M4 19l3 2h16"/></svg>
+        </span>
+        <b>普通布</b>
+        <small>平整洁净</small>
+      </button>
+      <button type="button" class="iron-opt" data-action="ironTowel">
+        <span class="iron-opt-ico towel">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8c1.5-2.5 3 2.5 4.5 0S10 10.5 12 8s3 2.5 4.5 0S21 10.5 21 8M3 14c1.5-2.5 3 2.5 4.5 0s3 2.5 4.5 0 3 2.5 4.5 0 3 2.5 4.5 0"/></svg>
+        </span>
+        <b>毛巾布</b>
+        <small>毛茸茸软软</small>
+      </button>
+      <button type="button" class="iron-opt" data-action="ironPowder">
+        <span class="iron-opt-ico powder">
+          <svg viewBox="0 0 24 24" fill="currentColor"><circle cx="6" cy="6" r="1.6"/><circle cx="12" cy="6" r="1.6"/><circle cx="18" cy="6" r="1.6"/><circle cx="6" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="18" cy="12" r="1.6"/><circle cx="6" cy="18" r="1.6"/><circle cx="12" cy="18" r="1.6"/><circle cx="18" cy="18" r="1.6"/></svg>
+        </span>
+        <b>粗粉布</b>
+        <small>磨砂颗粒感</small>
+      </button>
+      <button type="button" class="iron-opt" data-action="ironBath">
+        <span class="iron-opt-ico bath">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 4v16M11 4v16M16 4v16M21 4v16"/></svg>
+        </span>
+        <b>澡巾布</b>
+        <small>一道道棱纹</small>
+      </button>
+      <button type="button" class="iron-opt" data-action="ironGrid">
+        <span class="iron-opt-ico grid">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="1"/><path d="M9 3v18M15 3v18M3 9h18M3 15h18"/></svg>
+        </span>
+        <b>格子布</b>
+        <small>一格一格</small>
+      </button>
+    </div>
+    <div class="modal-btns" style="margin-top:16px;">
+      <button class="btn-ghost" data-action="ironCancel">再想想</button>
+    </div>
+  </div>
+</div>
+
+<!-- 图案模板弹窗 -->
+<div class="mask" id="patternMask">
+  <div class="modal" role="dialog" aria-modal="true">
+    <h3>图案模板</h3>
+    <p>挑一个图案：跟着拼一步一步学，或一键铺好～</p>
+    <div class="pattern-options">
+      <div class="pat-opt">
+        <canvas width="96" height="96" data-patcv="0" aria-label="草莓预览"></canvas>
+        <b>草莓</b>
+        <div class="pat-btns">
+          <button type="button" class="primary" data-action="followPattern" data-pat="0">跟着拼</button>
+          <button type="button" data-action="applyPattern" data-pat="0">一键铺</button>
+        </div>
+      </div>
+      <div class="pat-opt">
+        <canvas width="96" height="96" data-patcv="1" aria-label="西瓜预览"></canvas>
+        <b>西瓜</b>
+        <div class="pat-btns">
+          <button type="button" class="primary" data-action="followPattern" data-pat="1">跟着拼</button>
+          <button type="button" data-action="applyPattern" data-pat="1">一键铺</button>
+        </div>
+      </div>
+      <div class="pat-opt">
+        <canvas width="96" height="96" data-patcv="2" aria-label="榛子预览"></canvas>
+        <b>榛子</b>
+        <div class="pat-btns">
+          <button type="button" class="primary" data-action="followPattern" data-pat="2">跟着拼</button>
+          <button type="button" data-action="applyPattern" data-pat="2">一键铺</button>
+        </div>
+      </div>
+      <div class="pat-opt">
+        <canvas width="96" height="96" data-patcv="3" aria-label="菠萝预览"></canvas>
+        <b>菠萝</b>
+        <div class="pat-btns">
+          <button type="button" class="primary" data-action="followPattern" data-pat="3">跟着拼</button>
+          <button type="button" data-action="applyPattern" data-pat="3">一键铺</button>
+        </div>
+      </div>
+      <div class="pat-opt">
+        <canvas width="96" height="96" data-patcv="4" aria-label="彩虹预览"></canvas>
+        <b>彩虹</b>
+        <div class="pat-btns">
+          <button type="button" class="primary" data-action="followPattern" data-pat="4">跟着拼</button>
+          <button type="button" data-action="applyPattern" data-pat="4">一键铺</button>
+        </div>
+      </div>
+      <div class="pat-opt">
+        <canvas width="96" height="96" data-patcv="5" aria-label="苹果预览"></canvas>
+        <b>苹果</b>
+        <div class="pat-btns">
+          <button type="button" class="primary" data-action="followPattern" data-pat="5">跟着拼</button>
+          <button type="button" data-action="applyPattern" data-pat="5">一键铺</button>
+        </div>
+      </div>
+      <div class="pat-opt">
+        <canvas width="96" height="96" data-patcv="6" aria-label="葡萄预览"></canvas>
+        <b>葡萄</b>
+        <div class="pat-btns">
+          <button type="button" class="primary" data-action="followPattern" data-pat="6">跟着拼</button>
+          <button type="button" data-action="applyPattern" data-pat="6">一键铺</button>
+        </div>
+      </div>
+      <div class="pat-opt">
+        <canvas width="96" height="96" data-patcv="7" aria-label="樱桃预览"></canvas>
+        <b>樱桃</b>
+        <div class="pat-btns">
+          <button type="button" class="primary" data-action="followPattern" data-pat="7">跟着拼</button>
+          <button type="button" data-action="applyPattern" data-pat="7">一键铺</button>
+        </div>
+      </div>
+    </div>
+    <div class="modal-btns" style="margin-top:16px;">
+      <button class="btn-ghost" data-action="patternCancel">再想想</button>
+    </div>
+  </div>
+</div>
+
+<!-- 大图预览 -->
+<div class="lightbox" id="lightbox">
+  <button type="button" class="lightbox-close" data-action="closeLightbox" aria-label="关闭预览">×</button>
+  <img decoding="async" id="lightboxImg" src="" alt="我的画作预览">
+</div>
+
+<script>
+/* ================= 常量 ================= */
+var KEY_HW = 'wb_youyou_homework';
+var KEY_INIT = 'wb_youyou_init';
+var KEY_DRAW = 'wb_youyou_drawings';
+var KEY_DRAW_INIT = 'wb_youyou_draw_init';
+var PET_IMG = 'assets/db29fcc314b9dcee2ac2.png';
+/* 三组颜色：浅色（马卡龙色，含优优配色和白色）、正常色（标准色）、深色 */
+var LIGHT_COLORS = ['#F4C7BE','#F5E3BC','#F7E7A6','#C8E6C4','#A9D2C6','#BFDDEC','#D3C4EC','#E8B4B0','#FFFFFF'];
+var NORMAL_COLORS = ['#E53935','#F57C00','#FDD835','#43A047','#1E88E5','#00ACC1','#8E24AA','#E91E63'];
+var DARK_COLORS  = ['#4A4038','#C0392B','#B5651D','#8E7A1E','#3F7A46','#2E6E8E','#6A3E8C','#7BAFD4'];
+var COLORS = LIGHT_COLORS.concat(NORMAL_COLORS, DARK_COLORS);
+var DEFAULT_COLOR_INDEX = 5; /* 默认浅蓝 */
+var ENCOURAGE = [
+  '哇，你真的好厉害呀～优优为你鼓掌！',
+  '又完成一项啦，你今天超棒的！',
+  '慢慢来，认真完成的你最可爱了～',
+  '小小的进步也是进步，优优替你开心！',
+  '你把作业搞定啦，真了不起呀！'
+];
+var ART_PRAISE = [
+  '这幅画真好看，优优好喜欢！',
+  '颜色搭配得漂亮极了，继续画吧～',
+  '你把这份作品收进画廊啦，真棒！',
+  '每一笔都是你的小心思，优优珍藏起来～'
+];
+
+/* ================= 日期工具 ================= */
+function dateStr(offset){
+  var d = new Date();
+  d.setDate(d.getDate() + (offset || 0));
+  var y = d.getFullYear();
+  var m = String(d.getMonth()+1).padStart(2,'0');
+  var day = String(d.getDate()).padStart(2,'0');
+  return y + '-' + m + '-' + day;
+}
+function today(){ return dateStr(0); }
+function prettyDate(s){
+  if(!s) return '';
+  var p = s.split('-');
+  return p[1] + '月' + p[2] + '日';
+}
+
+/* ================= 数据层 ================= */
+function loadHomework(){
+  try{
+    var raw = localStorage.getItem(KEY_HW);
+    if(raw){
+      var arr = JSON.parse(raw);
+      if(Array.isArray(arr)) return arr;
+    }
+  }catch(e){}
+  return null;
+}
+function saveHomework(list){
+  try{ localStorage.setItem(KEY_HW, JSON.stringify(list)); }
+  catch(e){}
+}
+function makeExamples(){
+  return [
+    {id:'ex1',subject:'数学',content:'口算练习 20 题',due:dateStr(-1),done:false,isExample:true},
+    {id:'ex2',subject:'语文',content:'抄写课文生字，每个 3 遍',due:today(),done:false,isExample:true},
+    {id:'ex3',subject:'英语',content:'听读 Unit 3 录音并跟读',due:today(),done:false,isExample:true},
+    {id:'ex4',subject:'数学',content:'预习下一课例题',due:dateStr(1),done:false,isExample:true},
+    {id:'ex5',subject:'语文',content:'背诵古诗《静夜思》',due:dateStr(-2),done:true,isExample:true}
+  ];
+}
+function ensureInit(){
+  var initialized = localStorage.getItem(KEY_INIT);
+  var list = loadHomework();
+  if(!initialized && list === null){
+    saveHomework(makeExamples());
+    localStorage.setItem(KEY_INIT,'1');
+  }
+}
+
+/* ---- 画作数据层（独立 key，沿用实例数据向后兼容） ---- */
+function loadDrawings(){
+  try{
+    var raw = localStorage.getItem(KEY_DRAW);
+    if(raw){
+      var arr = JSON.parse(raw);
+      if(Array.isArray(arr)) return arr;
+    }
+  }catch(e){}
+  return null;
+}
+function saveDrawings(list){
+  try{ localStorage.setItem(KEY_DRAW, JSON.stringify(list)); return true; }
+  catch(e){ return false; }
+}
+/* 程序化生成一张示例画（不依赖任何外部图片） */
+function makeDemoArt(kind){
+  var c = document.createElement('canvas');
+  c.width = 720; c.height = 460;
+  var x = c.getContext('2d');
+  x.fillStyle = '#FBF8F2'; x.fillRect(0,0,720,460);
+  if(kind === 'sun'){
+    x.fillStyle = '#E8C36A';
+    x.beginPath(); x.arc(360,220,80,0,Math.PI*2); x.fill();
+    x.strokeStyle = '#E8A45C'; x.lineWidth = 12;
+    for(var i=0;i<12;i++){
+      var a = i*Math.PI/6;
+      x.beginPath();
+      x.moveTo(360+Math.cos(a)*110, 220+Math.sin(a)*110);
+      x.lineTo(360+Math.cos(a)*150, 220+Math.sin(a)*150);
+      x.stroke();
+    }
+    x.fillStyle = '#5A5248';
+    x.beginPath(); x.arc(335,205,8,0,Math.PI*2); x.fill();
+    x.beginPath(); x.arc(385,205,8,0,Math.PI*2); x.fill();
+    x.strokeStyle = '#5A5248'; x.lineWidth = 6;
+    x.beginPath(); x.arc(360,215,32,0.15*Math.PI,0.85*Math.PI); x.stroke();
+  } else {
+    x.strokeStyle = '#6E9C90'; x.lineWidth = 14;
+    x.beginPath(); x.moveTo(360,420); x.lineTo(360,250); x.stroke();
+    var petalColors = ['#E58B7C','#F2BDB4','#E8C36A'];
+    for(var j=0;j<8;j++){
+      var ang = j*Math.PI/4;
+      x.fillStyle = petalColors[j%3];
+      x.beginPath();
+      x.ellipse(360+Math.cos(ang)*55, 190+Math.sin(ang)*55, 42, 26, ang, 0, Math.PI*2);
+      x.fill();
+    }
+    x.fillStyle = '#E8A45C';
+    x.beginPath(); x.arc(360,190,34,0,Math.PI*2); x.fill();
+    x.fillStyle = '#6E9C90';
+    x.beginPath(); x.ellipse(310,330,40,20,-0.5,0,Math.PI*2); x.fill();
+    x.beginPath(); x.ellipse(410,310,40,20,0.5,0,Math.PI*2); x.fill();
+  }
+  return c.toDataURL('image/png');
+}
+function makeDrawExamples(){
+  return [
+    {id:'dx1', img:makeDemoArt('sun'),    date:today(),    isExample:true, kind:'draw'},
+    {id:'dx2', img:makeDemoArt('flower'), date:dateStr(-2), isExample:true, kind:'draw'}
+  ];
+}
+function ensureDrawInit(){
+  var initialized = localStorage.getItem(KEY_DRAW_INIT);
+  var list = loadDrawings();
+  if(!initialized && list === null){
+    saveDrawings(makeDrawExamples());
+    localStorage.setItem(KEY_DRAW_INIT,'1');
+  }
+}
+
+/* 旧作品没有 kind 标记：按形状自动识别（正方形=拼豆，横长=画画），识别后写回 */
+function migrateArtKinds(){
+  var list = loadDrawings() || [];
+  var pending = 0;
+  var finish = function(){
+    if(pending === 0){ saveDrawings(list); refreshAll(); }
+  };
+  list.forEach(function(it){
+    if(it.kind) return;
+    pending++;
+    var im = document.createElement('img');
+    im.onload = function(){
+      it.kind = (im.width === im.height) ? 'bead' : 'draw';
+      pending--;
+      finish();
+    };
+    im.onerror = function(){
+      it.kind = 'draw';
+      pending--;
+      finish();
+    };
+    im.src = it.img;
+  });
+}
+
+/* ================= 计算层 ================= */
+function isOverdue(item){ return !item.done && item.due && item.due < today(); }
+function isToday(item){ return !item.done && item.due === today(); }
+function getTodayTasks(list){
+  return list.filter(function(x){ return isOverdue(x) || isToday(x); })
+             .sort(function(a,b){ return (a.due||'').localeCompare(b.due||''); });
+}
+function getStats(list){
+  var total = list.length;
+  var done = list.filter(function(x){ return x.done; }).length;
+  var overdue = list.filter(isOverdue).length;
+  var rate = total ? Math.round(done/total*100) : 0;
+  return {total:total, done:done, overdue:overdue, rate:rate};
+}
+
+/* ================= 渲染层（互不调用） ================= */
+/* 用 DOM + textContent 构建动态内容，用户输入一律走 textContent，杜绝 XSS */
+function makeEl(tag, cls, text){
+  var e = document.createElement(tag);
+  if(cls) e.className = cls;
+  if(text != null) e.textContent = text;
+  return e;
+}
+function renderToday(list){
+  var box = document.getElementById('todayList');
+  var tasks = getTodayTasks(list);
+  document.getElementById('todayCount').textContent = tasks.length ? ('共 ' + tasks.length + ' 项') : '';
+  box.textContent = '';
+  if(!tasks.length){
+    box.appendChild(makeEl('div','empty','今天没有待办啦，优优为你开心～ 要不要加一项作业？'));
+    return;
+  }
+  tasks.forEach(function(it){
+    var over = isOverdue(it);
+    var row = makeEl('div','today-item' + (over ? ' overdue' : ''));
+    /* 前面的方框：可直接画对勾 */
+    row.appendChild(buildCheckBtn(it));
+    var main = makeEl('div','ti-main');
+    main.appendChild(makeEl('div','ti-name', it.content));
+    var meta = makeEl('div','ti-meta');
+    meta.appendChild(makeEl('span','hw-subject', it.subject));
+    var ttag = makeEl('span', over ? 'tag-overdue' : 'tag-today',
+      over ? ('已逾期 · ' + prettyDate(it.due)) : '今天到期');
+    ttag.setAttribute('data-action','dateToggle');
+    ttag.setAttribute('data-id', it.id);
+    meta.appendChild(ttag);
+    main.appendChild(meta);
+    row.appendChild(main);
+    var btn = makeEl('button','done-btn','打对勾');
+    btn.setAttribute('data-action','done');
+    btn.setAttribute('data-id', it.id);
+    btn.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-9"/></svg>打对勾';
+    row.appendChild(btn);
+    box.appendChild(row);
+  });
+}
+/* ===== 方框画对勾：作业前面的方框可以直接画勾 ===== */
+/* 点一下自动出现的"手写风"标准对勾（缓存一份） */
+var _stdTick = null;
+function standardTickImg(){
+  if(_stdTick) return _stdTick;
+  var c = document.createElement('canvas');
+  c.width = 96; c.height = 96;
+  var x = c.getContext('2d');
+  x.strokeStyle = '#3F7A46';
+  x.lineWidth = 12;
+  x.lineCap = 'round';
+  x.lineJoin = 'round';
+  x.beginPath();
+  x.moveTo(24,52);
+  x.quadraticCurveTo(36,66,42,72);
+  x.quadraticCurveTo(52,48,74,26);
+  x.stroke();
+  _stdTick = c.toDataURL('image/png');
+  return _stdTick;
+}
+/* 生成一个前面的小方框：没画过勾时可pointer直接画 */
+function buildCheckBtn(it){
+  var chk = makeEl('button','check');
+  chk.setAttribute('data-id', it.id);
+  chk.setAttribute('aria-label','在方框里画对勾完成作业');
+  chk.setAttribute('type','button');
+  chk.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-9"/></svg>';
+  if(it.tickImg){
+    /* 优先显示用户亲手画的勾 */
+    chk.classList.add('has-tick');
+    chk.innerHTML = '';
+    var tim = document.createElement('img');
+    tim.className = 'check-img';
+    tim.src = it.tickImg;
+    tim.alt = '亲手画的对勾';
+    chk.appendChild(tim);
+  }
+  makeCheckDrawable(chk, it.id);
+  return chk;
+}
+function makeCheckDrawable(chk, hwId){
+  var cv = document.createElement('canvas');
+  cv.className = 'chk-cv';
+  cv.width = 96;
+  cv.height = 96;
+  chk.appendChild(cv);
+  var ctx = cv.getContext('2d');
+  ctx.lineWidth = 12;
+  ctx.lineCap = 'round';
+  ctx.lineJoin = 'round';
+  ctx.strokeStyle = '#3F7A46';
+  var drawing = false, strokes = 0, moved = 0, last = null, timer = null;
+  function pos(e){
+    var r = cv.getBoundingClientRect();
+    return [ (e.clientX - r.left) * (cv.width / r.width), (e.clientY - r.top) * (cv.height / r.height) ];
+  }
+  function reset(){ strokes = 0; moved = 0; last = null; ctx.clearRect(0,0,cv.width,cv.height); }
+  cv.addEventListener('pointerdown', function(e){
+    if(timer){ clearTimeout(timer); timer = null; }
+    drawing = true; strokes++;
+    var p = pos(e);
+    if(last) moved += Math.abs(p[0]-last[0]) + Math.abs(p[1]-last[1]);
+    last = p;
+    ctx.beginPath();
+    ctx.moveTo(p[0], p[1]);
+    try{ cv.setPointerCapture(e.pointerId); }catch(err){}
+  });
+  cv.addEventListener('pointermove', function(e){
+    if(!drawing) return;
+    var p = pos(e);
+    moved += Math.abs(p[0]-last[0]) + Math.abs(p[1]-last[1]);
+    last = p;
+    ctx.lineTo(p[0], p[1]);
+    ctx.stroke();
+  });
+  function up(){
+    if(!drawing) return;
+    drawing = false;
+    /* 点一下（没怎么动）：方框里自动画上一个对勾 */
+    if(moved < 12){
+      var pre = (loadHomework() || []).filter(function(x){ return x.id===hwId; })[0];
+      reset();
+      if(pre){
+        var completing = !pre.done;
+        var list = loadHomework() || [];
+        list.forEach(function(it){
+          if(it.id===hwId){
+            it.done = !it.done;
+            /* 自己画的勾保留不动；没有手绘勾才自动画上标准勾 */
+            if(it.done && !it.tickImg){ it.tickImg = standardTickImg(); }
+          }
+        });
+        saveHomework(list);
+        refreshAll();
+        checkAllDoneCelebration();
+        if(completing) announceCompletion();
+      }
+      return;
+    }
+    /* 画了笔画：停笔 0.6 秒判定为亲手画勾 */
+    if(timer) clearTimeout(timer);
+    timer = setTimeout(function(){
+      timer = null;
+      var list = loadHomework() || [];
+      var target = null;
+      list.forEach(function(it){ if(it.id===hwId) target = it; });
+      if(!target) { reset(); return; }
+      if(!target.done){
+        try{ target.tickImg = cv.toDataURL('image/png'); }catch(err){}
+        target.done = true;
+        saveHomework(list);
+        reset();
+        refreshAll();
+        checkAllDoneCelebration();
+        announceCompletion('对勾画得真棒～');
+      } else {
+        /* 已完成也可重新画一个新勾替换 */
+        try{ target.tickImg = cv.toDataURL('image/png'); }catch(err){}
+        saveHomework(list);
+        reset();
+        refreshAll();
+      }
+    }, 600);
+  }
+  cv.addEventListener('pointerup', up);
+  cv.addEventListener('pointercancel', up);
+}
+
+/* ===== 添加作业表单：科目行前面的画对勾方框 ===== */
+/* 画一个勾 = 把这一行写好的作业直接记成"已完成"，并保留亲手画的勾 */
+function renderHomeworkList(list){
+  var box = document.getElementById('hwList');
+  box.textContent = '';
+  if(!list.length){
+    box.appendChild(makeEl('div','empty','还没有作业，在上面添加第一项吧～'));
+    return;
+  }
+  var sorted = list.slice().sort(function(a,b){
+    if(a.done !== b.done) return a.done ? 1 : -1;
+    return (a.due||'').localeCompare(b.due||'');
+  });
+  sorted.forEach(function(it){
+    var over = isOverdue(it);
+    var row = makeEl('div','hw-item' + (it.done ? ' done' : ''));
+
+    row.appendChild(buildCheckBtn(it));
+
+    var body = makeEl('div','hw-body');
+    body.appendChild(makeEl('div','hw-name', it.content));
+    var meta = makeEl('div','hw-meta');
+    meta.appendChild(makeEl('span','hw-subject', it.subject));
+    if(it.done){
+      var doneTag = makeEl('span','tag-done-check','✓ 已完成');
+      doneTag.setAttribute('data-action','dateToggle');
+      doneTag.setAttribute('data-id', it.id);
+      meta.appendChild(doneTag);
+    } else if(it.due){
+      var dateTag = makeEl('span', over ? 'tag-overdue' : 'tag-date',
+        over ? ('逾期 ' + prettyDate(it.due)) : (prettyDate(it.due) + ' 截止'));
+      dateTag.setAttribute('data-action','dateToggle');
+      dateTag.setAttribute('data-id', it.id);
+      meta.appendChild(dateTag);
+    }
+    body.appendChild(meta);
+    row.appendChild(body);
+
+    var del = makeEl('button','del');
+    del.setAttribute('data-action','delete');
+    del.setAttribute('data-id', it.id);
+    del.setAttribute('aria-label','删除');
+    del.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg>';
+    row.appendChild(del);
+
+    box.appendChild(row);
+  });
+}
+function renderStats(list){
+  var s = getStats(list);
+  document.getElementById('statTotal').textContent = s.total;
+  document.getElementById('statDone').textContent = s.done;
+  document.getElementById('statOverdue').textContent = s.overdue;
+  document.getElementById('ringNum').textContent = s.rate + '%';
+  var C = 326.7;
+  document.getElementById('ringBar').style.strokeDashoffset = String(C - C*s.rate/100);
+  var hint = document.getElementById('backupHint');
+  if(s.total >= 30) hint.classList.add('show');
+  else hint.classList.remove('show');
+}
+function renderGallery(list){
+  var grid = document.getElementById('galleryGrid');
+  var cnt = document.getElementById('galleryCount');
+  var bead = (activeMode === 'bead');
+  // 画廊彻底分开：画画页只显示画画作品，拼豆页只显示拼豆作品
+  // 旧作品由 migrateArtKinds 按形状自动识别归类（方形=拼豆，横长=画画）
+  var shown = list.filter(function(it){
+    var k = it.kind || 'draw';
+    return bead ? (k === 'bead') : (k !== 'bead');
+  });
+  var title = document.getElementById('galleryTitle');
+  if(title) title.textContent = bead ? '我的拼豆画廊' : '我的画画画廊';
+  cnt.textContent = shown.length ? ('· 共 ' + shown.length + ' 幅') : '';
+  grid.textContent = '';
+  if(!shown.length){
+    grid.appendChild(makeEl('div','empty', bead ? '拼豆画廊还空着，拼一幅保存下来吧～' : '画廊还空着，画一幅保存下来吧～'));
+    return;
+  }
+  shown.slice().reverse().forEach(function(it){
+    var item = makeEl('div','gallery-item');
+    item.setAttribute('data-action','viewArt');
+    item.setAttribute('data-id', it.id);
+    var img = document.createElement('img');
+    img.setAttribute('src', it.img);
+    img.setAttribute('alt','我的画作');
+    item.appendChild(img);
+    item.appendChild(makeEl('div','gallery-meta', prettyDate(it.date)));
+    var del = makeEl('button','gallery-del');
+    del.setAttribute('data-action','deleteArt');
+    del.setAttribute('data-id', it.id);
+    del.setAttribute('aria-label','删除画作');
+    del.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg>';
+    item.appendChild(del);
+    grid.appendChild(item);
+  });
+}
+
+/* ================= 统一刷新入口 ================= */
+function refreshAll(){
+  var list = loadHomework() || [];
+  renderHomeworkList(list);
+  renderTickPicker(list);
+  renderStats(list);
+  renderGallery(loadDrawings() || []);
+}
+
+/* ===== 画对勾区：亲手画勾完成作业 ===== */
+var tickTargetId = null;
+function renderTickPicker(list){
+  var box = document.getElementById('tickPicker');
+  if(!box) return;
+  box.textContent = '';
+  var pending = list.filter(function(x){ return !x.done; });
+  if(!pending.length){
+    box.appendChild(makeEl('div','tick-empty','没有等着打勾的作业啦，优优为你骄傲！'));
+    tickTargetId = null;
+    return;
+  }
+  if(!tickTargetId || !pending.some(function(x){ return x.id===tickTargetId; })){
+    tickTargetId = pending[0].id;
+  }
+  pending.forEach(function(it){
+    var chip = makeEl('button','tick-chip' + (it.id===tickTargetId ? ' active' : ''), it.subject + ' · ' + it.content);
+    chip.setAttribute('data-action','tickPick');
+    chip.setAttribute('data-id', it.id);
+    chip.setAttribute('type','button');
+    box.appendChild(chip);
+  });
+}
+var tickStrokes = 0;
+function clearTickCanvas(){
+  var cv = document.getElementById('tickCanvas');
+  var ctx = cv.getContext('2d');
+  ctx.clearRect(0,0,cv.width,cv.height);
+  tickStrokes = 0;
+}
+function initTickBoard(){
+  var cv = document.getElementById('tickCanvas');
+  var ctx = cv.getContext('2d');
+  ctx.lineWidth = 16;
+  ctx.lineCap = 'round';
+  ctx.lineJoin = 'round';
+  ctx.strokeStyle = '#3F7A46';
+  var drawing = false;
+  var finishTimer = null;
+  function pos(e){
+    var r = cv.getBoundingClientRect();
+    return [ (e.clientX - r.left) * (cv.width / r.width), (e.clientY - r.top) * (cv.height / r.height) ];
+  }
+  cv.addEventListener('pointerdown', function(e){
+    /* 连笔画勾（✓ 常常两笔）时，不清空计时器前不计完成 */
+    if(finishTimer){ clearTimeout(finishTimer); finishTimer = null; }
+    drawing = true;
+    tickStrokes++;
+    var p = pos(e);
+    ctx.beginPath();
+    ctx.moveTo(p[0], p[1]);
+    try{ cv.setPointerCapture(e.pointerId); }catch(err){}
+    e.preventDefault();
+  });
+  cv.addEventListener('pointermove', function(e){
+    if(!drawing) return;
+    var p = pos(e);
+    ctx.lineTo(p[0], p[1]);
+    ctx.stroke();
+    e.preventDefault();
+  });
+  function completeTick(){
+    if(tickStrokes < 1 || !tickTargetId) return;
+    var id = tickTargetId;
+    var list = loadHomework() || [];
+    var target = null;
+    list.forEach(function(it){ if(it.id===id) target = it; });
+    if(!target || target.done) return;
+    /* 把亲手画的勾存到这条作业上 */
+    try{ target.tickImg = cv.toDataURL('image/png'); }catch(err){}
+    target.done = true;
+    saveHomework(list);
+    clearTickCanvas();
+    refreshAll();
+    checkAllDoneCelebration();
+    announceCompletion('对勾画得真棒～');
+  }
+  function finish(){
+    if(!drawing) return;
+    drawing = false;
+    if(tickStrokes < 1 || !tickTargetId) return;
+    /* 停笔 0.7 秒才算画完，支持两笔连成一个勾 */
+    if(finishTimer) clearTimeout(finishTimer);
+    finishTimer = setTimeout(function(){
+      finishTimer = null;
+      completeTick();
+    }, 700);
+  }
+  cv.addEventListener('pointerup', finish);
+  cv.addEventListener('pointercancel', finish);
+}
+
+/* ================= 交互工具 ================= */
+function escapeHtml(s){
+  return String(s==null?'':s).replace(/[&<>"']/g,function(c){
+    return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];
+  });
+}
+function uid(){
+  return 'hw_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2,7);
+}
+var toastTimer = null;
+function showToast(text){
+  var t = document.getElementById('toast');
+  document.getElementById('toastText').textContent = text;
+  t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(function(){ t.classList.remove('show'); }, 3200);
+}
+var pendingAction = null;
+function confirmBox(title, msg, action){
+  document.getElementById('modalTitle').textContent = title;
+  document.getElementById('modalMsg').textContent = msg;
+  pendingAction = action;
+  document.getElementById('mask').classList.add('show');
+}
+function closeBox(){
+  document.getElementById('mask').classList.remove('show');
+  pendingAction = null;
+}
+function encourage(){ showToast(ENCOURAGE[Math.floor(Math.random()*ENCOURAGE.length)]); }
+
+/* ===== 一次输入全部作业：整段文字 → 自动整理成清单 ===== */
+function parseBulkHomework(text){
+  var defaultDue = document.getElementById('due').value || today();
+  var out = [];
+  text.split(/\n+/).forEach(function(raw){
+    var line = raw.trim().replace(/^\d+[.、．]\s*/, '');
+    if(!line) return;
+    var due = defaultDue;
+    /* 行首写"今天/明天/后天"就自动算截止日期 */
+    var dm = line.match(/^(今天|明天|后天)(要交|要写|要完成|交|完成)?\s*[:：]?/);
+    if(dm){
+      if(dm[1]==='明天') due = dateStr(1);
+      else if(dm[1]==='后天') due = dateStr(2);
+      else due = today();
+      line = line.slice(dm[0].length).trim();
+    }
+    var subject = '其他', content = line;
+    /* "语文：xxx" 带冒号 */
+    var m = line.match(/^(语文|数学|英语|科学|其他)\s*[:：、，,.\-]?\s*(.+)$/);
+    if(m){ subject = m[1]; content = m[2]; }
+    else {
+      /* "数学口算20题" 科目连写 */
+      var m2 = line.match(/^(语文|数学|英语|科学)(.+)$/);
+      if(m2 && m2[2].length >= 2){ subject = m2[1]; content = m2[2]; }
+    }
+    /* "语文作业：xxx" 把开头的"作业"字样去掉 */
+    content = content.replace(/^作业\s*[:：、，,.\-]?\s*/, '').trim();
+    if(content) out.push({ subject: subject, content: content, due: due });
+  });
+  return out;
+}
+/* 完成作业按顺序报数：第 1 项、第 2 项……（从你本次打开后完成的第一项算起） */
+var completionBase = 0;
+function announceCompletion(extra){
+  var list = loadHomework() || [];
+  var done = list.filter(function(x){ return x.done; }).length;
+  var total = list.length;
+  var n = Math.max(1, done - completionBase);
+  var phrase;
+  if(n === 1){
+    phrase = '第 1 项作业完成啦！开个好头～';
+  } else if(total && done >= total){
+    phrase = '第 ' + n + ' 项完成啦！这也是最后一项，优优马上就来夸你～';
+  } else {
+    phrase = '第 ' + n + ' 项完成啦！还剩 ' + (total - done) + ' 项，继续加油～';
+  }
+  showToast(phrase + (extra || ''));
+}
+function praiseArt(){ showToast(ART_PRAISE[Math.floor(Math.random()*ART_PRAISE.length)]); }
+
+/* ===== 全部做完庆祝：优优出场恭喜 ===== */
+var PARTY_MSGS = [
+  '你把作业一项一项都完成啦，优优为你感到骄傲！今天就安心去玩吧～',
+  '全部打上对勾的那一刻，优优开心得跳了起来！你真的很棒！',
+  '今天的任务全部做完啦，优优决定给你一个大大的拥抱～'
+];
+var partyShownKey = '';
+function checkAllDoneCelebration(){
+  var list = loadHomework() || [];
+  if(!list.length) return;
+  var allDone = list.every(function(x){ return x.done; });
+  if(!allDone) return;
+  /* 同一批作业只庆祝一次，避免反复弹窗 */
+  var key = list.length + ':' + list.map(function(x){ return x.id; }).sort().join(',');
+  if(key === partyShownKey) return;
+  partyShownKey = key;
+  var msg = PARTY_MSGS[Math.floor(Math.random()*PARTY_MSGS.length)];
+  document.getElementById('partyMsg').textContent = msg;
+  var pet = document.getElementById('partyPet');
+  if(!pet.getAttribute('src')) pet.setAttribute('src', PET_IMG);
+  document.getElementById('partyMask').classList.add('show');
+  spawnSparkles();
+}
+function spawnSparkles(){
+  var card = document.querySelector('#partyMask .party-card');
+  Array.prototype.slice.call(card.querySelectorAll('.sparkle')).forEach(function(s){ card.removeChild(s); });
+  var stars = ['✦','★','✧','☆','✦','★','✧','☆'];
+  for(var i=0;i<8;i++){
+    var sp = document.createElement('span');
+    sp.className = 'sparkle';
+    sp.textContent = stars[i];
+    var ang = (Math.PI*2*i/8);
+    sp.style.setProperty('--sx', Math.round(Math.cos(ang)*130) + 'px');
+    sp.style.setProperty('--sy', Math.round(Math.sin(ang)*130) + 'px');
+    sp.style.left = '50%';
+    sp.style.top = '42%';
+    sp.style.color = (i%2===0) ? '#F5B940' : '#A9D2C6';
+    sp.style.animationDelay = (i*0.07) + 's';
+    card.appendChild(sp);
+  }
+}
+
+/* ================= 画板逻辑 ================= */
+var paintState = {color:COLORS[DEFAULT_COLOR_INDEX], size:7, erasing:false, drawing:false, ctx:null, canvas:null, undoStack:[]};
+var UNDO_LIMIT = 25; /* 最多撤回 25 步 */
+
+/* 拼豆模式状态 */
+var activeMode = 'free'; /* 'free' 自由画 | 'bead' 拼豆 */
+var BEAD_N = 16;         /* 16×16 网格 */
+var beadState = {grid:[], drawing:false, ironed:null, tutorial:null}; /* tutorial: 跟拼教学 {patIdx,row} */
+var beadUndoStack = [];
+
+/* 撤回：每落一笔前把当前画面存成快照，撤回即恢复上一状态 */
+function pushUndo(){
+  var cv = paintState.canvas, ctx = paintState.ctx;
+  if(!cv || !ctx) return;
+  try{
+    paintState.undoStack.push(ctx.getImageData(0,0,cv.width,cv.height));
+    if(paintState.undoStack.length > UNDO_LIMIT) paintState.undoStack.shift();
+    syncUndoBtn();
+  }catch(e){}
+}
+function syncUndoBtn(){
+  var b = document.getElementById('undoBtn');
+  if(!b) return;
+  var stack = (activeMode==='bead') ? beadUndoStack : paintState.undoStack;
+  b.disabled = stack.length === 0;
+}
+function undoDraw(){
+  var cv = paintState.canvas, ctx = paintState.ctx;
+  if(!cv || !ctx) return;
+  if(!paintState.undoStack.length){ showToast('没有可以撤回的画啦'); return; }
+  try{
+    ctx.putImageData(paintState.undoStack.pop(),0,0);
+    syncUndoBtn();
+  }catch(e){ showToast('撤回失败，再试一次吧'); }
+}
+
+function initPaint(){
+  var cv = document.getElementById('paintCanvas');
+  var ctx = cv.getContext('2d');
+  ctx.lineCap = 'round';
+  ctx.lineJoin = 'round';
+  ctx.fillStyle = '#FFFFFF';
+  ctx.fillRect(0,0,cv.width,cv.height);
+  paintState.canvas = cv;
+  paintState.ctx = ctx;
+
+  function point(e){
+    var r = cv.getBoundingClientRect();
+    return {
+      x: (e.clientX - r.left) * cv.width / r.width,
+      y: (e.clientY - r.top) * cv.height / r.height
+    };
+  }
+  cv.addEventListener('pointerdown', function(e){
+    e.preventDefault();
+    pushUndo();
+    paintState.drawing = true;
+    var p = point(e);
+    ctx.beginPath();
+    ctx.moveTo(p.x, p.y);
+    cv.setPointerCapture && cv.setPointerCapture(e.pointerId);
+  });
+  cv.addEventListener('pointermove', function(e){
+    if(!paintState.drawing) return;
+    e.preventDefault();
+    var p = point(e);
+    ctx.strokeStyle = paintState.erasing ? '#FFFFFF' : paintState.color;
+    ctx.lineWidth = paintState.erasing ? (paintState.size*4) : paintState.size;
+    ctx.lineTo(p.x, p.y);
+    ctx.stroke();
+  });
+  function endDraw(){ paintState.drawing = false; }
+  cv.addEventListener('pointerup', endDraw);
+  cv.addEventListener('pointercancel', endDraw);
+  cv.addEventListener('pointerleave', endDraw);
+
+  // 生成颜色选择按钮（浅色 / 正常色 / 深色 分组）
+  var sw = document.getElementById('swatches');
+  COLORS.forEach(function(c, i){
+    if(i === 0){
+      var sep1 = makeEl('div','swatch-sep');
+      sep1.textContent = '浅色';
+      sw.appendChild(sep1);
+    }
+    if(i === LIGHT_COLORS.length){
+      var sep2 = makeEl('div','swatch-sep');
+      sep2.textContent = '正常色';
+      sw.appendChild(sep2);
+    }
+    if(i === LIGHT_COLORS.length + NORMAL_COLORS.length){
+      var sep3 = makeEl('div','swatch-sep');
+      sep3.textContent = '深色';
+      sw.appendChild(sep3);
+    }
+    var b = makeEl('button','swatch' + (i===DEFAULT_COLOR_INDEX ? ' active' : ''));
+    b.type = 'button';
+    b.style.background = c;
+    b.setAttribute('data-color', c);
+    b.setAttribute('aria-label','颜色 ' + (i+1));
+    sw.appendChild(b);
+  });
+  syncUndoBtn();
+}
+function clearCanvas(){
+  var cv = paintState.canvas;
+  var ctx = paintState.ctx;
+  if(!cv || !ctx) return;
+  pushUndo();
+  ctx.fillStyle = '#FFFFFF';
+  ctx.fillRect(0,0,cv.width,cv.height);
+}
+function saveArtwork(){
+  var cv = paintState.canvas;
+  if(!cv) return;
+  // 压缩：缩到宽 480 并转 JPEG，控制 localStorage 体积
+  var tmp = document.createElement('canvas');
+  tmp.width = 480;
+  tmp.height = Math.round(480 * cv.height / cv.width);
+  var tctx = tmp.getContext('2d');
+  tctx.fillStyle = '#FFFFFF';
+  tctx.fillRect(0,0,tmp.width,tmp.height);
+  tctx.drawImage(cv,0,0,tmp.width,tmp.height);
+  var data;
+  try{ data = tmp.toDataURL('image/jpeg',0.72); }
+  catch(e){ showToast('这幅画暂时存不下，请稍后再试'); return; }
+  var list = loadDrawings() || [];
+  if(list.length >= 40){ showToast('画廊放满啦（40 幅），先删掉几幅旧的吧'); return; }
+  list.push({id:uid(), img:data, date:today(), isExample:false, kind:'draw'});
+  if(!saveDrawings(list)){ showToast('本机空间不够啦，先删掉几幅旧画吧'); return; }
+  refreshAll();
+  clearCanvas();
+  praiseArt();
+}
+
+/* ================= 拼豆模式 ================= */
+function emptyBeadGrid(){
+  var g = [];
+  for(var r=0;r<BEAD_N;r++){ g.push(new Array(BEAD_N).fill(null)); }
+  return g;
+}
+/* 颜色明暗计算（避免静态检查误判裸调用） */
+function beadShade(hex, amt){
+  var h = hex.replace('#','');
+  if(h.length===3) h = h[0]+h[0]+h[1]+h[1]+h[2]+h[2];
+  var num = parseInt(h,16);
+  var rr=(num>>16)&255, gg=(num>>8)&255, bb=num&255;
+  function adj(v){ return Math.max(0, Math.min(255, Math.round(amt>0 ? v+(255-v)*amt : v*(1+amt)))); }
+  return '#'+[adj(rr),adj(gg),adj(bb)].map(function(v){ return ('0'+v.toString(16)).slice(-2); }).join('');
+}
+function beadRoundRect(ctx,x,y,w,h,r){
+  ctx.beginPath();
+  ctx.moveTo(x+r,y);
+  ctx.arcTo(x+w,y,x+w,y+h,r);
+  ctx.arcTo(x+w,y+h,x,y+h,r);
+  ctx.arcTo(x,y+h,x,y,r);
+  ctx.arcTo(x,y,x+w,y,r);
+  ctx.closePath();
+}
+/* 布料质感：只负责在已熔合的方块上叠加纹理，不改动数据、不调用其他渲染函数 */
+function drawIronTexture(ctx, type, x, y, w, h, cell, col){
+  ctx.save();
+  beadRoundRect(ctx,x+1,y+1,w-2,h-2,cell*0.18); ctx.clip();
+  if(type==='fine'){
+    /* 细纱布：光滑平整，顶部柔和高光 */
+    ctx.fillStyle = beadShade(col,0.32);
+    beadRoundRect(ctx,x+2,y+2,w-4,(h-4)*0.44,cell*0.14); ctx.fill();
+  } else if(type==='plain'){
+    /* 普通布：平整洁净，只留一条极淡光泽 */
+    ctx.globalAlpha = 0.10; ctx.fillStyle = '#FFFFFF';
+    ctx.fillRect(x+2,y+2,w-4,2);
+  } else if(type==='towel'){
+    /* 毛巾布：毛圈绒点，明暗小圆点交错 */
+    ctx.globalAlpha = 0.30; ctx.fillStyle = beadShade(col,0.65);
+    for(var ty=y+4;ty<y+h-2;ty+=7){ for(var tx=x+4;tx<x+w-2;tx+=7){
+      ctx.beginPath(); ctx.arc(tx,ty,1.7,0,Math.PI*2); ctx.fill();
+    }}
+    ctx.globalAlpha = 0.18; ctx.fillStyle = '#3A342E';
+    for(var ty2=y+7;ty2<y+h-2;ty2+=7){ for(var tx2=x+7;tx2<x+w-2;tx2+=7){
+      ctx.beginPath(); ctx.arc(tx2,ty2,1.4,0,Math.PI*2); ctx.fill();
+    }}
+  } else if(type==='powder'){
+    /* 粗粉布：细密磨砂颗粒 */
+    ctx.globalAlpha = 0.24; ctx.fillStyle = '#3A342E';
+    for(var py=y+3;py<y+h-2;py+=4){ for(var px=x+3;px<x+w-2;px+=4){
+      ctx.fillRect(px,py,1.3,1.3);
+    }}
+  } else if(type==='bath'){
+    /* 澡巾布：横向粗棱纹 */
+    ctx.globalAlpha = 0.22; ctx.strokeStyle = '#3A342E'; ctx.lineWidth = 2.6;
+    for(var by=y+5;by<y+h;by+=8){ ctx.beginPath(); ctx.moveTo(x,by); ctx.lineTo(x+w,by); ctx.stroke(); }
+    ctx.globalAlpha = 0.13; ctx.strokeStyle = '#FFFFFF'; ctx.lineWidth = 2.6;
+    for(var by2=y+8;by2<y+h;by2+=8){ ctx.beginPath(); ctx.moveTo(x,by2); ctx.lineTo(x+w,by2); ctx.stroke(); }
+  } else if(type==='grid'){
+    /* 格子布：横竖交叉粗格纹 */
+    ctx.globalAlpha = 0.20; ctx.strokeStyle = '#3A342E'; ctx.lineWidth = 3;
+    for(var gx=x+6;gx<x+w;gx+=10){ ctx.beginPath(); ctx.moveTo(gx,y); ctx.lineTo(gx,y+h); ctx.stroke(); }
+    for(var gy=y+6;gy<y+h;gy+=10){ ctx.beginPath(); ctx.moveTo(x,gy); ctx.lineTo(x+w,gy); ctx.stroke(); }
+    ctx.globalAlpha = 0.16; ctx.strokeStyle = '#FFFFFF'; ctx.lineWidth = 1.4;
+    for(var gx2=x+9;gx2<x+w;gx2+=10){ ctx.beginPath(); ctx.moveTo(gx2,y); ctx.lineTo(gx2,y+h); ctx.stroke(); }
+  } else if(type==='coarse'){
+    /* 粗纱布：细密横竖交叉纹 */
+    ctx.globalAlpha = 0.20; ctx.strokeStyle = '#3A342E'; ctx.lineWidth = 1;
+    for(var kx=x+4;kx<x+w;kx+=6){ ctx.beginPath(); ctx.moveTo(kx,y); ctx.lineTo(kx,y+h); ctx.stroke(); }
+    for(var ky=y+4;ky<y+h;ky+=6){ ctx.beginPath(); ctx.moveTo(x,ky); ctx.lineTo(x+w,ky); ctx.stroke(); }
+  }
+  ctx.restore();
+}
+function renderBeads(){
+  var cv = document.getElementById('beadCanvas');
+  if(!cv) return;
+  var ctx = cv.getContext('2d');
+  var cell = cv.width / BEAD_N;
+  var ironed = beadState.ironed;
+  // 底板
+  ctx.fillStyle = '#FBF8F1';
+  ctx.fillRect(0,0,cv.width,cv.height);
+  // 模板钉点（提示可落豆的位置）
+  if(!ironed){
+    ctx.fillStyle = '#E7DED0';
+    for(var r=0;r<BEAD_N;r++){
+      for(var c=0;c<BEAD_N;c++){
+        ctx.beginPath();
+        ctx.arc(c*cell+cell/2, r*cell+cell/2, 3, 0, Math.PI*2);
+        ctx.fill();
+      }
+    }
+  }
+  // 跟拼教学：淡色影子 + 当前行高亮
+  var tut = beadState.tutorial;
+  if(tut && !ironed){
+    var tpat = PATTERNS[tut.patIdx];
+    if(tpat){
+      ctx.globalAlpha = 0.14;
+      for(var tr=0;tr<BEAD_N;tr++){
+        var trow = tpat.rows[tr];
+        for(var tc=0;tc<BEAD_N;tc++){
+          var tch = trow.charAt(tc);
+          if(!tch || tch==='.') continue;
+          ctx.fillStyle = tpat.colors[tch];
+          ctx.fillRect(tc*cell, tr*cell, cell, cell);
+        }
+      }
+      ctx.globalAlpha = 0.45;
+      ctx.fillStyle = '#F7E7A6';
+      ctx.fillRect(0, tut.row*cell, cv.width, cell);
+      ctx.globalAlpha = 1;
+      ctx.strokeStyle = '#E8C36A';
+      ctx.lineWidth = 2;
+      ctx.strokeRect(1, tut.row*cell+1, cv.width-2, cell-2);
+    }
+  }
+  // 逐颗豆子
+  for(var r=0;r<BEAD_N;r++){
+    for(var c=0;c<BEAD_N;c++){
+      var col = beadState.grid[r][c];
+      if(!col) continue;
+      if(ironed){
+        /* 熨烫定型：豆子熔合成连片圆角方块 */
+        var grow = cell*0.06;
+        var x = c*cell-grow, y = r*cell-grow, w = cell+grow*2, h = cell+grow*2;
+        ctx.fillStyle = beadShade(col,-0.10);
+        beadRoundRect(ctx,x,y,w,h,cell*0.20); ctx.fill();
+        ctx.fillStyle = col;
+        beadRoundRect(ctx,x+1,y+1,w-2,h-2,cell*0.18); ctx.fill();
+        drawIronTexture(ctx, ironed, x, y, w, h, cell, col);
+      } else {
+        var cx = c*cell+cell/2, cy = r*cell+cell/2, rad = cell*0.42;
+        ctx.globalAlpha = 0.08; ctx.fillStyle = '#000000';
+        ctx.beginPath(); ctx.arc(cx, cy, rad, 0, Math.PI*2); ctx.fill();
+        ctx.globalAlpha = 1; ctx.fillStyle = col;
+        ctx.beginPath(); ctx.arc(cx, cy-1, rad*0.94, 0, Math.PI*2); ctx.fill();
+        ctx.globalAlpha = 0.65; ctx.fillStyle = '#FFFFFF';
+        ctx.beginPath(); ctx.arc(cx, cy-1, rad*0.30, 0, Math.PI*2); ctx.fill();
+        ctx.globalAlpha = 0.55;
+        ctx.beginPath(); ctx.arc(cx-rad*0.34, cy-1-rad*0.34, rad*0.22, 0, Math.PI*2); ctx.fill();
+      }
+    }
+  }
+  ctx.globalAlpha = 1;
+}
+function pushBeadUndo(){
+  var snap = {
+    grid: beadState.grid.map(function(row){ return row.slice(); }),
+    ironed: beadState.ironed
+  };
+  beadUndoStack.push(snap);
+  if(beadUndoStack.length > UNDO_LIMIT) beadUndoStack.shift();
+  syncUndoBtn();
+}
+function undoBead(){
+  if(!beadUndoStack.length){ showToast('没有可以撤回的豆子啦'); return; }
+  var snap = beadUndoStack.pop();
+  beadState.grid = snap.grid;
+  beadState.ironed = snap.ironed || null;
+  recalcTutorialRow();
+  renderBeads();
+  syncUndoBtn();
+}
+function clearBeads(){
+  pushBeadUndo();
+  beadState.grid = emptyBeadGrid();
+  beadState.ironed = null;
+  beadState.tutorial = null;
+  updateBeadTip();
+  renderBeads();
+}
+function initBeads(){
+  beadState.grid = emptyBeadGrid();
+  var cv = document.getElementById('beadCanvas');
+  var cell = cv.width / BEAD_N;
+  function cellFrom(e){
+    var r = cv.getBoundingClientRect();
+    var x = (e.clientX - r.left) * cv.width / r.width;
+    var y = (e.clientY - r.top) * cv.height / r.height;
+    var col = Math.floor(x / cell), row = Math.floor(y / cell);
+    if(col<0||col>=BEAD_N||row<0||row>=BEAD_N) return null;
+    return {row:row, col:col};
+  }
+  function apply(e){
+    var p = cellFrom(e);
+    if(!p) return;
+    if(beadState.tutorial){ applyTutorial(p); return; }
+    var val = paintState.erasing ? null : paintState.color;
+    var wasIroned = beadState.ironed;
+    if(beadState.grid[p.row][p.col] === val && !wasIroned) return;
+    pushBeadUndo();
+    beadState.ironed = null; /* 改动图案后取消定型，需重新烫 */
+    beadState.grid[p.row][p.col] = val;
+    renderBeads();
+    if(wasIroned) showToast('图案改动啦，重新烫一下就能定型～');
+  }
+  /* 跟拼教学点击：位置决定颜色，拼对自动推进 */
+  function applyTutorial(p){
+    var tut = beadState.tutorial;
+    var pat = PATTERNS[tut.patIdx];
+    var ch = pat.rows[p.row].charAt(p.col);
+    if(p.row !== tut.row){
+      showToast(patternRowComplete(pat, p.row) ? '这一行已经拼好啦～' : '先拼发亮的那一行哦，优优陪着你～');
+      return;
+    }
+    if(!ch || ch==='.'){ showToast('这个格子是空的，照着小影子放豆子吧～'); return; }
+    pushBeadUndo();
+    beadState.grid[p.row][p.col] = pat.colors[ch];
+    if(patternRowComplete(pat, p.row)){
+      var nr = nextPatternRow(pat, p.row + 1);
+      if(nr === -1){ renderBeads(); finishFollow(); return; }
+      tut.row = nr;
+      showToast('这一行拼好啦，真棒！继续下一行～');
+    }
+    renderBeads();
+  }
+  cv.addEventListener('pointerdown', function(e){
+    e.preventDefault();
+    beadState.drawing = true;
+    apply(e);
+    cv.setPointerCapture && cv.setPointerCapture(e.pointerId);
+  });
+  cv.addEventListener('pointermove', function(e){
+    if(!beadState.drawing) return;
+    e.preventDefault();
+    apply(e);
+  });
+  function end(){ beadState.drawing = false; }
+  cv.addEventListener('pointerup', end);
+  cv.addEventListener('pointercancel', end);
+  cv.addEventListener('pointerleave', end);
+  renderBeads();
+}
+function ironBeads(type){
+  /* 检查是否有豆子 */
+  var has = false;
+  for(var r=0;r<BEAD_N && !has;r++){
+    for(var c=0;c<BEAD_N;c++){ if(beadState.grid[r][c]){ has=true; break; } }
+  }
+  if(!has){ showToast('先放几颗豆子，再来烫豆哦～'); return; }
+  pushBeadUndo();
+  beadState.ironed = type;
+  renderBeads();
+  document.getElementById('ironMask').classList.remove('show');
+  var IRON_MSG = {
+    fine:'细纱布烫好啦，表面滑滑亮亮～',
+    coarse:'粗纱布烫好啦，带点布纹质感～',
+    plain:'普通布烫好啦，平平整整的～',
+    towel:'毛巾布烫好啦，毛茸茸软软的～',
+    powder:'粗粉布烫好啦，磨砂磨砂的～',
+    bath:'澡巾布烫好啦，有一道道棱纹～',
+    grid:'格子布烫好啦，一格一格真好看～'
+  };
+  showToast(IRON_MSG[type] || '烫好啦，优优帮你定型咯～');
+}
+/* ================= 图案模板（16×16 像素图，'.' 为空格） ================= */
+var PATTERNS = [
+  { name:'草莓', colors:{G:'#6BAF70',R:'#E05252',r:'#F2C94C'}, rows:[
+    '......G..G......',
+    '.....GG..GG.....',
+    '.....GGGGGG.....',
+    '....GGGGGGGG....',
+    '....RRRRRRRR....',
+    '...RRRRRRRRRR...',
+    '..RRrRRrRRrRRR..',
+    '..RRrRRrRRrRRr..',
+    '..RRRRRRRRRRRR..',
+    '..RRrRRrRRrRRr..',
+    '...RRrRRrRRrR...',
+    '...RRRRRRRRRR...',
+    '....RRRRRRRR....',
+    '.....RRRRRR.....',
+    '......RRRR......',
+    '.......RR.......'
+  ]},
+  { name:'西瓜', colors:{G:'#5FA864',W:'#FFFFFF',R:'#E8655F',s:'#3A342E'}, rows:[
+    '................',
+    '................',
+    '................',
+    '................',
+    '......GGGG......',
+    '....GGGGGGGG....',
+    '..GGGGGGGGGGGG..',
+    '.GGWWWWWWWWWWGG.',
+    '.GWWRRRRRRRRWWG.',
+    'GWWRRsRRRRsRRWWG',
+    'GWRRRRsRRsRRRRWG',
+    'GGWWRRRRRRRRWWGG',
+    '................',
+    '................',
+    '................',
+    '................'
+  ]},
+  { name:'榛子', colors:{T:'#8C5A3C',B:'#A9714B',b:'#D8A97E'}, rows:[
+    '................',
+    '.......TT.......',
+    '......BBBB......',
+    '.....BBBBBB.....',
+    '....BBBBBBBB....',
+    '....BBbBBbBB....',
+    '...BBBBBBBBBB...',
+    '...BBbBBBBbBB...',
+    '...BBBBBBBBBB...',
+    '....BBBBBBBB....',
+    '....BBBBBBBB....',
+    '.....BBBBBB.....',
+    '......BBBB......',
+    '.......BB.......',
+    '................',
+    '................'
+  ]},
+  { name:'菠萝', colors:{G:'#4E8C5A',Y:'#F2C14E',y:'#D9A03C'}, rows:[
+    '..G...G.G...G...',
+    '..G..GG.GG..G...',
+    '...G.GGGGG.G....',
+    '....GGGGGGGG....',
+    '.....YYYYYY.....',
+    '....YYYYYYYY....',
+    '...YYyYYYYyYY...',
+    '...YYYYYYYYYY...',
+    '...YYyYYYYyYY...',
+    '...YYYYYYYYYY...',
+    '...YYyYYYYyYY...',
+    '....YYYYYYYY....',
+    '.....YYYYYY.....',
+    '......YYYY......',
+    '................',
+    '................'
+  ]},
+  { name:'彩虹', colors:{R:'#E05252',O:'#E8905C',Y:'#F2C94C',G:'#7FBF6F',B:'#6FA8D8',P:'#A78BC4',W:'#EAF2F8'}, rows:[
+    '................',
+    '................',
+    'RRRRRRRRRRRRRRRR',
+    'ROOOOOOOOOOOOOOR',
+    'ROYYYYYYYYYYYYOR',
+    'ROYGGGGGGGGGGYOR',
+    'ROYGBBBBBBBBGYOR',
+    'ROYGBPPPPPPBGYOR',
+    'ROYGBPWWWWPBGYOR',
+    'ROYGBPWWWWPBGYOR',
+    'ROYGBPWWWWPBGYOR',
+    'WWWW........WWWW',
+    'WWWWW......WWWWW',
+    '.WWW........WWW.',
+    '................',
+    '................'
+  ]},
+  { name:'苹果', colors:{T:'#8C5A3C',G:'#6BAF70',R:'#E05252',b:'#F29B9B'}, rows:[
+    '.......TT.......',
+    '....GG.TT.......',
+    '...RRRRRRRRRR...',
+    '..RRRRRRRRRRRR..',
+    '.RRbRRRRRRRRRRR.',
+    '.RRRRRRRRRRRRRR.',
+    '.RRRRRRRRRRRRRR.',
+    '.RRRRRRRRRRRRRR.',
+    '..RRRRRRRRRRRR..',
+    '..RRRRRRRRRRRR..',
+    '...RRRRRRRRRR...',
+    '....RRRRRRRR....',
+    '.....RRRRRR.....',
+    '......RRRR......',
+    '................',
+    '................'
+  ]},
+  { name:'葡萄', colors:{T:'#8C5A3C',G:'#6BAF70',P:'#A78BC4',p:'#D3C4EC'}, rows:[
+    '.......TT.......',
+    '....GGG.T.GGG...',
+    '....GGGGGGGG....',
+    '...PPPPPPPPPP...',
+    '..PPpPPPPPPpPP..',
+    '..PPPPPPPPPPPP..',
+    '..PpPPPPPPpPPP..',
+    '...PPPPPPPPPP...',
+    '...PpPPPPpPPP...',
+    '....PPPPPPPP....',
+    '....PpPPpPPP....',
+    '.....PPPPPP.....',
+    '......PPPP......',
+    '.......PP.......',
+    '................',
+    '................'
+  ]},
+  { name:'樱桃', colors:{G:'#6BAF70',R:'#E05252',b:'#F29B9B'}, rows:[
+    '........GG......',
+    '.......G.G......',
+    '......G...G.....',
+    '......G...G.....',
+    '.....RRR...RRR..',
+    '....RRbRR.RRRR..',
+    '....RRRRR.RRRR..',
+    '....RRRRR.RRRR..',
+    '.....RRR...RRR..',
+    '......R.....R...',
+    '................',
+    '................',
+    '................',
+    '................',
+    '................',
+    '................'
+  ]}
+];
+function drawPatternPreview(cv, pat){
+  if(!cv || !pat) return;
+  var ctx = cv.getContext('2d');
+  var cell = cv.width / BEAD_N;
+  ctx.clearRect(0,0,cv.width,cv.height);
+  for(var r=0;r<BEAD_N;r++){
+    var row = pat.rows[r];
+    for(var c=0;c<BEAD_N;c++){
+      var ch = row.charAt(c);
+      if(!ch || ch==='.') continue;
+      ctx.fillStyle = pat.colors[ch];
+      ctx.fillRect(c*cell, r*cell, cell, cell);
+    }
+  }
+}
+function renderPatternPreviews(){
+  var boxes = document.querySelectorAll('[data-patcv]');
+  for(var i=0;i<boxes.length;i++){
+    var idx = parseInt(boxes[i].getAttribute('data-patcv'), 10);
+    drawPatternPreview(boxes[i], PATTERNS[idx]);
+  }
+}
+function applyPattern(idx){
+  var pat = PATTERNS[idx];
+  if(!pat) return;
+  pushBeadUndo();
+  for(var r=0;r<BEAD_N;r++){
+    var row = pat.rows[r];
+    for(var c=0;c<BEAD_N;c++){
+      var ch = row.charAt(c);
+      beadState.grid[r][c] = (ch && ch!=='.') ? pat.colors[ch] : null;
+    }
+  }
+  beadState.ironed = null;
+  beadState.tutorial = null;
+  updateBeadTip();
+  renderBeads();
+  document.getElementById('patternMask').classList.remove('show');
+  showToast('「'+pat.name+'」铺好啦，不喜欢可以撤回哦～');
+}
+/* ================= 跟拼教学：一步一步教着拼 ================= */
+function firstPatternRow(pat){
+  for(var r=0;r<BEAD_N;r++){ if(pat.rows[r].replace(/\./g,'') !== '') return r; }
+  return -1;
+}
+function patternRowComplete(pat, r){
+  var row = pat.rows[r];
+  for(var c=0;c<BEAD_N;c++){
+    var ch = row.charAt(c);
+    if(!ch || ch==='.') continue;
+    if(beadState.grid[r][c] !== pat.colors[ch]) return false;
+  }
+  return true;
+}
+function nextPatternRow(pat, from){
+  for(var r=from;r<BEAD_N;r++){
+    if(pat.rows[r].replace(/\./g,'') !== '' && !patternRowComplete(pat, r)) return r;
+  }
+  return -1;
+}
+function updateBeadTip(){
+  var tip = document.getElementById('beadTip');
+  if(!tip) return;
+  if(beadState.tutorial){
+    tip.textContent = '跟拼中：把豆子放进发亮的那一行（位置照着小影子放，颜色会自动放对）～ 拼完可以烫豆保存哦';
+  } else {
+    tip.textContent = '① 选颜色点格子放豆子（长按可连续摆，橡皮擦可取豆）→ ② 点「烫豆」挑布料定型：细纱光滑、毛巾软绒、格子布一格格等 7 种质感 → ③ 点「保存作品」收进画廊～';
+  }
+}
+function startFollow(idx){
+  var pat = PATTERNS[idx];
+  if(!pat) return;
+  pushBeadUndo();
+  beadState.grid = emptyBeadGrid();
+  beadState.ironed = null;
+  beadState.tutorial = {patIdx: idx, row: firstPatternRow(pat)};
+  document.getElementById('patternMask').classList.remove('show');
+  updateBeadTip();
+  renderBeads();
+  showToast('跟着发亮的一行拼「'+pat.name+'」吧，优优陪你一步一步来～');
+}
+function finishFollow(){
+  var tut = beadState.tutorial;
+  var name = tut ? PATTERNS[tut.patIdx].name : '图案';
+  beadState.tutorial = null;
+  updateBeadTip();
+  renderBeads();
+  showToast('「'+name+'」拼好啦！点「烫豆」定型，就能收进画廊咯～');
+}
+function recalcTutorialRow(){
+  var tut = beadState.tutorial;
+  if(!tut) return;
+  var pat = PATTERNS[tut.patIdx];
+  var nr = nextPatternRow(pat, 0);
+  if(nr === -1){ finishFollow(); return; }
+  tut.row = nr;
+}
+function saveBeadArtwork(){
+  var cv = document.getElementById('beadCanvas');
+  if(!cv) return;
+  var tmp = document.createElement('canvas');
+  tmp.width = 480; tmp.height = 480;
+  var tctx = tmp.getContext('2d');
+  tctx.drawImage(cv,0,0,480,480);
+  var data;
+  try{ data = tmp.toDataURL('image/png'); }
+  catch(e){ showToast('这幅拼豆暂时存不下，请稍后再试'); return; }
+  var list = loadDrawings() || [];
+  if(list.length >= 40){ showToast('画廊放满啦（40 幅），先删掉几幅旧的吧'); return; }
+  list.push({id:uid(), img:data, date:today(), isExample:false, kind:'bead'});
+  if(!saveDrawings(list)){ showToast('本机空间不够啦，先删掉几幅旧画吧'); return; }
+  refreshAll();
+  clearBeads();
+  praiseArt();
+}
+function switchMode(mode){
+  activeMode = mode;
+  document.querySelectorAll('.mode-tab').forEach(function(t){
+    t.classList.toggle('active', t.getAttribute('data-mode')===mode);
+  });
+  // 画廊跟随模式切换：画画页/拼豆页各自显示自己的作品
+  renderGallery(loadDrawings() || []);
+  var isBead = (mode==='bead');
+  document.getElementById('paintCanvas').style.display = isBead ? 'none' : 'block';
+  document.getElementById('beadCanvas').style.display = isBead ? 'block' : 'none';
+  document.getElementById('beadTip').style.display = isBead ? 'block' : 'none';
+  document.getElementById('sizeGroup').style.display = isBead ? 'none' : 'flex';
+  document.getElementById('ironBtn').style.display = isBead ? 'inline-flex' : 'none';
+  document.getElementById('patternBtn').style.display = isBead ? 'inline-flex' : 'none';
+  paintState.erasing = false;
+  document.getElementById('eraserBtn').classList.remove('active');
+  syncUndoBtn();
+}
+function deleteArtwork(id){
+  var list = (loadDrawings() || []).filter(function(x){ return x.id !== id; });
+  saveDrawings(list);
+  refreshAll();
+}
+function viewArtwork(id){
+  var it = (loadDrawings() || []).filter(function(x){ return x.id === id; })[0];
+  if(!it) return;
+  var lb = document.getElementById('lightbox');
+  var img = document.getElementById('lightboxImg');
+  img.setAttribute('src', it.img);
+  lb.classList.add('show');
+}
+function closeLightbox(){
+  document.getElementById('lightbox').classList.remove('show');
+  document.getElementById('lightboxImg').setAttribute('src','');
+}
+
+/* ================= 多页面切换 ================= */
+var currentPage = 'home';
+function syncHomeFab(){
+  var fab = document.getElementById('homeFab');
+  if(!fab) return;
+  if(currentPage !== 'home') fab.classList.add('show');
+  else fab.classList.remove('show');
+}
+function showPage(name){
+  currentPage = name;
+  // 切换 page 显示
+  document.querySelectorAll('.page').forEach(function(p){
+    p.classList.toggle('active', p.id === 'page-' + name);
+  });
+  // 画板共享：挂载到画画页或拼豆页
+  var board = document.getElementById('drawSection');
+  if(name === 'draw' || name === 'bead'){
+    var mount = document.getElementById(name === 'draw' ? 'drawMount' : 'beadMount');
+    if(board.parentNode !== mount) mount.appendChild(board);
+    board.style.display = 'block';
+    switchMode(name === 'draw' ? 'free' : 'bead');
+  } else {
+    board.style.display = 'none';
+  }
+  // 回到页面顶部
+  window.scrollTo({top:0, behavior:'auto'});
+  syncHomeFab();
+}
+
+/* ================= 事件处理：改数据 → 保存 → 统一刷新 ================= */
+function addHomework(subject, content, due){
+  var list = loadHomework() || [];
+  list.push({id:uid(),subject:subject,content:content,due:due,done:false,isExample:false});
+  saveHomework(list);
+  refreshAll();
+}
+function setDone(id, val){
+  var list = loadHomework() || [];
+  list.forEach(function(it){ if(it.id===id) it.done = val; });
+  saveHomework(list);
+  refreshAll();
+  if(val) announceCompletion();
+}
+function removeHomework(id){
+  var list = loadHomework() || [];
+  saveHomework(list.filter(function(it){ return it.id!==id; }));
+  refreshAll();
+}
+function clearExample(){
+  var list = loadHomework() || [];
+  saveHomework(list.filter(function(it){ return !it.isExample; }));
+  var arts = loadDrawings() || [];
+  saveDrawings(arts.filter(function(it){ return !it.isExample; }));
+  localStorage.setItem(KEY_INIT,'1');
+  localStorage.setItem(KEY_DRAW_INIT,'1');
+  refreshAll();
+}
+function clearAll(){
+  saveHomework([]);
+  saveDrawings([]);
+  localStorage.setItem(KEY_INIT,'1');
+  localStorage.setItem(KEY_DRAW_INIT,'1');
+  refreshAll();
+}
+function exportBackup(){
+  var list = loadHomework() || [];
+  var arts = loadDrawings() || [];
+  var data = {app:'youyou-workbench', version:2, exportedAt:new Date().toISOString(), homework:list, drawings:arts};
+  var blob = new Blob([JSON.stringify(data,null,2)],{type:'application/json'});
+  var url = URL.createObjectURL(blob);
+  var a = document.createElement('a');
+  a.href = url;
+  a.download = '优优的工作台_备份_' + today() + '.json';
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+}
+function importBackup(file){
+  var reader = new FileReader();
+  reader.onload = function(e){
+    try{
+      var data = JSON.parse(e.target.result);
+      var arr = data && data.homework;
+      if(!Array.isArray(arr)) throw new Error('bad');
+      var clean = arr.filter(function(x){ return x && x.content; }).map(function(x){
+        return {
+          id: x.id || uid(),
+          subject: x.subject || '其他',
+          content: String(x.content),
+          due: x.due || '',
+          done: !!x.done,
+          isExample: !!x.isExample
+        };
+      });
+      saveHomework(clean);
+      localStorage.setItem(KEY_INIT,'1');
+      var dArr = data && data.drawings;
+      var artCount = 0;
+      if(Array.isArray(dArr)){
+        var cleanArt = dArr.filter(function(x){ return x && x.img; }).map(function(x){
+          return {
+            id: x.id || uid(),
+            img: String(x.img),
+            date: x.date || today(),
+            isExample: !!x.isExample
+          };
+        });
+        saveDrawings(cleanArt);
+        localStorage.setItem(KEY_DRAW_INIT,'1');
+        artCount = cleanArt.length;
+      }
+      refreshAll();
+      showToast('恢复成功：' + clean.length + ' 项作业、' + artCount + ' 幅画～');
+    }catch(err){
+      showToast('这个文件读不出来，换一个备份试试吧');
+    }
+  };
+  reader.readAsText(file);
+}
+
+/* ================= 事件绑定（DOMContentLoaded 后执行） ================= */
+document.addEventListener('DOMContentLoaded', function(){
+  // 设置默认截止日期为今天
+  document.getElementById('due').value = today();
+
+  document.getElementById('addForm').addEventListener('submit', function(e){
+    e.preventDefault();
+    var due = document.getElementById('due').value;
+    if(!due) return;
+    var items = parseBulkHomework(document.getElementById('hwBulkText').value);
+    if(!items.length){ showToast('先写至少一项作业，优优才能帮你整理哦～'); return; }
+    var list = loadHomework() || [];
+    items.forEach(function(it){
+      list.push({ id: uid(), subject: it.subject, content: it.content, due: it.due, done: false, isExample: false });
+    });
+    saveHomework(list);
+    document.getElementById('hwBulkText').value = '';
+    document.getElementById('due').value = today();
+    refreshAll();
+    showToast('整理好啦，一共 ' + items.length + ' 项作业！做完一项就在方框里画个对勾～');
+  });
+
+  document.getElementById('importFile').addEventListener('change', function(e){
+    var f = e.target.files && e.target.files[0];
+    if(f) importBackup(f);
+    e.target.value = '';
+  });
+
+  document.addEventListener('click', function(e){
+    var el = e.target.closest('[data-action]');
+    if(!el) return;
+    var action = el.getAttribute('data-action');
+    var id = el.getAttribute('data-id');
+
+    if(action==='done'){ setDone(id, true); checkAllDoneCelebration(); }
+    else if(action==='toggle'){
+      var cur = (loadHomework()||[]).filter(function(x){ return x.id===id; })[0];
+      setDone(id, cur ? !cur.done : true);
+      checkAllDoneCelebration();
+    }
+    else if(action==='partyClose'){ document.getElementById('partyMask').classList.remove('show'); }
+    else if(action==='tickPick'){ tickTargetId = id; renderTickPicker(loadHomework()||[]); }
+    else if(action==='tickClear'){ clearTickCanvas(); showToast('擦干净啦，重新画一个吧～'); }
+    else if(action==='dateToggle'){
+      var dcur = (loadHomework()||[]).filter(function(x){ return x.id===id; })[0];
+      setDone(id, dcur ? !dcur.done : true);
+      checkAllDoneCelebration();
+    }
+    else if(action==='delete'){ removeHomework(id); }
+    else if(action==='export'){ exportBackup(); }
+    else if(action==='import'){ document.getElementById('importFile').click(); }
+    else if(action==='clearExample'){
+      confirmBox('清空示例数据','会删除带「示例」标记的作业和示例画作，你自己添加的内容会保留。确定吗？',clearExample);
+    }
+    else if(action==='clearAll'){
+      confirmBox('清空全部数据','所有作业和画作都会被删除，且无法恢复。建议先导出备份。确定清空吗？',clearAll);
+    }
+    else if(action==='eraser'){
+      paintState.erasing = !paintState.erasing;
+      document.getElementById('eraserBtn').classList.toggle('active', paintState.erasing);
+    }
+    else if(action==='iron'){
+      document.getElementById('ironMask').classList.add('show');
+    }
+    else if(action==='ironFine'){ ironBeads('fine'); }
+    else if(action==='ironCoarse'){ ironBeads('coarse'); }
+    else if(action==='ironPlain'){ ironBeads('plain'); }
+    else if(action==='ironTowel'){ ironBeads('towel'); }
+    else if(action==='ironPowder'){ ironBeads('powder'); }
+    else if(action==='ironBath'){ ironBeads('bath'); }
+    else if(action==='ironGrid'){ ironBeads('grid'); }
+    else if(action==='ironCancel'){
+      document.getElementById('ironMask').classList.remove('show');
+    }
+    else if(action==='openPatterns'){
+      renderPatternPreviews();
+      document.getElementById('patternMask').classList.add('show');
+    }
+    else if(action==='applyPattern'){
+      var pi = parseInt(el.getAttribute('data-pat'), 10);
+      applyPattern(pi);
+    }
+    else if(action==='followPattern'){
+      var fi = parseInt(el.getAttribute('data-pat'), 10);
+      startFollow(fi);
+    }
+    else if(action==='patternCancel'){
+      document.getElementById('patternMask').classList.remove('show');
+    }
+    else if(action==='undo'){
+      if(activeMode==='bead') undoBead(); else undoDraw();
+    }
+    else if(action==='clearCanvas'){
+      if(activeMode==='bead') clearBeads(); else clearCanvas();
+    }
+    else if(action==='saveDrawing'){
+      if(activeMode==='bead') saveBeadArtwork(); else saveArtwork();
+    }
+    else if(action==='deleteArt'){
+      e.stopPropagation();
+      deleteArtwork(id);
+    }
+    else if(action==='viewArt'){ viewArtwork(id); }
+    else if(action==='closeLightbox'){ closeLightbox(); }
+    else if(action==='goDraw'){ showPage('draw'); }
+    else if(action==='goBead'){ showPage('bead'); }
+    else if(action==='nav'){
+      var to = el.getAttribute('data-to');
+      var m = el.getAttribute('data-mode');
+      if(to === 'homeworkSection') showPage('homework');
+      else if(to === 'drawSection') showPage(m === 'bead' ? 'bead' : 'draw');
+      else if(to === 'moreSection') showPage('read');
+    }
+    else if(action==='goHome'){ showPage('home'); }
+    else if(action==='modalCancel'){ closeBox(); }
+    else if(action==='modalOk'){
+      var fn = pendingAction;
+      closeBox();
+      if(fn) fn();
+    }
+  });
+
+  // 模式切换 Tab（data-mode，无 data-action）
+  document.getElementById('modeTabs').addEventListener('click', function(e){
+    var b = e.target.closest('[data-mode]');
+    if(!b) return;
+    switchMode(b.getAttribute('data-mode'));
+  });
+  // 颜色按钮（data-color，无 data-action）
+  document.getElementById('swatches').addEventListener('click', function(e){
+    var b = e.target.closest('[data-color]');
+    if(!b) return;
+    document.querySelectorAll('.swatch').forEach(function(s){ s.classList.remove('active'); });
+    b.classList.add('active');
+    paintState.color = b.getAttribute('data-color');
+    paintState.erasing = false;
+    document.getElementById('eraserBtn').classList.remove('active');
+  });
+  // 粗细按钮
+  document.querySelectorAll('.size-btn').forEach(function(b){
+    b.addEventListener('click', function(){
+      document.querySelectorAll('.size-btn').forEach(function(s){ s.classList.remove('active'); });
+      b.classList.add('active');
+      paintState.size = parseInt(b.getAttribute('data-size'),10);
+      paintState.erasing = false;
+      document.getElementById('eraserBtn').classList.remove('active');
+    });
+  });
+
+  // 画板快捷键：Ctrl/Cmd + Z 撤回（在输入框内不拦截）
+  document.addEventListener('keydown', function(e){
+    if(!(e.ctrlKey || e.metaKey)) return;
+    if(String(e.key).toLowerCase() !== 'z') return;
+    var t = e.target && e.target.tagName;
+    if(t === 'INPUT' || t === 'TEXTAREA' || t === 'SELECT') return;
+    var stack = (activeMode==='bead') ? beadUndoStack : paintState.undoStack;
+    if(!stack.length) return;
+    e.preventDefault();
+    if(activeMode==='bead') undoBead(); else undoDraw();
+  });
+
+  // 防御性初始化：加载数据 → 初始化 → 一次性渲染
+  ensureInit();
+  ensureDrawInit();
+  initPaint();
+  initBeads();
+  initTickBoard();
+  completionBase = (loadHomework() || []).filter(function(x){ return x.done; }).length;
+  refreshAll();
+  migrateArtKinds(); /* 旧作品自动归类，完成后刷新画廊 */
+
+  // 悬浮首页按钮：在子页面显示，点击回到首页
+  window.addEventListener('scroll', syncHomeFab, {passive:true});
+  syncHomeFab();
+});
+</script>
+</body>
+</html>
