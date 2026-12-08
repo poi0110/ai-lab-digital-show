@@ -1,0 +1,2285 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>HYB 和 乌鲁鲁 · 作战工作台</title>
+<style>
+  :root{
+    --fire:#ff6b2c; --fire-deep:#e8480f; --gold:#ffb340;
+    --ink:#2a211b; --ink-soft:#6b5b4d;
+    --paper:#fff8ee; --paper-2:#fdf1e2; --line:#e8d7c0;
+    --ok:#2e9e5b; --lock:#b9ab9b;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{
+    font-family:"PingFang SC","Microsoft YaHei","Hiragino Sans GB",system-ui,sans-serif;
+    color:var(--ink);
+    background:
+      radial-gradient(1200px 500px at 85% -5%, #ffd9b0 0%, transparent 60%),
+      radial-gradient(900px 500px at 0% 20%, #ffe9cf 0%, transparent 55%),
+      linear-gradient(160deg,#fbf3e7 0%,#f4e5d1 100%);
+    min-height:100vh;padding:18px;line-height:1.5;
+  }
+  .app{max-width:1180px;margin:0 auto}
+
+  /* 顶部横幅 */
+  .hero{position:relative;border-radius:26px;overflow:hidden;min-height:250px;
+    box-shadow:0 18px 45px rgba(90,45,15,.25);background:#3a2c22;}
+  .hero-bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 28%;filter:saturate(1.05)}
+  .hero-overlay{position:absolute;inset:0;
+    background:linear-gradient(90deg,rgba(28,18,12,.91) 0%,rgba(40,24,14,.7) 48%,rgba(60,30,12,.15) 100%);}
+  .hero-content{position:relative;padding:30px 38px;color:#fff;max-width:640px}
+  .hero-tag{display:inline-block;font-size:13px;letter-spacing:2px;color:#ffd8a8;
+    border:1px solid rgba(255,190,120,.55);padding:5px 14px;border-radius:999px;margin-bottom:12px;background:rgba(255,140,50,.12)}
+  .hero h1{font-size:44px;letter-spacing:1px;text-shadow:0 3px 12px rgba(0,0,0,.5)}
+  .hero h1 span{color:var(--gold);font-size:30px;margin:0 4px}
+  .hero p{margin-top:6px;font-size:16px;color:#ffe4c4}
+  .rank-badge{display:inline-block;margin-top:14px;padding:7px 18px;border-radius:999px;
+    font-size:15px;font-weight:800;color:#3a1c08;
+    background:linear-gradient(135deg,#ffe08a,#ff9d3d);
+    box-shadow:0 4px 14px rgba(255,150,50,.4);border:2px solid #fff2cf}
+  .hero-score{position:absolute;right:34px;top:30px;width:190px;
+    background:rgba(255,248,238,.96);border-radius:18px;padding:14px 18px;
+    box-shadow:0 8px 24px rgba(0,0,0,.3);border:2px solid var(--gold)}
+  .score-label{font-size:13px;color:var(--ink-soft);letter-spacing:1px;text-align:center}
+  .score-value{font-size:40px;font-weight:800;color:var(--fire-deep);line-height:1.1;text-align:center}
+  .exp-track{height:11px;background:#ead9c3;border-radius:99px;margin-top:8px;overflow:hidden}
+  .exp-fill{height:100%;width:0;border-radius:99px;background:linear-gradient(90deg,var(--gold),var(--fire));transition:width .5s}
+  .exp-text{font-size:11px;color:var(--ink-soft);text-align:center;margin-top:5px}
+
+  /* 工具导航 */
+  .toolbar{display:flex;gap:10px;flex-wrap:wrap;margin:18px 0;background:var(--paper);
+    padding:10px;border-radius:18px;box-shadow:0 6px 18px rgba(90,45,15,.1);border:1px solid var(--line)}
+  .tool{flex:1;min-width:120px;font-size:17px;font-weight:700;padding:13px 10px;
+    border:none;border-radius:12px;background:transparent;color:var(--ink-soft);cursor:pointer;transition:.18s}
+  .tool:hover{background:var(--paper-2);color:var(--fire-deep)}
+  .tool.active{color:#fff;background:linear-gradient(135deg,var(--fire),var(--fire-deep));box-shadow:0 6px 16px rgba(232,72,15,.35)}
+  /* 顶部独立宝箱按钮 */
+  .giftbar{margin:14px 0 0}
+  .gift-btn{width:100%;border:none;border-radius:16px;padding:13px 16px;cursor:pointer;display:flex;align-items:center;gap:12px;
+    color:#fff;font-size:16px;font-weight:900;text-align:left;transition:.18s;
+    background:linear-gradient(90deg,#ff3b3b,#ff9d3d,#ffd93d,#5ecb5e,#4aa8ff,#b26cff,#ff5ad9);
+    background-size:300% 100%;animation:giftFlow 8s linear infinite;box-shadow:0 6px 18px rgba(178,108,255,.4)}
+  @keyframes giftFlow{0%{background-position:0% 50%}100%{background-position:300% 50%}}
+  .gift-btn:not(:disabled):active{transform:scale(.98)}
+  .gift-btn:disabled{filter:grayscale(.7);opacity:.75;animation:none;cursor:default}
+  .gift-btn .gi-ic{font-size:30px;line-height:1;animation:lootIdle 2.2s ease-in-out infinite}
+  .gift-btn .gi-t{flex:1}
+  .gift-btn .gi-t b{display:block;font-size:16px}
+  .gift-btn .gi-t small{display:block;font-size:11px;opacity:.92;font-weight:700}
+  .gift-btn .gi-cd{font-size:14px;font-weight:900;background:rgba(0,0,0,.22);border-radius:999px;padding:6px 12px;white-space:nowrap}
+
+  .view{display:none;animation:fade .3s ease}
+  .view.active{display:block}
+  @keyframes fade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+
+  .board{display:grid;grid-template-columns:0.92fr 1.08fr;gap:18px;align-items:start}
+  @media(max-width:860px){.board{grid-template-columns:1fr}}
+
+  .panel{background:var(--paper);border:1px solid var(--line);border-radius:22px;padding:22px;box-shadow:0 8px 24px rgba(90,45,15,.08)}
+  .panel h2{font-size:21px;margin-bottom:16px;display:flex;align-items:center;gap:9px}
+  .panel h2::before{content:"";width:6px;height:22px;border-radius:4px;background:linear-gradient(var(--gold),var(--fire))}
+  .panel h2 small{font-size:13px;color:var(--ink-soft);font-weight:400}
+
+  /* 宠物展示 */
+  .pet-stage{position:relative;border-radius:18px;overflow:hidden;background:#2b211a;box-shadow:inset 0 0 0 1px rgba(255,255,255,.08)}
+  .pet-stage img{width:100%;display:block;aspect-ratio:1/1;object-fit:cover}
+  .pet-bubble{position:absolute;left:14px;right:14px;bottom:14px;background:rgba(255,248,238,.95);
+    color:var(--ink);font-weight:700;font-size:16px;padding:11px 16px;border-radius:14px;
+    box-shadow:0 6px 18px rgba(0,0,0,.3);border-left:5px solid var(--fire)}
+  .combo-pop{position:absolute;left:50%;top:18px;transform:translateX(-50%) scale(.5);
+    font-size:30px;font-weight:900;color:#fff;-webkit-text-stroke:2px var(--fire-deep);
+    text-shadow:0 3px 10px rgba(0,0,0,.5);opacity:0;pointer-events:none;white-space:nowrap}
+  .combo-pop.show{animation:comboAnim 1s ease}
+  @keyframes comboAnim{0%{opacity:0;transform:translateX(-50%) scale(.4)}25%{opacity:1;transform:translateX(-50%) scale(1.15)}70%{opacity:1;transform:translateX(-50%) scale(1)}100%{opacity:0;transform:translateX(-50%) translateY(-25px) scale(1)}}
+  .pet-hint{font-size:14px;color:var(--ink-soft);margin:16px 0 10px;font-weight:700}
+  .mood-row{display:grid;grid-template-columns:repeat(4,1fr);gap:9px}
+  .mood{border:2px solid transparent;background:var(--paper-2);border-radius:14px;padding:8px 4px 7px;cursor:pointer;transition:.18s;text-align:center}
+  .mood:hover{transform:translateY(-3px);box-shadow:0 6px 14px rgba(90,45,15,.16)}
+  .mood img{width:100%;aspect-ratio:1/1;object-fit:cover;border-radius:10px;display:block}
+  .mood span{display:block;margin-top:6px;font-size:14px;font-weight:700;color:var(--ink-soft)}
+  .mood.active{border-color:var(--fire);background:#fff3e6;box-shadow:0 0 0 3px rgba(255,107,44,.14)}
+  .mood.active span{color:var(--fire-deep)}
+
+  /* 心情打卡 */
+  .checkin-top{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+  .checkin-streak{font-size:15px;color:var(--ink-soft);font-weight:700}
+  .checkin-streak b{font-size:30px;color:var(--fire-deep);font-weight:900;margin:0 3px}
+  .checkin-btn{margin-top:14px;width:100%;border:none;border-radius:14px;padding:13px;cursor:pointer;
+    font-size:17px;font-weight:800;color:#fff;background:linear-gradient(135deg,var(--fire),var(--fire-deep));
+    box-shadow:0 6px 16px rgba(232,72,15,.32);transition:.18s}
+  .checkin-btn:hover{transform:translateY(-2px)}
+  .checkin-btn:disabled{background:#cdbda9;box-shadow:none;cursor:default;transform:none}
+  .checkin-week{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin-top:18px}
+  .ck-day{text-align:center}
+  .ck-day .d{font-size:12px;color:var(--ink-soft);margin-bottom:6px}
+  .ck-dot{width:100%;aspect-ratio:1/1;border-radius:12px;background:var(--paper-2);border:2px solid var(--line);
+    display:flex;align-items:center;justify-content:center;font-size:18px}
+  .ck-dot.done{background:linear-gradient(135deg,#ffe9a0,#ffc23d);border-color:var(--gold);box-shadow:0 3px 10px rgba(255,160,50,.3)}
+  .ck-dot.today{border-color:var(--fire);box-shadow:0 0 0 2px rgba(255,107,44,.2)}
+  .checkin-note{font-size:13px;color:var(--ink-soft);margin-top:14px;line-height:1.6}
+
+  /* 成就徽章 */
+  .ach-title{font-size:14px;color:var(--ink-soft);font-weight:700;margin:2px 0 9px}
+  .ach-grid{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:18px}
+  .ach{display:flex;align-items:center;gap:6px;padding:7px 12px;border-radius:999px;
+    font-size:13px;font-weight:700;background:#efe6da;color:var(--lock);border:1.5px solid #e0d2c0;transition:.3s}
+  .ach .dot{width:10px;height:10px;border-radius:50%;background:#c9bbaa}
+  .ach.unlocked{background:linear-gradient(135deg,#fff0cf,#ffd9a0);color:#8a3d08;border-color:var(--gold);box-shadow:0 3px 10px rgba(255,160,50,.25)}
+  .ach.unlocked .dot{background:var(--fire);box-shadow:0 0 0 3px rgba(255,107,44,.18)}
+
+  /* 战利品开箱 */
+  .loot-bar{display:flex;align-items:center;gap:12px;padding:12px 14px;margin-bottom:16px;border-radius:16px;
+    background:linear-gradient(135deg,#2a1c14,#4a2c18);border:2px solid var(--gold);box-shadow:0 5px 16px rgba(90,45,15,.2)}
+  .loot-icon{font-size:38px;line-height:1;filter:drop-shadow(0 3px 6px rgba(0,0,0,.4));animation:lootIdle 2.2s ease-in-out infinite}
+  @keyframes lootIdle{0%,100%{transform:translateY(0) rotate(-3deg)}50%{transform:translateY(-4px) rotate(3deg)}}
+  .loot-info{flex:1;min-width:0}
+  .loot-info b{display:block;color:#ffd98a;font-size:15px}
+  .loot-info small{color:#c9b49a;font-size:11px}
+  .loot-open{border:none;border-radius:999px;padding:10px 18px;font-weight:900;font-size:14px;cursor:pointer;color:#fff;
+    background:linear-gradient(120deg,#ff9d3d,#e8480f);box-shadow:0 4px 12px rgba(232,72,15,.4);transition:.15s}
+  .loot-open:disabled{background:#7a6b5c;box-shadow:none;cursor:default;opacity:.7}
+  .loot-open:not(:disabled):active{transform:scale(.95)}
+  /* 开箱弹窗 */
+  .loot-modal{position:fixed;inset:0;z-index:200;background:rgba(12,8,6,.86);display:none;align-items:center;justify-content:center;padding:20px}
+  .loot-modal.show{display:flex}
+  .loot-box-wrap{text-align:center;max-width:360px;width:100%}
+  .loot-chest{font-size:110px;line-height:1;cursor:pointer;user-select:none;filter:drop-shadow(0 10px 24px rgba(255,180,60,.5));transition:transform .2s}
+  .loot-chest.shake{animation:chestShake .55s ease-in-out infinite}
+  @keyframes chestShake{0%,100%{transform:rotate(0)}25%{transform:rotate(-8deg) scale(1.05)}75%{transform:rotate(8deg) scale(1.05)}}
+  .loot-chest.opened{animation:chestPop .5s ease forwards}
+  @keyframes chestPop{0%{transform:scale(1)}40%{transform:scale(1.3)}100%{transform:scale(.6);opacity:0}}
+  .loot-hint{color:#ffd98a;font-size:14px;font-weight:800;margin-top:10px;min-height:22px}
+  .loot-result{margin-top:16px;padding:18px;border-radius:18px;border:3px solid var(--lc,#ffc83d);
+    background:linear-gradient(160deg,#241a12,#3a2818);box-shadow:0 0 30px var(--lg,rgba(255,200,61,.5));display:none}
+  .loot-result.show{display:block;animation:resultIn .45s ease}
+  @keyframes resultIn{from{transform:scale(.6) rotate(-8deg);opacity:0}to{transform:scale(1) rotate(0);opacity:1}}
+  .loot-result .lr-q{font-size:13px;font-weight:900;color:var(--lc,#ffc83d);letter-spacing:2px}
+  .loot-result .lr-img{font-size:56px;line-height:1.2;margin:6px 0}
+  .loot-result .lr-img img{height:64px;width:auto;max-width:90%;object-fit:contain;border-radius:8px}
+  .loot-result .lr-name{font-size:19px;font-weight:900;color:#fff3dc}
+  .loot-result .lr-desc{font-size:12px;color:#d8c4a8;margin-top:4px}
+  .loot-result .lr-coins{font-size:30px;font-weight:900;color:#ffd34d}
+  .loot-close{margin-top:18px;border:none;border-radius:999px;padding:10px 26px;font-weight:900;font-size:14px;cursor:pointer;
+    color:#fff;background:linear-gradient(120deg,#ff9d3d,#e8480f);display:none}
+  .loot-close.show{display:inline-block}
+  /* 变卖物 */
+  .loot-result .lr-sell{display:none;align-items:center;justify-content:space-between;gap:8px;margin-top:10px;padding-top:9px;border-top:1px dashed rgba(255,255,255,.16);font-size:12px;font-weight:800}
+  .sell-bar{background:linear-gradient(135deg,#2a1424,#4a1830);border-color:#ff4747}
+  .sell-bar .loot-info b{color:#ff9a9a}
+  .sell-bar .loot-info small{color:#d0aab6}
+  .sell-bar .loot-icon{animation:none}
+  .sell-modal{position:fixed;inset:0;z-index:210;background:rgba(12,8,6,.88);display:none;align-items:center;justify-content:center;padding:20px}
+  .sell-modal.show{display:flex}
+  .sell-box{width:100%;max-width:430px;max-height:82vh;overflow:auto;background:linear-gradient(160deg,#2a1c22,#18121a);border:2px solid #ff4747;border-radius:18px;padding:16px;box-shadow:0 10px 40px rgba(255,71,71,.25)}
+  .sell-box h3{margin:0 0 4px;color:#ffd0d0;font-size:17px}
+  .sell-close{float:right;border:none;background:rgba(255,255,255,.1);color:#fff;width:28px;height:28px;border-radius:50%;font-size:18px;cursor:pointer;line-height:1}
+  .sell-sub{color:#d0a0a0;font-size:11px;margin-bottom:12px}
+  .sell-row{display:flex;align-items:center;gap:8px;padding:8px 10px;margin-bottom:7px;border:1px solid;border-radius:10px;background:rgba(255,255,255,.04)}
+  .sell-row .sr-ic{font-size:22px;width:26px;text-align:center}
+  .sell-row .sr-name{flex:1;font-weight:800;font-size:14px}
+  .sell-row .sr-q{font-size:11px;font-weight:900}
+  .sell-row .sr-price{font-size:12px;color:#ffd34d;font-weight:800;white-space:nowrap}
+  .sr-btn{border:none;border-radius:999px;padding:5px 12px;font-size:12px;font-weight:800;cursor:pointer;color:#fff;background:linear-gradient(120deg,#ff6b3d,#e8480f)}
+  .sell-empty{text-align:center;color:#a99;font-size:13px;padding:24px 0}
+  .sell-total{text-align:center;color:#e8c8c8;font-size:13px;margin:10px 0}
+  .sell-total b{color:#ffd34d;font-size:18px}
+  .sell-all{width:100%;border:none;border-radius:999px;padding:11px;font-weight:900;font-size:14px;cursor:pointer;color:#fff;background:linear-gradient(120deg,#ff4d4d,#c81e1e)}
+  /* 限时免费宝箱 */
+  .freebox{margin-top:16px;padding:14px;border-radius:14px;border:2px solid var(--line);background:linear-gradient(135deg,#fff8ec,#ffe9cf)}
+  .freebox-head{display:flex;align-items:center;gap:10px}
+  .freebox-ic{font-size:36px;line-height:1;animation:lootIdle 2.2s ease-in-out infinite}
+  .freebox-head .fb-t{flex:1}
+  .freebox-head .fb-t b{display:block;font-size:15px;color:var(--fire-deep)}
+  .freebox-head .fb-t small{font-size:11px;color:var(--ink-soft)}
+  .fb-cd{font-size:13px;font-weight:900;color:var(--fire-deep);background:#fff;border-radius:999px;padding:5px 11px;border:1.5px solid var(--line)}
+  .fb-btn{margin-top:12px;width:100%;border:none;border-radius:12px;padding:11px;cursor:pointer;font-size:15px;font-weight:900;color:#fff;
+    background:linear-gradient(135deg,#4aa8ff,#b26cff);box-shadow:0 5px 14px rgba(120,100,255,.3);transition:.18s}
+  .fb-btn:disabled{background:#cdbda9;box-shadow:none;cursor:default}
+  .fb-btn:not(:disabled):active{transform:scale(.97)}
+  .fb-note{font-size:11px;color:var(--ink-soft);margin-top:9px;line-height:1.5}
+  /* 免费宝箱结果弹窗（复用 loot-modal 外观，用红边区分高价值） */
+  .fb-modal .loot-box-wrap{max-width:340px}
+  .fb-chest{font-size:96px;line-height:1;filter:drop-shadow(0 8px 20px rgba(120,100,255,.5));animation:chestPop .5s ease}
+  .fb-result{margin-top:14px;padding:16px;border-radius:16px;border:3px solid var(--lc,#4aa8ff);background:linear-gradient(160deg,#f7f2ff,#eef0ff);box-shadow:0 0 26px var(--lg,rgba(74,168,255,.5))}
+  .fb-result .lr-q{font-size:14px;font-weight:900;letter-spacing:2px}
+  .fb-items{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin:12px 0 8px}
+  .fb-item{padding:8px 3px;border-radius:10px;border:2px solid var(--bq,#4aa8ff);background:#fff;text-align:center;animation:resultIn .4s ease backwards}
+  .fb-item .fi-ic{font-size:30px;line-height:1.1}
+  .fb-item .fi-q{font-size:10px;font-weight:900;color:var(--bq,#4aa8ff)}
+  .fb-item .fi-nm{font-size:10px;color:#5a4a75;font-weight:700;line-height:1.2;margin-top:2px}
+  .fb-item .fi-pr{font-size:10px;color:#c8901e;font-weight:900;margin-top:2px}
+  /* 神话 · 彩虹特效 */
+  .rainbow-text{background:linear-gradient(90deg,#ff3b3b,#ff9d3d,#ffd93d,#5ecb5e,#4aa8ff,#b26cff,#ff5ad9);
+    background-size:200% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:giftFlow 4s linear infinite;font-weight:900}
+  .fb-item.rb{border:2px solid transparent!important;
+    background:linear-gradient(#fff,#fff) padding-box,linear-gradient(135deg,#ff3b3b,#ffd93d,#5ecb5e,#4aa8ff,#b26cff,#ff5ad9) border-box;
+    box-shadow:0 0 14px rgba(255,90,217,.5)}
+  .fb-item.rb .fi-q{background:linear-gradient(90deg,#ff3b3b,#ff9d3d,#ffd93d,#5ecb5e,#4aa8ff,#b26cff,#ff5ad9);
+    -webkit-background-clip:text;background-clip:text;color:transparent;font-weight:900}
+  .fb-total{font-size:14px;font-weight:900;color:#3a2a55;margin-top:6px}
+  .fb-total b{color:#e8480f;font-size:20px}
+  .fb-result .lr-name{font-size:18px;font-weight:900;color:#3a2a55}
+  /* 宝箱密码解锁（三角洲式解码） */
+  .decode-box{width:100%;max-width:430px;background:linear-gradient(160deg,#12251c,#0c1a12);border:2px solid #3ad07a;border-radius:18px;
+    padding:18px 16px;box-shadow:0 10px 40px rgba(58,208,122,.3)}
+  .decode-head{text-align:center;color:#8affb8;font-size:16px;font-weight:900;letter-spacing:1px}
+  .decode-sub{text-align:center;color:#7fae92;font-size:11px;margin:5px 0 12px;line-height:1.5}
+  .decode-progress{display:flex;align-items:center;justify-content:center;gap:6px;margin-bottom:14px}
+  .decode-dot{width:26px;height:26px;border-radius:50%;border:2px solid #2c6b46;background:#0a160f;display:flex;
+    align-items:center;justify-content:center;font-size:14px;color:#5a8a6c}
+  .decode-dot.on{border-color:#3ad07a;background:#3ad07a;color:#06210f;box-shadow:0 0 12px rgba(58,208,122,.6)}
+  /* 转轮密码锁：字母数字滚动，绿字进框点击锁定 */
+  .decode-lock{position:relative;width:100%;max-width:460px;margin:14px auto 16px;padding:24px 18px 18px;
+    background:linear-gradient(160deg,#3a4152,#171c28);border:3px solid #5a647a;border-radius:18px;
+    box-shadow:0 10px 26px rgba(0,0,0,.5),inset 0 2px 6px rgba(255,255,255,.12)}
+  .lock-shackle{position:absolute;top:-56px;left:50%;transform:translateX(-50%);width:140px;height:68px;
+    border:12px solid #8a94a8;border-bottom:none;border-radius:58px 58px 0 0;box-shadow:inset 0 2px 3px rgba(255,255,255,.3)}
+  .lock-wheels{display:flex;gap:10px;justify-content:center}
+  .dwheel{position:relative;width:76px;height:90px;overflow:hidden;border-radius:12px;
+    background:linear-gradient(90deg,#0a0e16,#2a3142 50%,#0a0e16);border:2px solid #4a5468;
+    cursor:pointer;user-select:none;box-shadow:inset 0 6px 10px rgba(0,0,0,.7),inset 0 -6px 10px rgba(0,0,0,.7)}
+  .dwheel:active{transform:scale(.96)}
+  .dwheel-strip{position:absolute;left:0;top:0;width:100%;will-change:transform;
+    animation:wheelRoll var(--dur,6s) linear infinite;animation-delay:var(--delay,0s)}
+  @keyframes wheelRoll{from{transform:translateY(30px)}to{transform:translateY(-150px)}}
+  .wheel-window{position:absolute;left:3px;right:3px;top:30px;height:30px;border:3px solid #ffd93d;border-radius:6px;
+    box-shadow:0 0 12px rgba(255,217,61,.55),inset 0 0 10px rgba(255,217,61,.2);pointer-events:none;z-index:3}
+  .dchar{height:30px;line-height:30px;text-align:center;font-size:27px;font-weight:900;color:#c3ccdb;font-family:monospace}
+  .dchar.green{color:#4dff8f;text-shadow:0 0 8px rgba(77,255,143,.9)}
+  .dchar.lockedg{color:#ffd93d;text-shadow:0 0 10px rgba(255,217,61,.9)}
+  .dwheel.locked{border-color:#ffd93d;box-shadow:0 0 14px rgba(255,217,61,.55),inset 0 0 8px rgba(255,217,61,.2)}
+  .dwheel.wrong{animation:dcWrong .3s ease;border-color:#ff4747}
+  @keyframes dcWrong{0%,100%{transform:translateX(0)}25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+  .decode-msg{height:20px;text-align:center;margin-top:12px;font-size:13px;font-weight:800}
+  .decode-msg.err{color:#ff6b6b}
+  .decode-msg.ok{color:#4dff8f}
+
+  /* 加分处 */
+  .quick-label{font-size:14px;color:var(--ink-soft);margin-bottom:9px;font-weight:700}
+  .quick-grid{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px}
+  .chip{position:relative;border:1px solid var(--line);background:#fff;padding:8px 13px;border-radius:999px;
+    cursor:pointer;font-size:14px;font-weight:600;color:var(--ink);transition:.15s}
+  .chip:hover{border-color:var(--fire);color:var(--fire-deep);background:#fff5ec}
+  .chip b{color:var(--fire-deep)}
+  .float-score{position:absolute;left:50%;top:-6px;transform:translateX(-50%);
+    font-size:18px;font-weight:900;color:var(--fire-deep);pointer-events:none;animation:floatUp .9s ease-out forwards}
+  @keyframes floatUp{0%{opacity:1;transform:translateX(-50%) translateY(0)}100%{opacity:0;transform:translateX(-50%) translateY(-42px)}}
+
+  .add-form{display:grid;grid-template-columns:1fr 110px auto;gap:8px;margin-bottom:18px}
+  .add-form input{font-size:15px;padding:12px 13px;border:1.5px solid var(--line);border-radius:12px;background:#fff;color:var(--ink);min-width:0}
+  .add-form input:focus{outline:none;border-color:var(--fire);box-shadow:0 0 0 3px rgba(255,107,44,.12)}
+  .add-form button{border:none;border-radius:12px;padding:0 20px;color:#fff;font-size:15px;font-weight:800;cursor:pointer;
+    background:linear-gradient(135deg,var(--fire),var(--fire-deep));box-shadow:0 6px 16px rgba(232,72,15,.3)}
+  .add-form button:active{transform:translateY(2px)}
+  .log-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
+  .log-head h3{font-size:17px}
+  .clear-btn{border:1px solid var(--line);background:#fff;color:var(--ink-soft);font-size:13px;padding:6px 12px;border-radius:9px;cursor:pointer}
+  .clear-btn:hover{border-color:var(--fire-deep);color:var(--fire-deep)}
+  .log-table{width:100%;border-collapse:collapse;font-size:15px}
+  .log-table th{text-align:left;font-size:13px;color:var(--ink-soft);padding:8px 10px;border-bottom:2px solid var(--line)}
+  .log-table td{padding:10px;border-bottom:1px solid var(--line)}
+  .log-table tr:last-child td{border-bottom:none}
+  .log-table .pts{font-weight:800;color:var(--fire-deep)}
+  .log-table .time{font-size:12px;color:var(--ink-soft)}
+  .del{border:none;background:#f6e7da;color:#a2522a;width:28px;height:28px;border-radius:8px;cursor:pointer;font-size:16px;line-height:1}
+  .del:hover{background:#f2d4c0}
+  .empty{text-align:center;color:var(--ink-soft);padding:26px 10px;font-size:15px}
+
+  .placeholder{background:var(--paper);border:1px solid var(--line);border-radius:22px;padding:48px 30px;text-align:center;box-shadow:0 8px 24px rgba(90,45,15,.08)}
+  .placeholder img{width:190px;height:190px;object-fit:cover;border-radius:22px;box-shadow:0 10px 28px rgba(0,0,0,.25)}
+  .placeholder h2{font-size:26px;margin:18px 0 8px}
+  .placeholder p{color:var(--ink-soft);font-size:16px}
+    /* 金币与游戏 */
+  .coin-badge{display:inline-block;margin-top:10px;margin-left:8px;padding:7px 16px;border-radius:999px;
+    font-size:15px;font-weight:800;color:#5a3a00;background:linear-gradient(135deg,#ffe9a0,#ffc23d);
+    box-shadow:0 4px 12px rgba(255,180,40,.4);border:2px solid #fff4d0}
+  .game-box{max-width:420px;margin:0 auto;text-align:center}
+  .ttt-status{font-size:18px;font-weight:800;color:var(--ink);margin-bottom:16px;min-height:28px}
+  .ttt-board{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;width:300px;height:300px;margin:0 auto 18px}
+  .cell{border:2px solid var(--line);background:#fff;border-radius:14px;font-size:54px;font-weight:900;
+    color:var(--fire-deep);cursor:pointer;transition:.15s;display:flex;align-items:center;justify-content:center}
+  .cell:hover{background:#fff5ec;border-color:var(--fire)}
+  .cell.o{color:#3a78c9}
+  .cell.win{background:linear-gradient(135deg,#fff0cf,#ffd9a0);border-color:var(--gold)}
+  /* 游戏切换 & 五子棋 */
+  .shooter-entry{display:block;width:100%;margin-bottom:14px;padding:16px 20px;border:none;border-radius:16px;cursor:pointer;
+    text-align:left;color:#fff;background:linear-gradient(120deg,#3a1c0c,#7a2d10 55%,#e8480f);
+    box-shadow:0 8px 22px rgba(232,72,15,.35);transition:.18s;position:relative;overflow:hidden}
+  .shooter-entry:hover{transform:translateY(-2px);box-shadow:0 12px 28px rgba(232,72,15,.5)}
+  .shooter-entry .st{font-size:20px;font-weight:900;letter-spacing:1px}
+  .shooter-entry .sd{font-size:13px;color:#ffd8a8;margin-top:4px}
+  .shooter-entry .sbadge{position:absolute;right:18px;top:50%;transform:translateY(-50%);font-size:12px;font-weight:800;
+    background:rgba(255,255,255,.18);border:1px solid rgba(255,220,170,.5);padding:6px 12px;border-radius:999px}
+  /* 枪战段位卡片 */
+  .war-rank-card{background:linear-gradient(135deg,#161823,#0b0b12);border:1px solid rgba(255,204,85,.35);border-radius:16px;
+    padding:14px 18px;margin-bottom:16px;box-shadow:0 6px 18px rgba(0,0,0,.25);cursor:pointer;transition:.18s}
+  .war-rank-card:hover{transform:translateY(-2px);box-shadow:0 10px 24px rgba(255,204,85,.28)}
+  .war-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+  .war-title{color:#fff;font-size:15px;font-weight:900;letter-spacing:.5px}
+  .war-badge{color:#0b0b12;font-size:13px;font-weight:900;padding:4px 14px;border-radius:999px;background:#ffcc55}
+  .war-track{height:8px;border-radius:99px;background:rgba(255,255,255,.14);overflow:hidden}
+  .war-fill{height:100%;width:0;border-radius:99px;background:linear-gradient(90deg,#ff8c42,#ffcc55);transition:width .5s}
+  .war-foot{display:flex;justify-content:space-between;margin-top:8px;font-size:12px;color:#b9c4d6}
+  #warPts{color:#ffcc55;font-weight:800}
+  .war-more{display:block;text-align:center;font-size:12px;color:#ffd98a;margin-top:9px;font-weight:700}
+  /* 段位一览弹窗 */
+  .war-modal{position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.72);display:none;align-items:center;justify-content:center;padding:20px}
+  .war-modal.show{display:flex}
+  .war-modal-box{width:min(420px,100%);max-height:86vh;overflow-y:auto;background:linear-gradient(160deg,#1c1c28,#0b0b12);
+    border:1px solid rgba(255,204,85,.4);border-radius:20px;padding:20px;box-shadow:0 20px 50px rgba(0,0,0,.6)}
+  .war-modal-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px}
+  .war-modal-head h3{margin:0;color:#fff;font-size:19px;font-weight:900}
+  .war-modal-close{border:none;background:rgba(255,255,255,.12);color:#fff;width:32px;height:32px;border-radius:50%;font-size:18px;cursor:pointer;line-height:1}
+  .war-tier{display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:12px;margin-bottom:8px;background:rgba(255,255,255,.05);border-left:4px solid var(--tc)}
+  .war-tier.cur{background:rgba(255,204,85,.14);box-shadow:inset 0 0 0 1px rgba(255,204,85,.45)}
+  .war-tier-ic{width:38px;height:38px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:19px;background:var(--tc);flex:none;box-shadow:inset 0 -3px 8px rgba(0,0,0,.25)}
+  .war-tier-info{flex:1;min-width:0}
+  .war-tier-name{color:var(--tc);font-size:15px;font-weight:900}
+  .war-tier-sub{font-size:11px;color:#b9c4d6;margin-top:2px}
+  .war-tier-mark{font-size:11px;font-weight:800;color:#0b0b12;background:#ffcc55;border-radius:999px;padding:3px 9px;white-space:nowrap}
+  .war-tier.done .war-tier-mark{background:var(--tc)}
+  /* 金币商店 */
+  /* 战备装备商店 */
+  .lo-shop{margin-bottom:22px}
+  .lo-group{border:1px solid var(--gold);border-radius:14px;background:rgba(255,248,236,.55);margin-bottom:12px;overflow:hidden}
+  .lo-cat{font-size:14px;font-weight:900;color:#8a3d08;margin:0;padding:11px 13px;cursor:pointer;user-select:none;display:flex;align-items:center;gap:6px;background:linear-gradient(135deg,#fff0cf,#ffe1ae);transition:.15s}
+  .lo-cat:hover{background:linear-gradient(135deg,#ffe9c0,#ffd79a)}
+  .lo-cat.open{border-bottom:1px solid var(--gold)}
+  .lo-cat .lo-arrow{display:inline-block;font-size:12px;color:#c2620f;transition:transform .2s}
+  .lo-cat.open .lo-arrow{transform:rotate(90deg)}
+  .lo-cat .lo-cnt{margin-left:auto;font-size:11px;font-weight:700;color:#a86a2a;background:#fff4dd;border-radius:999px;padding:3px 10px;white-space:nowrap}
+  .lo-row{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:10px;padding:12px}
+  .lo-cat-body{display:none}
+  .lo-cat-body.open{display:grid}
+  .lo-item{background:linear-gradient(150deg,#fff8ec,#ffe8c4);border:2px solid var(--gold);border-radius:14px;padding:10px 8px;text-align:center;transition:.15s}
+  .lo-item.worn{outline:2px solid #e8480f;outline-offset:1px}
+  .lo-item .lo-q{font-size:10px;font-weight:900;margin-bottom:4px}
+  .lo-item .lo-ic{height:60px;margin-bottom:3px;display:flex;align-items:center;justify-content:center}
+  .lo-item .lo-ic img{height:58px;width:auto;max-width:100%;object-fit:contain;border-radius:6px;box-shadow:0 3px 8px rgba(90,60,20,.22)}
+  .lo-cat img{height:20px;width:20px;object-fit:contain;vertical-align:-4px;margin-right:3px;border-radius:4px}
+  .lo-item .lo-nm{font-size:13px;font-weight:900;text-shadow:0 1px 1px rgba(0,0,0,.12)}
+  .lo-item .lo-eff{font-size:11px;color:#6b4a2a;margin:5px 0 8px;min-height:15px}
+  .lo-item button{border:none;border-radius:999px;padding:7px 6px;width:100%;font-weight:900;font-size:12px;cursor:pointer;color:#fff;background:linear-gradient(120deg,#ff9d3d,#e8680f);box-shadow:0 3px 8px rgba(232,104,15,.28);transition:.15s}
+  .lo-item button.on{background:linear-gradient(120deg,#7a9e56,#4f8b2e);box-shadow:none;cursor:default}
+  .lo-item button.owned{background:linear-gradient(120deg,#4aa3c7,#2b7fa8);box-shadow:none}
+  .lo-item button:disabled{opacity:.5;cursor:not-allowed}
+  .lo-item.lo-teaser{background:repeating-linear-gradient(135deg,#fffdf7,#fffdf7 10px,#fff4dd 10px,#fff4dd 20px);border:2px dashed #e0b070;display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:150px;opacity:.85}
+  .lo-item.lo-teaser .teaser-ic{font-size:30px;line-height:1;margin-bottom:6px}
+  .lo-item.lo-teaser .teaser-t{font-size:12px;font-weight:900;color:#a86a2a}
+  .lo-item.lo-teaser .teaser-s{font-size:10px;color:#b8895a;margin-top:4px}
+  .shop-note{font-size:13px;color:var(--ink-soft);margin-bottom:16px;line-height:1.7}
+  .shop-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px}
+  .shop-item{position:relative;background:var(--paper-2);border:1px solid var(--line);border-radius:16px;padding:16px 12px;text-align:center;transition:.18s}
+  .shop-item:hover{transform:translateY(-3px);box-shadow:0 10px 22px rgba(90,45,15,.14)}
+  .shop-item.equipped{border-color:var(--fire);box-shadow:0 0 0 2px rgba(255,107,44,.22)}
+  .shop-item .thumb{width:64px;height:64px;margin:0 auto 10px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:34px;
+    background:radial-gradient(circle at 35% 30%,#fff,#ffdcae);box-shadow:inset 0 -4px 10px rgba(180,110,40,.18),0 4px 10px rgba(90,45,15,.14);overflow:hidden}
+  .shop-item .thumb.photo{background:#fff;box-shadow:0 4px 10px rgba(90,45,15,.18)}
+  .shop-item .thumb.photo img{width:100%;height:100%;object-fit:cover;display:block}
+  .shop-item .nm{font-weight:800;font-size:15px}
+  .shop-item .ds{font-size:12px;color:var(--ink-soft);margin:4px 0 10px;min-height:18px}
+  .shop-item .buy{border:none;border-radius:999px;padding:8px 16px;font-weight:800;font-size:13px;cursor:pointer;color:#fff;
+    background:linear-gradient(120deg,var(--fire),var(--fire-deep));box-shadow:0 4px 12px rgba(232,72,15,.3)}
+  .shop-item .buy.owned{background:linear-gradient(120deg,#7a9e56,#4f8b2e)}
+  .shop-item .buy.on{background:linear-gradient(120deg,#ffb340,#e8890f);color:#5a3010}
+  .shop-item .buy:disabled{opacity:.55;cursor:not-allowed}
+  .gear-badge{position:absolute;right:10px;top:10px;z-index:4;display:flex;align-items:center;gap:5px;
+    background:rgba(20,14,10,.72);border:1px solid rgba(255,200,120,.6);border-radius:999px;padding:5px 10px;color:#ffd8a8;font-size:12px;font-weight:800;
+    box-shadow:0 3px 10px rgba(0,0,0,.3)}
+  .gear-badge .ge{font-size:16px}
+  /* 商店补充区：战力总览 + 赚钱攻略 */
+  .shop-extra{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px;margin-top:20px}
+  .sx-card{background:var(--paper-2);border:1px solid var(--line);border-radius:18px;padding:16px 16px 18px}
+  .sx-card h3{margin:0 0 12px;font-size:16px;font-weight:900;color:#8a3d08;display:flex;align-items:center;gap:6px}
+  .loadout-3{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+  .loadout-slot{background:linear-gradient(160deg,#fff8ec,#ffe6bf);border:2px solid var(--gold);border-radius:14px;padding:10px 6px;text-align:center}
+  .loadout-slot .ls-img{height:52px;display:flex;align-items:center;justify-content:center;margin-bottom:4px}
+  .loadout-slot .ls-img img{height:50px;width:auto;max-width:100%;object-fit:contain;border-radius:6px}
+  .loadout-slot .ls-q{font-size:10px;font-weight:900}
+  .loadout-slot .ls-nm{font-size:12px;font-weight:800;margin-top:2px;color:#6b4a2a}
+  .loadout-slot .ls-eff{font-size:10px;color:#8a6a48;margin-top:3px}
+  .sx-power{margin-top:12px;text-align:center;font-size:13px;font-weight:800;color:#8a3d08}
+  .sx-power b{color:#e8680f;font-size:18px}
+  .earn-list{list-style:none;margin:0;padding:0}
+  .earn-list li{display:flex;align-items:center;gap:8px;padding:7px 0;border-bottom:1px dashed var(--line);font-size:13px;color:var(--ink)}
+  .earn-list li:last-child{border-bottom:none}
+  .earn-list .ei{font-size:18px;flex:none}
+  .earn-list .ev{margin-left:auto;font-weight:900;color:#e8680f;white-space:nowrap}
+  .tip-banner{margin-top:14px;background:linear-gradient(120deg,#fff3d6,#ffe2ab);border:1px dashed var(--gold);border-radius:12px;padding:10px 12px;font-size:12px;color:#8a3d08;line-height:1.6}
+  .shop-coin{font-size:14px;color:#8a3d08;font-weight:800;background:linear-gradient(135deg,#fff0cf,#ffd9a0);border:1px solid var(--gold);
+    padding:5px 14px;border-radius:999px;display:inline-block;margin-bottom:14px}
+  .gear-show{background:linear-gradient(150deg,#2b211a,#4a3324);border:2px solid var(--gold);border-radius:20px;padding:24px 16px;text-align:center;
+    box-shadow:0 10px 26px rgba(90,45,15,.24)}
+  .gear-show-icon{width:110px;height:110px;margin:0 auto 14px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:60px;
+    background:radial-gradient(circle at 35% 30%,#fff6e6,#ffcf8e);box-shadow:inset 0 -6px 16px rgba(180,110,40,.25),0 6px 18px rgba(0,0,0,.3)}
+  .gear-show-name{color:#ffd8a8;font-size:20px;font-weight:900}
+  .gear-show-desc{color:#e8cba0;font-size:13px;margin-top:6px}
+  .game-tabs{display:flex;gap:8px;margin-bottom:16px;background:var(--paper-2);padding:6px;border-radius:14px;border:1px solid var(--line)}
+  .game-tab{flex:1;padding:11px;border:none;border-radius:10px;background:transparent;
+    font-size:16px;font-weight:800;color:var(--ink-soft);cursor:pointer;transition:.15s}
+  .game-tab.active{background:linear-gradient(135deg,var(--fire),var(--fire-deep));color:#fff;box-shadow:0 4px 12px rgba(232,72,15,.3)}
+  .gomo-status{font-size:17px;font-weight:800;color:var(--ink);text-align:center;margin-bottom:12px;min-height:26px}
+  .gomo-board{position:relative;width:min(100%,420px);aspect-ratio:1/1;margin:0 auto 14px;
+    background:#e3b87e;border:3px solid #a97842;border-radius:8px;
+    box-shadow:0 6px 18px rgba(90,45,15,.2);cursor:crosshair}
+  .gomo-board::before{content:"";position:absolute;inset:6.66%;pointer-events:none;
+    background-image:linear-gradient(to right,rgba(90,55,25,.6) 1px,transparent 1px),linear-gradient(to bottom,rgba(90,55,25,.6) 1px,transparent 1px);
+    background-size:calc(100% / 14) calc(100% / 14)}
+  .gomo-cell{position:absolute;width:6%;height:6%;transform:translate(-50%,-50%);border-radius:50%;cursor:pointer;z-index:2}
+  .gomo-cell .stone{width:100%;height:100%;border-radius:50%;transition:.12s}
+  .gomo-cell:hover .stone{background:rgba(255,255,255,.4)}
+  .gomo-cell.black .stone{background:radial-gradient(circle at 35% 30%,#555,#0a0a0a);box-shadow:0 2px 4px rgba(0,0,0,.55)}
+  .gomo-cell.white .stone{background:radial-gradient(circle at 35% 30%,#fff,#d0d0d0);box-shadow:0 2px 4px rgba(0,0,0,.35)}
+  .gomo-cell.last .stone{outline:3px solid var(--fire);outline-offset:2px}
+  .gomo-hint{font-size:14px;color:var(--ink-soft);text-align:center;line-height:1.6}
+  .diff-row{display:flex;gap:8px;justify-content:center;margin-bottom:14px}
+  .diff{flex:1;padding:9px 6px;border:2px solid var(--line);border-radius:11px;background:#fff;
+    font-size:14px;font-weight:800;color:var(--ink-soft);cursor:pointer;transition:.15s}
+  .diff:hover{border-color:var(--fire);color:var(--fire-deep)}
+  .diff.active{background:linear-gradient(135deg,var(--fire),var(--fire-deep));color:#fff;border-color:var(--fire);box-shadow:0 4px 12px rgba(232,72,15,.3)}
+  .diff.easy.active{background:linear-gradient(135deg,#7ecb8f,#2e9e5b);border-color:#2e9e5b;box-shadow:0 4px 12px rgba(46,158,91,.3)}
+  .diff.hard.active{background:linear-gradient(135deg,#c0504d,#8b1a1a);border-color:#8b1a1a;box-shadow:0 4px 12px rgba(139,26,26,.3)}
+  .ttt-restart{padding:11px 26px;border:none;border-radius:12px;color:#fff;font-size:16px;font-weight:800;cursor:pointer;
+    background:linear-gradient(135deg,var(--fire),var(--fire-deep));box-shadow:0 6px 16px rgba(232,72,15,.3)}
+  .grow-line{display:flex;align-items:center;justify-content:center;gap:10px;margin-bottom:12px}
+  .grow-track{flex:1;height:16px;background:#ead9c3;border-radius:99px;overflow:hidden}
+  .grow-fill{height:100%;width:0;background:linear-gradient(90deg,#7ecb8f,#2e9e5b);transition:width .5s}
+  .feed-btn{padding:12px 24px;border:none;border-radius:12px;color:#fff;font-size:16px;font-weight:800;cursor:pointer;
+    background:linear-gradient(135deg,#57b573,#2e9e5b);box-shadow:0 6px 16px rgba(46,158,91,.3)}
+  .game-hint{font-size:14px;color:var(--ink-soft);margin-top:14px;line-height:1.7}
+    /* 乌鲁鲁家园 */
+  .home-scene{position:relative;border-radius:20px;overflow:hidden;box-shadow:0 10px 30px rgba(90,45,15,.22);background:#2b211a}
+  .home-scene img{width:100%;display:block;aspect-ratio:1/1;object-fit:cover}
+  .home-mood-tag{position:absolute;left:16px;top:16px;background:rgba(255,248,238,.95);
+    padding:9px 16px;border-radius:999px;font-size:15px;font-weight:800;color:var(--fire-deep);
+    box-shadow:0 4px 14px rgba(0,0,0,.25);border-left:4px solid var(--fire)}
+  .home-bubble{position:absolute;left:16px;right:16px;bottom:16px;background:rgba(255,248,238,.96);
+    padding:13px 18px;border-radius:14px;font-size:16px;font-weight:700;color:var(--ink);
+    box-shadow:0 6px 18px rgba(0,0,0,.3);transition:.2s;min-height:50px}
+  .home-bubble.pop{animation:bubblePop .4s ease}
+  @keyframes bubblePop{0%{transform:scale(.85)}60%{transform:scale(1.04)}100%{transform:scale(1)}}
+  .home-stats{display:flex;gap:10px;margin:14px 0;flex-wrap:wrap}
+  .stat{flex:1;min-width:100px;background:var(--paper-2);border:1px solid var(--line);border-radius:14px;padding:12px;text-align:center}
+  .stat .v{font-size:24px;font-weight:900;color:var(--fire-deep)}
+  .stat .k{font-size:12px;color:var(--ink-soft);margin-top:2px}
+  .act-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+  .act{border:none;border-radius:14px;padding:15px 10px;font-size:16px;font-weight:800;cursor:pointer;
+    color:#fff;box-shadow:0 6px 16px rgba(0,0,0,.15);transition:.15s}
+  .act:hover{transform:translateY(-2px)}
+  .act:active{transform:translateY(2px)}
+  .act.feed{background:linear-gradient(135deg,#ff9d3d,#e8480f)}
+  .act.play{background:linear-gradient(135deg,#57b573,#2e9e5b)}
+  .act.talk{background:linear-gradient(135deg,#5b9bd5,#2d6ba8)}
+  .act.rest{background:linear-gradient(135deg,#a98bd4,#6f4fb0)}
+  .act small{display:block;font-size:11px;font-weight:500;opacity:.9;margin-top:3px}
+  .home-note{font-size:13px;color:var(--ink-soft);margin-top:14px;text-align:center;line-height:1.6}
+  footer{text-align:center;color:var(--ink-soft);font-size:13px;margin:22px 0 6px}
+
+  /* ===== 学习打卡分类区 ===== */
+  .study-box-head{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:14px;
+    background:linear-gradient(135deg,#fff3d6,#ffe0b0);border:2px solid var(--gold);border-radius:16px;padding:14px 16px}
+  .study-box-head .sb-ic{font-size:34px;line-height:1;animation:lootIdle 2.2s ease-in-out infinite}
+  .study-box-head .sb-info{flex:1;min-width:150px}
+  .study-box-head .sb-info b{display:block;font-size:16px}
+  .study-box-head .sb-info small{font-size:12px;color:var(--ink-soft)}
+  .study-open-box{border:none;border-radius:12px;padding:10px 16px;cursor:pointer;font-size:14px;font-weight:900;color:#fff;
+    background:linear-gradient(135deg,#ff5ad9,#b26cff);box-shadow:0 5px 14px rgba(178,108,255,.4);transition:.18s}
+  .study-open-box:disabled{filter:grayscale(.8);opacity:.6;cursor:default}
+  .study-open-box:not(:disabled):active{transform:scale(.96)}
+  .study-tabs{display:flex;gap:8px;flex-wrap:wrap;margin:4px 0 16px}
+  .study-tab{border:1px solid var(--line);background:var(--paper-2);color:var(--ink-soft);
+    border-radius:999px;padding:8px 15px;font-size:14px;font-weight:800;cursor:pointer;transition:.18s}
+  .study-tab.active{color:#fff;border-color:transparent;background:linear-gradient(135deg,var(--fire),var(--fire-deep));
+    box-shadow:0 5px 14px rgba(232,72,15,.32)}
+  .study-progress{font-size:13px;color:var(--ink-soft);margin-bottom:12px}
+  .study-progress b{color:var(--fire-deep);font-size:16px}
+  .study-track{height:12px;background:#ead9c3;border-radius:99px;overflow:hidden;margin:6px 0 16px}
+  .study-fill{height:100%;width:0;border-radius:99px;background:linear-gradient(90deg,var(--gold),var(--fire));transition:width .45s}
+  .study-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px}
+  .study-task{position:relative;display:flex;align-items:center;gap:11px;text-align:left;
+    border:1px solid var(--line);border-radius:14px;padding:13px 14px;cursor:pointer;background:#fff;transition:.18s}
+  .study-task:hover:not(.done){transform:translateY(-2px);border-color:var(--fire);box-shadow:0 6px 16px rgba(232,72,15,.14)}
+  .study-task.done{background:#eef7f0;border-color:#bfe3c8;cursor:default;opacity:.78}
+  .study-task .st-ic{font-size:26px;line-height:1}
+  .study-task .st-tx{flex:1;min-width:0}
+  .study-task .st-nm{font-size:14px;font-weight:800;display:block}
+  .study-task .st-rw{font-size:11px;color:var(--ink-soft);display:block;margin-top:2px}
+  .study-task .st-go{font-size:12px;font-weight:900;color:#fff;background:linear-gradient(135deg,var(--gold),var(--fire));
+    border-radius:999px;padding:5px 10px;white-space:nowrap}
+  .study-task.done .st-go{background:var(--ok)}
+  .study-toast{position:fixed;left:50%;top:22%;transform:translateX(-50%) scale(.9);z-index:60;
+    background:linear-gradient(135deg,#ff9d3d,#e8480f);color:#fff;border:2px solid #fff2cf;border-radius:16px;
+    padding:14px 24px;font-size:17px;font-weight:900;text-align:center;box-shadow:0 10px 30px rgba(0,0,0,.3);
+    opacity:0;pointer-events:none;transition:.25s;white-space:nowrap}
+  .study-toast.show{opacity:1;transform:translateX(-50%) scale(1)}
+</style>
+<link rel="stylesheet" href="../../responsive-performance.css"><link rel="stylesheet" href="../../site-navigation.css"><script defer src="../../site-navigation.js" data-lab-return data-parent="../../index.html" data-label="返回学习工作台" data-home-tab="workspaces"></script></head>
+<body>
+<div class="app">
+
+  <header class="hero">
+    <img decoding="async" class="hero-bg" src="assets/cf68c2373b14c08c85c0.jpg" alt="乌鲁鲁">
+    <div class="hero-overlay"></div>
+    <div class="hero-content">
+      <span class="hero-tag">豪迈学宠 · 作战搭档</span>
+      <h1>HYB <span>和</span> 乌鲁鲁</h1>
+      <p>一起打卡，一起变强！今天也要火力全开。</p>
+      <div class="rank-badge" id="rankBadge">新兵</div>
+      <span class="coin-badge">金币 <span id="coinNum">0</span></span>
+    </div>
+    <div class="hero-score">
+      <div class="score-label">当前总分</div>
+      <div class="score-value" id="totalScore">0</div>
+      <div class="exp-track"><div class="exp-fill" id="expFill"></div></div>
+      <div class="exp-text" id="expText">距离升级还差 20 分</div>
+    </div>
+  </header>
+
+  <div class="giftbar">
+    <button class="gift-btn" id="giftTopBtn">
+      <span class="gi-ic">🎁</span>
+      <span class="gi-t"><b>限时免费宝箱 · 一次开 5 件物资</b><small>蓝 / 紫 / 金 / 红 / 炫彩 · 越高级越容易开出炫彩彩虹物资</small></span>
+      <span class="gi-cd" id="giftTopCd">可领取</span>
+    </button>
+  </div>
+
+  <nav class="toolbar">
+    <button class="tool active" data-tool="score">加分处</button>
+    <button class="tool" data-tool="study">学习打卡</button>
+    <button class="tool" data-tool="mood">心情</button>
+    <button class="tool" data-tool="pet">乌鲁鲁</button>
+    <button class="tool" data-tool="game">游戏厅</button>
+    <button class="tool" data-tool="shop">商店</button>
+  </nav>
+
+  <main>
+    <section class="view active" id="view-score">
+      <div class="board">
+        <div class="panel">
+          <h2>我的搭档 · 乌鲁鲁</h2>
+          <div class="loot-bar">
+            <div class="loot-icon">📦</div>
+            <div class="loot-info"><b>战利品箱 <span id="lootCount">0</span> 个</b><small>打枪战胜利可得 · 和限时宝箱一样，密码锁开 5 件物资</small></div>
+            <button class="loot-open" id="lootOpenBtn" disabled>开箱子</button>
+          </div>
+          <div class="loot-bar sell-bar">
+            <div class="loot-icon">💎</div>
+            <div class="loot-info"><b>变卖所 <span id="sellCount">0</span> 件</b><small>开箱开出的物资 · 45 档品质，至尊无上最高 199511620000 金币</small></div>
+            <button class="loot-open" id="sellOpenBtn" disabled>去变卖</button>
+          </div>
+          <div class="pet-stage">
+            <img decoding="async" id="petPhoto" src="assets/cf68c2373b14c08c85c0.jpg" alt="乌鲁鲁">
+            <div class="combo-pop" id="comboPop"></div>
+            <div class="pet-bubble" id="petBubble">今天也要火力全开！</div>
+          </div>
+          <div class="pet-hint">现在的心情（点下面的照片切换）</div>
+          <div class="mood-row" id="moodRow">
+            <button class="mood active" data-mood="happy"><img decoding="async" src="assets/cf68c2373b14c08c85c0.jpg" alt="开心"><span>开心</span></button>
+            <button class="mood" data-mood="sad"><img decoding="async" src="assets/b45218a6afe267d3d8c6.jpg" alt="失落"><span>失落</span></button>
+            <button class="mood" data-mood="nervous"><img decoding="async" src="assets/1864bee8bfae3c95aab6.jpg" alt="紧张"><span>紧张</span></button>
+            <button class="mood" data-mood="angry"><img decoding="async" src="assets/5f16dad6c993b486e5e0.jpg" alt="生气"><span>生气</span></button>
+          </div>
+        </div>
+
+        <div class="panel">
+          <h2>加分处 <small>自定义加分，输入分数</small></h2>
+          <div class="ach-title">作战成就（达成会自动点亮）</div>
+          <div class="ach-grid" id="achGrid">
+            <div class="ach" data-ach="first"><span class="dot"></span>首次加分</div>
+            <div class="ach" data-ach="five"><span class="dot"></span>加分 5 次</div>
+            <div class="ach" data-ach="ten"><span class="dot"></span>单次 +10</div>
+            <div class="ach" data-ach="hundred"><span class="dot"></span>总分 100</div>
+            <div class="ach" data-ach="moods"><span class="dot"></span>心情观察家</div>
+          </div>
+          <div class="quick-label">常用加分项（点一下就加上）</div>
+          <div class="quick-grid" id="quickGrid">
+            <button class="chip" data-name="作业全对" data-score="5">作业全对 <b>+5</b></button>
+            <button class="chip" data-name="听写满分" data-score="10">听写满分 <b>+10</b></button>
+            <button class="chip" data-name="帮爸爸妈妈" data-score="3">帮爸爸妈妈 <b>+3</b></button>
+            <button class="chip" data-name="按时睡觉" data-score="5">按时睡觉 <b>+5</b></button>
+            <button class="chip" data-name="三角洲获胜" data-score="8">三角洲获胜 <b>+8</b></button>
+          </div>
+          <div class="add-form">
+            <input id="itemName" placeholder="加分项名称，比如：单元测试进步">
+            <input id="itemScore" type="number" placeholder="分数">
+            <button id="addBtn">加入加分</button>
+          </div>
+          <div class="log-head">
+            <h3>加分呗 · 记录</h3>
+            <button class="clear-btn" id="clearBtn">清空记录</button>
+          </div>
+          <table class="log-table">
+            <thead><tr><th>加分项</th><th>分数</th><th>时间</th><th></th></tr></thead>
+            <tbody id="logBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section class="view" id="view-study">
+      <div class="board" style="grid-template-columns:1fr">
+        <div class="panel">
+          <h2>学习打卡 <small>完成任务 · 领取宝箱</small></h2>
+          <div class="study-box-head">
+            <span class="sb-ic">🎁</span>
+            <span class="sb-info"><b>我的宝箱 <span id="stBoxCount">0</span> 个</b><small>完成任务得宝箱 · 和限时宝箱一样，密码锁开 5 件变卖物</small></span>
+            <button class="study-open-box" id="stOpenBox" disabled>开宝箱</button>
+          </div>
+          <div class="study-tabs" id="stTabs"></div>
+          <div class="study-progress">今日完成 <b id="stDoneNum">0</b> / <span id="stTotalNum">0</span> 项 · 全部完成有惊喜</div>
+          <div class="study-track"><div class="study-fill" id="stFill"></div></div>
+          <div class="study-list" id="stList"></div>
+          <div class="checkin-note">每完成一项就领 1 个宝箱，宝箱在顶部「开宝箱」用密码锁一次开 5 件物资。任务每天会重置，坚持打卡变强！</div>
+          <div class="study-toast" id="stToast"></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="view" id="view-mood">
+      <div class="board">
+        <div class="panel">
+          <h2>乌鲁鲁的心情</h2>
+          <div class="pet-stage">
+            <img decoding="async" id="moodHero" alt="心情">
+            <div class="pet-bubble" id="moodHeroBubble"></div>
+          </div>
+          <div class="pet-hint">点下面的照片切换心情（和首页同步）</div>
+          <div class="mood-row" id="moodRow2">
+            <button class="mood" data-mood="happy"><img decoding="async" alt="开心"><span>开心</span></button>
+            <button class="mood" data-mood="sad"><img decoding="async" alt="失落"><span>失落</span></button>
+            <button class="mood" data-mood="nervous"><img decoding="async" alt="紧张"><span>紧张</span></button>
+            <button class="mood" data-mood="angry"><img decoding="async" alt="生气"><span>生气</span></button>
+          </div>
+        </div>
+        <div class="panel">
+          <h2>心情打卡 <small>每天一次，攒金币</small></h2>
+          <div class="checkin-top">
+            <div class="checkin-streak">已连续打卡 <b id="ckStreak">0</b> 天</div>
+            <span class="coin-badge" style="margin-top:0">金币 <span id="ckCoin">0</span></span>
+          </div>
+          <button class="checkin-btn" id="ckBtn">今日打卡 · 领金币</button>
+          <div class="checkin-week" id="ckWeek"></div>
+          <div class="checkin-note">每天来记一次心情就能领金币，连续打卡奖励更多！金币可以拿去游戏厅玩，也能喂养乌鲁鲁。</div>
+        </div>
+      </div>
+    </section>
+    <section class="view" id="view-pet">
+      <div class="board">
+        <div class="panel">
+          <h2>乌鲁鲁的家 <small>生活 · 喂养 · 互动</small></h2>
+          <div class="home-scene">
+            <img decoding="async" id="homePhoto" src="assets/a0e3e4bc0c27e9b03636.jpg" alt="乌鲁鲁的家">
+            <div class="home-mood-tag" id="homeMood">心情很好</div>
+            <div class="home-bubble" id="homeBubble">回到家啦，陪我玩会儿吧！</div>
+          </div>
+          <div class="home-stats">
+            <div class="stat"><div class="v" id="homeFull">70</div><div class="k">饱腹度</div></div>
+            <div class="stat"><div class="v" id="homeHappy">60</div><div class="k">开心值</div></div>
+            <div class="stat"><div class="v" id="homeEnergy">80</div><div class="k">精力值</div></div>
+          </div>
+        </div>
+        <div class="panel">
+          <h2>陪陪乌鲁鲁</h2>
+          <div class="act-grid">
+            <button class="act feed" id="actFeed">喂饼干<small>花 10 金币 · 饱腹 +20</small></button>
+            <button class="act play" id="actPlay">一起玩<small>精力 -10 · 开心 +20</small></button>
+            <button class="act talk" id="actTalk">聊聊天<small>免费 · 开心 +8</small></button>
+            <button class="act rest" id="actRest">休息一下<small>精力 +25</small></button>
+          </div>
+          <div class="home-note">点照片里的乌鲁鲁也能和它互动哦！<br>乌鲁鲁会慢慢长大，好好照顾它哦！<br>金币可以去「游戏厅」玩井字棋赚。</div>
+        </div>
+      </div>
+    </section>
+    <section class="view" id="view-game">
+      <button class="shooter-entry" onclick="location.href='game.html'">
+        <div class="st">3D 枪战 · 乌鲁鲁出击</div>
+        <div class="sd">带队友、打敌人、3 把枪 + 治疗 + 手雷技能</div>
+        <span class="sbadge">进入战场 →</span>
+      </button>
+      <div class="war-rank-card" id="warCard">
+        <div class="war-head"><span class="war-title">🏅 枪战段位</span><span class="war-badge" id="warBadge">新兵</span></div>
+        <div class="war-track"><div class="war-fill" id="warFill"></div></div>
+        <div class="war-foot"><span id="warText">距离升级还差 40 分</span><span id="warPts">段位积分 0</span></div>
+        <span class="war-more">查看全部段位 ›</span>
+      </div>
+      <div class="game-tabs">
+        <button class="game-tab active" data-game="ttt">井字棋</button>
+        <button class="game-tab" data-game="gomo">五子棋</button>
+      </div>
+      <div class="board">
+        <div id="gameTTT">
+        <div class="panel">
+          <h2>井字棋 <small>赢了赚金币</small></h2>
+          <div class="game-box">
+            <div class="diff-row" id="diffRow">
+              <button class="diff easy active" data-diff="easy">低难度</button>
+              <button class="diff mid" data-diff="mid">中难度</button>
+              <button class="diff hard" data-diff="hard">高难度</button>
+            </div>
+            <div class="ttt-status" id="tttStatus">你下 X，电脑下 O。最低爆率</div>
+            <div class="ttt-board" id="tttBoard"></div>
+            <button class="ttt-restart" id="tttRestart">再来一局</button>
+            <div class="game-hint">连成一条线就赢 · 赢金币 + 1 个宝箱（开出 5 件物资）· 低+8 / 中+10 / 高+15 金币</div>
+          </div>
+        </div>
+        </div><!-- /gameTTT -->
+        <div id="gameGomo" style="display:none">
+        <div class="panel">
+          <h2>五子棋 <small>连成五子赢金币</small></h2>
+          <div class="game-box">
+            <div class="diff-row" id="gomoDiffRow">
+              <button class="diff easy active" data-gdiff="easy">低难度</button>
+              <button class="diff mid" data-gdiff="mid">中难度</button>
+              <button class="diff hard" data-gdiff="hard">高难度</button>
+            </div>
+            <div class="gomo-status" id="gomoStatus">你执黑子，电脑执白子。连成 5 个就赢！</div>
+            <div class="gomo-board" id="gomoBoard"></div>
+            <button class="ttt-restart" id="gomoRestart">再来一局</button>
+            <div class="game-hint">横、竖、斜连成 5 个就赢 · 赢金币 + 1 个宝箱（开出 5 件物资）· 低+8 / 中+12 / 高+20 金币</div>
+          </div>
+        </div>
+        </div><!-- /gameGomo -->
+        <div class="panel">
+          <h2>喂养乌鲁鲁 <small>用金币让它成长</small></h2>
+          <div class="game-box">
+            <div class="ttt-status" id="growName">幼年战士</div>
+            <div class="grow-line">
+              <div class="grow-track"><div class="grow-fill" id="growFill"></div></div>
+            </div>
+            <div class="game-hint" id="growText" style="margin-top:0;margin-bottom:16px">成长值 0/100</div>
+            <button class="feed-btn" id="feedBtn">喂养（花 20 金币）</button>
+            <div class="game-hint">玩游戏赚金币 → 喂养乌鲁鲁 → 它会长大变强！<br>飞行棋 正在排队制作中。</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="view" id="view-shop">
+      <div class="board">
+        <div class="panel">
+          <h2>金币商店 <small>升级子弹和护甲 · 买军械</small></h2>
+          <div class="shop-coin">我的金币：<span id="shopCoin">0</span></div>
+          <div class="shop-note">赚金币：加分、每日心情打卡、玩枪战赢一局。下面所有东西买了永久生效，进 3D 枪战自动变强。</div>
+          <h2 style="font-size:16px;margin-top:6px">🎖️ 战备装备 <small>子弹 / 护甲 / 头盔 · 各 45 档</small></h2>
+          <div class="shop-note">每类 45 档（白→绿→蓝→紫→金→红→炫彩→<b style="color:#00d9ff">宇宙</b>→<b style="color:#b14bff">暗物质</b>→<b class="rainbow-text">永恒</b>→<b style="color:#ffcf5a">神话</b>→<b class="rainbow-text">创世</b>→<b style="color:#7cf0ff">苍穹</b>→<b class="rainbow-text">无极</b>→<b style="color:#b9a3ff">太虚</b>→<b class="rainbow-text">混沌</b>→<b style="color:#a8ffd0">洪荒</b>→<b style="color:#ffd0a8">天道</b>→<b style="color:#d0a8ff">主宰</b>→<b class="rainbow-text">无上</b>→<b style="color:#a8ffe0">鸿蒙</b>→<b style="color:#a8d4ff">太昊</b>→<b style="color:#ffdca8">轩辕</b>→<b style="color:#ffc8f0">盘古</b>→<b class="rainbow-text">终极</b>），越高越强也越贵。买下就永久拥有并自动穿上，也可以点「穿上」随时换。进枪战在「战备」里还能拖动更换。</div>
+          <div class="lo-shop" id="loShopGrid"></div>
+          <h2 style="margin-top:8px">🔫 军械库 <small>买了永久生效 · 直接进入枪战</small></h2>
+          <div class="shop-note">枪械、瞄准镜、配件买下后会自动装到你的枪上，进 3D 枪战就能变强，永久有效。</div>
+          <div class="shop-grid" id="warShopGrid"></div>
+          <div class="shop-extra" id="shopExtra">
+            <div class="sx-card">
+              <h3>🛡️ 我的战力总览</h3>
+              <div class="loadout-3" id="loOverview"></div>
+              <div class="sx-power">当前战备总加成：<b id="loPower">—</b></div>
+              <div class="tip-banner">在 3D 枪战里点「战备」按钮，可以随时切换这三件装备；买下后永久生效。</div>
+            </div>
+            <div class="sx-card">
+              <h3>🪙 金币怎么赚</h3>
+              <ul class="earn-list">
+                <li><span class="ei">➕</span>每次加分<span class="ev">+少量</span></li>
+                <li><span class="ei">😊</span>每日心情打卡<span class="ev">+金币</span></li>
+                <li><span class="ei">🎯</span>枪战胜利一局<span class="ev">+60 起</span></li>
+                <li><span class="ei">💀</span>每击败一个敌人<span class="ev">+8</span></li>
+                <li><span class="ei">👑</span>击败终极 BOSS 赛伊德<span class="ev">+500</span></li>
+              </ul>
+              <div class="tip-banner">打完 3 波敌人后，终极 BOSS「赛伊德」会出现，击败它金币和段位积分大丰收！</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>HYB 和 乌鲁鲁 的作战工作台 · 数据只保存在这台设备上</footer>
+</div>
+
+<!-- 战利品开箱弹窗 -->
+<div class="loot-modal" id="lootModal">
+  <div class="loot-box-wrap">
+    <div class="loot-chest" id="lootChest">📦</div>
+    <div class="loot-hint" id="lootHint">点箱子打开！</div>
+    <div class="loot-result" id="lootResult">
+      <div class="lr-q" id="lootRQ">传说 · 金色</div>
+      <div class="lr-img" id="lootRImg">🎁</div>
+      <div class="lr-name" id="lootRName">终结弹</div>
+      <div class="lr-desc" id="lootRDesc">伤害 ×2.3 · 已放进你的背包</div>
+      <div class="lr-sell" id="lootRSell"></div>
+    </div>
+    <button class="loot-close" id="lootCloseBtn">收下！</button>
+  </div>
+</div>
+
+<!-- 变卖所弹窗 -->
+<div class="sell-modal" id="sellModal">
+  <div class="sell-box">
+    <button class="sell-close" id="sellModalClose">×</button>
+    <h3>💎 变卖所</h3>
+    <div class="sell-sub">开箱开出的物资，越高级卖得越多 · 终极最高约 60000000 金币</div>
+    <div id="sellList"></div>
+  </div>
+</div>
+
+<!-- 宝箱密码解锁弹窗（转动字母数字密码锁） -->
+<div class="loot-modal" id="decodeModal">
+  <div class="decode-box">
+    <div class="decode-head">🔐 密码锁</div>
+    <div class="decode-sub">看准<b style="color:#4dff8f">绿色的字</b>转到<b style="color:#ffd93d">中间的框</b>里时，点一下那个转轮<br>锁对 5 个就能开箱 · 点到白字会失败</div>
+    <div class="decode-progress" id="decodeDots"></div>
+    <div class="decode-lock">
+      <div class="lock-shackle"></div>
+      <div class="lock-wheels" id="lockWheels"></div>
+    </div>
+    <div class="decode-msg" id="decodeMsg"></div>
+  </div>
+</div>
+
+<!-- 限时免费宝箱结果弹窗 -->
+<div class="loot-modal fb-modal" id="fbModal">
+  <div class="loot-box-wrap">
+    <div class="fb-chest" id="fbChest">🎁</div>
+    <div class="loot-hint" id="fbHint">宝箱开启中…</div>
+    <div class="fb-result" id="fbResult" style="display:none">
+      <div class="lr-q" id="fbRQ"></div>
+      <div class="fb-items" id="fbItems"></div>
+      <div class="fb-total">本次合计可卖 <b id="fbTotal">0</b> 金币</div>
+      <div class="lr-desc" id="fbRDesc" style="font-size:12px;color:#8a7aa5;margin-top:5px"></div>
+    </div>
+    <button class="loot-close show" id="fbCloseBtn">收下！</button>
+  </div>
+</div>
+
+<!-- 段位一览弹窗 -->
+<div class="war-modal" id="warModal">
+  <div class="war-modal-box">
+    <div class="war-modal-head"><h3>🏅 枪战段位一览</h3><button class="war-modal-close" id="warModalClose">×</button></div>
+    <div id="warTierList"></div>
+    <div style="font-size:12px;color:#b9c4d6;text-align:center;margin-top:12px;line-height:1.6">赢一局攒积分，难度越高积分越多<br>点外面或右上角 × 关闭</div>
+  </div>
+</div>
+
+<script>
+(function(){
+  var KEY='hyb_ululu_v2';
+  var state={scores:[],mood:'happy',seenMoods:['happy'],lastAdd:0,combo:0,coins:0,growth:0,owned:[],equipped:null,warPts:0,bulletLv:1,armorLv:1,
+    inv:[], loadout:{bullet:'b1',armor:'a1',helmet:'h1'}, helmetLv:1, sellables:[], freeBoxLast:0};
+  try{var raw=localStorage.getItem(KEY);if(raw){var o=JSON.parse(raw);if(o&&Array.isArray(o.scores))state=Object.assign(state,o);}}catch(e){}
+  // 品质：25 档 ... →无上→鸿蒙→太昊→轩辕→盘古→终极（终极最高，彩虹渐变）
+  var QUALITY=[
+    {name:'普通',color:'#cfd4da',glow:'rgba(207,212,218,.45)'},
+    {name:'优秀',color:'#5ecb5e',glow:'rgba(94,203,94,.45)'},
+    {name:'稀有',color:'#4aa8ff',glow:'rgba(74,168,255,.5)'},
+    {name:'史诗',color:'#b26cff',glow:'rgba(178,108,255,.5)'},
+    {name:'传说',color:'#ffc83d',glow:'rgba(255,200,61,.55)'},
+    {name:'至尊',color:'#ff4747',glow:'rgba(255,71,71,.6)'},
+    {name:'炫彩',color:'#ff5ad9',glow:'rgba(255,90,217,.65)',rainbow:true},
+    {name:'宇宙',color:'#00d9ff',glow:'rgba(0,217,255,.7)'},
+    {name:'暗物质',color:'#b14bff',glow:'rgba(177,75,255,.7)'},
+    {name:'永恒',color:'#fff3a8',glow:'rgba(255,243,168,.85)',rainbow:true},
+    {name:'神话',color:'#ffcf5a',glow:'rgba(255,207,90,.9)',rainbow:true},
+    {name:'创世',color:'#fff6d8',glow:'rgba(255,246,216,1)',rainbow:true},
+    {name:'苍穹',color:'#7cf0ff',glow:'rgba(124,240,255,.95)',rainbow:true},
+    {name:'无极',color:'#ffffff',glow:'rgba(255,255,255,1)',rainbow:true},
+    {name:'太虚',color:'#b9a3ff',glow:'rgba(185,163,255,1)',rainbow:true},
+    {name:'混沌',color:'#ffe9a8',glow:'rgba(255,233,168,1)',rainbow:true},
+    {name:'洪荒',color:'#a8ffd0',glow:'rgba(168,255,208,1)',rainbow:true},
+    {name:'天道',color:'#ffd0a8',glow:'rgba(255,208,168,1)',rainbow:true},
+    {name:'主宰',color:'#d0a8ff',glow:'rgba(208,168,255,1)',rainbow:true},
+    {name:'无上',color:'#ffffff',glow:'rgba(255,255,255,1)',rainbow:true},
+    {name:'鸿蒙',color:'#a8ffe0',glow:'rgba(168,255,224,1)',rainbow:true},
+    {name:'太昊',color:'#a8d4ff',glow:'rgba(168,212,255,1)',rainbow:true},
+    {name:'轩辕',color:'#ffdca8',glow:'rgba(255,220,168,1)',rainbow:true},
+    {name:'盘古',color:'#ffc8f0',glow:'rgba(255,200,240,1)',rainbow:true},
+    {name:'终极',color:'#ffffff',glow:'rgba(255,255,255,1)',rainbow:true},
+    {name:'太初',color:'#ffd9ff',glow:'rgba(255,217,255,1)',rainbow:true},
+    {name:'元始',color:'#d9f0ff',glow:'rgba(217,240,255,1)',rainbow:true},
+    {name:'归墟',color:'#ffe9c9',glow:'rgba(255,233,201,1)',rainbow:true},
+    {name:'无道',color:'#e6d9ff',glow:'rgba(230,217,255,1)',rainbow:true},
+    {name:'超脱',color:'#ffffff',glow:'rgba(255,255,255,1)',rainbow:true},
+    {name:'无始',color:'#ffe9ff',glow:'rgba(255,233,255,1)',rainbow:true},
+    {name:'鸿源',color:'#d9fff0',glow:'rgba(217,255,240,1)',rainbow:true},
+    {name:'苍生',color:'#e8ffd9',glow:'rgba(232,255,217,1)',rainbow:true},
+    {name:'九天',color:'#d9ecff',glow:'rgba(217,236,255,1)',rainbow:true},
+    {name:'圣墟',color:'#fff0d9',glow:'rgba(255,240,217,1)',rainbow:true},
+    {name:'帝庭',color:'#ffd9e8',glow:'rgba(255,217,232,1)',rainbow:true},
+    {name:'神域',color:'#e8d9ff',glow:'rgba(232,217,255,1)',rainbow:true},
+    {name:'天枢',color:'#d9ffff',glow:'rgba(217,255,255,1)',rainbow:true},
+    {name:'元初',color:'#fff9d9',glow:'rgba(255,249,217,1)',rainbow:true},
+    {name:'太一',color:'#ffffff',glow:'rgba(255,255,255,1)',rainbow:true},
+    {name:'无双',color:'#ffd9d9',glow:'rgba(255,217,217,1)',rainbow:true},
+    {name:'绝世',color:'#d9ffe6',glow:'rgba(217,255,230,1)',rainbow:true},
+    {name:'独尊',color:'#ffe6d9',glow:'rgba(255,230,217,1)',rainbow:true},
+    {name:'万古',color:'#f0d9ff',glow:'rgba(240,217,255,1)',rainbow:true},
+    {name:'至尊无上',color:'#ffffff',glow:'rgba(255,255,255,1)',rainbow:true}
+  ];
+  var QCOLORS=['白','绿','蓝','紫','金','红','炫彩','宇宙','暗物质','永恒','神话','创世','苍穹','无极','太虚','混沌','洪荒','天道','主宰','无上','鸿蒙','太昊','轩辕','盘古','终极','太初','元始','归墟','无道','超脱','无始','鸿源','苍生','九天','圣墟','帝庭','神域','天枢','元初','太一','无双','绝世','独尊','万古','至尊无上'];
+  // 神话品质专用彩虹渐变（用于文字和边框）
+  var RAINBOW='linear-gradient(90deg,#ff3b3b,#ff9d3d,#ffd93d,#5ecb5e,#4aa8ff,#b26cff,#ff5ad9)';
+  // 兼容旧存档：把旧 id 和等级折算成 25 档品质装(b1-b25 等)
+  (function(){
+    if(!Array.isArray(state.inv))state.inv=[];
+    function norm(id){var c=String(id||'').charAt(0);if('bah'.indexOf(c)<0)return null;
+      var n=parseInt(String(id).slice(1),10)||0;if(n<=1)n=1;if(n>45)n=45;return c+n;}
+    var bl=Math.max(1,Math.min(45,Number(state.bulletLv)||1));
+    var al=Math.max(1,Math.min(45,Number(state.armorLv)||1));
+    var hl=Math.max(1,Math.min(45,Number(state.helmetLv)||1));
+    var oldInv=state.inv.slice();state.inv=[];
+    oldInv.forEach(function(id){var n=norm(id);if(n&&state.inv.indexOf(n)<0)state.inv.push(n);});
+    for(var i=1;i<=bl;i++)if(state.inv.indexOf('b'+i)<0)state.inv.push('b'+i);
+    for(var i=1;i<=al;i++)if(state.inv.indexOf('a'+i)<0)state.inv.push('a'+i);
+    for(var i=1;i<=hl;i++)if(state.inv.indexOf('h'+i)<0)state.inv.push('h'+i);
+    if(state.inv.indexOf('b1')<0)state.inv.push('b1');
+    if(state.inv.indexOf('a1')<0)state.inv.push('a1');
+    if(state.inv.indexOf('h1')<0)state.inv.push('h1');
+    if(!state.loadout||typeof state.loadout!=='object')state.loadout={};
+    ['bullet','armor','helmet'].forEach(function(cat){
+      var id=norm(state.loadout[cat]);
+      if(!id||state.inv.indexOf(id)<0)id=cat[0]+'1'; // 没穿过就用白色基础款
+      state.loadout[cat]=id;
+    });
+  })();
+  function save(){try{localStorage.setItem(KEY,JSON.stringify(state));}catch(e){}}
+  function esc(s){var d=document.createElement('div');d.textContent=s;return d.innerHTML;}
+
+  var IMG={happy:'assets/cf68c2373b14c08c85c0.jpg',sad:'assets/b45218a6afe267d3d8c6.jpg',nervous:'assets/1864bee8bfae3c95aab6.jpg',angry:'assets/5f16dad6c993b486e5e0.jpg'};
+  var moodInfo={
+    happy:{text:'今天也要火力全开！'},
+    sad:{text:'没事，重整旗鼓，下一局赢回来！'},
+    nervous:{text:'深呼吸，稳住，我们能赢！'},
+    angry:{text:'可恶！再来一局，这次一定行！'}
+  };
+  var RANKS=[{min:0,name:'新兵'},{min:20,name:'突击兵'},{min:50,name:'火焰战士'},{min:100,name:'机甲队长'},{min:200,name:'乌鲁鲁将军'},{min:400,name:'传说指挥官'}];
+  function rankOf(total){var r=RANKS[0];for(var i=0;i<RANKS.length;i++){if(total>=RANKS[i].min)r=RANKS[i];}return r;}
+  // 枪战段位：靠打枪战攒积分，独立于加分等级
+  var WAR_RANKS=[{min:0,name:'新兵',color:'#9aa0aa',ic:'🎖️',sub:'初入战场，迈出第一步'},
+    {min:40,name:'突击兵',color:'#7ec850',ic:'⚔️',sub:'小有战绩，冲锋陷阵'},
+    {min:100,name:'火焰战士',color:'#ff8c42',ic:'🔥',sub:'火力全开，势不可挡'},
+    {min:200,name:'机甲队长',color:'#ffcc55',ic:'🛡️',sub:'带队冲锋，所向披靡'},
+    {min:360,name:'乌鲁鲁将军',color:'#ff5a3a',ic:'⭐',sub:'战场统帅，威名远扬'},
+    {min:600,name:'传说指挥官',color:'#c04dff',ic:'👑',sub:'传奇存在，至高荣耀'}];
+  function warRankOf(p){var r=WAR_RANKS[0];for(var i=0;i<WAR_RANKS.length;i++){if(p>=WAR_RANKS[i].min)r=WAR_RANKS[i];}return r;}
+  function renderWar(){
+    var p=Number(state.warPts)||0;
+    var r=warRankOf(p),idx=WAR_RANKS.indexOf(r),next=WAR_RANKS[idx+1];
+    var badge=document.getElementById('warBadge'),fill=document.getElementById('warFill');
+    var text=document.getElementById('warText'),pts=document.getElementById('warPts');
+    if(badge){badge.textContent=r.name;badge.style.background=r.color;}
+    if(fill)fill.style.width=(next?Math.min(100,(p-r.min)/(next.min-r.min)*100):100)+'%';
+    if(text)text.textContent=next?('距离 '+next.name+' 还差 '+(next.min-p)+' 分'):'已达最高段位！';
+    if(pts)pts.textContent='段位积分 '+p;
+  }
+  // 段位一览弹窗：把全部段位列出来，当前段位高亮，已达成打勾
+  function renderWarTiers(){
+    var p=Number(state.warPts)||0,cur=warRankOf(p),html='';
+    WAR_RANKS.forEach(function(r,i){
+      var isCur=r.name===cur.name,done=p>=r.min,nxt=WAR_RANKS[i+1];
+      var range=nxt?(r.min+' – '+(nxt.min-1)+' 分'):(r.min+' 分以上');
+      var mark=isCur?'当前段位':(done?'✓ 已达成':'未解锁');
+      html+='<div class="war-tier'+(isCur?' cur':'')+(done&&!isCur?' done':'')+'" style="--tc:'+r.color+'">'+
+        '<div class="war-tier-ic">'+r.ic+'</div>'+
+        '<div class="war-tier-info"><div class="war-tier-name">'+r.name+'</div>'+
+        '<div class="war-tier-sub">'+r.sub+' · '+range+'</div></div>'+
+        '<span class="war-tier-mark">'+mark+'</span></div>';
+    });
+    var list=document.getElementById('warTierList');if(list)list.innerHTML=html;
+  }
+  (function(){
+    var card=document.getElementById('warCard'),modal=document.getElementById('warModal');
+    if(card)card.addEventListener('click',function(){renderWarTiers();if(modal)modal.classList.add('show');});
+    var close=document.getElementById('warModalClose');
+    if(close)close.addEventListener('click',function(){if(modal)modal.classList.remove('show');});
+    if(modal)modal.addEventListener('click',function(e){if(e.target===modal)modal.classList.remove('show');});
+    document.addEventListener('keydown',function(e){if(e.key==='Escape'&&modal)modal.classList.remove('show');});
+  })();
+
+  var petPhoto=document.getElementById('petPhoto');
+  var petBubble=document.getElementById('petBubble');
+  var moodHero=document.getElementById('moodHero');
+  var moodHeroBubble=document.getElementById('moodHeroBubble');
+  function applyMood(){
+    var img=IMG[state.mood]||IMG.happy, txt=(moodInfo[state.mood]||moodInfo.happy).text;
+    petPhoto.src=img;
+    petBubble.textContent=txt;
+    if(moodHero)moodHero.src=img;
+    if(moodHeroBubble)moodHeroBubble.textContent=txt;
+    document.querySelectorAll('.mood').forEach(function(b){b.classList.toggle('active',b.getAttribute('data-mood')===state.mood);});
+  }
+  // 心情页的四张小图，直接用同一批图片填充
+  document.querySelectorAll('#moodRow2 .mood').forEach(function(b){
+    var im=b.querySelector('img');
+    if(im)im.src=IMG[b.getAttribute('data-mood')]||IMG.happy;
+  });
+  document.querySelectorAll('.mood').forEach(function(b){
+    b.addEventListener('click',function(){
+      state.mood=b.getAttribute('data-mood');
+      if(state.seenMoods.indexOf(state.mood)<0)state.seenMoods.push(state.mood);
+      applyMood();save();checkAch();renderCheckin();
+    });
+  });
+
+  // ---------- 心情打卡 ----------
+  if(state.checkin===undefined)state.checkin={days:[],streak:0,last:''};
+  function dateKey(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
+  function dayOffset(n){var d=new Date();d.setHours(0,0,0,0);d.setDate(d.getDate()+n);return dateKey(d);}
+  function renderCheckin(){
+    var c=state.checkin;
+    document.getElementById('ckStreak').textContent=c.streak||0;
+    document.getElementById('ckCoin').textContent=state.coins;
+    var today=dayOffset(0);
+    var done=c.days.indexOf(today)>=0;
+    var btn=document.getElementById('ckBtn');
+    btn.disabled=done;
+    btn.textContent=done?'今天已打卡 ✓':'今日打卡 · 领金币';
+    // 最近 7 天（含今天）的小格子
+    var names=['日','一','二','三','四','五','六'],wk=document.getElementById('ckWeek');wk.innerHTML='';
+    for(var i=-6;i<=0;i++){
+      var key=dayOffset(i),d=new Date();d.setDate(d.getDate()+i);
+      var cell=document.createElement('div');cell.className='ck-day';
+      var on=c.days.indexOf(key)>=0;
+      cell.innerHTML='<div class="d">'+names[d.getDay()]+'</div><div class="ck-dot'+(on?' done':'')+(i===0?' today':'')+'">'+(on?'✓':'·')+'</div>';
+      wk.appendChild(cell);
+    }
+  }
+  document.getElementById('ckBtn').addEventListener('click',function(){
+    var c=state.checkin,today=dayOffset(0);
+    if(c.days.indexOf(today)>=0)return;
+    var yesterday=dayOffset(-1);
+    c.streak=(c.days.indexOf(yesterday)>=0)?(c.streak||0)+1:1;
+    c.days.push(today);
+    if(c.days.length>60)c.days=c.days.slice(-60);
+    var reward=5+Math.min(c.streak,7)*2; // 连续越多，奖励越多
+    state.coins+=reward;
+    save();
+    if(typeof updateGrow==='function')updateGrow();
+    renderCheckin();
+    var b=document.getElementById('ckBtn');
+    b.textContent='打卡成功！+'+reward+' 金币 ✓';
+  });
+
+  function total(){var t=0;state.scores.forEach(function(s){t+=Number(s.score)||0;});return t;}
+
+  function checkAch(){
+    var t=total();
+    var got={
+      first:state.scores.length>=1,
+      five:state.scores.length>=5,
+      ten:state.scores.some(function(s){return Number(s.score)>=10;}),
+      hundred:t>=100,
+      moods:state.seenMoods.length>=4
+    };
+    document.querySelectorAll('.ach').forEach(function(a){
+      a.classList.toggle('unlocked',!!got[a.getAttribute('data-ach')]);
+    });
+    var r=rankOf(t), idx=RANKS.indexOf(r), next=RANKS[idx+1];
+    document.getElementById('rankBadge').textContent=r.name;
+    document.getElementById('expFill').style.width=(next?Math.min(100,(t-r.min)/(next.min-r.min)*100):100)+'%';
+    document.getElementById('expText').textContent=next?('距离 '+next.name+' 还差 '+(next.min-t)+' 分'):'已达最高等级！';
+  }
+
+  function floatScore(el,score){
+    var s=document.createElement('span');s.className='float-score';s.textContent='+'+score;
+    el.appendChild(s);setTimeout(function(){s.remove();},900);
+  }
+  function showCombo(){
+    var now=Date.now();
+    state.combo=(now-state.lastAdd<4000)?(state.combo+1):1;
+    state.lastAdd=now;save();
+    if(state.combo>=2){
+      var c=document.getElementById('comboPop');
+      c.textContent='连击 x'+state.combo+'!';
+      c.classList.remove('show');void c.offsetWidth;c.classList.add('show');
+    }
+  }
+
+  function render(){
+    var body=document.getElementById('logBody');
+    document.getElementById('totalScore').textContent=total();
+    if(!state.scores.length){
+      body.innerHTML='<tr><td colspan="4" class="empty">还没有加分记录，点上面的按钮加第一分吧！</td></tr>';
+    }else{
+      body.innerHTML=state.scores.map(function(s,i){
+        return '<tr><td>'+esc(s.name)+'</td><td class="pts">+'+(Number(s.score)||0)+'</td><td class="time">'+esc(s.time)+'</td><td><button class="del" data-i="'+i+'" title="删除">×</button></td></tr>';
+      }).join('');
+      body.querySelectorAll('.del').forEach(function(b){
+        b.addEventListener('click',function(){state.scores.splice(Number(b.getAttribute('data-i')),1);save();render();checkAch();});
+      });
+    }
+    checkAch();
+  }
+
+  function add(name,score,el){
+    name=String(name||'').trim();score=Number(score);
+    if(!name){alert('先写上加分项的名称哦');return;}
+    if(!score||score<=0){alert('分数要填一个大于 0 的数字');return;}
+    var d=new Date();
+    var time=(d.getMonth()+1)+'/'+d.getDate()+' '+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');
+    state.scores.unshift({name:name,score:score,time:time});save();
+    if(el)floatScore(el,score);
+    showCombo();render();
+  }
+
+  document.querySelectorAll('.chip').forEach(function(c){
+    c.addEventListener('click',function(){add(c.getAttribute('data-name'),c.getAttribute('data-score'),c);});
+  });
+  document.getElementById('addBtn').addEventListener('click',function(){
+    var val=document.getElementById('itemScore').value;
+    add(document.getElementById('itemName').value,val,document.getElementById('addBtn'));
+    document.getElementById('itemName').value='';document.getElementById('itemScore').value='';
+  });
+  document.getElementById('clearBtn').addEventListener('click',function(){
+    if(state.scores.length&&confirm('确定清空所有加分记录吗？等级和成就会一起重置哦。')){
+      state.scores=[];state.combo=0;save();render();
+    }
+  });
+  document.querySelectorAll('.tool').forEach(function(t){
+    t.addEventListener('click',function(){
+      document.querySelectorAll('.tool').forEach(function(x){x.classList.remove('active');});
+      document.querySelectorAll('.view').forEach(function(v){v.classList.remove('active');});
+      t.classList.add('active');
+      document.getElementById('view-'+t.getAttribute('data-tool')).classList.add('active');
+    });
+  });
+
+  // 金币与成长
+  var GROW=['幼年战士','热血列兵','火焰战士','机甲队长','乌鲁鲁将军'];
+  function updateGrow(){
+    document.getElementById('coinNum').textContent=state.coins;
+    var lv=Math.min(GROW.length-1,Math.floor(state.growth/100));
+    document.getElementById('growName').textContent=GROW[lv];
+    document.getElementById('growFill').style.width=(state.growth%100)+'%';
+    document.getElementById('growText').textContent='成长值 '+(state.growth%100)+'/100';
+  }
+  document.getElementById('feedBtn').addEventListener('click',function(){
+    if(state.coins<20){alert('金币不够啦，去玩井字棋赚金币吧！');return;}
+    state.coins-=20;state.growth+=10;save();updateGrow();
+    var msg=document.getElementById('growName');
+    msg.textContent='乌鲁鲁吃掉了能量！';
+    setTimeout(function(){updateGrow();},900);
+  });
+
+  // ===== 金币商店 =====
+  var WAR_IMG={"w_gun1": "assets/12fcff6bbea9295e2661.jpg", "w_gun2": "assets/05382b5d75476503a185.jpg", "w_arm1": "assets/f4f15ca7ed792ea5c3f0.jpg", "w_arm2": "assets/e5b6c402d30d34f598b8.jpg", "w_sct1": "assets/656e0b0ede484a205a19.jpg", "w_sct2": "assets/5eda5a3c6152684bdbb4.jpg", "w_prt1": "assets/ecdc1942bc63fff85d9b.jpg", "w_prt2": "assets/0c856ccff76bfa79ac55.jpg"};
+  // 战备装备真实图片：子弹 / 护甲 / 头盔
+  var LO_IMG={
+    bullet:"assets/e8f25b54528e69215b2c.jpg",
+    armor:"assets/f4f15ca7ed792ea5c3f0.jpg",
+    helmet:"assets/e5b6c402d30d34f598b8.jpg"
+  };
+  var GOODS=[
+    // 军械库：买了永久生效，直接进入枪战（不用穿戴）
+    {id:'w_gun1', name:'强化枪管',   icon:'🔫', price:80,  type:'war', cat:'枪械', desc:'全枪伤害 +25%', war:{dmg:1.25}},
+    {id:'w_gun2', name:'扩容弹鼓',   icon:'🥁', price:70,  type:'war', cat:'枪械', desc:'弹匣容量 +40%', war:{mag:1.4}},
+    {id:'w_arm1', name:'防弹背心',   icon:'🦺', price:90,  type:'war', cat:'装备', desc:'生命上限 +40', war:{hp:40}},
+    {id:'w_arm2', name:'重型战盔',   icon:'⛑️', price:60,  type:'war', cat:'装备', desc:'生命上限 +25', war:{hp:25}},
+    {id:'w_sct1', name:'红点瞄准镜', icon:'🔴', price:55,  type:'war', cat:'瞄准镜', desc:'开镜更准 · 散布 -30%', war:{spread:0.7}},
+    {id:'w_sct2', name:'全息瞄具',   icon:'🔭', price:100, type:'war', cat:'瞄准镜', desc:'开镜超准 · 散布 -50%', war:{spread:0.5}},
+    {id:'w_prt1', name:'战术握把',   icon:'🎯', price:50,  type:'war', cat:'配件', desc:'射速 +20%', war:{rate:0.8}},
+    {id:'w_prt2', name:'快速换弹',   icon:'⚡', price:65,  type:'war', cat:'配件', desc:'换弹快 40%', war:{reload:0.6}}
+  ];
+  function goodsById(id){for(var i=0;i<GOODS.length;i++)if(GOODS[i].id===id)return GOODS[i];return null;}
+  // ===== 战备装备：子弹 / 护甲 / 头盔，各有多件可选，买了永久拥有，进枪战可拖动穿上 =====
+  var LOADOUT_CATS=[{key:'bullet',name:'子弹',ic:'🎯'},{key:'armor',name:'护甲',ic:'🛡️'},{key:'helmet',name:'头盔',ic:'⛑️'}];
+  var LOADOUT_ITEMS=[
+    {id:'b1',cat:'bullet',q:0,name:'普通弹',  eff:'伤害 ×1.0',  dmg:1.0, price:0},
+    {id:'b2',cat:'bullet',q:1,name:'强化弹',  eff:'伤害 ×1.2',  dmg:1.2, price:180},
+    {id:'b3',cat:'bullet',q:2,name:'穿甲弹',  eff:'伤害 ×1.45', dmg:1.45,price:380},
+    {id:'b4',cat:'bullet',q:3,name:'燃烧弹',  eff:'伤害 ×1.75', dmg:1.75,price:700},
+    {id:'b5',cat:'bullet',q:4,name:'终结弹',  eff:'伤害 ×2.3 · 金色',dmg:2.3,price:1200},
+    {id:'b6',cat:'bullet',q:5,name:'毁灭弹',  eff:'伤害 ×3.0 · 红色',dmg:3.0,price:2000},
+    {id:'b7',cat:'bullet',q:6,name:'炫彩·湮灭弹',eff:'伤害 ×4.0 · 炫彩至尊',dmg:4.0,price:3500},
+    {id:'b8',cat:'bullet',q:7,name:'宇宙·星轨弹',eff:'伤害 ×6.0 · 宇宙',dmg:6.0,price:5600},
+    {id:'b9',cat:'bullet',q:8,name:'暗物质·湮星弹',eff:'伤害 ×9.0 · 暗物质',dmg:9.0,price:9400},
+    {id:'b10',cat:'bullet',q:9,name:'永恒·裁决弹',eff:'伤害 ×14 · 永恒之王',dmg:14,price:14000},
+    {id:'b11',cat:'bullet',q:10,name:'神话·天罚弹',eff:'伤害 ×22 · 神话',dmg:22,price:22000},
+    {id:'b12',cat:'bullet',q:11,name:'创世·终焉弹',eff:'伤害 ×34 · 创世至尊',dmg:34,price:34000},
+    {id:'b13',cat:'bullet',q:12,name:'苍穹·破晓弹',eff:'伤害 ×52 · 苍穹',dmg:52,price:42000},
+    {id:'b14',cat:'bullet',q:13,name:'无极·归零弹',eff:'伤害 ×80 · 无极至尊',dmg:80,price:59000},
+    {id:'b15',cat:'bullet',q:14,name:'太虚·幻灭弹',eff:'伤害 ×120 · 太虚',dmg:120,price:85000},
+    {id:'b16',cat:'bullet',q:15,name:'混沌·终末弹',eff:'伤害 ×180 · 混沌至尊',dmg:180,price:130000},
+    {id:'b17',cat:'bullet',q:16,name:'洪荒·裂天弹',eff:'伤害 ×260 · 洪荒',dmg:260,price:190000},
+    {id:'b18',cat:'bullet',q:17,name:'天道·天罚弹',eff:'伤害 ×380 · 天道',dmg:380,price:280000},
+    {id:'b19',cat:'bullet',q:18,name:'主宰·审判弹',eff:'伤害 ×560 · 主宰',dmg:560,price:400000},
+    {id:'b20',cat:'bullet',q:19,name:'无上·终焉弹',eff:'伤害 ×820 · 无上至尊',dmg:820,price:600000},
+    {id:'b21',cat:'bullet',q:20,name:'鸿蒙·开天弹',eff:'伤害 ×1200 · 鸿蒙',dmg:1200,price:900000},
+    {id:'b22',cat:'bullet',q:21,name:'太昊·昊天弹',eff:'伤害 ×1800 · 太昊',dmg:1800,price:1400000},
+    {id:'b23',cat:'bullet',q:22,name:'轩辕·轩辕弹',eff:'伤害 ×2700 · 轩辕',dmg:2700,price:2200000},
+    {id:'b24',cat:'bullet',q:23,name:'盘古·盘古弹',eff:'伤害 ×4000 · 盘古',dmg:4000,price:3500000},
+    {id:'b25',cat:'bullet',q:24,name:'终极·终结弹',eff:'伤害 ×6000 · 终极至尊',dmg:6000,price:5000000},
+    {id:'b26',cat:'bullet',q:25,name:'太初·源弹',eff:'伤害 ×8000 · 太初',dmg:8000,price:6200000},
+    {id:'b27',cat:'bullet',q:26,name:'元始·道弹',eff:'伤害 ×10500 · 元始',dmg:10500,price:7600000},
+    {id:'b28',cat:'bullet',q:27,name:'归墟·劫弹',eff:'伤害 ×14000 · 归墟',dmg:14000,price:9300000},
+    {id:'b29',cat:'bullet',q:28,name:'无道·罚弹',eff:'伤害 ×18500 · 无道',dmg:18500,price:11400000},
+    {id:'b30',cat:'bullet',q:29,name:'超脱·圣弹',eff:'伤害 ×24500 · 超脱',dmg:24500,price:14000000},
+    {id:'b31',cat:'bullet',q:30,name:'无始·湮灭弹',eff:'伤害 ×32000 · 无始',dmg:32000,price:17200000},
+    {id:'b32',cat:'bullet',q:31,name:'鸿源·终焉弹',eff:'伤害 ×42000 · 鸿源',dmg:42000,price:21100000},
+    {id:'b33',cat:'bullet',q:32,name:'苍生·破界弹',eff:'伤害 ×55000 · 苍生',dmg:55000,price:25900000},
+    {id:'b34',cat:'bullet',q:33,name:'九天·灭世弹',eff:'伤害 ×72000 · 九天',dmg:72000,price:31800000},
+    {id:'b35',cat:'bullet',q:34,name:'圣墟·裁决弹',eff:'伤害 ×95000 · 圣墟',dmg:95000,price:39000000},
+    {id:'b36',cat:'bullet',q:35,name:'帝庭·天罚弹',eff:'伤害 ×125000 · 帝庭',dmg:125000,price:47800000},
+    {id:'b37',cat:'bullet',q:36,name:'神域·御天弹',eff:'伤害 ×165000 · 神域',dmg:165000,price:58600000},
+    {id:'b38',cat:'bullet',q:37,name:'天枢·无双弹',eff:'伤害 ×215000 · 天枢',dmg:215000,price:71800000},
+    {id:'b39',cat:'bullet',q:38,name:'元初·绝世弹',eff:'伤害 ×280000 · 元初',dmg:280000,price:88000000},
+    {id:'b40',cat:'bullet',q:39,name:'太一·独尊弹',eff:'伤害 ×370000 · 太一',dmg:370000,price:108000000},
+    {id:'b41',cat:'bullet',q:40,name:'无双·万古弹',eff:'伤害 ×490000 · 无双',dmg:490000,price:132000000},
+    {id:'b42',cat:'bullet',q:41,name:'绝世·至尊弹',eff:'伤害 ×650000 · 绝世',dmg:650000,price:162000000},
+    {id:'b43',cat:'bullet',q:42,name:'独尊·归零弹',eff:'伤害 ×860000 · 独尊',dmg:860000,price:198000000},
+    {id:'b44',cat:'bullet',q:43,name:'万古·创世弹',eff:'伤害 ×1150000 · 万古',dmg:1150000,price:242000000},
+    {id:'b45',cat:'bullet',q:44,name:'至尊无上·无上终结弹',eff:'伤害 ×1500000 · 至尊无上',dmg:1500000,price:296000000},
+    {id:'a1',cat:'armor', q:0,name:'布甲',    eff:'生命 +0',   hp:0,  price:0},
+    {id:'a2',cat:'armor', q:1,name:'皮甲',    eff:'生命 +25',  hp:25, price:190},
+    {id:'a3',cat:'armor', q:2,name:'钢板甲',  eff:'生命 +55',  hp:55, price:410},
+    {id:'a4',cat:'armor', q:3,name:'重型甲',  eff:'生命 +90',  hp:90, price:760},
+    {id:'a5',cat:'armor', q:4,name:'老赛甲',  eff:'生命 +180 · 金色',hp:180,price:1300},
+    {id:'a6',cat:'armor', q:5,name:'赤焰甲',  eff:'生命 +280 · 红色',hp:280,price:2100},
+    {id:'a7',cat:'armor', q:6,name:'炫彩·不灭甲',eff:'生命 +420 · 炫彩至尊',hp:420,price:3800},
+    {id:'a8',cat:'armor', q:7,name:'宇宙·星云甲',eff:'生命 +650 · 宇宙',hp:650,price:6100},
+    {id:'a9',cat:'armor', q:8,name:'暗物质·虚空甲',eff:'生命 +950 · 暗物质',hp:950,price:10000},
+    {id:'a10',cat:'armor',q:9,name:'永恒·不朽甲',eff:'生命 +1500 · 永恒之王',hp:1500,price:15000},
+    {id:'a11',cat:'armor',q:10,name:'神话·不灭战甲',eff:'生命 +2200 · 神话',hp:2200,price:23500},
+    {id:'a12',cat:'armor',q:11,name:'创世·永恒壁垒',eff:'生命 +3200 · 创世至尊',hp:3200,price:36500},
+    {id:'a13',cat:'armor',q:12,name:'苍穹·穹顶战甲',eff:'生命 +4600 · 苍穹',hp:4600,price:44500},
+    {id:'a14',cat:'armor',q:13,name:'无极·万象壁垒',eff:'生命 +6500 · 无极至尊',hp:6500,price:62500},
+    {id:'a15',cat:'armor',q:14,name:'太虚·虚空战甲',eff:'生命 +9000 · 太虚',hp:9000,price:99000},
+    {id:'a16',cat:'armor',q:15,name:'混沌·创世壁垒',eff:'生命 +13000 · 混沌至尊',hp:13000,price:150000},
+    {id:'a17',cat:'armor',q:16,name:'洪荒·裂天战甲',eff:'生命 +18000 · 洪荒',hp:18000,price:210000},
+    {id:'a18',cat:'armor',q:17,name:'天道·天罚壁垒',eff:'生命 +25000 · 天道',hp:25000,price:310000},
+    {id:'a19',cat:'armor',q:18,name:'主宰·审判圣甲',eff:'生命 +35000 · 主宰',hp:35000,price:450000},
+    {id:'a20',cat:'armor',q:19,name:'无上·诸神壁垒',eff:'生命 +50000 · 无上至尊',hp:50000,price:650000},
+    {id:'a21',cat:'armor',q:20,name:'鸿蒙·开天战甲',eff:'生命 +70000 · 鸿蒙',hp:70000,price:950000},
+    {id:'a22',cat:'armor',q:21,name:'太昊·昊天壁垒',eff:'生命 +100000 · 太昊',hp:100000,price:1500000},
+    {id:'a23',cat:'armor',q:22,name:'轩辕·轩辕圣甲',eff:'生命 +140000 · 轩辕',hp:140000,price:2300000},
+    {id:'a24',cat:'armor',q:23,name:'盘古·盘古之盾',eff:'生命 +200000 · 盘古',hp:200000,price:3600000},
+    {id:'a25',cat:'armor',q:24,name:'终极·终极壁垒',eff:'生命 +280000 · 终极至尊',hp:280000,price:5200000},
+    {id:'a26',cat:'armor',q:25,name:'太初·太初战甲',eff:'生命 +350000 · 太初',hp:350000,price:6500000},
+    {id:'a27',cat:'armor',q:26,name:'元始·元始壁垒',eff:'生命 +440000 · 元始',hp:440000,price:8000000},
+    {id:'a28',cat:'armor',q:27,name:'归墟·归墟圣甲',eff:'生命 +550000 · 归墟',hp:550000,price:9800000},
+    {id:'a29',cat:'armor',q:28,name:'无道·无道神甲',eff:'生命 +680000 · 无道',hp:680000,price:12000000},
+    {id:'a30',cat:'armor',q:29,name:'超脱·超脱之盾',eff:'生命 +850000 · 超脱至尊',hp:850000,price:15000000},
+    {id:'a31',cat:'armor',q:30,name:'无始·无始战甲',eff:'生命 +1050000 · 无始',hp:1050000,price:18500000},
+    {id:'a32',cat:'armor',q:31,name:'鸿源·鸿源壁垒',eff:'生命 +1300000 · 鸿源',hp:1300000,price:22500000},
+    {id:'a33',cat:'armor',q:32,name:'苍生·苍生圣甲',eff:'生命 +1600000 · 苍生',hp:1600000,price:27000000},
+    {id:'a34',cat:'armor',q:33,name:'九天·九天神甲',eff:'生命 +1950000 · 九天',hp:1950000,price:32500000},
+    {id:'a35',cat:'armor',q:34,name:'圣墟·圣墟之盾',eff:'生命 +2350000 · 圣墟',hp:2350000,price:39000000},
+    {id:'a36',cat:'armor',q:35,name:'帝庭·帝庭战甲',eff:'生命 +2800000 · 帝庭',hp:2800000,price:47000000},
+    {id:'a37',cat:'armor',q:36,name:'神域·神域壁垒',eff:'生命 +3350000 · 神域',hp:3350000,price:56000000},
+    {id:'a38',cat:'armor',q:37,name:'天枢·天枢圣甲',eff:'生命 +4000000 · 天枢',hp:4000000,price:67000000},
+    {id:'a39',cat:'armor',q:38,name:'元初·元初神甲',eff:'生命 +4800000 · 元初',hp:4800000,price:80000000},
+    {id:'a40',cat:'armor',q:39,name:'太一·太一之盾',eff:'生命 +5700000 · 太一',hp:5700000,price:96000000},
+    {id:'a41',cat:'armor',q:40,name:'无双·无双战甲',eff:'生命 +6800000 · 无双',hp:6800000,price:115000000},
+    {id:'a42',cat:'armor',q:41,name:'绝世·绝世壁垒',eff:'生命 +8100000 · 绝世',hp:8100000,price:138000000},
+    {id:'a43',cat:'armor',q:42,name:'独尊·独尊圣甲',eff:'生命 +9600000 · 独尊',hp:9600000,price:166000000},
+    {id:'a44',cat:'armor',q:43,name:'万古·万古神甲',eff:'生命 +11400000 · 万古',hp:11400000,price:200000000},
+    {id:'a45',cat:'armor',q:44,name:'至尊无上·至尊无上之盾',eff:'生命 +13500000 · 至尊无上',hp:13500000,price:240000000},
+    {id:'h1',cat:'helmet',q:0,name:'战术帽',  eff:'生命 +0',   hp:0,  price:0},
+    {id:'h2',cat:'helmet',q:1,name:'战术头盔',eff:'生命 +15',  hp:15, price:155},
+    {id:'h3',cat:'helmet',q:2,name:'复合盔',  eff:'生命 +35',  hp:35, price:330},
+    {id:'h4',cat:'helmet',q:3,name:'重型战盔',eff:'生命 +60',  hp:60, price:610},
+    {id:'h5',cat:'helmet',q:4,name:'至尊战盔',eff:'生命 +140 · 金色',hp:140,price:1060},
+    {id:'h6',cat:'helmet',q:5,name:'赤焰盔',  eff:'生命 +220 · 红色',hp:220,price:1830},
+    {id:'h7',cat:'helmet',q:6,name:'炫彩·神王盔',eff:'生命 +340 · 炫彩至尊',hp:340,price:3200},
+    {id:'h8',cat:'helmet',q:7,name:'宇宙·星辉盔',eff:'生命 +520 · 宇宙',hp:520,price:5200},
+    {id:'h9',cat:'helmet',q:8,name:'暗物质·深渊盔',eff:'生命 +780 · 暗物质',hp:780,price:8300},
+    {id:'h10',cat:'helmet',q:9,name:'永恒·诸神盔',eff:'生命 +1200 · 永恒之王',hp:1200,price:13000},
+    {id:'h11',cat:'helmet',q:10,name:'神话·天神盔',eff:'生命 +1750 · 神话',hp:1750,price:20000},
+    {id:'h12',cat:'helmet',q:11,name:'创世·诸神王冠',eff:'生命 +2500 · 创世至尊',hp:2500,price:29500},
+    {id:'h13',cat:'helmet',q:12,name:'苍穹·天穹战盔',eff:'生命 +3600 · 苍穹',hp:3600,price:36500},
+    {id:'h14',cat:'helmet',q:13,name:'无极·诸神王座',eff:'生命 +5200 · 无极至尊',hp:5200,price:50500},
+    {id:'h15',cat:'helmet',q:14,name:'太虚·虚空王冠',eff:'生命 +7200 · 太虚',hp:7200,price:80000},
+    {id:'h16',cat:'helmet',q:15,name:'混沌·万有王座',eff:'生命 +10500 · 混沌至尊',hp:10500,price:120000},
+    {id:'h17',cat:'helmet',q:16,name:'洪荒·裂天王冠',eff:'生命 +14500 · 洪荒',hp:14500,price:180000},
+    {id:'h18',cat:'helmet',q:17,name:'天道·天罚战盔',eff:'生命 +20000 · 天道',hp:20000,price:270000},
+    {id:'h19',cat:'helmet',q:18,name:'主宰·审判王冠',eff:'生命 +28000 · 主宰',hp:28000,price:390000},
+    {id:'h20',cat:'helmet',q:19,name:'无上·诸神王座',eff:'生命 +40000 · 无上至尊',hp:40000,price:560000},
+    {id:'h21',cat:'helmet',q:20,name:'鸿蒙·开天王冠',eff:'生命 +56000 · 鸿蒙',hp:56000,price:850000},
+    {id:'h22',cat:'helmet',q:21,name:'太昊·昊天战盔',eff:'生命 +80000 · 太昊',hp:80000,price:1300000},
+    {id:'h23',cat:'helmet',q:22,name:'轩辕·轩辕帝冠',eff:'生命 +112000 · 轩辕',hp:112000,price:2000000},
+    {id:'h24',cat:'helmet',q:23,name:'盘古·盘古神盔',eff:'生命 +160000 · 盘古',hp:160000,price:3100000},
+    {id:'h25',cat:'helmet',q:24,name:'终极·终极王座',eff:'生命 +220000 · 终极至尊',hp:220000,price:4500000},
+    {id:'h26',cat:'helmet',q:25,name:'太初·起源盔',eff:'生命 +280000 · 太初',hp:280000,price:5400000},
+    {id:'h27',cat:'helmet',q:26,name:'元始·太玄盔',eff:'生命 +350000 · 元始',hp:350000,price:6600000},
+    {id:'h28',cat:'helmet',q:27,name:'归墟·苍生盔',eff:'生命 +440000 · 归墟',hp:440000,price:8100000},
+    {id:'h29',cat:'helmet',q:28,name:'无道·九天盔',eff:'生命 +550000 · 无道',hp:550000,price:9900000},
+    {id:'h30',cat:'helmet',q:29,name:'超脱·圣墟盔',eff:'生命 +680000 · 超脱',hp:680000,price:12100000},
+    {id:'h31',cat:'helmet',q:30,name:'无始·帝庭盔',eff:'生命 +850000 · 无始',hp:850000,price:14800000},
+    {id:'h32',cat:'helmet',q:31,name:'鸿源·神域盔',eff:'生命 +1050000 · 鸿源',hp:1050000,price:18100000},
+    {id:'h33',cat:'helmet',q:32,name:'苍生·天枢盔',eff:'生命 +1300000 · 苍生',hp:1300000,price:22200000},
+    {id:'h34',cat:'helmet',q:33,name:'九天·元初盔',eff:'生命 +1600000 · 九天',hp:1600000,price:27200000},
+    {id:'h35',cat:'helmet',q:34,name:'圣墟·太一盔',eff:'生命 +2000000 · 圣墟',hp:2000000,price:33400000},
+    {id:'h36',cat:'helmet',q:35,name:'帝庭·无双盔',eff:'生命 +2500000 · 帝庭',hp:2500000,price:40900000},
+    {id:'h37',cat:'helmet',q:36,name:'神域·绝世盔',eff:'生命 +3100000 · 神域',hp:3100000,price:50100000},
+    {id:'h38',cat:'helmet',q:37,name:'天枢·独尊盔',eff:'生命 +3900000 · 天枢',hp:3900000,price:61400000},
+    {id:'h39',cat:'helmet',q:38,name:'元初·万古盔',eff:'生命 +4900000 · 元初',hp:4900000,price:75200000},
+    {id:'h40',cat:'helmet',q:39,name:'太一·至尊盔',eff:'生命 +6100000 · 太一',hp:6100000,price:92000000},
+    {id:'h41',cat:'helmet',q:40,name:'无双·创世盔',eff:'生命 +7600000 · 无双',hp:7600000,price:112000000},
+    {id:'h42',cat:'helmet',q:41,name:'绝世·起源王冠',eff:'生命 +9500000 · 绝世',hp:9500000,price:137000000},
+    {id:'h43',cat:'helmet',q:42,name:'独尊·万古王冠',eff:'生命 +11900000 · 独尊',hp:11900000,price:167000000},
+    {id:'h44',cat:'helmet',q:43,name:'万古·至尊王冠',eff:'生命 +14900000 · 万古',hp:14900000,price:204000000},
+    {id:'h45',cat:'helmet',q:44,name:'至尊无上·至尊无上王座',eff:'生命 +18600000 · 至尊无上',hp:18600000,price:249000000},
+  ];
+  function loadoutById(id){for(var i=0;i<LOADOUT_ITEMS.length;i++)if(LOADOUT_ITEMS[i].id===id)return LOADOUT_ITEMS[i];return null;}
+  var loOpen={bullet:false,armor:false,helmet:false}; // 记录每类是否展开（默认收起）
+  function renderLoadoutShop(){
+    var box=document.getElementById('loShopGrid');if(!box)return;
+    var html='';
+    LOADOUT_CATS.forEach(function(c){
+      var catImg=(typeof LO_IMG!=='undefined'&&LO_IMG[c.key])?'<img decoding="async" src="'+LO_IMG[c.key]+'" alt="'+c.name+'">':c.ic;
+      var isOpen=!!loOpen[c.key];
+      var cnt=LOADOUT_ITEMS.filter(function(it){return it.cat===c.key;}).length;
+      html+='<div class="lo-group">'+
+        '<div class="lo-cat'+(isOpen?' open':'')+'" data-cat="'+c.key+'">'+
+          '<span class="lo-arrow">▶</span>'+catImg+' '+c.name+
+          '<span class="lo-cnt">'+(isOpen?'收起 ▲':(cnt+' 档 · 点开查看'))+'</span>'+
+        '</div>'+
+        '<div class="lo-row lo-cat-body'+(isOpen?' open':'')+'">';
+      LOADOUT_ITEMS.filter(function(it){return it.cat===c.key;}).forEach(function(it){
+        var owned=state.inv.indexOf(it.id)>=0;
+        var worn=state.loadout[it.cat]===it.id;
+        var cls=owned?'buy owned':'buy';
+        var label=worn?'已穿上':(owned?'穿上':(it.price+' 金币'));
+        if(worn)cls='buy on';
+        var canBuy=!owned&&state.coins>=it.price;
+        var q=QUALITY[it.q];
+        var itemImg=(typeof LO_IMG!=='undefined'&&LO_IMG[c.key])?'<img decoding="async" src="'+LO_IMG[c.key]+'" alt="'+it.name+'">':c.ic;
+        html+='<div class="lo-item'+(worn?' worn':'')+'" style="border-color:'+q.color+';box-shadow:0 0 10px '+q.glow+'">'+
+          '<div class="lo-q'+(q.rainbow?' rainbow-text':'')+'"'+(q.rainbow?'':' style="color:'+q.color+'"')+'>'+q.name+' · '+QCOLORS[it.q]+'</div>'+
+          '<div class="lo-ic">'+itemImg+'</div>'+
+          '<div class="lo-nm" style="color:'+q.color+'">'+it.name+'</div>'+
+          '<div class="lo-eff">'+it.eff+'</div>'+
+          '<button class="'+cls+'" data-id="'+it.id+'"'+(!owned&&!canBuy?' disabled':'')+'>'+label+'</button>'+
+        '</div>';
+      });
+      // 占位卡：铺满网格收尾（无极之上，敬请期待）
+      if(c.key==='bullet'||c.key==='armor'||c.key==='helmet'){
+        var teaserName={bullet:'子弹',armor:'护甲',helmet:'头盔'}[c.key];
+        html+='<div class="lo-item lo-teaser">'+
+          '<div class="teaser-ic">🚀</div>'+
+          '<div class="teaser-t">'+teaserName+' · 更强在路上</div>'+
+          '<div class="teaser-s">终极之上 · 敬请期待</div></div>';
+      }
+      html+='</div></div>';
+    });
+    box.innerHTML=html;
+    box.querySelectorAll('.lo-cat[data-cat]').forEach(function(h){
+      h.addEventListener('click',function(){
+        var k=h.getAttribute('data-cat');loOpen[k]=!loOpen[k];renderLoadoutShop();
+      });
+    });
+    box.querySelectorAll('.lo-item button[data-id]').forEach(function(b){
+      b.addEventListener('click',function(){onLoadoutClick(b.getAttribute('data-id'));});
+    });
+  }
+  function onLoadoutClick(id){
+    var it=loadoutById(id);if(!it)return;
+    var owned=state.inv.indexOf(id)>=0;
+    if(owned){ // 已拥有：穿上（切换该类战备）
+      state.loadout[it.cat]=id;
+      save();renderShop();updateGrow();
+      alert('已穿上 '+it.name+'！进 3D 枪战生效：'+it.eff);
+      return;
+    }
+    if(state.coins<it.price){alert('金币不够啦！还差 '+(it.price-state.coins)+' 金币，去加分或打枪战赚吧。');return;}
+    state.coins-=it.price;state.inv.push(id);state.loadout[it.cat]=id;
+    save();renderShop();updateGrow();
+    alert('买下了 '+it.name+'，已帮你穿上！进 3D 枪战生效：'+it.eff);
+  }
+  function itemHTML(g){
+    var owned=state.owned.indexOf(g.id)>=0;
+    var label=owned?'已拥有':(g.price+' 金币');
+    var cls=owned?'buy owned':'buy';
+    var thumb=(typeof WAR_IMG!=='undefined'&&WAR_IMG[g.id])?'<img decoding="async" src="'+WAR_IMG[g.id]+'" alt="'+g.name+'">':g.icon;
+    return '<div class="shop-item">'+
+      '<div class="thumb photo">'+thumb+'</div>'+
+      '<div class="nm">'+g.name+'</div>'+
+      '<div class="ds">['+g.cat+'] '+g.desc+(owned?' · 已拥有':'')+'</div>'+
+      '<button class="'+cls+'" data-id="'+g.id+'"'+(owned?' disabled':'')+'>'+label+'</button>'+
+    '</div>';
+  }
+  function bindBuys(grid){
+    grid.querySelectorAll('.buy').forEach(function(b){
+      b.addEventListener('click',function(){buyGood(b.getAttribute('data-id'));});
+    });
+  }
+  function renderLoadoutOverview(){
+    var box=document.getElementById('loOverview');if(!box)return;
+    var html='',dmg=1,hp=0;
+    LOADOUT_CATS.forEach(function(c){
+      var it=loadoutById(state.loadout[c.key])||LOADOUT_ITEMS.filter(function(x){return x.cat===c.key;})[0];
+      var q=QUALITY[it.q]||QUALITY[0];
+      var img=(typeof LO_IMG!=='undefined'&&LO_IMG[c.key])?'<img decoding="async" src="'+LO_IMG[c.key]+'" alt="'+it.name+'">':c.ic;
+      html+='<div class="loadout-slot">'+
+        '<div class="ls-img">'+img+'</div>'+
+        '<div class="ls-q'+(q.rainbow?' rainbow-text':'')+'"'+(q.rainbow?'':' style="color:'+q.color+'"')+'>'+q.name+'</div>'+
+        '<div class="ls-nm">'+it.name+'</div>'+
+        '<div class="ls-eff">'+it.eff+'</div></div>';
+      if(it.cat==='bullet'&&it.dmg)dmg=it.dmg;
+      if((it.cat==='armor'||it.cat==='helmet')&&it.hp)hp+=it.hp;
+    });
+    box.innerHTML=html;
+    var pw=document.getElementById('loPower');
+    if(pw)pw.textContent='伤害 ×'+dmg+' · 生命 +'+hp;
+  }
+  function renderShop(){
+    var coin=document.getElementById('shopCoin');if(coin)coin.textContent=state.coins;
+    renderLoadoutShop();
+    var wg=document.getElementById('warShopGrid');
+    if(wg){wg.innerHTML=GOODS.map(itemHTML).join('');bindBuys(wg);}
+    renderLoadoutOverview();
+  }
+  function buyGood(id){
+    var g=goodsById(id);if(!g)return;
+    if(state.owned.indexOf(id)>=0)return;
+    if(state.coins<g.price){alert('金币不够啦！还差 '+(g.price-state.coins)+' 金币，去加分或玩游戏赚吧。');return;}
+    state.coins-=g.price;state.owned.push(id);
+    save();renderShop();updateGrow();
+    alert('买下了'+g.name+'！进入 3D 枪战自动生效：'+g.desc);
+  }
+  renderShop();
+
+  // ===== 战利品开箱系统 =====
+  var lootModal=document.getElementById('lootModal');
+  var lootChest=document.getElementById('lootChest');
+  var lootHint=document.getElementById('lootHint');
+  var lootResult=document.getElementById('lootResult');
+  var lootCloseBtn=document.getElementById('lootCloseBtn');
+  var lootOpening=false;
+  function refreshLoot(){
+    var n=Number(state.lootBoxes)||0;
+    var c=document.getElementById('lootCount');if(c)c.textContent=n;
+    var b=document.getElementById('lootOpenBtn');if(b)b.disabled=n<=0;
+  }
+  // 变卖物：开箱额外掉落，可卖金币。25 档价格递增，与护甲品质一致，终极最高约 60000000
+  var SELL_ITEMS=[
+    {id:'v01',q:0,name:'生锈弹壳',price:15, ic:'🔩'},
+    {id:'v02',q:0,name:'破损弹匣',price:22, ic:'🔧'},
+    {id:'v11',q:1,name:'旧式电台',price:42, ic:'📻'},
+    {id:'v12',q:1,name:'军用水壶',price:58, ic:'🥤'},
+    {id:'v21',q:2,name:'军用指南针',price:105,ic:'🧭'},
+    {id:'v22',q:2,name:'战术望远镜',price:140,ic:'🔭'},
+    {id:'v31',q:3,name:'精工怀表',price:200,ic:'⌚'},
+    {id:'v32',q:3,name:'纯银徽章',price:270,ic:'🏅'},
+    {id:'v41',q:4,name:'黄金勋章',price:330,ic:'🎖️'},
+    {id:'v42',q:4,name:'镶钻护符',price:420,ic:'💎'},
+    {id:'v51',q:5,name:'绝世金条',price:500, ic:'🪙'},
+    {id:'v52',q:5,name:'至尊红宝石',price:580,ic:'🔴'},
+    {id:'v61',q:6,name:'炫彩·星辰核心',price:760,ic:'🌈'},
+    {id:'v62',q:6,name:'炫彩·诸神王冠',price:860,ic:'👑'},
+    {id:'v71',q:7,name:'宇宙·星河晶石',price:1300,ic:'🌌'},
+    {id:'v72',q:7,name:'宇宙·陨星核心',price:1600,ic:'💫'},
+    {id:'v81',q:8,name:'暗物质·虚空棱柱',price:2400,ic:'🌑'},
+    {id:'v82',q:8,name:'暗物质·混沌之眼',price:2900,ic:'🕳️'},
+    {id:'v91',q:9,name:'永恒·时光圣杯',price:4200,ic:'♾️'},
+    {id:'v92',q:9,name:'永恒·创世王冠',price:5000,ic:'👑'},
+    {id:'va1',q:10,name:'神话·诸神黄昏',price:7000,ic:'🌠'},
+    {id:'va2',q:10,name:'神话·不朽圣剑',price:9000,ic:'⚔️'},
+    {id:'vb1',q:11,name:'创世·起源核心',price:12000,ic:'💠'},
+    {id:'vb2',q:11,name:'创世·宇宙之心',price:15000,ic:'🔮'},
+    {id:'vc1',q:12,name:'苍穹·穹顶核心',price:20000,ic:'🌊'},
+    {id:'vc2',q:12,name:'苍穹·天穹之翼',price:26000,ic:'🕊️'},
+    {id:'vd1',q:13,name:'无极·起源之核',price:35000,ic:'💠'},
+    {id:'vd2',q:13,name:'无极·万象归一',price:50000,ic:'♾️'},
+    {id:'ve1',q:14,name:'太虚·虚空之心',price:70000,ic:'💜'},
+    {id:'ve2',q:14,name:'太虚·星海罗盘',price:90000,ic:'🧭'},
+    {id:'vf1',q:15,name:'混沌·元初之种',price:130000,ic:'🥚'},
+    {id:'vf2',q:15,name:'混沌·万有归一',price:180000,ic:'🌠'},
+    {id:'vg1',q:16,name:'洪荒·裂天核心',price:240000,ic:'💥'},
+    {id:'vg2',q:16,name:'洪荒·开天斧',price:320000,ic:'🪓'},
+    {id:'vh1',q:17,name:'天道·天罚之印',price:450000,ic:'☯️'},
+    {id:'vh2',q:17,name:'天道·轮回镜',price:600000,ic:'🪞'},
+    {id:'vi1',q:18,name:'主宰·审判之剑',price:850000,ic:'🗡️'},
+    {id:'vi2',q:18,name:'主宰·万物之源',price:1200000,ic:'🌌'},
+    {id:'vj1',q:19,name:'无上·诸神王冠',price:1800000,ic:'👑'},
+    {id:'vj2',q:19,name:'无上·创世之心',price:2500000,ic:'💎'},
+    {id:'vk1',q:20,name:'鸿蒙·开天之种',price:3500000,ic:'🌫️'},
+    {id:'vk2',q:20,name:'鸿蒙·鸿蒙之心',price:4800000,ic:'🌀'},
+    {id:'vl1',q:21,name:'太昊·昊天镜',price:6500000,ic:'🔵'},
+    {id:'vl2',q:21,name:'太昊·天穹之眼',price:8800000,ic:'👁️'},
+    {id:'vm1',q:22,name:'轩辕·轩辕剑',price:12000000,ic:'🗡️'},
+    {id:'vm2',q:22,name:'轩辕·黄金圣旨',price:16000000,ic:'📜'},
+    {id:'vn1',q:23,name:'盘古·开天斧',price:22000000,ic:'🪓'},
+    {id:'vn2',q:23,name:'盘古·盘古之心',price:30000000,ic:'🥚'},
+    {id:'vo1',q:24,name:'终极·终极之源',price:45000000,ic:'♾️'},
+    {id:'vo2',q:24,name:'终极·万有归一',price:60000000,ic:'💠'},
+    {id:'w25a',q:25,name:'太初·起源之种',price:75000000,ic:'🌫️'},
+    {id:'w25b',q:25,name:'太初·太初神石',price:90000000,ic:'🔷'},
+    {id:'w26a',q:26,name:'元始·元始之心',price:112500000,ic:'🟣'},
+    {id:'w26b',q:26,name:'元始·元始道印',price:135000000,ic:'🖤'},
+    {id:'w27a',q:27,name:'归墟·归墟之眼',price:168750000,ic:'🤍'},
+    {id:'w27b',q:27,name:'归墟·归墟本源',price:202500000,ic:'💠'},
+    {id:'w28a',q:28,name:'无道·无道天章',price:253120000,ic:'🔮'},
+    {id:'w28b',q:28,name:'无道·无道玉玺',price:303740000,ic:'🌐'},
+    {id:'w29a',q:29,name:'超脱·超脱之翼',price:379680000,ic:'⚡'},
+    {id:'w29b',q:29,name:'超脱·超脱神格',price:455620000,ic:'🏛️'},
+    {id:'w30a',q:30,name:'无始·无始之源',price:569520000,ic:'👑'},
+    {id:'w30b',q:30,name:'无始·无始之门',price:683420000,ic:'🕍'},
+    {id:'w31a',q:31,name:'鸿源·鸿源晶核',price:854280000,ic:'🌟'},
+    {id:'w31b',q:31,name:'鸿源·鸿源圣痕',price:1025140000,ic:'🥚'},
+    {id:'w32a',q:32,name:'苍生·苍生录',price:1281420000,ic:'☯️'},
+    {id:'w32b',q:32,name:'苍生·苍生源珠',price:1537700000,ic:'⚔️'},
+    {id:'w33a',q:33,name:'九天·九天玄玉',price:1922120000,ic:'🖼️'},
+    {id:'w33b',q:33,name:'九天·九天雷印',price:2306540000,ic:'📯'},
+    {id:'w34a',q:34,name:'圣墟·圣墟之钥',price:2883180000,ic:'🕯️'},
+    {id:'w34b',q:34,name:'圣墟·圣墟神坛',price:3459820000,ic:'♾️'},
+    {id:'w35a',q:35,name:'帝庭·帝庭玉玺',price:4324780000,ic:'🪶'},
+    {id:'w35b',q:35,name:'帝庭·帝庭权杖',price:5189740000,ic:'🏆'},
+    {id:'w36a',q:36,name:'神域·神域之心',price:6487180000,ic:'💫'},
+    {id:'w36b',q:36,name:'神域·神域图腾',price:7784620000,ic:'🌠'},
+    {id:'w37a',q:37,name:'天枢·天枢星盘',price:9730780000,ic:'🌫️'},
+    {id:'w37b',q:37,name:'天枢·天枢道轮',price:11676940000,ic:'🔷'},
+    {id:'w38a',q:38,name:'元初·元初之卵',price:14596180000,ic:'🟣'},
+    {id:'w38b',q:38,name:'元初·元初本源',price:17515420000,ic:'🖤'},
+    {id:'w39a',q:39,name:'太一·太一阴阳镜',price:21894280000,ic:'🤍'},
+    {id:'w39b',q:39,name:'太一·太一造化炉',price:26273140000,ic:'💠'},
+    {id:'w40a',q:40,name:'无双·无双战魂',price:32841420000,ic:'🔮'},
+    {id:'w40b',q:40,name:'无双·无双神兵',price:39409700000,ic:'🌐'},
+    {id:'w41a',q:41,name:'绝世·绝世画卷',price:49262120000,ic:'⚡'},
+    {id:'w41b',q:41,name:'绝世·绝世灵珠',price:59114540000,ic:'🏛️'},
+    {id:'w42a',q:42,name:'独尊·独尊令',price:73893180000,ic:'👑'},
+    {id:'w42b',q:42,name:'独尊·独尊圣殿',price:88671820000,ic:'🕍'},
+    {id:'w43a',q:43,name:'万古·万古长明灯',price:110839780000,ic:'🌟'},
+    {id:'w43b',q:43,name:'万古·万古碑文',price:133007740000,ic:'🥚'},
+    {id:'w44a',q:44,name:'至尊无上·至尊无上之心',price:166259680000,ic:'☯️'},
+    {id:'w44b',q:44,name:'至尊无上·至尊无上神座',price:199511620000,ic:'⚔️'}
+  ];
+  function sellById(id){for(var i=0;i<SELL_ITEMS.length;i++)if(SELL_ITEMS[i].id===id)return SELL_ITEMS[i];return null;}
+  // 变卖物品质权重（爆率调高）：白22 绿25 蓝23 紫16 金8 红3.5 炫彩1.5 宇宙0.7 暗物质0.25 永恒0.05
+  function rollSellItem(){
+    var w=[22,25,23,16,8,3.5,1.5,0.7,0.25,0.05,0.03,0.02,0.01,0.008,0.005,0.003,0.002,0.0015,0.001,0.0005,0.0004,0.0003,0.0002,0.0001,0.0001,0.00005,0.00005,0.00005,0.00005,0.00005,0.00005,0.00005,0.00005,0.00005,0.00005,0.00005,0.00005,0.00005,0.00005,0.00005,0.00005,0.00005,0.00005,0.00005,0.00005],total=100,r=Math.random()*total,q=0;
+    for(var i=0;i<45;i++){r-=w[i];if(r<=0){q=i;break;}}
+    var pool=SELL_ITEMS.filter(function(it){return it.q===q;});
+    return pool[Math.floor(Math.random()*pool.length)];
+  }
+  function refreshSell(){
+    if(!Array.isArray(state.sellables))state.sellables=[];
+    var c=document.getElementById('sellCount');if(c)c.textContent=state.sellables.length;
+    var b=document.getElementById('sellOpenBtn');if(b)b.disabled=state.sellables.length<=0;
+    if(document.getElementById('sellModal').classList.contains('show'))renderSellList();
+  }
+  function renderSellList(){
+    var box=document.getElementById('sellList');if(!box)return;
+    if(state.sellables.length===0){box.innerHTML='<div class="sell-empty">还没有物资，去开箱子吧！</div>';return;}
+    var total=0,html='';
+    state.sellables.forEach(function(id,i){
+      var it=sellById(id);if(!it)return;total+=it.price;
+      var q=QUALITY[it.q],rb=!!q.rainbow;
+      html+='<div class="sell-row" style="border-color:'+(rb?'#ff5ad9':q.color)+'">'+
+        '<span class="sr-ic">'+it.ic+'</span>'+
+        '<span class="sr-name'+(rb?' rainbow-text':'')+'"'+(rb?'':' style="color:'+q.color+'"')+'>'+it.name+'</span>'+
+        '<span class="sr-q'+(rb?' rainbow-text':'')+'"'+(rb?'':' style="color:'+q.color+'"')+'>'+QCOLORS[it.q]+'</span>'+
+        '<span class="sr-price">'+it.price+' 金币</span>'+
+        '<button class="sr-btn" data-si="'+i+'">卖出</button></div>';
+    });
+    html+='<div class="sell-total">合计可卖 <b>'+total+'</b> 金币</div>'+
+      '<button class="sell-all" id="sellAllBtn">全部卖出 · '+total+' 金币</button>';
+    box.innerHTML=html;
+  }
+  function doSell(idx){
+    var id=state.sellables[idx],it=sellById(id);if(!it)return;
+    state.sellables.splice(idx,1);
+    state.coins=(Number(state.coins)||0)+it.price;
+    save();renderShop();updateGrow();refreshSell();
+    var n=document.getElementById('coinNum');if(n)n.textContent=state.coins;
+    var ck=document.getElementById('ckCoin');if(ck)ck.textContent=state.coins;
+    var sc=document.getElementById('shopCoin');if(sc)sc.textContent=state.coins;
+  }
+  function renderSellListBind(){
+    var box=document.getElementById('sellList');if(!box)return;
+    box.addEventListener('click',function(e){
+      if(e.target.classList.contains('sr-btn'))doSell(Number(e.target.getAttribute('data-si')));
+      if(e.target.id==='sellAllBtn'){
+        var total=0;state.sellables.forEach(function(id){var it=sellById(id);if(it)total+=it.price;});
+        state.coins=(Number(state.coins)||0)+total;state.sellables=[];
+        save();renderShop();updateGrow();refreshSell();
+        var n=document.getElementById('coinNum');if(n)n.textContent=state.coins;
+        var ck=document.getElementById('ckCoin');if(ck)ck.textContent=state.coins;
+        var sc=document.getElementById('shopCoin');if(sc)sc.textContent=state.coins;
+      }
+    });
+    var sob=document.getElementById('sellOpenBtn');if(sob)sob.addEventListener('click',function(){
+      document.getElementById('sellModal').classList.add('show');renderSellList();
+    });
+    var sms=document.getElementById('sellModalClose');if(sms)sms.addEventListener('click',function(){
+      document.getElementById('sellModal').classList.remove('show');
+    });
+    var sm=document.getElementById('sellModal');if(sm)sm.addEventListener('click',function(e){
+      if(e.target===sm)sm.classList.remove('show');
+    });
+  }
+
+  // ===== 限时免费宝箱：每5分钟一个，品质蓝/紫/金/红，越高级越容易开出高级变卖物 =====
+  var FB_CD=5*60*1000;
+  var fbModal=document.getElementById('fbModal');
+  var fbChest=document.getElementById('fbChest');
+  var fbResult=document.getElementById('fbResult');
+  var fbHint=document.getElementById('fbHint');
+  var fbOpening=false;
+  // 宝箱品质权重：蓝34 紫30 金22 红11 炫彩3（高档更容易开出）
+  function rollBoxQuality(){
+    var w=[0,0,34,30,22,11,3],r=Math.random()*100;
+    for(var i=0;i<7;i++){r-=w[i];if(r<=0)return i;}
+    return 2;
+  }
+  // 根据宝箱品质决定变卖物品质分布：箱越好，高档权重越高（含永恒档 q=9）
+  function rollBoxSell(boxQ,rate){
+    var table={
+      2:[22,26,26,15,8,2,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],  // 蓝箱
+      3:[7,19,29,26,12,4,2,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],  // 紫箱
+      4:[1,5,17,32,25,12,5,2,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],  // 金箱
+      5:[0,1,5,18,32,23,12,5,3,1,0.5,0,0.2,0,0.1,0,0.05,0,0,0,0,0,0,0,0,0.0001,0.00008,0.00006,0.00005,0.00004,0.00002,0.00002,0.00002,0.00002,0.00002,0.00002,0.00002,0.00002,0.00002,0.00002,0.00002,0.00002,0.00002,0.00002,0.00002], // 红箱
+      6:[0,0,1,5,15,32,25,12,7,3,3,1,1.5,0.5,1,0.3,0.8,0.4,0.2,0.1,0.5,0.3,0.2,0.1,0.05,0.002,0.0015,0.0012,0.001,0.0008,0.0006,0.0005,0.0004,0.0003,0.0002,0.0001,0.0001,0.0001,0.0001,0.0001,0.0001,0.0001,0.0001,0.0001,0.0001]  // 炫彩箱（最容易出顶级）
+    }[boxQ]||[22,26,26,15,8,2,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0];
+    table=table.slice();
+    // 棋类三难度出货率分级：0=低(高级几乎不出) 1=中 2=高(高级大量出)；非棋类(-1)用原表
+    if(rate===0){for(var k=5;k<45;k++)table[k]*=0.03;}
+    else if(rate===1){for(var k=8;k<45;k++)table[k]*=0.25;}
+    else if(rate===2){for(var k=5;k<45;k++)table[k]*=(k<12?3:1);} // 高难度：爆率再下调（中档×3、顶级×1）
+    else if(rate===99){for(var k=20;k<45;k++)table[k]*=10000;} // 保留：旧版简单井字棋通道
+    else if(rate===999){for(var k=20;k<45;k++)table[k]*=(k<25?1e4:k<30?1e6:k<40?1e8:1e10);} // 简单井字棋超级爆率：越顶级倍数越大，万古/至尊无上几乎必出
+    var total=0;for(var i=0;i<45;i++)total+=table[i];
+    var r=Math.random()*total,q=0;
+    for(var i=0;i<45;i++){r-=table[i];if(r<=0){q=i;break;}}
+    var pool=SELL_ITEMS.filter(function(it){return it.q===q;});
+    return pool[Math.floor(Math.random()*pool.length)];
+  }
+  function fbRemain(){return Math.max(0,FB_CD-(Date.now()-(Number(state.freeBoxLast)||0)));}
+  function renderFreeBox(){
+    var btn=document.getElementById('giftTopBtn'),cd=document.getElementById('giftTopCd');
+    if(!btn||!cd)return;
+    var rem=fbRemain();
+    if(rem>0){
+      btn.disabled=true;
+      var s=Math.ceil(rem/1000),m=Math.floor(s/60),ss=String(s%60).padStart(2,'0');
+      cd.textContent=m+':'+ss;
+    }else{
+      btn.disabled=false;cd.textContent='可领取 ✓';
+    }
+  }
+  // ===== 宝箱密码解锁：5 个转轮滚动字母数字，绿字进框时点击锁定，锁对 5 个开箱 =====
+  var decodeModal=document.getElementById('decodeModal');
+  var lockWheels=document.getElementById('lockWheels');
+  var decodeDots=document.getElementById('decodeDots');
+  var decodeMsg=document.getElementById('decodeMsg');
+  // 转轮字符集：字母 + 数字（去掉易混淆的 O/0/I/1）
+  var POOL='ABCDEFGHJKLMNPQRSTUVWXYZ23456789'.split('');
+  var WHEEL_LEN=6,CHARH=30,WHEEL_WIN=30; // 每轮字符数(降到6→数字更少、更快遇到绿字)、字符高度、窗口顶部位置（独立命名避免与井字棋 WIN 冲突）
+  var decodeCount=0,decodeBoxQ=2,decodeFree=false,decodeRate=-1,wheels=[];
+  function renderDecodeDots(){
+    var h='';for(var i=0;i<5;i++)h+='<div class="decode-dot'+(i<decodeCount?' on':'')+'">'+(i<decodeCount?'✓':'')+'</div>';
+    decodeDots.innerHTML=h;
+  }
+  // 造一个转轮：一串随机字母数字，随机一个标绿，外框带独立小窗口
+  function buildWheel(){
+    var chars=[];for(var i=0;i<WHEEL_LEN;i++)chars.push(POOL[Math.floor(Math.random()*POOL.length)]);
+    var green=2+Math.floor(Math.random()*(WHEEL_LEN-4)); // 绿字位置避开首尾
+    // 复制三遍，保证滚动时上下都填满，无缝
+    var html='';
+    for(var rep=0;rep<3;rep++)for(var i=0;i<WHEEL_LEN;i++)
+      html+='<div class="dchar'+(i===green?' green':'')+'">'+chars[i]+'</div>';
+    var strip=document.createElement('div');strip.className='dwheel-strip';strip.innerHTML=html;
+    // 用 CSS 动画驱动滚动（不依赖会被预览环境节流的 JS 定时器）
+    strip.style.setProperty('--dur',(4.8+Math.random()*2).toFixed(2)+'s');
+    strip.style.setProperty('--delay',(-Math.random()*3).toFixed(2)+'s');
+    var el=document.createElement('div');el.className='dwheel';
+    el.appendChild(strip);
+    var win=document.createElement('div');win.className='wheel-window';el.appendChild(win);
+    return {el:el,strip:strip,chars:chars,green:green,locked:false};
+  }
+  // 读取转轮当前滚动位移（px）
+  function wheelOffset(w){
+    var t='';try{t=getComputedStyle(w.strip).transform||'';}catch(e){}
+    var ty=0,m=t.match(/matrix\(([^)]+)\)/);
+    if(m){var a=m[1].split(',');ty=parseFloat(a[5])||0;}
+    return ty;
+  }
+  // 命中判定：用元素真实位置，绿字只要进入框的范围就命中（和眼睛看到的一致）
+  function wheelHit(w){
+    var winEl=w.el.querySelector('.wheel-window');
+    if(!winEl)return false;
+    var wr=winEl.getBoundingClientRect(),wc=(wr.top+wr.bottom)/2;
+    var greens=w.strip.querySelectorAll('.dchar.green');
+    for(var i=0;i<greens.length;i++){
+      var gr=greens[i].getBoundingClientRect(),gc=(gr.top+gr.bottom)/2;
+      if(Math.abs(gc-wc)<=wr.height*0.35)return true; // 绿字中心真正进入框内才算命中
+    }
+    return false;
+  }
+  function startDecode(boxQ,free,rate){
+    decodeBoxQ=boxQ;decodeFree=free;decodeRate=(rate===undefined?-1:rate);decodeCount=0;
+    decodeMsg.textContent='';decodeMsg.className='decode-msg';
+    lockWheels.innerHTML='';wheels=[];
+    for(var i=0;i<5;i++){var w=buildWheel();wheels.push(w);lockWheels.appendChild(w.el);}
+    renderDecodeDots();decodeModal.classList.add('show');
+  }
+  if(lockWheels)lockWheels.addEventListener('click',function(e){
+    var el=e.target.closest?e.target.closest('.dwheel'):null;
+    if(!el)return;
+    var idx=Array.prototype.indexOf.call(lockWheels.children,el);
+    var w=wheels[idx];if(!w||w.locked)return;
+    if(wheelHit(w)){
+      // 锁对：绿字在窗口里 → 停掉动画，把离框最近的绿字精确移到框中央
+      w.locked=true;
+      var winEl=w.el.querySelector('.wheel-window'),wr=winEl.getBoundingClientRect(),wc=(wr.top+wr.bottom)/2;
+      var greens=w.strip.querySelectorAll('.dchar.green'),best=null,bd=1e9;
+      for(var j=0;j<greens.length;j++){
+        var gr=greens[j].getBoundingClientRect(),gc=(gr.top+gr.bottom)/2,d=Math.abs(gc-wc);
+        if(d<bd){bd=d;best=greens[j];}
+      }
+      var idxInStrip=Array.prototype.indexOf.call(w.strip.children,best);
+      var targetTy=WHEEL_WIN-idxInStrip*CHARH; // 让该绿字顶部对齐窗口顶部（窗口 top=WHEEL_WIN）
+      w.strip.style.animation='none';
+      w.strip.style.transform='translateY('+targetTy+'px)';
+      w.el.classList.add('locked');
+      var dcs=w.strip.querySelectorAll('.dchar');
+      for(var i=0;i<dcs.length;i++)if(dcs[i].classList.contains('green')){dcs[i].classList.remove('green');dcs[i].classList.add('lockedg');}
+      decodeCount++;renderDecodeDots();
+      decodeMsg.className='decode-msg ok';decodeMsg.textContent='✔ 锁定成功 '+decodeCount+'/5';
+      if(decodeCount>=5){
+        decodeMsg.textContent='🎉 密码正确，正在开启宝箱…';
+        setTimeout(function(){decodeModal.classList.remove('show');revealBox(decodeBoxQ,decodeFree);},560);
+      }
+    }else{
+      el.classList.add('wrong');
+      (function(c){setTimeout(function(){c.classList.remove('wrong');},320);})(el);
+      decodeMsg.className='decode-msg err';decodeMsg.textContent='✘ 错了！要等绿色的字进框再点';
+    }
+  });
+
+  // 赢棋宝箱按难度分级：低难度→蓝箱(q2)、中难度→金箱(q4)、高难度→炫彩箱(q6)
+  function diffBox(d){return d==='easy'?{q:2,n:'蓝色',r:0}:d==='mid'?{q:4,n:'金色',r:1}:{q:6,n:'炫彩',r:2};}
+  // 井字棋专用：简单难度走 rate999（炫彩箱 q6 + 顶级权重按档递增放大），中/高难度仍走原分级
+  function tttBox(d){return d==='easy'?{q:6,n:'炫彩',r:999}:diffBox(d);}
+  // 开宝箱入口：先解锁密码；一次开出 5 件变卖物。boxQ 不传则随机；free=true 表示赢棋赠送，不计 5 分钟 CD
+  function openFreeBox(boxQ,free,rate){
+    if(fbOpening)return;
+    if(!free&&fbRemain()>0)return;
+    fbOpening=true;
+    if(!free){state.freeBoxLast=Date.now();save();renderFreeBox();}
+    if(boxQ===undefined||boxQ===null)boxQ=rollBoxQuality();
+    startDecode(boxQ,free,rate);
+  }
+  // 真正开箱（解码成功后调用）
+  function revealBox(boxQ,free){
+    var bq=QUALITY[boxQ];
+    fbModal.classList.add('show');
+    fbResult.style.display='none';
+    fbHint.textContent=(free?'🎁 奖励宝箱':'🎁 宝箱开启中')+'…';
+    fbChest.style.animation='none';void fbChest.offsetWidth;fbChest.style.animation='chestShake .3s ease-in-out 2';
+    setTimeout(function(){
+      fbChest.style.animation='chestPop .5s ease forwards';
+      fbHint.textContent='✨ '+bq.name+'宝箱 · 5 件物资！';
+      var items=[],total=0,html='';
+      for(var i=0;i<5;i++){
+        var s=rollBoxSell(boxQ,decodeRate),sq=QUALITY[s.q];
+        items.push(s);total+=s.price;state.sellables.push(s.id);
+        var rb=sq.rainbow?' rb':'';
+        html+='<div class="fb-item'+rb+'" style="--bq:'+sq.color+';animation-delay:'+(i*70)+'ms">'+
+          '<div class="fi-ic">'+s.ic+'</div>'+
+          '<div class="fi-q'+(sq.rainbow?' rainbow-text':'')+'">'+QCOLORS[s.q]+'</div>'+
+          '<div class="fi-nm">'+s.name+'</div>'+
+          '<div class="fi-pr">'+s.price+'金</div></div>';
+      }
+      save();refreshSell();
+      fbResult.style.setProperty('--lc',bq.color);
+      fbResult.style.setProperty('--lg',bq.glow);
+      var rqEl=document.getElementById('fbRQ');
+      rqEl.textContent=bq.name+'宝箱 · 开出 5 件变卖物';
+      if(bq.rainbow){rqEl.classList.add('rainbow-text');rqEl.style.color='';}
+      else{rqEl.classList.remove('rainbow-text');rqEl.style.color=bq.color;}
+      document.getElementById('fbItems').innerHTML=html;
+      document.getElementById('fbTotal').textContent=total;
+      document.getElementById('fbRDesc').textContent='全部已放进变卖所 · 去首页「变卖所」卖金币';
+      fbResult.style.display='block';fbOpening=false;
+    },700);
+  }
+  function doFreeBox(){openFreeBox(undefined,false);}
+  var fbb=document.getElementById('giftTopBtn');if(fbb)fbb.addEventListener('click',doFreeBox);
+  var fbc=document.getElementById('fbCloseBtn');if(fbc)fbc.addEventListener('click',function(){fbModal.classList.remove('show');});
+  if(fbModal)fbModal.addEventListener('click',function(e){if(e.target===fbModal&&!fbOpening&&fbResult.style.display==='block')fbModal.classList.remove('show');});
+  setInterval(renderFreeBox,1000);
+
+  // 奖励池：按品质分组。装备 id 来自 LOADOUT_ITEMS / GOODS
+  var LOOT_POOL={
+    0:{items:[{id:'coin',v:20},{id:'coin',v:25},{id:'b1'},{id:'a1'},{id:'h1'}]},
+    1:{items:[{id:'coin',v:40},{id:'coin',v:50},{id:'b2'},{id:'a2'},{id:'h2'},{id:'w_prt1'}]},
+    2:{items:[{id:'coin',v:70},{id:'coin',v:85},{id:'b3'},{id:'a3'},{id:'h3'},{id:'w_sct1'},{id:'w_arm2'}]},
+    3:{items:[{id:'coin',v:120},{id:'coin',v:150},{id:'b4'},{id:'a4'},{id:'h4'},{id:'w_gun1'},{id:'w_arm1'}]},
+    4:{items:[{id:'coin',v:220},{id:'coin',v:300},{id:'b5'},{id:'a5'},{id:'h5'},{id:'w_gun2'},{id:'w_sct2'}]}
+  };
+  function rollLootQuality(){
+    // 品质权重：白30 绿32 蓝24 紫11 金3
+    var w=[30,32,24,11,3],total=100,r=Math.random()*total;
+    for(var i=0;i<5;i++){r-=w[i];if(r<=0)return i;}
+    return 0;
+  }
+  function doOpenLoot(){
+    var n=Number(state.lootBoxes)||0;
+    if(n<=0||fbOpening)return;
+    // 战利品箱和每5分钟宝箱、赢棋宝箱完全一样：密码锁 + 一次开5件变卖物
+    lootModal.classList.remove('show');
+    state.lootBoxes=n-1;save();refreshLoot();
+    openFreeBox(undefined,true); // free=true：不吃5分钟CD，也不重置领取时间
+  }
+  function closeLoot(){
+    lootModal.classList.remove('show');
+    lootChest.style.display='';lootChest.classList.remove('shake','opened');
+    lootResult.classList.remove('show');lootCloseBtn.classList.remove('show');
+    lootHint.textContent='点箱子打开！';lootOpening=false;
+  }
+  var lob=document.getElementById('lootOpenBtn');if(lob)lob.addEventListener('click',function(){doOpenLoot();});
+  if(lootChest)lootChest.addEventListener('click',doOpenLoot);
+  if(lootCloseBtn)lootCloseBtn.addEventListener('click',closeLoot);
+  if(lootModal)lootModal.addEventListener('click',function(e){if(e.target===lootModal&&!lootOpening&&lootResult.classList.contains('show'))closeLoot();});
+  refreshLoot();
+  renderSellListBind();refreshSell();
+
+  // ===== 学习打卡分类区：按分类完成任务，领取宝箱 =====
+  var ST_GROUPS=[
+    {name:'📚 作业学习',tasks:[
+      {id:'s_hw',n:'认真完成作业',ic:'📝'},
+      {id:'s_rev',n:'复习今天所学',ic:'🔍'},
+      {id:'s_pre',n:'预习明天新课',ic:'📖'}
+    ]},
+    {name:'✍️ 练习提升',tasks:[
+      {id:'s_wri',n:'练字 / 写字帖',ic:'✒️'},
+      {id:'s_cal',n:'口算 / 计算练习',ic:'🔢'},
+      {id:'s_read',n:'课外阅读 20 分钟',ic:'📕'}
+    ]},
+    {name:'🌟 好习惯',tasks:[
+      {id:'s_sleep',n:'按时睡觉起床',ic:'😴'},
+      {id:'s_bag',n:'自己整理书包',ic:'🎒'},
+      {id:'s_help',n:'帮爸妈做家务',ic:'🧹'}
+    ]}
+  ];
+  if(!state.studyDone||typeof state.studyDone!=='object')state.studyDone={};
+  function stDoneKey(){return dayOffset(0);}
+  function stIsDone(id){return (state.studyDone[stDoneKey()]||[]).indexOf(id)>=0;}
+  function stTotal(){var n=0;ST_GROUPS.forEach(function(g){n+=g.tasks.length;});return n;}
+  function stDoneCount(){var a=state.studyDone[stDoneKey()]||[];return a.length;}
+  function stToast(msg){
+    var t=document.getElementById('stToast');if(!t)return;
+    t.textContent=msg;t.classList.remove('show');void t.offsetWidth;t.classList.add('show');
+    setTimeout(function(){t.classList.remove('show');},1900);
+  }
+  function renderStudy(){
+    var tabs=document.getElementById('stTabs'),list=document.getElementById('stList');
+    if(!tabs||!list)return;
+    // 分类标签
+    var th='';ST_GROUPS.forEach(function(g,i){th+='<button class="study-tab'+(i===stCatIdx?' active':'')+'" data-i="'+i+'">'+g.name+'</button>';});
+    tabs.innerHTML=th;
+    tabs.querySelectorAll('.study-tab').forEach(function(b){
+      b.addEventListener('click',function(){stCatIdx=Number(b.getAttribute('data-i'));renderStudy();});
+    });
+    // 当前分类的任务
+    var g=ST_GROUPS[stCatIdx],lh='';
+    g.tasks.forEach(function(t){
+      var done=stIsDone(t.id);
+      lh+='<div class="study-task'+(done?' done':'')+'" data-id="'+t.id+'">'+
+        '<span class="st-ic">'+t.ic+'</span>'+
+        '<span class="st-tx"><span class="st-nm">'+t.n+'</span><span class="st-rw">'+(done?'今日已完成 ✓':'完成领 1 个宝箱')+'</span></span>'+
+        '<span class="st-go">'+(done?'✓':'打卡')+'</span></div>';
+    });
+    list.innerHTML=lh;
+    list.querySelectorAll('.study-task').forEach(function(el){
+      el.addEventListener('click',function(){stFinish(el.getAttribute('data-id'));});
+    });
+    // 进度与宝箱
+    var dc=stDoneCount(),tt=stTotal();
+    var dn=document.getElementById('stDoneNum');if(dn)dn.textContent=dc;
+    var tn=document.getElementById('stTotalNum');if(tn)tn.textContent=tt;
+    var fill=document.getElementById('stFill');if(fill)fill.style.width=(tt?dc/tt*100:0)+'%';
+    var bc=document.getElementById('stBoxCount');if(bc)bc.textContent=Number(state.lootBoxes)||0;
+    var ob=document.getElementById('stOpenBox');if(ob)ob.disabled=(Number(state.lootBoxes)||0)<=0;
+  }
+  var stCatIdx=0;
+  function stFinish(id){
+    if(stIsDone(id))return;
+    var key=stDoneKey();
+    if(!state.studyDone[key])state.studyDone[key]=[];
+    state.studyDone[key].push(id);
+    state.lootBoxes=(Number(state.lootBoxes)||0)+1;
+    save();
+    if(typeof refreshLoot==='function')refreshLoot();
+    renderStudy();
+    var dc=stDoneCount(),tt=stTotal(),all=dc>=tt;
+    if(all){stToast('🎉 今日任务全完成！额外奖励 2 个宝箱！');state.lootBoxes+=2;save();if(typeof refreshLoot==='function')refreshLoot();renderStudy();}
+    else{stToast('✅ 打卡成功！宝箱 +1');}
+  }
+  var stOpenBtn=document.getElementById('stOpenBox');
+  if(stOpenBtn)stOpenBtn.addEventListener('click',function(){
+    var n=Number(state.lootBoxes)||0;
+    if(n<=0||fbOpening)return;
+    state.lootBoxes=n-1;save();
+    if(typeof refreshLoot==='function')refreshLoot();
+    renderStudy();
+    openFreeBox(undefined,true); // free=true：学习打卡得的宝箱，不吃5分钟CD
+  });
+
+  // 井字棋
+  var board=['','','','','','','','',''], turn='X', playing=true;
+  var cells=[];
+  var WIN=[[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
+  function drawBoard(){
+    var g=document.getElementById('tttBoard');g.innerHTML='';cells=[];
+    for(var i=0;i<9;i++){
+      var c=document.createElement('div');c.className='cell'+(board[i]==='O'?' o':'');
+      c.textContent=board[i];c.setAttribute('data-i',i);
+      c.addEventListener('click',function(){onMove(Number(this.getAttribute('data-i')));});
+      g.appendChild(c);cells.push(c);
+    }
+  }
+  function winner(b){
+    for(var i=0;i<WIN.length;i++){var w=WIN[i];
+      if(b[w[0]]&&b[w[0]]===b[w[1]]&&b[w[0]]===b[w[2]])return {p:b[w[0]],line:w};
+    }
+    return null;
+  }
+  function onMove(i){
+    if(!playing||board[i])return;
+    board[i]=turn;drawBoard();
+    var w=winner(board);
+    if(w){endGame(w.p,w.line);return;}
+    if(board.indexOf('')<0){endGame(null,null);return;}
+    turn='O';document.getElementById('tttStatus').textContent='电脑正在思考…';
+    setTimeout(aiMove,400);
+  }
+  var diff='easy';
+  function findMove(mark){
+    for(var i=0;i<9;i++){if(!board[i]){board[i]=mark;var w=winner(board);board[i]='';if(w)return i;}}
+    return -1;
+  }
+  // 返回 mark 当前所有"一步就能赢"的位置
+  function winMoves(mark){
+    var r=[];for(var i=0;i<9;i++){if(!board[i]){board[i]=mark;var w=winner(board);board[i]='';if(w)r.push(i);}}return r;
+  }
+  // 造双杀：走一步后自己出现 2 个以上制胜点
+  function findFork(mark){
+    for(var i=0;i<9;i++){
+      if(board[i])continue;
+      board[i]=mark;var wm=winMoves(mark);board[i]='';
+      if(wm.length>=2)return i;
+    }
+    return -1;
+  }
+  // 最高难度专用：极小化极大搜索（交替回合），电脑O不可战胜，玩家最多打平
+  function mmEval(b,turn,depth){
+    var w=winner(b);
+    if(w)return w.p==='O'?(10-depth):(depth-10);
+    if(b.indexOf('')<0)return 0;
+    var best=turn==='O'?-100:100;
+    for(var i=0;i<9;i++){
+      if(b[i])continue;
+      b[i]=turn;
+      var sc=mmEval(b,turn==='O'?'X':'O',depth+1);
+      b[i]='';
+      best=turn==='O'?Math.max(best,sc):Math.min(best,sc);
+    }
+    return best;
+  }
+  function mmBest(){
+    var best=-100,bi=-1;
+    for(var i=0;i<9;i++){
+      if(board[i])continue;
+      board[i]='O';var sc=mmEval(board,'X',1);board[i]='';
+      if(sc>best){best=sc;bi=i;}
+    }
+    return bi<0?(function(){for(var j=0;j<9;j++)if(!board[j])return j;return 0;})():bi;
+  }
+  function aiMove(){
+    var w=winner(board);if(w){endGame(w.p,w.line);return;}
+    var best=-1, empty=[];
+    for(var k=0;k<9;k++)if(!board[k])empty.push(k);
+    if(!empty.length){endGame(null,null);return;}
+    if(diff==='easy'){
+      // 低难度：大部分乱下，偶尔才防一下
+      if(Math.random()<0.25)best=findMove('X');
+      if(best<0)best=empty[Math.floor(Math.random()*empty.length)];
+    }else if(diff==='mid'){
+      // 中难度（已增强）：先赢、必防、造双杀、挡双杀、占中心、占角，最后才随机
+      best=findMove('O');
+      if(best<0)best=findMove('X');
+      if(best<0)best=findFork('O');
+      if(best<0)best=findFork('X');
+      if(best<0&&!board[4])best=4;
+      if(best<0){
+        var mc=[0,2,6,8].filter(function(c){return !board[c];});
+        if(mc.length)best=mc[Math.floor(Math.random()*mc.length)];
+      }
+      if(best<0)best=empty[Math.floor(Math.random()*empty.length)];
+    }else{
+      // 最高难度：minimax 完美搜索，不可战胜（优先最快取胜/最稳防守）
+      best=mmBest();
+      if(best<0)best=findMove('O');
+      if(best<0)best=empty[Math.floor(Math.random()*empty.length)];
+    }
+    board[best]='O';drawBoard();
+    var w2=winner(board);
+    if(w2){endGame(w2.p,w2.line);return;}
+    if(board.indexOf('')<0){endGame(null,null);return;}
+    turn='X';document.getElementById('tttStatus').textContent='轮到你了，下 X！';
+  }
+  document.querySelectorAll('.diff').forEach(function(d){
+    d.addEventListener('click',function(){
+      document.querySelectorAll('.diff').forEach(function(x){x.classList.remove('active');});
+      d.classList.add('active');diff=d.getAttribute('data-diff');
+      var tips={easy:'最低爆率',mid:'中难度：电脑会攻防、设陷阱，小心！',hard:'最高难度：电脑完美运算，你最多打平，小心！'};
+      document.getElementById('tttStatus').textContent=tips[diff];
+      board=['','','','','','','','',''];turn='X';playing=true;drawBoard();
+    });
+  });
+  function endGame(p,line){
+    playing=false;
+    if(line)line.forEach(function(i){cells[i].classList.add('win');});
+    var reward,msg;
+    if(p==='X'){reward=diff==='easy'?8:diff==='mid'?10:15;var tb=tttBox(diff);var rl=tb.r===999?'':tb.r===99?'':['低','中','高'][tb.r];msg='你赢了！+'+reward+' 金币 + 1 个'+tb.n+'宝箱'+(rl?'（出货率'+rl+'）':'')+'！';}
+    else if(p==='O'){reward=1;msg='电脑赢了…+1 金币，再来！';}
+    else{reward=3;msg='平局！+3 金币';}
+    state.coins+=reward;save();updateGrow();
+    document.getElementById('tttStatus').textContent=msg;
+    if(p==='X'){var db=tttBox(diff);setTimeout(function(){if(typeof openFreeBox==='function')openFreeBox(db.q,true,db.r);},450);}
+  }
+  document.getElementById('tttRestart').addEventListener('click',function(){
+    board=['','','','','','','','',''];turn='X';playing=true;
+    document.getElementById('tttStatus').textContent=diff==='easy'?'最低爆率':diff==='mid'?'中难度：电脑会攻防、设陷阱，小心！':'最高难度：电脑完美运算，你最多打平，小心！';
+    drawBoard();
+  });
+  drawBoard();updateGrow();
+
+  // 游戏切换
+  document.querySelectorAll('.game-tab').forEach(function(t){
+    t.addEventListener('click',function(){
+      document.querySelectorAll('.game-tab').forEach(function(x){x.classList.remove('active');});
+      t.classList.add('active');
+      var g=t.getAttribute('data-game');
+      document.getElementById('gameTTT').style.display=(g==='ttt')?'':'none';
+      document.getElementById('gameGomo').style.display=(g==='gomo')?'':'none';
+    });
+  });
+
+  // 五子棋
+  var GN=15, gb=[], gplaying=true, glast=null, gdiff='easy';
+  function gInit(){
+    gb=[];for(var i=0;i<GN*GN;i++)gb.push('');
+    gplaying=true;glast=null;
+    var tips={easy:'低难度：电脑会乱下，很好赢！',mid:'中难度：电脑会攻防了。',hard:'高难度：电脑很会下，小心！'};
+    document.getElementById('gomoStatus').textContent=tips[gdiff];
+    gDraw();
+  }
+  function gDraw(){
+    var g=document.getElementById('gomoBoard');g.innerHTML='';
+    for(var i=0;i<GN*GN;i++){
+      if(!gb[i])continue;
+      var row=Math.floor(i/GN),col=i%GN;
+      var c=document.createElement('div');
+      c.className='gomo-cell '+gb[i]+(glast===i?' last':'');
+      c.style.left=(6.66+col*(86.68/14))+'%';
+      c.style.top=(6.66+row*(86.68/14))+'%';
+      var st=document.createElement('div');st.className='stone';c.appendChild(st);
+      g.appendChild(c);
+    }
+  }
+  function gPos(e){
+    var r=document.getElementById('gomoBoard').getBoundingClientRect();
+    var x=(e.clientX-r.left)/r.width, y=(e.clientY-r.top)/r.height;
+    var col=Math.round((x-0.0666)/(0.8668/14)), row=Math.round((y-0.0666)/(0.8668/14));
+    if(col<0||col>=GN||row<0||row>=GN)return -1;
+    return row*GN+col;
+  }
+  document.getElementById('gomoBoard').addEventListener('click',function(e){
+    if(!gplaying)return;
+    var i=gPos(e);if(i<0||gb[i])return;
+    gb[i]='black';glast=i;gDraw();
+    if(gWin(gb,'black')){gEnd('black');return;}
+    if(gFull()){gEnd(null);return;}
+    document.getElementById('gomoStatus').textContent='电脑正在思考…';
+    setTimeout(gAI,350);
+  });
+  function gWin(b,p){
+    var dirs=[[1,0],[0,1],[1,1],[1,-1]];
+    for(var i=0;i<GN;i++)for(var j=0;j<GN;j++){
+      if(b[i*GN+j]!==p)continue;
+      for(var d=0;d<4;d++){
+        var dx=dirs[d][0],dy=dirs[d][1],cnt=1;
+        for(var k=1;k<5;k++){var x=j+dx*k,y=i+dy*k;if(x>=0&&x<GN&&y>=0&&y<GN&&b[y*GN+x]===p)cnt++;else break;}
+        for(var k=1;k<5;k++){var x=j-dx*k,y=i-dy*k;if(x>=0&&x<GN&&y>=0&&y<GN&&b[y*GN+x]===p)cnt++;else break;}
+        if(cnt>=5)return true;
+      }
+    }
+    return false;
+  }
+  function gFull(){return gb.indexOf('')<0;}
+
+  // 评估某个位置对某方的分数（高难度用）
+  function gPointScore(i,p){
+    var x=i%GN,y=Math.floor(i/GN),total=0;
+    var dirs=[[1,0],[0,1],[1,1],[1,-1]];
+    for(var d=0;d<4;d++){
+      var dx=dirs[d][0],dy=dirs[d][1],cnt=1,blocked=0,open=0;
+      // 正方向
+      for(var k=1;k<5;k++){
+        var nx=x+dx*k,ny=y+dy*k;
+        if(nx<0||nx>=GN||ny<0||ny>=GN){blocked++;break;}
+        if(gb[ny*GN+nx]===p)cnt++;
+        else if(gb[ny*GN+nx]){blocked++;break;}
+        else{open++;break;}
+      }
+      // 反方向
+      for(var k=1;k<5;k++){
+        var nx=x-dx*k,ny=y-dy*k;
+        if(nx<0||nx>=GN||ny<0||ny>=GN){blocked++;break;}
+        if(gb[ny*GN+nx]===p)cnt++;
+        else if(gb[ny*GN+nx]){blocked++;break;}
+        else{open++;break;}
+      }
+      if(blocked>=2)continue;
+      var s=0;
+      if(cnt>=5)s=100000;
+      else if(cnt===4)s=open>=1?10000:1000;
+      else if(cnt===3)s=open>=2?1000:100;
+      else if(cnt===2)s=open>=2?100:10;
+      else s=1;
+      total+=s;
+    }
+    return total;
+  }
+  function gCandidates(){
+    var c=[];
+    for(var i=0;i<GN*GN;i++){if(gb[i])continue;var n=0;
+      var x=i%GN,y=Math.floor(i/GN);
+      for(var dy=-2;dy<=2;dy++)for(var dx=-2;dx<=2;dx++){
+        var nx=x+dx,ny=y+dy;if(nx>=0&&nx<GN&&ny>=0&&ny<GN&&gb[ny*GN+nx])n++;
+      }
+      if(n)c.push(i);
+    }
+    return c.length?c:[Math.floor(GN/2)*GN+Math.floor(GN/2)];
+  }
+  function gWinMove(p){
+    for(var i=0;i<GN*GN;i++){if(gb[i])continue;gb[i]=p;var w=gWin(gb,p);gb[i]='';if(w)return i;}
+    return -1;
+  }
+  function gAI(){
+    if(gWin(gb,'white')){gEnd('white');return;}
+    var best=-1, cands=gCandidates();
+    if(gdiff==='easy'){
+      // 低难度：25%堵你，其余乱下（在棋子附近）
+      if(Math.random()<0.25)best=gWinMove('black');
+      if(best<0)best=cands[Math.floor(Math.random()*cands.length)];
+    }else if(gdiff==='mid'){
+      // 中难度：先赢，再堵，再下附近
+      best=gWinMove('white');
+      if(best<0)best=gWinMove('black');
+      if(best<0){
+        var bestScore=-1;
+        cands.forEach(function(i){var sc=gPointScore(i,'white');if(sc>bestScore){bestScore=sc;best=i;}});
+      }
+    }else{
+      // 高难度：赢 → 堵 → 打分（攻+防）→ 选最优
+      best=gWinMove('white');
+      if(best<0)best=gWinMove('black');
+      if(best<0){
+        var bestVal=-1;
+        cands.forEach(function(i){
+          var attack=gPointScore(i,'white'), defend=gPointScore(i,'black');
+          var val=attack*1.1+defend;
+          if(val>bestVal){bestVal=val;best=i;}
+        });
+      }
+    }
+    if(best<0)best=Math.floor(GN/2)*GN+Math.floor(GN/2);
+    gb[best]='white';glast=best;gDraw();
+    if(gWin(gb,'white')){gEnd('white');return;}
+    if(gFull()){gEnd(null);return;}
+    document.getElementById('gomoStatus').textContent='轮到你了，下黑子！';
+  }
+  function gEnd(p){
+    gplaying=false;
+    var reward,msg;
+    if(p==='black'){reward=gdiff==='easy'?8:gdiff==='mid'?12:20;msg='五子棋赢了！+'+reward+' 金币 + 1 个'+diffBox(gdiff).n+'宝箱（出货率'+['低','中','高'][diffBox(gdiff).r]+'）！';}
+    else if(p==='white'){reward=2;msg='电脑赢了…+2 金币，再来！';}
+    else{reward=5;msg='平局！+5 金币';}
+    state.coins+=reward;save();updateGrow();
+    document.getElementById('gomoStatus').textContent=msg;
+    if(p==='black'){var db=diffBox(gdiff);setTimeout(function(){if(typeof openFreeBox==='function')openFreeBox(db.q,true,db.r);},450);}
+  }
+  document.getElementById('gomoRestart').addEventListener('click',gInit);
+  document.querySelectorAll('[data-gdiff]').forEach(function(d){
+    d.addEventListener('click',function(){
+      document.querySelectorAll('[data-gdiff]').forEach(function(x){x.classList.remove('active');});
+      d.classList.add('active');gdiff=d.getAttribute('data-gdiff');gInit();
+    });
+  });
+  gInit();
+
+  // 乌鲁鲁家园
+  if(state.home===undefined)state.home={full:70,happy:60,energy:80};
+  var homeMsgs={
+    feed:['好吃！再来一块！','吃饱了才有力气战斗！','唔，这个饼干不错！'],
+    play:['太好玩啦！再玩一次！','哈哈，陪我玩真开心！','我还能再战三百回合！'],
+    talk:['今天也要一起加油哦！','你是我最好的搭档！','等你好久了，快陪陪我！'],
+    rest:['呼……休息一下真舒服。','充满电啦！','做个好梦～'],
+    idle:['回到家啦，陪我玩会儿吧！','今天过得怎么样？','我一直在这里等你哦！']
+  };
+  function say(arr){
+    var b=document.getElementById('homeBubble');
+    b.textContent=arr[Math.floor(Math.random()*arr.length)];
+    b.classList.remove('pop');void b.offsetWidth;b.classList.add('pop');
+  }
+  // 点击乌鲁鲁本身也能互动
+  document.getElementById('homePhoto').addEventListener('click',function(){
+    say(['哎呀，别戳我啦！','哈哈，你好呀！','我一直在这里陪你哦！']);
+  });
+  function renderHome(){
+    var h=state.home;
+    document.getElementById('homeFull').textContent=h.full;
+    document.getElementById('homeHappy').textContent=h.happy;
+    document.getElementById('homeEnergy').textContent=h.energy;
+    var mood=h.happy>=70?'超级开心':h.happy>=40?'心情不错':'有点低落';
+    if(h.full<30)mood='肚子饿了';
+    document.getElementById('homeMood').textContent=mood;
+  }
+  function clamp(v){return Math.max(0,Math.min(100,v));}
+  document.getElementById('actFeed').addEventListener('click',function(){
+    if(state.coins<10){alert('金币不够，去游戏厅玩井字棋赚金币吧！');return;}
+    state.coins-=10;state.home.full=clamp(state.home.full+20);state.home.happy=clamp(state.home.happy+5);
+    save();updateGrow();renderHome();say(homeMsgs.feed);
+  });
+  document.getElementById('actPlay').addEventListener('click',function(){
+    if(state.home.energy<10){alert('乌鲁鲁太累了，先休息一下吧！');return;}
+    state.home.energy=clamp(state.home.energy-10);state.home.happy=clamp(state.home.happy+20);
+    save();renderHome();say(homeMsgs.play);
+  });
+  document.getElementById('actTalk').addEventListener('click',function(){
+    state.home.happy=clamp(state.home.happy+8);save();renderHome();say(homeMsgs.talk);
+  });
+  document.getElementById('actRest').addEventListener('click',function(){
+    state.home.energy=clamp(state.home.energy+25);save();renderHome();say(homeMsgs.rest);
+  });
+  renderHome();
+
+  applyMood();render();renderCheckin();renderWar();renderFreeBox();
+  if(typeof renderStudy==='function')renderStudy();
+
+  // 从枪战返回工作台时同步金币/段位积分：结算写在 localStorage，这里刷新各处的显示
+  function syncCoins(){
+    try{
+      var o=JSON.parse(localStorage.getItem(KEY)||'null');
+      if(!o)return;
+      var c=Number(o.coins)||0,p=Number(o.warPts)||0,l=Number(o.lootBoxes)||0,changed=false;
+      if(Array.isArray(o.sellables)&&JSON.stringify(o.sellables)!==JSON.stringify(state.sellables)){state.sellables=o.sellables;if(typeof refreshSell==='function')refreshSell();}
+      if(Number(o.freeBoxLast)!==(Number(state.freeBoxLast)||0)){state.freeBoxLast=Number(o.freeBoxLast)||0;if(typeof renderFreeBox==='function')renderFreeBox();}
+      if(c!==state.coins){state.coins=c;changed=true;
+        var n=document.getElementById('coinNum');if(n)n.textContent=c;
+        var ck=document.getElementById('ckCoin');if(ck)ck.textContent=c;
+        var sc=document.getElementById('shopCoin');if(sc)sc.textContent=c;
+        if(typeof renderShop==='function')renderShop();
+      }
+      if(p!==state.warPts){state.warPts=p;changed=true;}
+      if(l!==(Number(state.lootBoxes)||0)){state.lootBoxes=l;changed=true;if(typeof refreshLoot==='function')refreshLoot();if(typeof renderStudy==='function')renderStudy();}
+      if(changed)renderWar();
+    }catch(e){}
+  }
+  window.addEventListener('pageshow',syncCoins);
+  document.addEventListener('visibilitychange',function(){if(!document.hidden)syncCoins();});
+})();
+</script>
+</body>
+</html>

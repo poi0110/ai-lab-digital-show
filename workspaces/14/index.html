@@ -1,0 +1,2074 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>小电视工作台 · 薛舒腾</title>
+<style>
+/* ===== 配色：温柔蓝 + 暖光 ===== */
+:root{
+  --bg1:#eaf6ff; --bg2:#f7fbff; --bg3:#eef7ff;
+  --blue-900:#1d3b5c;
+  --blue-700:#2c5c88;
+  --blue-500:#3d8bd0;
+  --blue-400:#5aa7e0;
+  --blue-300:#9fd3f5;
+  --blue-100:#e3f2fd;
+  --ink:#20415f;
+  --muted:#6b8aa5;
+  --card:#ffffff;
+  --shadow:0 12px 32px rgba(64,130,190,.14);
+  --shadow-soft:0 6px 18px rgba(64,130,190,.10);
+  --gold:#ffcf5c;
+  --pink:#ffb3c7;
+  --green:#8fd6a9;
+  --radius:24px;
+  --radius-sm:16px;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+.ic-svg{display:inline-block;vertical-align:-.18em;flex:0 0 auto;}
+.nav button .ico{display:inline-flex;align-items:center;justify-content:center;}
+.chip .e{display:inline-flex;align-items:center;}
+.cat .ci{display:inline-flex;align-items:center;}
+.csum span{display:inline-flex;align-items:center;}
+html,body{margin:0;padding:0;}
+body{
+  font-family:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",system-ui,-apple-system,"Segoe UI",sans-serif;
+  color:var(--ink);
+  background:
+    radial-gradient(1200px 600px at 10% -10%, #dcefff 0%, transparent 60%),
+    radial-gradient(1000px 500px at 100% 0%, #f0e9ff 0%, transparent 55%),
+    linear-gradient(160deg, var(--bg1) 0%, var(--bg2) 45%, var(--bg3) 100%);
+  background-attachment:fixed;
+  min-height:100vh;
+  overflow-x:hidden;
+}
+/* 飘浮光点背景 */
+.sparkles{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden;}
+.sparkles i{
+  position:absolute;border-radius:50%;
+  background:radial-gradient(circle at 30% 30%, #ffffff, #bfe2ff 60%, transparent 70%);
+  opacity:.55;filter:blur(.4px);
+  animation:floaty linear infinite;
+}
+@keyframes floaty{
+  0%{transform:translateY(0) scale(1);opacity:.15;}
+  50%{opacity:.6;}
+  100%{transform:translateY(-110vh) scale(1.15);opacity:0;}
+}
+
+/* ===== 布局 ===== */
+.app{display:flex;min-height:100vh;position:relative;z-index:1;}
+.sidebar{
+  width:232px;flex:0 0 232px;
+  padding:22px 16px;
+  display:flex;flex-direction:column;gap:18px;
+  background:linear-gradient(180deg, rgba(255,255,255,.82), rgba(255,255,255,.55));
+  backdrop-filter:blur(14px);
+  border-right:1px solid rgba(160,210,245,.5);
+  position:sticky;top:0;height:100vh;
+}
+.brand{display:flex;align-items:center;gap:12px;padding:6px 8px 14px;}
+.brand .avatar{
+  width:46px;height:46px;border-radius:50%;overflow:hidden;flex:0 0 46px;
+  box-shadow:0 6px 14px rgba(61,139,208,.35);border:2px solid #fff;
+}
+.brand .avatar img{width:100%;height:100%;object-fit:cover;object-position:center 20%;}
+.brand h1{font-size:17px;margin:0;letter-spacing:.5px;}
+.brand p{margin:2px 0 0;font-size:11px;color:var(--muted);}
+
+.nav{display:flex;flex-direction:column;gap:8px;}
+.nav button{
+  display:flex;align-items:center;gap:11px;width:100%;
+  padding:12px 14px;border:none;border-radius:16px;cursor:pointer;
+  background:transparent;color:var(--blue-700);
+  font-size:15px;font-weight:600;font-family:inherit;
+  transition:.18s ease;text-align:left;
+}
+.nav button .ico{font-size:18px;width:22px;text-align:center;}
+.nav button:hover{background:rgba(159,211,245,.28);}
+.nav button.active{
+  background:linear-gradient(135deg,#5aa7e0,#3d8bd0);
+  color:#fff;box-shadow:0 8px 20px rgba(61,139,208,.35);
+}
+.nav .dot{width:7px;height:7px;border-radius:50%;background:var(--green);margin-left:auto;}
+.nav button.active .dot{background:#fff;}
+.side-foot{margin-top:auto;font-size:11px;color:var(--muted);padding:8px;line-height:1.6;}
+
+.main{flex:1;min-width:0;padding:26px 34px 60px;max-width:1120px;margin:0 auto;width:100%;}
+.view{animation:pop .35s ease both;}
+@keyframes pop{from{opacity:0;transform:translateY(12px);}to{opacity:1;transform:none;}}
+
+/* ===== 首页 Hero ===== */
+.hero{
+  position:relative;display:grid;grid-template-columns:300px 1fr;gap:26px;
+  align-items:center;
+  background:linear-gradient(135deg, rgba(255,255,255,.92), rgba(233,245,255,.88));
+  border-radius:32px;padding:26px 30px;
+  box-shadow:var(--shadow);overflow:hidden;
+}
+.hero::after{
+  content:"";position:absolute;right:-60px;top:-60px;width:220px;height:220px;border-radius:50%;
+  background:radial-gradient(circle,#ffe9a8,transparent 65%);opacity:.5;pointer-events:none;
+}
+.hero-pet{
+  width:100%;aspect-ratio:1/1;border-radius:26px;overflow:hidden;
+  box-shadow:0 16px 34px rgba(61,139,208,.28);border:3px solid #fff;
+  position:relative;
+}
+.hero-pet img{width:100%;height:100%;object-fit:cover;display:block;animation:bob 4s ease-in-out infinite;}
+@keyframes bob{0%,100%{transform:translateY(0);}50%{transform:translateY(-8px);}}
+.hero-text h2{
+  font-size:34px;margin:0 0 6px;letter-spacing:1px;
+  background:linear-gradient(90deg,#2c5c88,#3d8bd0 60%,#7bb8e8);
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+}
+.hero-text .sub{color:var(--muted);font-size:14px;margin:0 0 16px;}
+.bubble{
+  position:relative;background:#fff;border-radius:18px;padding:13px 17px;
+  font-size:15px;line-height:1.55;color:var(--blue-900);
+  box-shadow:var(--shadow-soft);max-width:440px;
+}
+.bubble::before{
+  content:"";position:absolute;left:26px;top:-9px;width:16px;height:16px;background:#fff;
+  transform:rotate(45deg);border-radius:3px;
+}
+.chips{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px;}
+.chip{
+  display:inline-flex;align-items:center;gap:7px;
+  background:var(--blue-100);color:var(--blue-700);
+  padding:9px 15px;border-radius:999px;font-size:14px;font-weight:600;
+}
+.chip .e{font-size:16px;}
+
+/* ===== 区块标题 ===== */
+.sec-title{display:flex;align-items:center;gap:10px;margin:34px 0 16px;}
+.sec-title h3{font-size:21px;margin:0;}
+.sec-title .line{flex:1;height:1px;background:linear-gradient(90deg,rgba(159,211,245,.8),transparent);}
+
+/* ===== 工具卡片 ===== */
+.tools{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;}
+.tool{
+  position:relative;background:var(--card);border-radius:var(--radius);
+  padding:16px;cursor:pointer;border:2px solid transparent;
+  box-shadow:var(--shadow-soft);transition:.2s ease;overflow:hidden;
+  display:flex;flex-direction:column;gap:12px;
+}
+.tool:hover{transform:translateY(-5px);box-shadow:0 18px 38px rgba(61,139,208,.22);border-color:#bfe0f7;}
+.tool .thumb{width:100%;aspect-ratio:1.35/1;border-radius:16px;overflow:hidden;background:#eaf5ff;}
+.tool .thumb img{width:100%;height:100%;object-fit:cover;display:block;transition:.3s;}
+.tool:hover .thumb img{transform:scale(1.05);}
+.tool .meta{display:flex;align-items:center;justify-content:space-between;gap:8px;}
+.tool .name{font-size:17px;font-weight:800;color:var(--blue-900);}
+.tool .desc{font-size:12.5px;color:var(--muted);margin-top:3px;}
+.badge{
+  position:absolute;top:14px;right:14px;font-size:11px;font-weight:700;
+  padding:4px 10px;border-radius:999px;backdrop-filter:blur(4px);
+}
+.badge.ready{background:rgba(143,214,169,.95);color:#1f5d3a;}
+.badge.soon{background:rgba(255,255,255,.9);color:var(--blue-500);}
+.arrow{font-size:18px;color:var(--blue-300);}
+
+/* ===== 学宠页 ===== */
+.pet-hero{
+  display:grid;grid-template-columns:320px 1fr;gap:28px;align-items:center;
+  background:linear-gradient(135deg,rgba(255,255,255,.95),rgba(232,244,255,.9));
+  border-radius:32px;padding:28px;box-shadow:var(--shadow);
+}
+.pet-hero .big{width:100%;border-radius:26px;overflow:hidden;border:3px solid #fff;box-shadow:0 16px 34px rgba(61,139,208,.25);}
+.pet-hero .big img{width:100%;display:block;aspect-ratio:1/1;object-fit:cover;}
+.pet-hero h2{font-size:30px;margin:0 0 4px;}
+.tagrow{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 16px;}
+.tag{background:#fff;border:1px solid #d6ecfb;color:var(--blue-500);padding:6px 13px;border-radius:999px;font-size:13px;font-weight:600;}
+.pet-hero ul{margin:0;padding-left:22px;line-height:2;color:var(--blue-700);font-size:15px;}
+
+.gallery{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;}
+.gcard{position:relative;background:#fff;border-radius:18px;overflow:hidden;box-shadow:var(--shadow-soft);transition:.2s;}
+.gcard .new{position:absolute;top:8px;left:8px;z-index:2;background:linear-gradient(135deg,#ff9fb6,#ff5c8a);color:#fff;font-size:10px;font-weight:800;letter-spacing:1px;padding:3px 9px;border-radius:999px;box-shadow:0 4px 10px rgba(255,92,138,.45);}
+.gcard:hover{transform:translateY(-4px);}
+.gcard img{width:100%;aspect-ratio:1/1;object-fit:cover;display:block;}
+.gcard .cap{padding:8px 10px;font-size:12.5px;font-weight:700;text-align:center;color:var(--blue-700);}
+
+/* ===== 每日消费 ===== */
+.page-head{display:flex;align-items:center;gap:18px;margin-bottom:22px;}
+.page-head .mini{width:82px;height:82px;border-radius:22px;overflow:hidden;border:3px solid #fff;box-shadow:var(--shadow-soft);flex:0 0 82px;}
+.page-head .mini img{width:100%;height:100%;object-fit:cover;}
+.page-head h2{font-size:26px;margin:0;}
+.page-head p{margin:4px 0 0;color:var(--muted);font-size:13.5px;}
+
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:22px;}
+.stat{
+  background:linear-gradient(135deg,#fff,#f2f9ff);border-radius:20px;padding:18px 20px;
+  box-shadow:var(--shadow-soft);position:relative;overflow:hidden;
+}
+.stat::before{content:"";position:absolute;right:-20px;bottom:-24px;width:80px;height:80px;border-radius:50%;background:rgba(159,211,245,.25);}
+.stat .lab{font-size:13px;color:var(--muted);font-weight:600;}
+.stat .val{font-size:28px;font-weight:800;margin-top:6px;color:var(--blue-700);letter-spacing:.5px;}
+.stat .val small{font-size:14px;font-weight:700;color:var(--blue-400);margin-left:2px;}
+
+.panel{background:#fff;border-radius:24px;padding:22px;box-shadow:var(--shadow-soft);margin-bottom:20px;}
+.panel h3{font-size:17px;margin:0 0 16px;display:flex;align-items:center;gap:8px;}
+
+.amount-row{display:flex;align-items:center;gap:10px;background:#f4faff;border:2px solid #e0f0fb;border-radius:16px;padding:6px 16px;margin-bottom:14px;}
+.amount-row .yen{font-size:26px;font-weight:800;color:var(--blue-400);}
+.amount-row input{
+  flex:1;border:none;background:transparent;font-size:30px;font-weight:800;color:var(--blue-900);
+  outline:none;font-family:inherit;padding:8px 0;width:100%;
+}
+.amount-row input::placeholder{color:#c3dcee;}
+
+.cats{display:flex;flex-wrap:wrap;gap:9px;margin-bottom:14px;}
+.cat{
+  display:inline-flex;align-items:center;gap:6px;
+  padding:9px 14px;border-radius:999px;border:2px solid #e0f0fb;background:#f8fcff;
+  cursor:pointer;font-size:14px;font-weight:600;color:var(--blue-700);transition:.15s;font-family:inherit;
+}
+.cat:hover{border-color:#bfe0f7;}
+.cat.on{background:linear-gradient(135deg,#5aa7e0,#3d8bd0);color:#fff;border-color:transparent;box-shadow:0 6px 14px rgba(61,139,208,.3);}
+
+.row2{display:grid;grid-template-columns:1fr 150px;gap:12px;margin-bottom:14px;}
+input.txt{
+  width:100%;padding:13px 16px;border-radius:14px;border:2px solid #e0f0fb;background:#f8fcff;
+  font-size:15px;font-family:inherit;color:var(--ink);outline:none;transition:.15s;
+}
+input.txt:focus{border-color:#9fd3f5;background:#fff;}
+input.txt::placeholder{color:#a9c7dd;}
+
+.btn-primary{
+  width:100%;padding:16px;border:none;border-radius:16px;cursor:pointer;
+  background:linear-gradient(135deg,#5aa7e0,#2f7fc4);color:#fff;font-size:17px;font-weight:800;
+  font-family:inherit;box-shadow:0 12px 26px rgba(61,139,208,.35);transition:.18s;letter-spacing:1px;
+}
+.btn-primary:hover{transform:translateY(-2px);box-shadow:0 16px 30px rgba(61,139,208,.45);}
+.btn-primary:active{transform:translateY(0) scale(.99);}
+
+.pet-react{
+  margin-top:14px;display:none;align-items:center;gap:12px;
+  background:linear-gradient(135deg,#fff7e0,#fffdf5);border-radius:16px;padding:12px 16px;
+  border:1.5px solid #ffe8a8;
+}
+.pet-react.show{display:flex;animation:pop .3s ease both;}
+.pet-react .rp{width:42px;height:42px;border-radius:50%;overflow:hidden;flex:0 0 42px;border:2px solid #fff;box-shadow:0 4px 10px rgba(255,200,80,.35);}
+.pet-react .rp img{width:100%;height:100%;object-fit:cover;}
+.pet-react .rt{font-size:14px;font-weight:600;color:#8a5a00;line-height:1.5;}
+
+/* 记录列表 */
+.exp-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px;}
+.exp-item{
+  display:flex;align-items:center;gap:14px;padding:13px 16px;border-radius:16px;
+  background:#f8fcff;border:1.5px solid #eaf5fd;transition:.15s;
+}
+.exp-item:hover{background:#f1f9ff;}
+.exp-item .ic{width:42px;height:42px;border-radius:12px;background:#e3f2fd;display:flex;align-items:center;justify-content:center;font-size:20px;flex:0 0 42px;}
+.exp-item .info{flex:1;min-width:0;}
+.exp-item .info .t1{font-weight:700;font-size:15px;color:var(--blue-900);}
+.exp-item .info .t2{font-size:12px;color:var(--muted);margin-top:2px;}
+.exp-item .amt{font-weight:800;font-size:17px;color:#e07a5f;white-space:nowrap;}
+.exp-item .del{border:none;background:transparent;color:#c3d6e6;font-size:16px;cursor:pointer;padding:4px;border-radius:8px;transition:.15s;}
+.exp-item .del:hover{color:#e07a5f;background:#fff0ec;}
+
+.empty{text-align:center;padding:26px 10px;color:var(--muted);}
+.empty img{width:120px;border-radius:20px;margin-bottom:12px;opacity:.95;}
+.empty p{margin:0;font-size:14px;line-height:1.7;}
+
+.day-group{margin-top:18px;}
+.day-group:first-child{margin-top:0;}
+.day-label{display:flex;justify-content:space-between;font-size:12.5px;color:var(--muted);font-weight:700;padding:0 4px 8px;}
+
+/* 分类小计 */
+.cat-summary{display:flex;flex-wrap:wrap;gap:10px;}
+.csum{
+  display:flex;align-items:center;gap:8px;background:#f4faff;border:1.5px solid #e6f4ff;
+  border-radius:14px;padding:10px 14px;font-size:13.5px;font-weight:600;color:var(--blue-700);
+}
+.csum b{color:var(--blue-900);font-size:15px;}
+
+/* ===== 每日放松 ===== */
+.relax-hero{
+  display:grid;grid-template-columns:250px 1fr;gap:26px;align-items:center;
+  background:linear-gradient(135deg,rgba(255,255,255,.95),rgba(226,242,255,.92));
+  border-radius:32px;padding:24px 28px;box-shadow:var(--shadow);position:relative;overflow:hidden;
+}
+.relax-hero::after{
+  content:"";position:absolute;right:-60px;top:-70px;width:220px;height:220px;border-radius:50%;
+  background:radial-gradient(circle,#ffe9a8,transparent 66%);opacity:.5;pointer-events:none;
+}
+.relax-hero .dj{
+  width:100%;border-radius:26px;overflow:hidden;border:3px solid #fff;
+  box-shadow:0 16px 34px rgba(61,139,208,.25);position:relative;z-index:1;
+}
+.relax-hero .dj img{width:100%;display:block;aspect-ratio:1/1;object-fit:cover;}
+.relax-hero h2{font-size:30px;margin:0 0 6px;}
+.relax-hero p{margin:0 0 16px;color:var(--muted);font-size:14px;}
+
+.now-card{
+  display:inline-flex;align-items:center;gap:12px;max-width:100%;
+  background:#fff;border-radius:16px;padding:12px 18px;box-shadow:var(--shadow-soft);
+  border:1.5px solid #e6f4ff;
+}
+.now-card .now-txt{font-size:14.5px;font-weight:700;color:var(--blue-700);}
+.now-card .eq{display:flex;align-items:flex-end;gap:3px;height:20px;flex:0 0 auto;}
+.now-card .eq i{width:4px;height:5px;border-radius:2px;background:linear-gradient(180deg,#8fd0f5,#3d8bd0);}
+.now-card.play .eq i{animation:eqbar .9s ease-in-out infinite;}
+.now-card.play .eq i:nth-child(2){animation-delay:.15s;}
+.now-card.play .eq i:nth-child(3){animation-delay:.3s;}
+.now-card.play .eq i:nth-child(4){animation-delay:.45s;}
+@keyframes eqbar{0%,100%{height:5px;}50%{height:19px;}}
+
+.mtabs{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:16px;}
+.mtab{
+  display:inline-flex;align-items:center;gap:8px;padding:12px 18px;border-radius:18px;
+  border:2px solid #e0f0fb;background:#fff;cursor:pointer;font-family:inherit;
+  font-size:14.5px;font-weight:700;color:var(--blue-700);transition:.18s;box-shadow:var(--shadow-soft);
+}
+.mtab .mi{display:inline-flex;align-items:center;}
+.mtab:hover{transform:translateY(-2px);border-color:#bfe0f7;}
+.mtab.on{background:linear-gradient(135deg,#5aa7e0,#3d8bd0);color:#fff;border-color:transparent;box-shadow:0 10px 22px rgba(61,139,208,.32);}
+.mtab .cnt{font-size:11px;font-weight:800;background:rgba(61,139,208,.12);padding:2px 7px;border-radius:999px;}
+.mtab.on .cnt{background:rgba(255,255,255,.3);}
+
+.songs{display:grid;grid-template-columns:1fr 1fr;gap:14px;}
+.song{
+  display:flex;align-items:center;gap:13px;background:#fff;border-radius:20px;padding:13px 15px;
+  box-shadow:var(--shadow-soft);cursor:pointer;border:2px solid transparent;transition:.18s;
+}
+.song:hover{transform:translateY(-3px);border-color:#cfe9fb;}
+.song.on{border-color:#8fcbf0;background:linear-gradient(135deg,#f7fcff,#e9f6ff);}
+.song .no{
+  width:36px;height:36px;border-radius:12px;background:#eaf5ff;color:var(--blue-500);
+  display:flex;align-items:center;justify-content:center;font-weight:800;font-size:14px;flex:0 0 36px;
+}
+.song.on .no{background:linear-gradient(135deg,#5aa7e0,#3d8bd0);color:#fff;}
+.song .info{flex:1;min-width:0;}
+.song .t1{font-size:15.5px;font-weight:800;color:var(--blue-900);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.song .t2{font-size:12px;color:var(--muted);margin-top:3px;}
+.song .pbtn{
+  width:38px;height:38px;border-radius:50%;border:none;flex:0 0 38px;cursor:pointer;
+  display:flex;align-items:center;justify-content:center;color:#fff;
+  background:linear-gradient(135deg,#8acbf0,#3d8bd0);box-shadow:0 8px 16px rgba(61,139,208,.28);
+  transition:.15s;
+}
+.song .pbtn:hover{transform:scale(1.06);}
+.wave{display:flex;align-items:flex-end;gap:2px;height:14px;}
+.wave i{width:3px;height:5px;border-radius:2px;background:#fff;animation:wave .8s ease-in-out infinite;}
+.wave i:nth-child(2){animation-delay:.15s;}
+.wave i:nth-child(3){animation-delay:.3s;}
+@keyframes wave{0%,100%{height:5px;}50%{height:14px;}}
+
+.player{
+  position:sticky;bottom:16px;z-index:30;margin-top:22px;
+  display:flex;align-items:center;gap:14px;
+  background:rgba(255,255,255,.96);backdrop-filter:blur(14px);
+  border:1.5px solid rgba(159,211,245,.7);border-radius:22px;padding:13px 18px;
+  box-shadow:0 14px 34px rgba(61,139,208,.22);
+}
+.player .bigbtn{
+  width:46px;height:46px;border-radius:50%;border:none;flex:0 0 46px;cursor:pointer;
+  display:flex;align-items:center;justify-content:center;color:#fff;
+  background:linear-gradient(135deg,#5aa7e0,#2f7fc4);box-shadow:0 10px 22px rgba(61,139,208,.38);
+  transition:.15s;
+}
+.player .bigbtn:hover{transform:scale(1.05);}
+.player .pinfo{min-width:132px;max-width:190px;overflow:hidden;}
+.player .ptitle{font-size:14px;font-weight:800;color:var(--blue-900);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.player .ptime{font-size:11.5px;color:var(--muted);margin-top:3px;}
+.player .prog{flex:1;height:8px;border-radius:999px;background:#e6f3fc;overflow:hidden;min-width:60px;}
+.player .prog .bar{height:100%;width:0;border-radius:999px;background:linear-gradient(90deg,#9fd6f7,#3d8bd0);transition:width .2s linear;}
+.player .vol{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--muted);font-weight:600;flex:0 0 auto;}
+.player input[type=range]{width:78px;accent-color:#3d8bd0;cursor:pointer;}
+
+@media(max-width:880px){
+  .relax-hero{grid-template-columns:1fr;text-align:center;padding:22px;}
+  .relax-hero .dj{max-width:220px;margin:0 auto;}
+  .relax-hero h2{font-size:26px;}
+  .now-card{margin:0 auto;}
+  .mtabs{justify-content:center;}
+  .songs{grid-template-columns:1fr;}
+  /* 手机上：播放条挪到歌曲列表上方，永远不会挡住歌 */
+  .view-relax{display:flex;flex-direction:column;}
+  .view-relax .relax-hero{order:1;}
+  .view-relax .sec-title{order:2;}
+  .view-relax .mtabs{order:3;}
+  .view-relax .player{order:4;position:static;margin:6px 0 16px;padding:11px 14px;gap:10px;}
+  .view-relax .songs{order:5;}
+  .view-relax .foot{order:6;}
+  .player .pinfo{min-width:0;flex:1;}
+  .player .vol{display:none;}
+  .player .prog{flex:1;min-width:50px;}
+}
+
+/* ===== 好好吃饭 ===== */
+.meal-cards{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;}
+.meal-card{
+  background:#f8fcff;border:2px solid #e6f4ff;border-radius:20px;padding:14px 16px;
+  cursor:pointer;transition:.18s;
+}
+.meal-card:hover{border-color:#bfe0f7;transform:translateY(-3px);}
+.meal-card.on{border-color:#8fcbf0;background:linear-gradient(135deg,#f7fcff,#e9f6ff);box-shadow:0 10px 22px rgba(61,139,208,.16);}
+.meal-card .mh{display:flex;align-items:center;gap:8px;font-size:15.5px;font-weight:800;color:var(--blue-900);}
+.meal-card .mh .mi{display:inline-flex;}
+.meal-card .mb{margin-top:10px;font-size:13px;color:var(--muted);line-height:1.55;min-height:40px;}
+.meal-card .mb b{color:var(--blue-700);font-weight:700;}
+.meal-card .tag-add{
+  margin-left:auto;width:24px;height:24px;border-radius:50%;background:#ddf1ff;color:#3d8bd0;
+  font-size:15px;font-weight:800;display:flex;align-items:center;justify-content:center;
+  box-shadow:0 3px 8px rgba(61,139,208,.16);
+}
+.meal-card.on .tag-add{background:#5aa7e0;color:#fff;}
+.meal-card .tag-ok{
+  margin-left:auto;font-size:11px;font-weight:800;color:#1f7a4d;
+  background:rgba(143,214,169,.42);padding:2px 8px;border-radius:999px;
+}
+
+.cups{display:flex;gap:9px;flex-wrap:wrap;align-items:flex-end;}
+.cup{
+  width:38px;height:48px;padding:0;position:relative;overflow:hidden;cursor:pointer;
+  background:#eef8ff;border:none;
+  clip-path:polygon(9% 0, 91% 0, 80% 100%, 20% 100%);
+  box-shadow:inset 0 0 0 2px #bfe0f7;
+  transition:.18s;
+}
+.cup:hover{transform:translateY(-3px);box-shadow:inset 0 0 0 2px #8fcbf0;}
+.cup .fill{position:absolute;left:0;right:0;bottom:0;height:0;background:linear-gradient(180deg,#a8dcf8,#4a9fda);transition:height .25s ease;}
+.cup.on .fill{height:100%;}
+.cup .num{position:relative;z-index:1;height:100%;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:800;color:#9dc0d9;}
+.cup.on .num{color:#fff;text-shadow:0 1px 3px rgba(30,90,140,.45);}
+.water-wrap{display:flex;align-items:center;gap:20px;flex-wrap:wrap;}
+.water-tip{font-size:13.5px;color:var(--muted);font-weight:600;}
+.water-tip b{color:var(--blue-700);font-size:16px;}
+
+.exp-item .mtag{
+  font-size:11.5px;font-weight:700;color:var(--blue-500);background:#eef7ff;
+  padding:3px 9px;border-radius:999px;white-space:nowrap;
+}
+.exp-item .full-tag{
+  font-size:11.5px;font-weight:700;color:#8a5a00;background:#fff6dd;
+  padding:3px 9px;border-radius:999px;white-space:nowrap;
+}
+
+@media(max-width:880px){
+  .meal-cards{grid-template-columns:1fr;}
+  .meal-card .mb{min-height:0;}
+}
+
+/* ===== 每日成长 ===== */
+.gtasks{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+.gtask{
+  display:flex;align-items:center;gap:12px;padding:13px 15px;border-radius:18px;
+  border:2px solid #eaf5fd;background:#f8fcff;cursor:pointer;transition:.18s;
+}
+.gtask:hover{transform:translateY(-2px);border-color:#cfe9fb;}
+.gtask.done{background:linear-gradient(135deg,#f3fdf7,#e7f9ee);border-color:#a9e3c1;}
+.gtask .gi{
+  width:40px;height:40px;border-radius:12px;background:#eaf5ff;flex:0 0 40px;
+  display:flex;align-items:center;justify-content:center;
+}
+.gtask.done .gi{background:#d8f3e3;}
+.gtask .gtext{flex:1;min-width:0;}
+.gtask .gname{font-size:15px;font-weight:800;color:var(--blue-900);}
+.gtask .gtip{font-size:12px;color:var(--muted);margin-top:3px;}
+.gtask .gcheck{
+  width:26px;height:26px;border-radius:50%;border:2px solid #b9dcf4;flex:0 0 26px;
+  display:flex;align-items:center;justify-content:center;font-size:15px;font-weight:800;color:#7db6dd;
+  transition:.18s;
+}
+.gtask.done .gcheck{background:#69c98f;border-color:#69c98f;color:#fff;}
+
+.grow-stage{display:flex;justify-content:center;align-items:center;margin:10px 0 16px;}
+.grow-stage svg{width:172px;height:172px;filter:drop-shadow(0 8px 10px rgba(60,110,55,.22));}
+.level{display:flex;align-items:center;gap:20px;flex-wrap:wrap;}
+.level .lv-left{min-width:150px;}
+.level .lv-name{font-size:22px;font-weight:800;color:var(--blue-700);}
+.level .lv-sub{font-size:12.5px;color:var(--muted);margin-top:4px;}
+.level .lv-bar{flex:1;min-width:140px;height:14px;border-radius:999px;background:#eaf5fd;overflow:hidden;}
+.level .lv-bar .fill{
+  height:100%;border-radius:999px;background:linear-gradient(90deg,#a8e6bf,#5fbd84);
+  transition:width .45s ease;
+}
+.level .lv-stars{
+  display:inline-flex;align-items:center;gap:6px;background:#fff7e0;border:1.5px solid #ffe8a8;
+  color:#8a5a00;font-size:13.5px;font-weight:800;padding:9px 14px;border-radius:14px;
+}
+
+.week{display:grid;grid-template-columns:repeat(7,1fr);gap:10px;}
+.wcell{
+  background:#f8fcff;border:1.5px solid #eaf5fd;border-radius:15px;padding:10px 6px;text-align:center;
+}
+.wcell.today{border-color:#8fcbf0;background:#f2faff;box-shadow:0 6px 14px rgba(61,139,208,.12);}
+.wcell .wd{font-size:11.5px;color:var(--muted);font-weight:700;}
+.wcell .wn{font-size:18px;font-weight:800;color:var(--blue-700);margin-top:3px;}
+.wcell .wdots{display:flex;gap:3px;justify-content:center;margin-top:6px;min-height:6px;flex-wrap:wrap;}
+.wcell .wdots i{width:5px;height:5px;border-radius:50%;background:#8fd6a9;}
+
+.exp-item .grow-tag{
+  font-size:11.5px;font-weight:700;color:#1f7a4d;background:rgba(143,214,169,.3);
+  padding:3px 9px;border-radius:999px;white-space:nowrap;
+}
+
+@media(max-width:880px){
+  .gtasks{grid-template-columns:1fr;}
+  .week{gap:6px;}
+  .wcell{padding:8px 3px;border-radius:12px;}
+  .wcell .wn{font-size:16px;}
+}
+
+/* 敬请期待页 */
+.soon-wrap{
+  text-align:center;background:linear-gradient(135deg,rgba(255,255,255,.95),rgba(233,245,255,.9));
+  border-radius:32px;padding:40px 30px;box-shadow:var(--shadow);
+}
+.soon-wrap img{width:240px;max-width:60%;border-radius:26px;box-shadow:0 16px 34px rgba(61,139,208,.25);margin-bottom:20px;}
+.soon-wrap h2{margin:0 0 8px;font-size:26px;}
+.soon-wrap p{color:var(--muted);font-size:15px;margin:0 0 22px;}
+.btn-ghost{
+  display:inline-block;padding:13px 26px;border-radius:14px;border:2px solid #9fd3f5;background:#fff;
+  color:var(--blue-500);font-weight:700;font-size:15px;cursor:pointer;font-family:inherit;transition:.15s;
+}
+.btn-ghost:hover{background:#f1f9ff;}
+
+.foot{margin-top:40px;text-align:center;color:#a9c7dd;font-size:12px;line-height:1.7;}
+
+/* ===== 移动端 ===== */
+.bottom-nav{display:none;}
+@media(max-width:880px){
+  .app{flex-direction:column;}
+  .sidebar{display:none;}
+  .main{padding:18px 16px 108px;}
+  .hero{grid-template-columns:1fr;text-align:center;padding:22px;}
+  .hero-pet{max-width:230px;margin:0 auto;}
+  .hero-text h2{font-size:27px;}
+  .bubble{margin:0 auto;}
+  .chips{justify-content:center;}
+  .tools{grid-template-columns:repeat(2,1fr);gap:12px;}
+  .pet-hero{grid-template-columns:1fr;text-align:center;}
+  .pet-hero .big{max-width:240px;margin:0 auto;}
+  .pet-hero ul{display:inline-block;text-align:left;}
+  .tagrow{justify-content:center;}
+  .gallery{grid-template-columns:repeat(3,1fr);}
+  .stats{grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;}
+  .stat{padding:13px 8px;}
+  .stat .lab{font-size:11.5px;}
+  .stat .val{font-size:17px;letter-spacing:-.4px;white-space:nowrap;}
+  .stat .val small{font-size:10.5px;margin-left:1px;}
+  .row2{grid-template-columns:1fr;}
+  .bottom-nav{
+    display:flex;position:fixed;bottom:0;left:0;right:0;z-index:50;
+    background:rgba(255,255,255,.93);backdrop-filter:blur(14px);
+    border-top:1px solid rgba(160,210,245,.6);
+    padding:8px 6px calc(8px + env(safe-area-inset-bottom));
+    overflow-x:auto;gap:4px;
+  }
+  .bottom-nav button{
+    flex:1 0 auto;min-width:64px;border:none;background:transparent;cursor:pointer;
+    display:flex;flex-direction:column;align-items:center;gap:3px;
+    font-size:10.5px;font-weight:600;color:var(--muted);font-family:inherit;padding:6px 4px;border-radius:12px;
+  }
+  .bottom-nav button .ico{font-size:19px;}
+  .bottom-nav button.active{color:var(--blue-500);background:var(--blue-100);}
+}
+@media(max-width:520px){
+  .tools{grid-template-columns:1fr 1fr;}
+  .gallery{grid-template-columns:repeat(2,1fr);}
+  .stat .val{font-size:23px;}
+}
+</style>
+<link rel="stylesheet" href="../../responsive-performance.css"><link rel="stylesheet" href="../../site-navigation.css"><script defer src="../../site-navigation.js" data-lab-return data-parent="../../index.html" data-label="返回学习工作台" data-home-tab="workspaces"></script></head>
+<body>
+<div class="sparkles" id="sparkles"></div>
+
+<!-- 渐变定义：给自绘图标上色，避免依赖系统表情字体 -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+  <linearGradient id="gBlue" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9fd6f7"/><stop offset="1" stop-color="#3f8fd0"/></linearGradient>
+  <linearGradient id="gGold" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe28f"/><stop offset="1" stop-color="#f3b63a"/></linearGradient>
+  <linearGradient id="gPink" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffc9d8"/><stop offset="1" stop-color="#ff8fae"/></linearGradient>
+  <linearGradient id="gPink2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffd7e2"/><stop offset="1" stop-color="#ffb3c7"/></linearGradient>
+  <linearGradient id="gGreen" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b4ebc6"/><stop offset="1" stop-color="#5fbd84"/></linearGradient>
+  <linearGradient id="gGreen2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c8f2d6"/><stop offset="1" stop-color="#7fc99a"/></linearGradient>
+</defs></svg>
+
+<div class="app">
+  <!-- 侧边导航（桌面） -->
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="avatar"><img decoding="async" id="brandAvatar" src="" alt="电视人"></div>
+      <div>
+        <h1>小电视工作台</h1>
+        <p>薛舒腾 & 电视人</p>
+      </div>
+    </div>
+    <nav class="nav" id="navDesktop"></nav>
+    <div class="side-foot">电视人会一直温柔地<br>陪着你长大～</div>
+  </aside>
+
+  <!-- 主内容 -->
+  <main class="main" id="main"></main>
+</div>
+
+<!-- 底部导航（手机） -->
+<nav class="bottom-nav" id="navMobile"></nav>
+
+<script>
+/* ============================================================
+   小电视工作台 —— 数据与配置
+   （以后要加工具，只要往 TOOLS 里加一项就行）
+   ============================================================ */
+/* 图片全部内嵌，单文件也能显示 */
+const IMG = {
+  uni_money: "assets/85ab46d71f32804a9e82.jpg",
+  uni_eat: "assets/f05f86404ba6f1ee488f.jpg",
+  uni_music: "assets/abc21d646425b67ed45e.jpg",
+  uni_grow: "assets/c3016fac9ed9adc2b704.jpg",
+  happy: "assets/00283107e5d7e2645444.jpg",
+  angry: "assets/ebfa611f85e39d83d0e4.jpg",
+  main: "assets/22aaf848e3d0ad9bfe6e.jpg",
+  eat: "assets/44578dd0414cfcd5e03a.jpg",
+  relax: "assets/25720e6e21d9691f688d.jpg",
+  grow: "assets/7afc18a50049af68da62.jpg",
+  money: "assets/dd25c8f02cc4f43d5103.jpg",
+  newv: "assets/41dcba6e80658a5e97c6.jpg",
+  music: "assets/eca723c08ca3362acded.jpg",
+  tvrobot: "assets/7b2615c8b765dcd3b6b5.jpg"
+};
+
+const TOOLS = [
+  {id:'pet',   name:'学宠',     icon:'tv',    desc:'看看电视人的样子', img:IMG.happy, ready:true},
+  {id:'money', name:'每日消费', icon:'coin',  desc:'记下今天花的钱',   img:IMG.uni_money, ready:true},
+  {id:'eat',   name:'好好吃饭', icon:'bowl',  desc:'记下每顿饭，喝够水', img:IMG.uni_eat, ready:true},
+  {id:'relax', name:'每日放松', icon:'music', desc:'听几首歌，放松一下', img:IMG.uni_music, ready:true},
+  {id:'grow',  name:'每日成长', icon:'sprout',desc:'做小事，攒星星',   img:IMG.uni_grow, ready:true},
+];
+
+const CATS = [
+  {key:'eat',   name:'吃饭',  icon:'bowl'},
+  {key:'study', name:'文具',  icon:'pencil'},
+  {key:'toy',   name:'玩具',  icon:'toy'},
+  {key:'bus',   name:'交通',  icon:'bus'},
+  {key:'gift',  name:'礼物',  icon:'gift'},
+  {key:'other', name:'其他',  icon:'box'},
+];
+
+/* ---------- 自绘渐变图标（不依赖 emoji 字体） ---------- */
+const ICON_SHAPES = {
+  home:`<path d="M4 11.2 12 4.5l8 6.7V19a1.6 1.6 0 0 1-1.6 1.6H5.6A1.6 1.6 0 0 1 4 19Z" fill="url(#gBlue)"/><path d="M9.6 20.6v-5a2.4 2.4 0 0 1 4.8 0v5Z" fill="#eef8ff"/><ellipse cx="9" cy="8.4" rx="2.4" ry="1.1" fill="#fff" opacity=".45"/>`,
+  tv:`<line x1="8.4" y1="7" x2="9.9" y2="3.6" stroke="#cfe6f8" stroke-width="1.4" stroke-linecap="round"/><line x1="15.6" y1="7" x2="14.1" y2="3.6" stroke="#cfe6f8" stroke-width="1.4" stroke-linecap="round"/><circle cx="9.9" cy="3.4" r="1" fill="#eaf6ff"/><circle cx="14.1" cy="3.4" r="1" fill="#eaf6ff"/><rect x="3" y="7" width="18" height="13" rx="4" fill="url(#gBlue)"/><rect x="6.2" y="10" width="11.6" height="7" rx="2.6" fill="#eef9ff"/><circle cx="10" cy="13.4" r="1" fill="#2c5c88"/><circle cx="14" cy="13.4" r="1" fill="#2c5c88"/><path d="M10.4 15.1q1.6 1.2 3.2 0" stroke="#2c5c88" stroke-width=".8" fill="none" stroke-linecap="round"/><ellipse cx="8.4" cy="9.2" rx="2.3" ry=".9" fill="#fff" opacity=".5"/>`,
+  coin:`<circle cx="12" cy="12" r="8.6" fill="url(#gGold)"/><circle cx="12" cy="12" r="6.3" fill="none" stroke="#fff" stroke-opacity=".55" stroke-width="1"/><path d="M9.2 8l2.8 3.8L14.8 8M12 11.8V17M9.7 12.7h4.6M9.7 14.4h4.6" stroke="#8a5a00" stroke-width="1.3" fill="none" stroke-linecap="round" stroke-linejoin="round"/><ellipse cx="9.2" cy="7.6" rx="2" ry="1" fill="#fff" opacity=".6"/>`,
+  bowl:`<path d="M9 6q1-1.6 0-3M13 6q1-1.6 0-3" stroke="#cfe8fb" stroke-width="1.1" fill="none" stroke-linecap="round"/><path d="M6.4 12a5.6 4.2 0 0 1 11.2 0Z" fill="#fff"/><circle cx="9.4" cy="10.4" r=".7" fill="#dbeeff"/><circle cx="12" cy="9.8" r=".7" fill="#dbeeff"/><circle cx="14.6" cy="10.4" r=".7" fill="#dbeeff"/><path d="M3.6 12h16.8a8.4 8 0 0 1-16.8 0Z" fill="url(#gBlue)"/><ellipse cx="8.5" cy="14.4" rx="2.6" ry="1" fill="#fff" opacity=".4"/>`,
+  music:`<circle cx="7.6" cy="17" r="2.7" fill="url(#gBlue)"/><circle cx="16.4" cy="15.4" r="2.7" fill="url(#gBlue)"/><rect x="9.6" y="5.6" width="1.9" height="11.4" rx=".9" fill="url(#gBlue)"/><rect x="18.4" y="4" width="1.9" height="11.4" rx=".9" fill="url(#gBlue)"/><path d="M9.6 5.6 20.3 3v3.2L9.6 8.8Z" fill="url(#gBlue)"/>`,
+  sprout:`<rect x="11.05" y="11" width="1.9" height="9.6" rx=".95" fill="#69bf8a"/><path d="M12 12.2C12 8.4 9.1 6.1 5.2 6.1c.4 3.9 3.3 6.1 6.8 6.1Z" fill="url(#gGreen)"/><path d="M12 12.2c0-3.5 2.7-5.6 6.3-5.6-.4 3.5-3 5.6-6.3 5.6Z" fill="url(#gGreen2)"/>`,
+  pencil:`<path d="M4.6 19.4l1-4.2L15 5.8a2 2 0 0 1 2.9 2.9L8.8 18.4Z" fill="url(#gGold)"/><path d="M4.6 19.4l1-4.2 3.2 3.2Z" fill="#f0c48a"/><path d="M13.6 7.2l3.2 3.2" stroke="#fff" stroke-opacity=".6" stroke-width="1" fill="none"/>`,
+  toy:`<circle cx="12" cy="12" r="8.6" fill="url(#gPink)"/><path d="M3.4 12h17.2M12 3.4v17.2" stroke="#fff" stroke-opacity=".55" stroke-width="1"/><circle cx="12" cy="12" r="8.6" fill="none" stroke="#fff" stroke-opacity=".7" stroke-width="1.2"/><ellipse cx="9" cy="8" rx="2.2" ry="1.2" fill="#fff" opacity=".55"/>`,
+  bus:`<rect x="3" y="5" width="18" height="12" rx="3" fill="url(#gBlue)"/><rect x="5" y="8" width="5" height="4" rx="1" fill="#eef9ff"/><rect x="14" y="8" width="5" height="4" rx="1" fill="#eef9ff"/><circle cx="7.6" cy="18.4" r="1.8" fill="#2c5c88"/><circle cx="16.4" cy="18.4" r="1.8" fill="#2c5c88"/><ellipse cx="8" cy="7.4" rx="3" ry="1" fill="#fff" opacity=".35"/>`,
+  gift:`<rect x="4" y="9.4" width="16" height="10.6" rx="2" fill="url(#gPink)"/><rect x="3" y="6" width="18" height="4.2" rx="1.6" fill="url(#gPink2)"/><rect x="10.6" y="6" width="2.8" height="14" fill="#fff" opacity=".85"/><path d="M12 6C10 3.2 7 3.2 7 5c0 1.8 3 1 5 1 2 0 5 .8 5-1 0-1.8-3-1.8-5 1Z" fill="#fff" opacity=".85"/>`,
+  box:`<path d="M4 8l8-3 8 3v9l-8 3-8-3Z" fill="url(#gBlue)"/><path d="M4 8l8 3 8-3M12 11v9" stroke="#fff" stroke-opacity=".55" stroke-width="1" fill="none"/><ellipse cx="8.6" cy="8" rx="2.4" ry=".9" fill="#fff" opacity=".35"/>`,
+  chart:`<rect x="4" y="13" width="3.6" height="7" rx="1.1" fill="url(#gBlue)"/><rect x="10.2" y="9" width="3.6" height="11" rx="1.1" fill="url(#gGold)"/><rect x="16.4" y="5" width="3.6" height="15" rx="1.1" fill="url(#gGreen)"/>`,
+  receipt:`<path d="M6 3h12v18l-2-1.5-2 1.5-2-1.5-2 1.5-2-1.5-2 1.5Z" fill="#fff" stroke="#9fd3f5" stroke-width="1.4" stroke-linejoin="round"/><path d="M9 8h6M9 12h6M9 16h4" stroke="#5aa7e0" stroke-width="1.4" stroke-linecap="round"/>`,
+  heart:`<path d="M12 20C4 14 4 7 8 6c2-.6 4 1 4 2 0-1 2-2.6 4-2 4 1 4 8-4 14Z" fill="url(#gPink)"/>`,
+  sparkle:`<path d="M12 2l1.9 5.4L19.3 9l-5.4 1.6L12 16l-1.9-5.4L4.7 9l5.4-1.6Z" fill="url(#gGold)"/>`,
+  film:`<rect x="3" y="5" width="18" height="14" rx="2.6" fill="url(#gBlue)"/><rect x="6" y="8" width="12" height="8" rx="1.4" fill="#eef9ff"/><path d="M6 10h12M6 14h12" stroke="#bfe0f7" stroke-width=".8"/>`,
+  smile:`<circle cx="12" cy="12" r="8.6" fill="url(#gGold)"/><circle cx="9" cy="10" r="1.1" fill="#8a5a00"/><circle cx="15" cy="10" r="1.1" fill="#8a5a00"/><path d="M8.4 13.6q3.6 3.2 7.2 0" stroke="#8a5a00" stroke-width="1.3" fill="none" stroke-linecap="round"/><ellipse cx="9.2" cy="7.4" rx="2" ry="1" fill="#fff" opacity=".55"/>`,
+  moon:`<path d="M15.2 3.3a8.9 8.9 0 1 0 5.4 12.6A7.6 7.6 0 0 1 15.2 3.3Z" fill="url(#gGold)"/><circle cx="17.6" cy="6.4" r=".9" fill="#fff" opacity=".75"/>`,
+  rain:`<path d="M7.3 13.4a3.4 3.4 0 0 1 .3-6.8 4.7 4.7 0 0 1 8.9-.7 3.1 3.1 0 0 1 1.2 6.1Z" fill="#fff" stroke="#9fd3f5" stroke-width="1.3" stroke-linejoin="round"/><path d="M8.7 16.1l-1 2.3M12 16.3l-1 2.4M15.3 16.1l-1 2.3" stroke="#5aa7e0" stroke-width="1.5" stroke-linecap="round"/>`,
+  sunrise:`<circle cx="12" cy="14.6" r="3.9" fill="url(#gGold)"/><path d="M12 4.4v2.4M5.6 8.6l1.7 1.7M18.4 8.6l-1.7 1.7M3 20.4h18" stroke="#f0b64a" stroke-width="1.7" stroke-linecap="round"/>`,
+  sun:`<circle cx="12" cy="12" r="4.4" fill="url(#gGold)"/><path d="M12 3.2v2.1M12 18.7v2.1M3.2 12h2.1M18.7 12h2.1M5.9 5.9l1.5 1.5M16.6 16.6l1.5 1.5M18.1 5.9l-1.5 1.5M7.4 16.6l-1.5 1.5" stroke="#f3b63a" stroke-width="1.6" stroke-linecap="round"/>`,
+  cup:`<path d="M5.6 6.4h10.2l-1 11.2a2.2 2.2 0 0 1-2.2 2H8.8a2.2 2.2 0 0 1-2.2-2Z" fill="url(#gBlue)"/><path d="M7.4 11.2h7.4l-.3 3.4H7.7Z" fill="#fff" fill-opacity=".45"/>`,
+  book:`<rect x="4.4" y="4.2" width="7.2" height="15.6" rx="1.7" fill="url(#gBlue)"/><rect x="12.4" y="4.2" width="7.2" height="15.6" rx="1.7" fill="#a9d9f7"/><path d="M12 4.6v14.8" stroke="#fff" stroke-opacity=".75" stroke-width="1.2"/><path d="M6.6 8h2.8M6.6 11h2.8" stroke="#fff" stroke-opacity=".65" stroke-width="1.2" stroke-linecap="round"/>`,
+  sport:`<circle cx="13.4" cy="13.2" r="5.1" fill="url(#gGold)"/><circle cx="11.6" cy="11.4" r="1.5" fill="#fff" fill-opacity=".6"/><path d="M4.4 7.2h4.4M3.4 11h3.4M5.2 14.8h2.2" stroke="#9fd3f5" stroke-width="1.6" stroke-linecap="round"/>`,
+};
+function icon(name, size){
+  size = size || 22;
+  const s = ICON_SHAPES[name] || '';
+  return `<svg class="ic-svg" viewBox="0 0 24 24" width="${size}" height="${size}" aria-hidden="true">${s}</svg>`;
+}
+
+const STORE_KEY = 'tv_workbench_expenses_v1';
+
+
+
+/* ============================================================
+   好好吃饭 —— 三餐记录 + 喝水
+   ============================================================ */
+const MEAL_KEY = 'tv_workbench_meals_v1';
+
+const MEAL_TYPES = [
+  {key:'breakfast', name:'早饭', icon:'sunrise', tip:'早上要吃好'},
+  {key:'lunch',     name:'午饭', icon:'sun',     tip:'中午要吃饱'},
+  {key:'dinner',    name:'晚饭', icon:'moon',    tip:'晚上吃少一点'},
+  {key:'snack',     name:'加餐', icon:'bowl',    tip:'水果和小点心'},
+];
+const FOODS = ['米饭','面条','馒头','蔬菜','鸡蛋','牛奶','水果','肉','鱼','汤','豆浆','点心'];
+const FULLS = [{key:'light',name:'还有点饿'},{key:'ok',name:'刚刚好'},{key:'full',name:'好饱呀'}];
+
+function loadMealStore(){
+  try{
+    const raw = localStorage.getItem(MEAL_KEY);
+    if(!raw) return {meals:[], water:{}};
+    const o = JSON.parse(raw);
+    return {
+      meals: Array.isArray(o.meals) ? o.meals : [],
+      water: (o.water && typeof o.water === 'object') ? o.water : {}
+    };
+  }catch(e){ return {meals:[], water:{}}; }
+}
+function saveMealStore(){
+  try{ localStorage.setItem(MEAL_KEY, JSON.stringify({meals:APP.meals, water:APP.water})); }catch(e){}
+}
+function dstr(d){ return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate()); }
+function mealsOn(date){ return APP.meals.filter(m=>m.date===date); }
+function waterOn(date){ return APP.water[date] || 0; }
+function mealType(key){ return MEAL_TYPES.find(t=>t.key===key) || MEAL_TYPES[3]; }
+function fullName(key){ const f = FULLS.find(x=>x.key===key); return f ? f.name : '刚刚好'; }
+
+function streakMeals(){
+  let n = 0;
+  const d = new Date();
+  const has = dt => APP.meals.some(m=>m.date===dstr(dt));
+  if(!has(d)){
+    d.setDate(d.getDate()-1);
+    if(!has(d)) return 0;
+  }
+  while(has(d)){ n++; d.setDate(d.getDate()-1); }
+  return n;
+}
+
+function defaultMeal(){
+  const h = new Date().getHours();
+  if(h < 10) return 'breakfast';
+  if(h < 15) return 'lunch';
+  if(h < 21) return 'dinner';
+  return 'snack';
+}
+
+/* ---------- 页面 ---------- */
+function viewEat(){
+  const today = todayStr();
+  const todays = mealsOn(today);
+  const eaten = todays.map(m=>m.meal);
+  const mainCount = ['breakfast','lunch','dinner'].filter(k=>eaten.indexOf(k)>=0).length;
+  const cups = waterOn(today);
+  const weekCount = APP.meals.filter(m=>isThisWeek(m.date)).length;
+  const streak = streakMeals();
+  const sel = APP.mealSel || defaultMeal();
+
+  const mealCards = MEAL_TYPES.slice(0,3).map(t=>{
+    const rec = todays.filter(m=>m.meal===t.key);
+    const foods = [];
+    rec.forEach(r=>r.foods.forEach(f=>foods.push(f)));
+    const body = foods.length
+      ? '<b>' + foods.slice(0,4).join('、') + '</b>' + (foods.length>4 ? ' 等' : '')
+      : t.tip + '，点这里记一笔';
+    return '<div class="meal-card ' + (sel===t.key?'on':'') + '" data-meal="' + t.key + '">' +
+      '<div class="mh"><span class="mi">' + icon(t.icon,20) + '</span>' + t.name +
+      (rec.length ? '<span class="tag-ok">记好了</span>' : '<span class="tag-add">＋</span>') + '</div>' +
+      '<div class="mb">' + body + '</div></div>';
+  }).join('');
+
+  const mealBtns = MEAL_TYPES.map(t=>
+    '<button class="cat ' + (sel===t.key?'on':'') + '" data-meal-sel="' + t.key + '">' +
+    '<span class="ci">' + icon(t.icon,18) + '</span>' + t.name + '</button>'
+  ).join('');
+
+  const foodBtns = FOODS.map(f=>
+    '<button class="cat ' + (APP.foods.indexOf(f)>=0?'on':'') + '" data-food="' + f + '">' + f + '</button>'
+  ).join('');
+
+  const fullBtns = FULLS.map(f=>
+    '<button class="cat ' + (APP.full===f.key?'on':'') + '" data-full="' + f.key + '">' + f.name + '</button>'
+  ).join('');
+
+  let cupsHtml = '';
+  for(let i=1;i<=8;i++){
+    cupsHtml += '<button class="cup ' + (i<=cups?'on':'') + '" data-cup="' + i + '" aria-label="第 ' + i + ' 杯水">' +
+      '<span class="fill"></span><span class="num">' + i + '</span></button>';
+  }
+
+  /* 记录列表 */
+  const groups = {};
+  APP.meals.forEach(m=>{ (groups[m.date] = groups[m.date] || []).push(m); });
+  const dates = Object.keys(groups).sort((a,b)=> a<b?1:-1);
+  let listHtml = '';
+  if(APP.meals.length === 0){
+    listHtml = '<div class="empty"><img decoding="async" src="' + IMG.uni_eat + '" alt="电视人">' +
+      '<p>还没有吃饭记录呢～<br>在上面记下今天的第一顿吧！</p></div>';
+  }else{
+    dates.forEach(date=>{
+      const items = groups[date].slice().sort((a,b)=>b.ts-a.ts);
+      listHtml += '<div class="day-group"><div class="day-label"><span>' + fmtDateLabel(date) + '</span><span>共 ' + items.length + ' 顿</span></div><ul class="exp-list">';
+      items.forEach(m=>{
+        const t = mealType(m.meal);
+        listHtml += '<li class="exp-item">' +
+          '<div class="ic">' + icon(t.icon,20) + '</div>' +
+          '<div class="info"><div class="t1">' + m.foods.join('、') + '</div>' +
+          '<div class="t2">' + fmtDateLabel(m.date) + '</div></div>' +
+          '<span class="mtag">' + t.name + '</span>' +
+          '<span class="full-tag">' + fullName(m.full) + '</span>' +
+          '<button class="del" data-del-meal="' + m.id + '" title="删除">✕</button></li>';
+      });
+      listHtml += '</ul></div>';
+    });
+  }
+
+  const reactionHtml = APP.reaction ? (
+    '<div class="pet-react show"><div class="rp"><img decoding="async" src="' + IMG.uni_eat + '" alt="电视人"></div>' +
+    '<div class="rt">' + APP.reaction + '</div></div>'
+  ) : '';
+
+  return `
+  <section class="view">
+    <div class="page-head">
+      <div class="mini"><img decoding="async" src="${IMG.uni_eat}" alt="电视人"></div>
+      <div>
+        <h2>好好吃饭</h2>
+        <p>每顿饭都记下来，电视人陪你吃得香香的～</p>
+      </div>
+    </div>
+
+    <div class="stats">
+      <div class="stat"><div class="lab">今天吃了</div><div class="val">${mainCount}<small>/ 3 餐</small></div></div>
+      <div class="stat"><div class="lab">今天喝水</div><div class="val"><span id="statWater">${cups}</span><small>杯</small></div></div>
+      <div class="stat"><div class="lab">好好吃饭</div><div class="val">${streak}<small>天连续</small></div></div>
+    </div>
+
+    <div class="panel">
+      <h3>${icon('bowl',20)} 今天的三顿饭</h3>
+      <div class="meal-cards">${mealCards}</div>
+      <div class="foot" style="margin-top:14px;font-size:12px;">点一张卡片，下面就会帮你选好这一顿</div>
+    </div>
+
+    <div class="panel" id="mealForm">
+      <h3>${icon('pencil',20)} 记一顿</h3>
+      <div class="cats" id="mealPicker">${mealBtns}</div>
+      <div class="cats" id="foodPicker">${foodBtns}</div>
+      <div class="cats" id="fullPicker">${fullBtns}</div>
+      <button class="btn-primary" id="addMeal">记下来 ✓</button>
+      <div id="mealReact">${reactionHtml}</div>
+    </div>
+
+    <div class="panel">
+      <h3>${icon('cup',20)} 今天喝水了吗</h3>
+      <div class="water-wrap">
+        <div class="cups">${cupsHtml}</div>
+        <div class="water-tip" id="waterTxt">喝够 <b>8</b> 杯水，身体更棒</div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <h3>${icon('receipt',20)} 这几天吃了什么</h3>
+      ${listHtml}
+    </div>
+
+    <div class="foot">这一周，你一共记了 ${weekCount} 顿好饭</div>
+  </section>`;
+}
+
+function waterTipText(cups){
+  if(cups === 0) return '喝够 <b>8</b> 杯水，身体更棒';
+  if(cups < 8) return '已经喝了 <b>' + cups + '</b> 杯，再来几杯就更好啦';
+  return '喝了 <b>' + cups + '</b> 杯，今天的水喝够啦';
+}
+
+function bindEat(){
+  // 三顿饭卡片
+  document.querySelectorAll('[data-meal]').forEach(el=>{
+    el.onclick = ()=>{
+      APP.mealSel = el.dataset.meal;
+      document.querySelectorAll('[data-meal]').forEach(x=>x.classList.toggle('on', x.dataset.meal===APP.mealSel));
+      document.querySelectorAll('[data-meal-sel]').forEach(x=>x.classList.toggle('on', x.dataset.mealSel===APP.mealSel));
+      const f = document.getElementById('mealForm');
+      if(f) f.scrollIntoView({behavior:'smooth', block:'center'});
+    };
+  });
+  // 餐次按钮
+  document.querySelectorAll('[data-meal-sel]').forEach(b=>{
+    b.onclick = ()=>{
+      APP.mealSel = b.dataset.mealSel;
+      document.querySelectorAll('[data-meal-sel]').forEach(x=>x.classList.toggle('on', x.dataset.mealSel===APP.mealSel));
+      document.querySelectorAll('[data-meal]').forEach(x=>x.classList.toggle('on', x.dataset.meal===APP.mealSel));
+    };
+  });
+  // 食物（可多选）
+  document.querySelectorAll('[data-food]').forEach(b=>{
+    b.onclick = ()=>{
+      const f = b.dataset.food;
+      const i = APP.foods.indexOf(f);
+      if(i>=0) APP.foods.splice(i,1); else APP.foods.push(f);
+      b.classList.toggle('on', APP.foods.indexOf(f)>=0);
+    };
+  });
+  // 吃饱程度
+  document.querySelectorAll('[data-full]').forEach(b=>{
+    b.onclick = ()=>{
+      APP.full = b.dataset.full;
+      document.querySelectorAll('[data-full]').forEach(x=>x.classList.toggle('on', x.dataset.full===APP.full));
+    };
+  });
+  // 保存
+  const addBtn = document.getElementById('addMeal');
+  if(addBtn){
+    addBtn.onclick = ()=>{
+      const sel = APP.mealSel || defaultMeal();
+      if(APP.foods.length === 0){
+        APP.reaction = '先选一样吃的东西吧～比如「米饭」「蔬菜」';
+        renderMain();
+        return;
+      }
+      const t = mealType(sel);
+      const rec = {
+        id: 'm'+Date.now()+Math.random().toString(36).slice(2,6),
+        date: todayStr(),
+        meal: sel,
+        foods: APP.foods.slice(),
+        full: APP.full,
+        ts: Date.now(),
+      };
+      APP.meals.push(rec);
+      saveMealStore();
+      APP.reaction = t.name + '记好啦！' + rec.foods.join('、') + '，' + fullName(rec.full) + '，电视人陪你一起吃～';
+      APP.foods = [];
+      APP.full = 'ok';
+      renderMain();
+      const f = document.getElementById('mealForm');
+      if(f) f.scrollIntoView({behavior:'smooth', block:'center'});
+    };
+  }
+  // 删除
+  document.querySelectorAll('[data-del-meal]').forEach(b=>{
+    b.onclick = ()=>{
+      const id = b.dataset.delMeal;
+      const m = APP.meals.find(x=>x.id===id);
+      if(!m) return;
+      if(confirm('确定要删掉这条吃饭记录吗？')){
+        APP.meals = APP.meals.filter(x=>x.id!==id);
+        saveMealStore();
+        APP.reaction = '好，帮你删掉这条记录啦～';
+        renderMain();
+      }
+    };
+  });
+  // 喝水
+  const cupsEls = document.querySelectorAll('[data-cup]');
+  cupsEls.forEach(b=>{
+    b.onclick = ()=>{
+      const n = Number(b.dataset.cup);
+      const today = todayStr();
+      const cur = waterOn(today);
+      APP.water[today] = (cur === n) ? n-1 : n;
+      saveMealStore();
+      const now = APP.water[today];
+      cupsEls.forEach(x=>x.classList.toggle('on', Number(x.dataset.cup) <= now));
+      const txt = document.getElementById('waterTxt');
+      if(txt) txt.innerHTML = waterTipText(now);
+      const st = document.getElementById('statWater');
+      if(st) st.textContent = now;
+    };
+  });
+  // 初始化喝水提示
+  const wt = document.getElementById('waterTxt');
+  if(wt) wt.innerHTML = waterTipText(waterOn(todayStr()));
+}
+
+/* ============================================================
+   每日成长 —— 每天做几件小事，收集星星，小树慢慢长大
+   ============================================================ */
+const GROW_KEY = 'tv_workbench_grow_v1';
+
+const GROW_TASKS = [
+  {key:'read',  name:'读一会儿书',   icon:'book',   tip:'10 分钟也很有用'},
+  {key:'sport', name:'动一动身体',   icon:'sport',  tip:'跳绳、打羽毛球都算'},
+  {key:'work',  name:'完成作业',     icon:'pencil', tip:'先做完，再放心玩'},
+  {key:'help',  name:'帮家里做件事', icon:'heart',  tip:'擦桌子、倒垃圾'},
+  {key:'learn', name:'学一点新东西', icon:'sprout', tip:'新词、练字、画画'},
+];
+
+const GROW_LEVELS = [
+  {min:0,   name:'小种子', next:5},
+  {min:5,   name:'小芽芽', next:15},
+  {min:15,  name:'小树苗', next:30},
+  {min:30,  name:'小树',   next:60},
+  {min:60,  name:'大树',   next:100},
+  {min:100, name:'小森林', next:null},
+];
+
+function loadGrow(){
+  try{
+    const raw = localStorage.getItem(GROW_KEY);
+    if(!raw) return [];
+    const arr = JSON.parse(raw);
+    return Array.isArray(arr) ? arr : [];
+  }catch(e){ return []; }
+}
+function saveGrow(){
+  try{ localStorage.setItem(GROW_KEY, JSON.stringify(APP.grow)); }catch(e){}
+}
+function growOn(date){ return APP.grow.filter(g=>g.date===date); }
+function growTask(key){ return GROW_TASKS.find(t=>t.key===key) || GROW_TASKS[0]; }
+
+function growStreak(){
+  let n = 0;
+  const d = new Date();
+  const has = dt => APP.grow.some(g=>g.date===dstr(dt));
+  if(!has(d)){
+    d.setDate(d.getDate()-1);
+    if(!has(d)) return 0;
+  }
+  while(has(d)){ n++; d.setDate(d.getDate()-1); }
+  return n;
+}
+
+function growLevel(stars){
+  let lv = GROW_LEVELS[0];
+  GROW_LEVELS.forEach(l=>{ if(stars >= l.min) lv = l; });
+  return lv;
+}
+
+/* ---------- 小树成长图：种子 → 芽 → 苗 → 小树 → 大树 → 小森林 ---------- */
+function growPlantSvg(stars){
+  const lv = GROW_LEVELS.indexOf(growLevel(stars));  // 0..5
+  const leaf = (cx,cy,rx,ry,rot,c1,c2)=>
+    '<ellipse cx="'+cx+'" cy="'+cy+'" rx="'+rx+'" ry="'+ry+'" transform="rotate('+rot+' '+cx+' '+cy+')" fill="url(#'+c1+')" stroke="'+c2+'" stroke-width="1.5"/>';
+  let s = '<svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg" aria-label="小树成长图">';
+  s += '<defs>'+
+    '<linearGradient id="gSoil" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c98f5a"/><stop offset="1" stop-color="#9c6637"/></linearGradient>'+
+    '<radialGradient id="gSeed" cx="35%" cy="30%"><stop offset="0" stop-color="#f0b27a"/><stop offset="1" stop-color="#b9762f"/></radialGradient>'+
+    '<linearGradient id="gTrunk" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#a9713b"/><stop offset=".5" stop-color="#8a5628"/><stop offset="1" stop-color="#6f421e"/></linearGradient>'+
+    '<radialGradient id="gLeafA" cx="35%" cy="28%"><stop offset="0" stop-color="#bff0a8"/><stop offset="1" stop-color="#57b562"/></radialGradient>'+
+    '<radialGradient id="gLeafB" cx="35%" cy="28%"><stop offset="0" stop-color="#9fe39a"/><stop offset="1" stop-color="#3f9e59"/></radialGradient>'+
+    '<radialGradient id="gCrown" cx="35%" cy="26%"><stop offset="0" stop-color="#a9e89a"/><stop offset="1" stop-color="#3f9e59"/></radialGradient>'+
+    '<radialGradient id="gCrown2" cx="35%" cy="26%"><stop offset="0" stop-color="#8fd98f"/><stop offset="1" stop-color="#2f8a4a"/></radialGradient>'+
+    '<linearGradient id="gPot" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff9d7a"/><stop offset="1" stop-color="#e8653e"/></linearGradient>'+
+    '</defs>';
+  // 地面
+  s += '<ellipse cx="100" cy="176" rx="72" ry="14" fill="#d8f0d2"/>';
+  s += '<ellipse cx="100" cy="180" rx="58" ry="9" fill="url(#gSoil)"/>';
+  // 小虫/装饰点缀
+  s += '<circle cx="36" cy="170" r="3" fill="#ffd166"/><circle cx="166" cy="168" r="3" fill="#ff9d7a"/>';
+
+  if(lv === 0){
+    // 小种子：土里露出的种子
+    s += '<ellipse cx="100" cy="158" rx="17" ry="13" fill="url(#gSeed)" stroke="#8a5628" stroke-width="1.5"/>';
+    s += '<path d="M100 146 Q108 152 104 160 Q96 156 100 146Z" fill="#ffd8a8" opacity=".75"/>';
+    s += '<circle cx="94" cy="154" r="2.2" fill="#fff" opacity=".8"/>';
+    s += '<path d="M92 170 Q100 165 108 170" stroke="#6f421e" stroke-width="2" fill="none" stroke-linecap="round"/>';
+  } else if(lv === 1){
+    // 小芽芽：两片嫩叶
+    s += '<path d="M100 172 L100 138" stroke="#4f9e57" stroke-width="6" stroke-linecap="round"/>';
+    s += leaf(84,132,17,9,-28,'gLeafA','#4f9e57');
+    s += leaf(116,132,17,9,28,'gLeafB','#3f9e59');
+    s += '<ellipse cx="100" cy="140" rx="6" ry="5" fill="#8fd98f"/>';
+  } else if(lv === 2){
+    // 小树苗：短干 + 两层叶
+    s += '<path d="M95 172 L95 112 Q100 108 105 112 L105 172 Z" fill="url(#gTrunk)" stroke="#6f421e" stroke-width="1.5"/>';
+    s += leaf(100,118,20,11,-72,'gLeafA','#4f9e57');
+    s += leaf(100,118,20,11,72,'gLeafB','#3f9e59');
+    s += leaf(100,98,17,10,-108,'gLeafA','#4f9e57');
+    s += leaf(100,98,17,10,108,'gLeafB','#3f9e59');
+    s += '<circle cx="100" cy="86" r="9" fill="#7fd07a"/>';
+  } else if(lv === 3){
+    // 小树：圆冠 + 干
+    s += '<path d="M93 172 L93 118 Q100 113 107 118 L107 172 Z" fill="url(#gTrunk)" stroke="#6f421e" stroke-width="2"/>';
+    s += leaf(100,110,14,8,-20,'gLeafA','#4f9e57');
+    s += '<circle cx="100" cy="88" r="34" fill="url(#gCrown)" stroke="#3f9e59" stroke-width="2"/>';
+    s += '<circle cx="76" cy="104" r="22" fill="url(#gCrown)" stroke="#3f9e59" stroke-width="1.5"/>';
+    s += '<circle cx="124" cy="104" r="22" fill="url(#gCrown2)" stroke="#2f8a4a" stroke-width="1.5"/>';
+    s += '<circle cx="88" cy="76" r="7" fill="#fff" opacity=".35"/>';
+    s += '<circle cx="82" cy="96" r="3.5" fill="#ff8a8a"/><circle cx="118" cy="90" r="3.5" fill="#ffd166"/>';
+  } else if(lv === 4){
+    // 大树：更大冠 + 粗干 + 果实
+    s += '<path d="M91 174 L91 108 Q100 102 109 108 L109 174 Z" fill="url(#gTrunk)" stroke="#6f421e" stroke-width="2"/>';
+    s += '<path d="M100 136 Q80 126 70 110" stroke="#7a4a22" stroke-width="7" fill="none" stroke-linecap="round"/>';
+    s += '<path d="M100 132 Q120 124 130 108" stroke="#7a4a22" stroke-width="7" fill="none" stroke-linecap="round"/>';
+    s += '<circle cx="100" cy="78" r="38" fill="url(#gCrown)" stroke="#3f9e59" stroke-width="2"/>';
+    s += '<circle cx="66" cy="98" r="26" fill="url(#gCrown)" stroke="#3f9e59" stroke-width="1.5"/>';
+    s += '<circle cx="134" cy="98" r="26" fill="url(#gCrown2)" stroke="#2f8a4a" stroke-width="1.5"/>';
+    s += '<circle cx="84" cy="66" r="9" fill="#fff" opacity=".35"/>';
+    s += '<circle cx="74" cy="88" r="5" fill="#ff6b6b"/><circle cx="116" cy="82" r="5" fill="#ffd166"/>';
+    s += '<circle cx="100" cy="104" r="5" fill="#ff8a8a"/><circle cx="130" cy="104" r="4.5" fill="#ffd166"/>';
+  } else {
+    // 小森林：三棵树
+    const tree=(cx,cy,scale)=>{
+      let t='<g transform="translate('+cx+' '+cy+') scale('+scale+')">';
+      t += '<path d="M-6 0 L-5 -46 Q0 -50 5 -46 L6 0 Z" fill="url(#gTrunk)" stroke="#6f421e" stroke-width="1.5"/>';
+      t += '<circle cx="0" cy="-62" r="28" fill="url(#gCrown)" stroke="#3f9e59" stroke-width="2"/>';
+      t += '<circle cx="-20" cy="-48" r="18" fill="url(#gCrown)" stroke="#3f9e59" stroke-width="1.5"/>';
+      t += '<circle cx="20" cy="-48" r="18" fill="url(#gCrown2)" stroke="#2f8a4a" stroke-width="1.5"/>';
+      t += '<circle cx="-9" cy="-72" r="6" fill="#fff" opacity=".35"/>';
+      t += '</g>';
+      return t;
+    };
+    s += tree(58,168,.72);
+    s += tree(142,168,.72);
+    s += tree(100,172,1.05);
+    s += '<circle cx="100" cy="120" r="4" fill="#ffd166"/>';
+  }
+  s += '</svg>';
+  return s;
+}
+
+/* ---------- 页面 ---------- */
+function viewGrow(){
+  const today = todayStr();
+  const todays = growOn(today);
+  const stars = APP.grow.length;
+  const weekStars = APP.grow.filter(g=>isThisWeek(g.date)).length;
+  const streak = growStreak();
+  const lv = growLevel(stars);
+  let lvPct = lv.next ? Math.min(100, Math.round((stars - lv.min) / (lv.next - lv.min) * 100)) : 100;
+  if(stars > 0 && lvPct < 6) lvPct = 6;   // 刚升一级时也让进度条有一点点绿
+
+  const tasks = GROW_TASKS.map(t=>{
+    const done = todays.some(g=>g.task===t.key);
+    return '<div class="gtask ' + (done?'done':'') + '" data-gtask="' + t.key + '">' +
+      '<div class="gi">' + icon(t.icon,22) + '</div>' +
+      '<div class="gtext"><div class="gname">' + t.name + '</div><div class="gtip">' + t.tip + '</div></div>' +
+      '<div class="gcheck">' + (done?'✓':'+') + '</div></div>';
+  }).join('');
+
+  /* 这一周 */
+  const wdNames = ['日','一','二','三','四','五','六'];
+  let weekHtml = '';
+  for(let i=6;i>=0;i--){
+    const d = new Date(); d.setDate(d.getDate()-i);
+    const key = dstr(d);
+    const n = growOn(key).length;
+    let dots = '';
+    for(let k=0;k<n;k++) dots += '<i></i>';
+    weekHtml += '<div class="wcell ' + (i===0?'today':'') + '">' +
+      '<div class="wd">周' + wdNames[d.getDay()] + '</div>' +
+      '<div class="wn">' + d.getDate() + '</div>' +
+      '<div class="wdots">' + dots + '</div></div>';
+  }
+
+  /* 完成记录 */
+  const groups = {};
+  APP.grow.forEach(g=>{ (groups[g.date] = groups[g.date] || []).push(g); });
+  const dates = Object.keys(groups).sort((a,b)=> a<b?1:-1).slice(0,7);
+  let listHtml = '';
+  if(APP.grow.length === 0){
+    listHtml = '<div class="empty"><img decoding="async" src="' + IMG.uni_grow + '" alt="电视人">' +
+      '<p>还没有记录呢～<br>点上面任意一件小事，就能收集第一颗星星！</p></div>';
+  }else{
+    dates.forEach(date=>{
+      const items = groups[date].slice().sort((a,b)=>b.ts-a.ts);
+      listHtml += '<div class="day-group"><div class="day-label"><span>' + fmtDateLabel(date) + '</span><span>' + items.length + ' 颗星星</span></div><ul class="exp-list">';
+      items.forEach(g=>{
+        const t = growTask(g.task);
+        listHtml += '<li class="exp-item">' +
+          '<div class="ic">' + icon(t.icon,20) + '</div>' +
+          '<div class="info"><div class="t1">' + t.name + '</div>' +
+          '<div class="t2">' + fmtDateLabel(g.date) + '</div></div>' +
+          '<span class="grow-tag">+1 颗星</span>' +
+          '<button class="del" data-del-grow="' + g.id + '" title="删除">✕</button></li>';
+      });
+      listHtml += '</ul></div>';
+    });
+  }
+
+  const left = Math.max(0, GROW_TASKS.length - todays.length);
+  let cheer;
+  if(todays.length === 0) cheer = '今天先挑一件小事做做吧，做完就有一颗星星';
+  else if(left > 0) cheer = '已经收集 ' + todays.length + ' 颗星星啦，再做 ' + left + ' 件就全满咯';
+  else cheer = '今天的任务全部完成！电视人为你骄傲～';
+
+  const reactionHtml = APP.reaction ? (
+    '<div class="pet-react show"><div class="rp"><img decoding="async" src="' + IMG.uni_grow + '" alt="电视人"></div>' +
+    '<div class="rt">' + APP.reaction + '</div></div>'
+  ) : '';
+
+  return `
+  <section class="view">
+    <div class="page-head">
+      <div class="mini"><img decoding="async" src="${IMG.uni_grow}" alt="电视人"></div>
+      <div>
+        <h2>每日成长</h2>
+        <p>每天做几件小事，星星越攒越多，小树就慢慢长大啦～</p>
+      </div>
+    </div>
+
+    <div class="stats">
+      <div class="stat"><div class="lab">今天完成</div><div class="val">${todays.length}<small>/ 5 件</small></div></div>
+      <div class="stat"><div class="lab">这周星星</div><div class="val">${weekStars}<small>颗</small></div></div>
+      <div class="stat"><div class="lab">坚持了</div><div class="val">${streak}<small>天</small></div></div>
+    </div>
+
+    <div class="panel">
+      <h3>${icon('sprout',20)} 今天的成长任务</h3>
+      <div class="gtasks">${tasks}</div>
+      <div class="foot" style="margin-top:14px;font-size:12.5px;">${cheer}</div>
+      <div id="growReact">${reactionHtml}</div>
+    </div>
+
+    <div class="panel">
+      <h3>${icon('chart',20)} 小树长大了</h3>
+      <div class="grow-stage">${growPlantSvg(stars)}</div>
+      <div class="level">
+        <div class="lv-left">
+          <div class="lv-name">${lv.name}</div>
+          <div class="lv-sub">${lv.next ? ('再攒 ' + Math.max(0, lv.next - stars) + ' 颗星星，就长成下一级') : '已经是最高级啦'}</div>
+        </div>
+        <div class="lv-bar"><div class="fill" style="width:${lvPct}%"></div></div>
+        <div class="lv-stars">${icon('sparkle',16)} 一共 ${stars} 颗</div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <h3>${icon('heart',20)} 这一周</h3>
+      <div class="week">${weekHtml}</div>
+    </div>
+
+    <div class="panel">
+      <h3>${icon('receipt',20)} 完成的记录</h3>
+      ${listHtml}
+    </div>
+
+    <div class="foot">星星越多，电视人越开心</div>
+  </section>`;
+}
+
+function bindGrow(){
+  document.querySelectorAll('[data-gtask]').forEach(el=>{
+    el.onclick = ()=>{
+      const key = el.dataset.gtask;
+      const today = todayStr();
+      const rec = APP.grow.find(g=>g.date===today && g.task===key);
+      const t = growTask(key);
+      if(rec){
+        APP.grow = APP.grow.filter(g=>g.id!==rec.id);
+        APP.reaction = '取消啦，「' + t.name + '」的星星先收回去～';
+      }else{
+        APP.grow.push({
+          id: 'g'+Date.now()+Math.random().toString(36).slice(2,6),
+          date: today,
+          task: key,
+          ts: Date.now(),
+        });
+        APP.reaction = '完成「' + t.name + '」，收到 1 颗星星！';
+      }
+      saveGrow();
+      renderMain();
+    };
+  });
+  document.querySelectorAll('[data-del-grow]').forEach(b=>{
+    b.onclick = ()=>{
+      const id = b.dataset.delGrow;
+      if(confirm('确定要删掉这条成长记录吗？')){
+        APP.grow = APP.grow.filter(g=>g.id!==id);
+        saveGrow();
+        APP.reaction = '好，帮你删掉这条记录啦～';
+        renderMain();
+      }
+    };
+  });
+}
+
+/* 当前状态 */
+const APP = {
+  view: 'home',
+  expenses: loadExpenses(),
+  cat: 'eat',        // 当前选中的分类
+  musicCat: 'sleep',  // 每日放松：当前分类
+  meals: loadMealStore().meals,   // 好好吃饭：所有记录
+  water: loadMealStore().water,   // 好好吃饭：每天喝了几杯水
+  mealSel: null,      // 当前选中的餐次
+  foods: [],          // 当前选中的食物（多选）
+  full: 'ok',         // 吃饱程度
+  grow: loadGrow(),   // 每日成长：完成记录
+  reaction: null,    // 电视人的即时回应
+};
+
+/* ---------- 本地存储 ---------- */
+function loadExpenses(){
+  try{
+    const raw = localStorage.getItem(STORE_KEY);
+    if(!raw) return [];
+    const arr = JSON.parse(raw);
+    return Array.isArray(arr) ? arr : [];
+  }catch(e){ return []; }
+}
+function saveExpenses(){
+  try{ localStorage.setItem(STORE_KEY, JSON.stringify(APP.expenses)); }catch(e){}
+}
+
+/* ---------- 日期工具 ---------- */
+function pad(n){ return n<10 ? '0'+n : ''+n; }
+function todayStr(){
+  const d = new Date();
+  return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+}
+function parseDate(s){ const [y,m,d]=s.split('-').map(Number); return new Date(y,m-1,d); }
+function startOfWeek(){
+  const d = new Date(); d.setHours(0,0,0,0);
+  const day = (d.getDay()+6)%7; // 周一为 0
+  d.setDate(d.getDate()-day);
+  return d;
+}
+function isThisMonth(s){
+  const d = parseDate(s), n = new Date();
+  return d.getFullYear()===n.getFullYear() && d.getMonth()===n.getMonth();
+}
+function isThisWeek(s){
+  const d = parseDate(s); d.setHours(0,0,0,0);
+  return d >= startOfWeek();
+}
+function isToday(s){ return s === todayStr(); }
+
+function money(v){
+  const n = Math.round(v*100)/100;
+  return (Number.isInteger(n) ? n : n.toFixed(2));
+}
+function fmtDateLabel(s){
+  if(isToday(s)) return '今天';
+  const t = new Date(); t.setDate(t.getDate()-1);
+  const yest = t.getFullYear()+'-'+pad(t.getMonth()+1)+'-'+pad(t.getDate());
+  if(s===yest) return '昨天';
+  const d = parseDate(s);
+  return (d.getMonth()+1)+'月'+d.getDate()+'日';
+}
+
+/* ---------- 导航 ---------- */
+function renderNav(){
+  const items = [{id:'home',name:'首页',ic:'home'}].concat(TOOLS.map(t=>({id:t.id,name:t.name,ic:t.icon})));
+  const html = items.map(it=>{
+    const active = APP.view===it.id ? 'active' : '';
+    return `<button class="${active}" data-view="${it.id}">
+      <span class="ico">${icon(it.ic,20)}</span><span>${it.name}</span>
+    </button>`;
+  }).join('');
+  document.getElementById('navDesktop').innerHTML = html;
+  document.getElementById('navMobile').innerHTML = html;
+  document.querySelectorAll('[data-view]').forEach(b=>{
+    b.onclick = ()=> go(b.dataset.view);
+  });
+}
+
+function go(view){
+  if(view !== 'relax') stopAllMusic();
+  APP.view = view;
+  APP.reaction = null;
+  renderNav();
+  renderMain();
+  window.scrollTo({top:0, behavior:'smooth'});
+}
+
+/* ---------- 主渲染 ---------- */
+function renderMain(){
+  const main = document.getElementById('main');
+  switch(APP.view){
+    case 'home':  main.innerHTML = viewHome(); bindHome(); break;
+    case 'pet':   main.innerHTML = viewPet();  break;
+    case 'money': main.innerHTML = viewMoney(); bindMoney(); break;
+    case 'relax': main.innerHTML = viewRelax(); bindRelax(); break;
+    case 'eat':   main.innerHTML = viewEat();   bindEat();   break;
+    case 'grow':  main.innerHTML = viewGrow();  bindGrow();  break;
+    default:      main.innerHTML = viewSoon(APP.view); bindSoon(); break;
+  }
+}
+
+/* ---------- 首页 ---------- */
+function viewHome(){
+  const cards = TOOLS.map(t=>`
+    <div class="tool" data-tool="${t.id}">
+      <span class="badge ${t.ready?'ready':'soon'}">${t.ready?'可以玩':'即将开放'}</span>
+      <div class="thumb"><img decoding="async" src="${t.img}" alt="${t.name}"></div>
+      <div class="meta">
+        <div>
+          <div class="name">${t.name}</div>
+          <div class="desc">${t.desc}</div>
+        </div>
+        <span class="arrow">›</span>
+      </div>
+    </div>`).join('');
+
+  return `
+  <section class="view">
+    <div class="hero">
+      <div class="hero-pet"><img decoding="async" src="${IMG.happy}" alt="电视人"></div>
+      <div class="hero-text">
+        <h2>小电视工作台</h2>
+        <p class="sub">欢迎回来，薛舒腾</p>
+        <div class="bubble">我是电视人，每天都开开心心的，性格温柔又爱笑～你想做什么，就点下面吧。</div>
+        <div class="chips">
+          <span class="chip"><span class="e">${icon('film',18)}</span>能放各种电影</span>
+          <span class="chip"><span class="e">${icon('smile',18)}</span>能逗你开心</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="sec-title"><h3>今天想做点什么？</h3><div class="line"></div></div>
+    <div class="tools">${cards}</div>
+
+    <div class="foot">电视人在陪着你 · 每天进步一点点</div>
+  </section>`;
+}
+function bindHome(){
+  document.querySelectorAll('[data-tool]').forEach(el=>{
+    el.onclick = ()=> go(el.dataset.tool);
+  });
+}
+
+/* ---------- 学宠页 ---------- */
+function viewPet(){
+  const gallery = [
+    {img:IMG.happy,   cap:'开心主角', tag:'NEW'},
+    {img:IMG.angry,   cap:'生气版'},
+    {img:IMG.tvrobot, cap:'电视版'},
+    {img:IMG.newv,    cap:'按钮版'},
+    {img:IMG.main,    cap:'温柔微笑'},
+    {img:IMG.eat,     cap:'开心吃饭'},
+    {img:IMG.relax,   cap:'安心放松'},
+    {img:IMG.grow,    cap:'认真成长'},
+    {img:IMG.money,   cap:'认真记账'},
+  ].map(g=>`<div class="gcard">${g.tag?`<span class="new">${g.tag}</span>`:''}<img decoding="async" src="${g.img}" alt="${g.cap}"><div class="cap">${g.cap}</div></div>`).join('');
+
+  return `
+  <section class="view">
+    <div class="pet-hero">
+      <div class="big"><img decoding="async" src="${IMG.happy}" alt="电视人"></div>
+      <div>
+        <h2>电视人</h2>
+        <div class="tagrow">
+          <span class="tag">${icon('heart',16)} 性格：温柔</span>
+          <span class="tag">${icon('tv',16)} 方形电视脑袋</span>
+          <span class="tag">${icon('sparkle',16)} 会变表情</span>
+        </div>
+        <ul>
+          <li>能放各种电影，也能陪你做很多事情</li>
+          <li>能逗你哄你开心，点进去就能看到它</li>
+          <li>你心情不一样，它的样子也会跟着变哦</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="sec-title"><h3>电视人的不同样子</h3><div class="line"></div></div>
+    <div class="gallery">${gallery}</div>
+    <div class="foot">它还会解锁更多样子，慢慢陪你长大～</div>
+  </section>`;
+}
+
+/* ============================================================
+   每日放松 —— 歌曲数据 & 现场合成播放器
+   （音乐由浏览器现场合成，不需要联网、不需要音频文件）
+   ============================================================ */
+const MUSIC_CATS = [
+  {key:'sleep', name:'睡前轻轻', icon:'moon',  desc:'慢慢的，好睡觉'},
+  {key:'happy', name:'开心小调', icon:'smile', desc:'蹦蹦跳跳的心情'},
+  {key:'rain',  name:'下雨天',   icon:'rain',  desc:'雨声、水声、风声'},
+];
+
+const SONGS = [
+  /* --- 睡前轻轻 --- */
+  {id:'m1', cat:'sleep', name:'小星星摇篮曲', tip:'像星星在眨眼', bpm:64, repeat:2,
+   melody:'C5:1 C5:1 G5:1 G5:1 A5:1 A5:1 G5:2 F5:1 F5:1 E5:1 E5:1 D5:1 D5:1 C5:2 G5:1 G5:1 F5:1 F5:1 E5:1 E5:1 D5:2 G5:1 G5:1 F5:1 F5:1 E5:1 E5:1 D5:2 C5:1 C5:1 G5:1 G5:1 A5:1 A5:1 G5:2 F5:1 F5:1 E5:1 E5:1 D5:1 D5:1 C5:2',
+   chords:[['C3','G3','C4',8],['F3','C4','F4',8],['C3','G3','C4',8],['G3','D4','G4',8],['F3','C4','F4',8],['C3','G3','C4',8]]},
+
+  {id:'m2', cat:'sleep', name:'月亮船', tip:'摇啊摇，飘在云上', bpm:60, repeat:2,
+   melody:'F5:2 A5:1 C6:1 A5:2 G5:2 F5:2 G5:1 A5:1 F5:4 D5:2 F5:1 A5:1 G5:2 F5:2 C5:2 E5:1 G5:1 F5:4 F5:2 A5:1 C6:1 A5:2 G5:2 F5:2 G5:1 A5:1 F5:4',
+   chords:[['F3','C4','F4',8],['C3','G3','C4',8],['D3','A3','D4',8],['C3','G3','C4',8],['F3','C4','F4',8],['F3','C4','F4',8]]},
+
+  {id:'m3', cat:'sleep', name:'云朵上的梦', tip:'软软的，暖暖的', bpm:58, repeat:2,
+   melody:'C5:2 E5:2 G5:2 E5:2 A4:2 C5:2 E5:2 D5:2 F5:2 E5:1 D5:1 C5:4 G4:2 B4:2 D5:2 G5:2 C5:2 E5:2 G5:3 R:1 C5:6 R:2',
+   chords:[['C3','G3','C4',8],['A2','E3','A3',8],['F3','C4','F4',8],['G3','D4','G4',8],['C3','G3','C4',8],['C3','G3','C4',8]]},
+
+  /* --- 开心小调 --- */
+  {id:'m4', cat:'happy', name:'羽毛球之歌', tip:'打球的时候听', bpm:116, repeat:2,
+   melody:'G5:1 G5:1 A5:1 G5:1 C6:2 B5:2 G5:1 G5:1 A5:1 G5:1 D6:2 C6:2 E6:1 D6:1 C6:1 B5:1 A5:2 G5:2 C6:2 B5:2 A5:2 G5:2 G5:1 G5:1 A5:1 G5:1 C6:2 B5:2 D6:2 C6:2 G5:4',
+   chords:[['C3','G3','C4',8],['G3','D4','G4',8],['C3','G3','C4',8],['G3','D4','G4',8],['C3','G3','C4',8],['C3','G3','C4',8]]},
+
+  {id:'m5', cat:'happy', name:'跳跳糖', tip:'蹦蹦跳跳，停不下来', bpm:120, repeat:2,
+   melody:'C5:1 E5:1 G5:1 E5:1 C5:1 E5:1 G5:2 D5:1 F5:1 A5:1 F5:1 D5:1 F5:1 A5:2 G5:1 A5:1 B5:1 A5:1 G5:1 E5:1 C5:2 D5:1 E5:1 F5:1 G5:1 A5:2 G5:2 C6:1 G5:1 E5:1 G5:1 C6:2 G5:2 C5:2 E5:2 G5:3 R:1',
+   chords:[['C3','G3','C4',8],['F3','C4','F4',8],['C3','G3','C4',8],['G3','D4','G4',8],['C3','G3','C4',8],['C3','G3','C4',8]]},
+
+  {id:'m6', cat:'happy', name:'周末出门玩', tip:'阳光正好，出去走走', bpm:108, repeat:2,
+   melody:'G5:1 A5:1 B5:2 G5:2 D5:2 E5:1 F5:1 G5:2 A5:2 B5:2 C6:2 B5:1 A5:1 G5:2 E5:2 D5:1 E5:1 G5:2 A5:2 G5:2 G5:1 A5:1 B5:2 C6:2 D6:2 C6:2 G5:2 C5:3 R:1',
+   chords:[['G3','D4','G4',8],['C3','G3','C4',8],['A2','E3','A3',8],['G3','D4','G4',8],['C3','G3','C4',8],['C3','G3','C4',8]]},
+
+  /* --- 下雨天（自然声，一直播放） --- */
+  {id:'m7', cat:'rain', name:'窗边的雨', tip:'哗啦哗啦，下个不停', type:'rain', dur:0},
+  {id:'m8', cat:'rain', name:'屋檐滴答', tip:'一滴、一滴，落在石阶上', type:'drip', dur:0},
+  {id:'m9', cat:'rain', name:'森林小溪', tip:'水在石头上流过去', type:'stream', dur:0},
+];
+
+/* ---------- 音频引擎 ---------- */
+const AUDIO = {ctx:null, master:null, nodes:[], timer:null, dropTimer:null, song:null, startAt:0, paused:false};
+
+const NOTE_STEP = {'C':0,'C#':1,'D':2,'D#':3,'E':4,'F':5,'F#':6,'G':7,'G#':8,'A':9,'A#':10,'B':11};
+function noteFreq(n){
+  const m = /^([A-G]#?)(-?\d)$/.exec(n);
+  if(!m) return 0;
+  const semis = NOTE_STEP[m[1]] + (parseInt(m[2],10)+1)*12;
+  return 440 * Math.pow(2, (semis-69)/12);
+}
+function parseMelody(str){
+  return str.trim().split(/\s+/).map(tok=>{
+    const p = tok.split(':');
+    return {n:p[0], b:parseFloat(p[1])||1};
+  });
+}
+function songBeats(song){
+  if(!song.melody) return 0;
+  return parseMelody(song.melody).reduce((s,x)=>s+x.b,0);
+}
+function songDur(song){
+  if(song.type) return 0;           // 自然声：一直播放
+  return songBeats(song) * (60/song.bpm) * (song.repeat||1);
+}
+function fmtDur(sec){
+  const m = Math.floor(sec/60), s = Math.round(sec%60);
+  return m>0 ? (m+' 分 '+s+' 秒') : (s+' 秒');
+}
+function fmtClock(sec){
+  const m = Math.floor(sec/60), s = Math.floor(sec%60);
+  return m + ':' + (s<10?'0':'') + s;
+}
+
+function audioCtx(){
+  if(!AUDIO.ctx){
+    const C = window.AudioContext || window.webkitAudioContext;
+    if(!C) return null;
+    AUDIO.ctx = new C();
+    AUDIO.master = AUDIO.ctx.createGain();
+    AUDIO.master.gain.value = 0.6;
+    AUDIO.master.connect(AUDIO.ctx.destination);
+  }
+  if(AUDIO.ctx.state === 'suspended') AUDIO.ctx.resume();
+  return AUDIO.ctx;
+}
+
+function stopAllMusic(){
+  if(AUDIO.timer){ clearInterval(AUDIO.timer); AUDIO.timer = null; }
+  if(AUDIO.dropTimer){ clearInterval(AUDIO.dropTimer); AUDIO.dropTimer = null; }
+  AUDIO.nodes.forEach(n=>{
+    try{ if(n.stop) n.stop(0); }catch(e){}
+    try{ n.disconnect(); }catch(e){}
+  });
+  AUDIO.nodes = [];
+  AUDIO.song = null;
+  AUDIO.paused = false;
+}
+
+function tone(ctx, freq, at, dur, opt){
+  opt = opt || {};
+  const o = ctx.createOscillator();
+  o.type = opt.type || 'sine';
+  o.frequency.value = freq;
+  const g = ctx.createGain();
+  const vol = opt.vol != null ? opt.vol : 0.15;
+  const atk = opt.attack != null ? opt.attack : 0.03;
+  g.gain.setValueAtTime(0.0001, at);
+  g.gain.exponentialRampToValueAtTime(vol, at + atk);
+  g.gain.exponentialRampToValueAtTime(0.0001, at + Math.max(dur, atk + 0.15));
+  let out = g;
+  if(opt.lp){
+    const f = ctx.createBiquadFilter();
+    f.type = 'lowpass'; f.frequency.value = opt.lp; f.Q.value = 0.5;
+    g.connect(f); out = f;
+    AUDIO.nodes.push(f);
+  }
+  o.connect(g);
+  out.connect(opt.dest || AUDIO.master);
+  o.start(at); o.stop(at + dur + 0.3);
+  AUDIO.nodes.push(o, g);
+}
+
+function playTonal(song){
+  const ctx = audioCtx();
+  const t0 = ctx.currentTime + 0.15;
+  const beat = 60 / song.bpm;
+  const notes = parseMelody(song.melody);
+  const total = notes.reduce((s,x)=>s+x.b, 0);
+  const rep = song.repeat || 1;
+  for(let r=0; r<rep; r++){
+    const base = t0 + r * total * beat;
+    let t = base;
+    notes.forEach(nt=>{
+      const d = nt.b * beat;
+      if(nt.n !== 'R'){
+        const f = noteFreq(nt.n);
+        tone(ctx, f, t, d*0.94, {type:'triangle', vol:0.15, attack:0.02, lp:2800});
+        tone(ctx, f*2, t, d*0.68, {type:'sine', vol:0.04, attack:0.03});
+      }
+      t += d;
+    });
+    let ct = base;
+    (song.chords || []).forEach(ch=>{
+      const bts = ch[3];
+      const dur = bts * beat;
+      ch.slice(0,3).forEach((n,i)=>{
+        if(!n) return;
+        tone(ctx, noteFreq(n), ct, dur*0.99, {type:'sine', vol: i===0?0.075:0.045, attack:0.4, lp:800});
+      });
+      ct += dur;
+    });
+  }
+}
+
+function noiseBuf(ctx, sec, kind){
+  const len = Math.floor(ctx.sampleRate * sec);
+  const buf = ctx.createBuffer(1, len, ctx.sampleRate);
+  const d = buf.getChannelData(0);
+  let last = 0;
+  for(let i=0;i<len;i++){
+    const w = Math.random()*2 - 1;
+    if(kind === 'pink'){ last = (last + 0.02*w)/1.02; d[i] = last*3.2; }
+    else d[i] = w;
+  }
+  return buf;
+}
+
+function playAmbience(song){
+  const ctx = audioCtx();
+  const src = ctx.createBufferSource();
+  src.buffer = noiseBuf(ctx, 4, 'pink');
+  src.loop = true;
+  const lp = ctx.createBiquadFilter();
+  lp.type = 'lowpass';
+  const hp = ctx.createBiquadFilter();
+  hp.type = 'highpass';
+  const g = ctx.createGain();
+  const t0 = ctx.currentTime;
+
+  if(song.type === 'stream'){
+    lp.type = 'bandpass'; lp.frequency.value = 1500; lp.Q.value = 0.9;
+    hp.frequency.value = 500;
+    g.gain.setValueAtTime(0.0001, t0);
+    g.gain.exponentialRampToValueAtTime(0.13, t0 + 1.6);
+    const lfo = ctx.createOscillator(); lfo.frequency.value = 0.17;
+    const lg = ctx.createGain(); lg.gain.value = 420;
+    lfo.connect(lg); lg.connect(lp.frequency); lfo.start(t0);
+    AUDIO.nodes.push(lfo, lg);
+  }else if(song.type === 'drip'){
+    lp.frequency.value = 2600;
+    hp.frequency.value = 800;
+    g.gain.setValueAtTime(0.0001, t0);
+    g.gain.exponentialRampToValueAtTime(0.075, t0 + 1.2);
+  }else{
+    lp.frequency.value = 1500;
+    hp.frequency.value = 260;
+    g.gain.setValueAtTime(0.0001, t0);
+    g.gain.exponentialRampToValueAtTime(0.2, t0 + 1.6);
+  }
+  src.connect(lp); lp.connect(hp); hp.connect(g); g.connect(AUDIO.master);
+  src.start(t0);
+  AUDIO.nodes.push(src, lp, hp, g);
+
+  if(song.type !== 'stream'){
+    const gap = song.type === 'drip' ? 820 : 330;
+    AUDIO.dropTimer = setInterval(()=>{
+      if(!AUDIO.ctx || AUDIO.paused) return;
+      const c = AUDIO.ctx, t = c.currentTime + 0.02;
+      const f = 900 + Math.random()*1900;
+      const o = c.createOscillator(); o.type = 'sine';
+      o.frequency.setValueAtTime(f, t);
+      o.frequency.exponentialRampToValueAtTime(f*0.5, t + 0.17);
+      const gg = c.createGain();
+      gg.gain.setValueAtTime(0.0001, t);
+      gg.gain.exponentialRampToValueAtTime(0.04 + Math.random()*0.05, t + 0.012);
+      gg.gain.exponentialRampToValueAtTime(0.0001, t + 0.3);
+      o.connect(gg); gg.connect(AUDIO.master);
+      o.start(t); o.stop(t + 0.34);
+      AUDIO.nodes.push(o, gg);
+      if(AUDIO.nodes.length > 500) AUDIO.nodes.splice(0, 250);
+    }, gap);
+  }
+}
+
+const PLAY_ICON  = '<svg viewBox="0 0 24 24" width="19" height="19" aria-hidden="true"><path d="M8.4 5.3v13.4L19 12Z" fill="currentColor"/></svg>';
+const PAUSE_ICON = '<svg viewBox="0 0 24 24" width="19" height="19" aria-hidden="true"><rect x="7" y="5" width="3.6" height="14" rx="1.7" fill="currentColor"/><rect x="13.4" y="5" width="3.6" height="14" rx="1.7" fill="currentColor"/></svg>';
+
+function playSong(song){
+  stopAllMusic();
+  const ctx = audioCtx();
+  if(!ctx) return;
+  AUDIO.song = song;
+  AUDIO.paused = false;
+  AUDIO.startAt = ctx.currentTime;
+  if(song.type) playAmbience(song); else playTonal(song);
+  if(AUDIO.timer) clearInterval(AUDIO.timer);
+  AUDIO.timer = setInterval(tickPlayer, 250);
+  tickPlayer();
+}
+
+function nextSongIn(song){
+  const list = SONGS.filter(s=>s.cat===song.cat);
+  const i = list.findIndex(s=>s.id===song.id);
+  return i>=0 && i<list.length-1 ? list[i+1] : null;
+}
+
+function tickPlayer(){
+  const bar = document.getElementById('pbar');
+  if(!bar || !AUDIO.song || !AUDIO.ctx) return;
+  const elapsed = Math.max(0, AUDIO.ctx.currentTime - AUDIO.startAt);
+  const dur = songDur(AUDIO.song);
+  const tEl = document.getElementById('pTime');
+  if(dur === 0){
+    bar.style.width = '100%';
+    if(tEl) tEl.textContent = '一直播放中 · 想停就按暂停';
+    return;
+  }
+  const p = Math.min(1, elapsed/dur);
+  bar.style.width = (p*100).toFixed(1) + '%';
+  if(tEl) tEl.textContent = fmtClock(Math.min(elapsed,dur)) + ' / ' + fmtClock(dur);
+  if(p >= 1 && !AUDIO.paused){
+    const ended = AUDIO.song;
+    const next = nextSongIn(ended);
+    if(next){
+      playSong(next);
+      renderMain();
+    }else{
+      stopAllMusic();
+      AUDIO.song = ended;
+      AUDIO.paused = true;
+      AUDIO.finished = true;
+      renderMain();
+    }
+  }
+}
+
+function togglePlay(){
+  if(!AUDIO.song){
+    const cat = APP.musicCat || 'sleep';
+    const first = SONGS.find(s=>s.cat===cat);
+    if(first){ playSong(first); renderMain(); }
+    return;
+  }
+  const ctx = audioCtx();
+  if(!ctx) return;
+  if(AUDIO.paused){
+    ctx.resume();
+    AUDIO.paused = false;
+    if(AUDIO.finished){ playSong(AUDIO.song); renderMain(); return; }
+  }else{
+    ctx.suspend();
+    AUDIO.paused = true;
+  }
+  updatePlayerUI();
+}
+
+function nowText(){
+  if(!AUDIO.song) return '还没开始 · 选一首吧';
+  const cat = MUSIC_CATS.find(c=>c.key===AUDIO.song.cat);
+  const where = (cat && APP.musicCat !== AUDIO.song.cat) ? '（在「'+cat.name+'」里）' : '';
+  if(AUDIO.paused) return (AUDIO.finished ? '听完了：' : '暂停中：') + AUDIO.song.name + where;
+  return '正在听：' + AUDIO.song.name + where;
+}
+
+function updatePlayerUI(){
+  const playing = !!(AUDIO.song && !AUDIO.paused);
+  const btn = document.getElementById('playBtn');
+  if(btn) btn.innerHTML = playing ? PAUSE_ICON : PLAY_ICON;
+  const card = document.getElementById('nowCard');
+  if(card) card.classList.toggle('play', playing);
+  const t = document.getElementById('nowTxt');
+  if(t) t.textContent = nowText();
+  const pt = document.getElementById('pTitle');
+  if(pt) pt.textContent = AUDIO.song ? AUDIO.song.name : '还没选歌';
+  const tm = document.getElementById('pTime');
+  if(tm && !AUDIO.song) tm.textContent = '点上面的歌，就能听啦';
+  document.querySelectorAll('[data-song]').forEach(el=>{
+    const on = !!(AUDIO.song && el.dataset.song === AUDIO.song.id);
+    el.classList.toggle('on', on);
+    const b = el.querySelector('.pbtn');
+    if(b) b.innerHTML = (on && !AUDIO.paused) ? PAUSE_ICON : PLAY_ICON;
+    const no = el.querySelector('.no');
+    if(no) no.innerHTML = on ? '<span class="wave"><i></i><i></i><i></i></span>' : no.dataset.i;
+  });
+}
+
+/* ---------- 每日放松 页面 ---------- */
+function viewRelax(){
+  const cat = APP.musicCat || 'sleep';
+  const list = SONGS.filter(s=>s.cat===cat);
+  const playingId = AUDIO.song ? AUDIO.song.id : null;
+  const tabs = MUSIC_CATS.map(c=>{
+    const n = SONGS.filter(s=>s.cat===c.key).length;
+    return `<button class="mtab ${cat===c.key?'on':''}" data-mcat="${c.key}">
+      <span class="mi">${icon(c.icon,18)}</span>${c.name}<span class="cnt">${n} 首</span>
+    </button>`;
+  }).join('');
+  const cards = list.map((s,i)=>{
+    const on = playingId === s.id;
+    return `<div class="song ${on?'on':''}" data-song="${s.id}">
+      <div class="no" data-i="${i+1}">${on ? '<span class="wave"><i></i><i></i><i></i></span>' : (i+1)}</div>
+      <div class="info">
+        <div class="t1">${s.name}</div>
+        <div class="t2">${s.tip} · ${s.dur===0 ? '一直播放' : '约 '+fmtDur(songDur(s))}</div>
+      </div>
+      <button class="pbtn" aria-label="播放">${on && !AUDIO.paused ? PAUSE_ICON : PLAY_ICON}</button>
+    </div>`;
+  }).join('');
+
+  return `
+  <section class="view view-relax">
+    <div class="relax-hero">
+      <div class="dj"><img decoding="async" src="${IMG.uni_music}" alt="电视人"></div>
+      <div>
+        <h2>每日放松</h2>
+        <p>累了就坐下歇一会儿，电视人放歌给你听。</p>
+        <div class="now-card ${AUDIO.song && !AUDIO.paused?'play':''}" id="nowCard">
+          <div class="eq"><i></i><i></i><i></i><i></i></div>
+          <div class="now-txt" id="nowTxt">${nowText()}</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="sec-title"><h3>今天想听哪一种？</h3><div class="line"></div></div>
+    <div class="mtabs" id="mtabs">${tabs}</div>
+    <div class="songs" id="songList">${cards}</div>
+
+    <div class="player" id="player">
+      <button class="bigbtn" id="playBtn" aria-label="播放或暂停">${AUDIO.song && !AUDIO.paused ? PAUSE_ICON : PLAY_ICON}</button>
+      <div class="pinfo">
+        <div class="ptitle" id="pTitle">${AUDIO.song ? AUDIO.song.name : '还没选歌'}</div>
+        <div class="ptime" id="pTime">${AUDIO.song ? '准备播放' : '点上面的歌，就能听啦'}</div>
+      </div>
+      <div class="prog"><div class="bar" id="pbar"></div></div>
+      <div class="vol">音量<input id="vol" type="range" min="0" max="100" value="${Math.round((AUDIO.master ? AUDIO.master.gain.value : 0.6)*100)}"></div>
+    </div>
+
+    <div class="foot">小提醒：音量别开太大，保护耳朵</div>
+  </section>`;
+}
+
+function bindRelax(){
+  document.querySelectorAll('#mtabs .mtab').forEach(b=>{
+    b.onclick = ()=>{
+      APP.musicCat = b.dataset.mcat;
+      renderMain();
+    };
+  });
+  document.querySelectorAll('[data-song]').forEach(el=>{
+    el.onclick = ()=>{
+      const s = SONGS.find(x=>x.id===el.dataset.song);
+      if(!s) return;
+      if(AUDIO.song && AUDIO.song.id === s.id){ togglePlay(); return; }
+      AUDIO.finished = false;
+      playSong(s);
+      renderMain();
+    };
+  });
+  const pb = document.getElementById('playBtn');
+  if(pb) pb.onclick = ()=> togglePlay();
+  const vol = document.getElementById('vol');
+  if(vol){
+    vol.oninput = ()=>{ if(AUDIO.master) AUDIO.master.gain.value = vol.value/100; };
+  }
+  if(AUDIO.song && !AUDIO.paused) tickPlayer();
+}
+
+/* ---------- 每日消费 ---------- */
+function viewMoney(){
+  const today = todayStr();
+  const todayList = APP.expenses.filter(e=>e.date===today);
+  const todayTotal = todayList.reduce((s,e)=>s+e.amount,0);
+  const weekTotal = APP.expenses.filter(e=>isThisWeek(e.date)).reduce((s,e)=>s+e.amount,0);
+  const monthTotal = APP.expenses.filter(e=>isThisMonth(e.date)).reduce((s,e)=>s+e.amount,0);
+
+  const catBtns = CATS.map(c=>`
+    <button class="cat ${APP.cat===c.key?'on':''}" data-cat="${c.key}">
+      <span class="ci">${icon(c.icon,18)}</span>${c.name}
+    </button>`).join('');
+
+  // 分类今日小计
+  const sums = {};
+  todayList.forEach(e=>{ sums[e.cat]=(sums[e.cat]||0)+e.amount; });
+  const catSumHtml = Object.keys(sums).length ? CATS.filter(c=>sums[c.key]).map(c=>
+    `<div class="csum"><span>${icon(c.icon,18)}</span>${c.name} <b>¥${money(sums[c.key])}</b></div>`
+  ).join('') : '';
+
+  // 全部记录（按日期分组，倒序）
+  const groups = {};
+  APP.expenses.forEach(e=>{ (groups[e.date]=groups[e.date]||[]).push(e); });
+  const dates = Object.keys(groups).sort((a,b)=> a<b?1:-1);
+
+  let listHtml = '';
+  if(APP.expenses.length===0){
+    listHtml = `<div class="empty">
+      <img decoding="async" src="${IMG.happy}" alt="电视人">
+      <p>还没有记录呢～<br>在上面记下今天花的第一笔吧！</p>
+    </div>`;
+  }else{
+    dates.forEach(date=>{
+      const items = groups[date].slice().sort((a,b)=> b.ts-a.ts);
+      const daySum = items.reduce((s,e)=>s+e.amount,0);
+      listHtml += `<div class="day-group">
+        <div class="day-label"><span>${fmtDateLabel(date)}</span><span>小计 ¥${money(daySum)}</span></div>
+        <ul class="exp-list">
+          ${items.map(e=>{
+            const c = CATS.find(x=>x.key===e.cat) || CATS[5];
+            return `<li class="exp-item">
+              <div class="ic">${icon(c.icon,20)}</div>
+              <div class="info">
+                <div class="t1">${e.note ? escapeHtml(e.note) : c.name}</div>
+                <div class="t2">${c.name} · ${fmtDateLabel(e.date)}</div>
+              </div>
+              <div class="amt">¥${money(e.amount)}</div>
+              <button class="del" data-del="${e.id}" title="删除">✕</button>
+            </li>`;
+          }).join('')}
+        </ul>
+      </div>`;
+    });
+  }
+
+  const reactionHtml = APP.reaction ? `
+    <div class="pet-react show">
+      <div class="rp"><img decoding="async" src="${IMG.uni_money}" alt="电视人"></div>
+      <div class="rt">${APP.reaction}</div>
+    </div>` : '';
+
+  return `
+  <section class="view">
+    <div class="page-head">
+      <div class="mini"><img decoding="async" src="${IMG.uni_money}" alt="电视人"></div>
+      <div>
+        <h2>每日消费</h2>
+        <p>记下每一笔花销，电视人帮你记得清清楚楚～</p>
+      </div>
+    </div>
+
+    <div class="stats">
+      <div class="stat"><div class="lab">今日花费</div><div class="val">¥${money(todayTotal)}</div></div>
+      <div class="stat"><div class="lab">本周花费</div><div class="val">¥${money(weekTotal)}</div></div>
+      <div class="stat"><div class="lab">本月花费</div><div class="val">¥${money(monthTotal)}</div></div>
+    </div>
+
+    <div class="panel">
+      <h3>${icon('pencil',20)} 记一笔</h3>
+      <div class="amount-row">
+        <span class="yen">¥</span>
+        <input id="expAmount" type="number" inputmode="decimal" step="0.01" placeholder="0" aria-label="金额">
+      </div>
+      <div class="cats" id="catPicker">${catBtns}</div>
+      <div class="row2">
+        <input id="expNote" class="txt" type="text" maxlength="20" placeholder="买了什么呀？（可不填）">
+        <input id="expDate" class="txt" type="date" value="${today}">
+      </div>
+      <button class="btn-primary" id="addExp">记下来 ✓</button>
+      ${reactionHtml}
+    </div>
+
+    ${catSumHtml ? `<div class="panel"><h3>${icon('chart',20)} 今天花在哪儿了</h3><div class="cat-summary">${catSumHtml}</div></div>` : ''}
+
+    <div class="panel">
+      <h3>${icon('receipt',20)} 我的花销记录</h3>
+      ${listHtml}
+    </div>
+
+    <div class="foot">会帮你一直记着，不会弄丢～</div>
+  </section>`;
+}
+
+function bindMoney(){
+  // 分类选择（只切换高亮，不清空已输入的金额/备注）
+  document.querySelectorAll('#catPicker .cat').forEach(b=>{
+    b.onclick = ()=>{
+      APP.cat = b.dataset.cat;
+      document.querySelectorAll('#catPicker .cat').forEach(x=>{
+        x.classList.toggle('on', x.dataset.cat===APP.cat);
+      });
+    };
+  });
+  // 记账
+  const addBtn = document.getElementById('addExp');
+  if(addBtn){
+    addBtn.onclick = ()=>{
+      const amountEl = document.getElementById('expAmount');
+      const noteEl   = document.getElementById('expNote');
+      const dateEl   = document.getElementById('expDate');
+      const amount = parseFloat(amountEl.value);
+      if(!amount || amount<=0){
+        showReaction('先填一个金额吧～比如买了根笔就写 3 元');
+        amountEl.focus();
+        return;
+      }
+      const cat = CATS.find(c=>c.key===APP.cat) || CATS[5];
+      const e = {
+        id: 'e'+Date.now()+Math.random().toString(36).slice(2,6),
+        amount: Math.round(amount*100)/100,
+        cat: cat.key,
+        note: noteEl.value.trim(),
+        date: dateEl.value || todayStr(),
+        ts: Date.now(),
+      };
+      APP.expenses.push(e);
+      saveExpenses();
+      const pickedImg = {eat:IMG.eat,study:IMG.grow,toy:IMG.main,bus:IMG.main,gift:IMG.money,other:IMG.main}[cat.key] || IMG.main;
+      APP.reaction = `记好啦！${cat.name} ¥${money(e.amount)}，电视人帮你存好了～`;
+      renderMain();
+      // 让宠物反应区用对应表情
+      setTimeout(()=>{
+        const rp = document.querySelector('.pet-react .rp img');
+        if(rp) rp.src = pickedImg;
+      },0);
+      window.scrollTo({top:0, behavior:'smooth'});
+    };
+    // 回车也能提交
+    document.getElementById('expAmount').addEventListener('keydown', ev=>{
+      if(ev.key==='Enter') addBtn.click();
+    });
+  }
+  // 删除
+  document.querySelectorAll('[data-del]').forEach(b=>{
+    b.onclick = ()=>{
+      const id = b.dataset.del;
+      const item = APP.expenses.find(x=>x.id===id);
+      if(!item) return;
+      if(confirm(`确定要删掉这笔记账（¥${money(item.amount)}）吗？`)){
+        APP.expenses = APP.expenses.filter(x=>x.id!==id);
+        saveExpenses();
+        APP.reaction = '好，已经帮你删掉这一笔啦～';
+        renderMain();
+      }
+    };
+  });
+}
+
+function showReaction(msg){
+  APP.reaction = msg;
+  renderMain();
+}
+function escapeHtml(s){
+  return String(s).replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+
+/* ---------- 敬请期待 ---------- */
+function viewSoon(id){
+  const t = TOOLS.find(x=>x.id===id) || {name:'这个功能', img:IMG.main};
+  return `
+  <section class="view">
+    <div class="soon-wrap">
+      <img decoding="async" src="${t.img}" alt="${t.name}">
+      <h2>${t.name} · 马上就好啦</h2>
+      <p>电视人正在认真准备这个功能～<br>入口先给你留着，做好就能玩咯！</p>
+      <button class="btn-ghost" id="backHome">← 先回首页</button>
+    </div>
+  </section>`;
+}
+function bindSoon(){
+  const b = document.getElementById('backHome');
+  if(b) b.onclick = ()=> go('home');
+}
+
+/* ---------- 背景光点 ---------- */
+function makeSparkles(){
+  const box = document.getElementById('sparkles');
+  const n = 18;
+  let html = '';
+  for(let i=0;i<n;i++){
+    const size = 6 + Math.random()*18;
+    const left = Math.random()*100;
+    const dur = 12 + Math.random()*16;
+    const delay = -Math.random()*20;
+    const top = 100 + Math.random()*20;
+    html += `<i style="width:${size}px;height:${size}px;left:${left}%;top:${top}%;
+      animation-duration:${dur}s;animation-delay:${delay}s;"></i>`;
+  }
+  box.innerHTML = html;
+}
+
+/* ---------- 启动 ---------- */
+const _ba=document.getElementById('brandAvatar'); if(_ba) _ba.src=IMG.happy;
+makeSparkles();
+renderNav();
+renderMain();
+</script>
+</body>
+</html>
