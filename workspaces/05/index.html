@@ -1,0 +1,2591 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>小蛇铺子 · 我的工作台</title>
+<style>
+  *{box-sizing:border-box; margin:0; padding:0; -webkit-tap-highlight-color:transparent;}
+  body{
+    font-family:"PingFang SC","Microsoft YaHei",sans-serif;
+    min-height:100vh; display:flex; flex-direction:column; align-items:center;
+    color:#2c3e50;
+    background:linear-gradient(180deg,#fdf6ec,#eaf7e6);
+    overflow-x:hidden;
+  }
+  header{text-align:center; padding:16px 10px 2px;}
+  header h1{font-size:32px; letter-spacing:6px; color:#3a7d44; text-shadow:0 2px 0 #fff;}
+  header .sub{font-size:14px; color:#8aa08e; margin-top:4px;}
+  /* ===== 舞台 ===== */
+  .stage{position:relative; width:min(92vw,600px); aspect-ratio:1/1; margin:6px auto 0; flex:none;}
+  .petal{
+    position:absolute; width:30%; aspect-ratio:1/1.22; cursor:pointer;
+    border-radius:50% 50% 46% 46% / 60% 60% 40% 40%;
+    display:flex; flex-direction:column; align-items:center; justify-content:center;
+    gap:5px; color:#5a4632; user-select:none;
+    box-shadow:0 6px 14px rgba(90,70,50,.15), inset 0 -6px 14px rgba(255,255,255,.6);
+    transition:transform .18s; border:3px solid rgba(255,255,255,.85);
+    text-align:center; padding:6px; z-index:3;
+  }
+  .petal:hover{transform:scale(1.06) rotate(-2deg);}
+  .petal:active{transform:scale(.96);}
+  .petal .ico{font-size:30px; line-height:1;}
+  .petal .name{font-size:16px; font-weight:bold;}
+  .petal .tip{font-size:11px; opacity:.75; line-height:1.3;}
+  .p-top{left:35%; top:0; background:#ffd6e8;}
+  .p-left{left:3%; top:27%; background:#ffe9b8;}
+  .p-right{right:3%; top:27%; background:#c9ecff;}
+  .p-bl{left:11%; bottom:0; background:#d9ffd9;}
+  .p-br{right:11%; bottom:0; background:#e8dcff;}
+  /* 花心：小蛇 + 身后场景 */
+  .core{
+    position:absolute; left:26%; top:23%; width:48%; aspect-ratio:1/1;
+    border-radius:50%; background:linear-gradient(180deg,#fffdf4,#fff3d9);
+    border:6px solid #fff; box-shadow:0 10px 26px rgba(80,120,80,.22);
+    display:flex; align-items:center; justify-content:center;
+    overflow:visible; cursor:pointer; z-index:4;
+    background-size:cover; background-position:center;
+  }
+  .core img.snake{
+    width:100%; height:100%; object-fit:cover; border-radius:50%;
+    transition:transform .25s; position:relative; z-index:1;
+  }
+  .core.bounce img.snake{transform:scale(.88) rotate(-4deg);}
+  /* 阶级名牌 */
+  .nameplate{
+    position:absolute; left:50%; bottom:-7%; transform:translateX(-50%);
+    background:#fff; border:3px solid #ffb75e; border-radius:999px;
+    padding:7px 18px; font-size:15px; font-weight:bold; color:#b8860b;
+    white-space:nowrap; z-index:6; box-shadow:0 4px 10px rgba(0,0,0,.15);
+  }
+  .nameplate .lv{color:#e8874a;}
+  .nameplate.flash{animation:np .5s;}
+  @keyframes np{0%,100%{transform:translateX(-50%) scale(1);}50%{transform:translateX(-50%) scale(1.15);}}
+  .bubble{
+    position:absolute; left:50%; top:-15%; transform:translateX(-50%);
+    background:#fff; border:2px solid #ffd76e; border-radius:16px;
+    padding:8px 14px; font-size:14px; white-space:nowrap;
+    opacity:0; transition:opacity .3s; pointer-events:none; z-index:7;
+  }
+  .bubble.show{opacity:1;}
+  .halo{position:absolute; inset:-10px; border-radius:50%; pointer-events:none; opacity:0; transition:opacity .5s; z-index:0;}
+  .halo.on{opacity:1; box-shadow:0 0 0 6px rgba(255,215,110,.55), 0 0 30px rgba(255,200,60,.5);}
+  .crown{position:absolute; top:-15%; left:50%; transform:translateX(-50%); font-size:38px; display:none; z-index:5;}
+  .crown.show{display:block;}
+  footer{padding:16px; font-size:13px; color:#9aa79b; text-align:center;}
+  /* ===== 房间弹窗 ===== */
+  .room-mask{
+    position:fixed; inset:0; background:rgba(60,60,50,.45); z-index:50;
+    display:none; align-items:center; justify-content:center; backdrop-filter:blur(3px);
+  }
+  .room-mask.open{display:flex;}
+  .room{
+    width:min(92vw,520px); max-height:86vh; overflow:auto;
+    background:#fffdf7; border-radius:28px; padding:24px;
+    box-shadow:0 20px 50px rgba(0,0,0,.25); animation:rise .25s ease-out;
+  }
+  @keyframes rise{from{transform:translateY(30px); opacity:0;} to{transform:none; opacity:1;}}
+  .room h2{font-size:24px; margin-bottom:4px; display:flex; align-items:center; gap:8px;}
+  .room .desc{font-size:13px; color:#999; margin-bottom:18px;}
+  .close-x{float:right; width:36px; height:36px; border-radius:50%; border:none;
+    background:#f0ede4; font-size:18px; cursor:pointer; color:#888;}
+  .close-x:hover{background:#e5e0d2;}
+  /* 3D 立体查看器 */
+  .viewer-mask{position:fixed; inset:0; background:rgba(20,24,40,.82); z-index:60;
+    display:none; align-items:center; justify-content:center; backdrop-filter:blur(4px); touch-action:none;}
+  .viewer-mask.open{display:flex;}
+  .viewer{position:relative; width:min(94vw,560px); height:min(90vh,780px); display:flex; flex-direction:column; align-items:center;}
+  .viewer-title{color:#fff; font-size:18px; font-weight:bold; margin:6px 0 10px; text-shadow:0 2px 6px rgba(0,0,0,.4);}
+  .viewer-stage{flex:1; width:100%; display:flex; align-items:center; justify-content:center; position:relative; overflow:hidden;}
+  .viewer-stage img{width:100%; max-width:440px; max-height:100%; object-fit:contain; pointer-events:none;
+    filter:drop-shadow(0 14px 18px rgba(0,0,0,.45)); user-select:none;}
+  .viewer-close{position:absolute; top:-2px; right:2px; width:40px; height:40px; border-radius:50%; border:none;
+    background:rgba(255,255,255,.9); font-size:20px; cursor:pointer; color:#555; z-index:3;}
+  .viewer-hint{color:#cfd6e6; font-size:13px; margin-top:10px;}
+  .viewer-ctrl{display:flex; gap:12px; align-items:center; margin-top:12px; flex-wrap:wrap; justify-content:center;}
+  .viewer-ctrl button{border:2px solid rgba(255,255,255,.5); background:rgba(255,255,255,.12); color:#fff;
+    border-radius:999px; padding:8px 16px; font-size:14px; cursor:pointer;}
+  .viewer-ctrl button.on{background:#ffb75e; border-color:#ffb75e; color:#fff;}
+  .viewer-ctrl .deg{color:#cfd6e6; font-size:13px; min-width:44px; text-align:center;}
+  .viewer-slider{width:90%; margin-top:14px; accent-color:#ffb75e; cursor:pointer;}
+  /* 加分小屋 */
+  .score-big{text-align:center; font-size:54px; font-weight:900; color:#e8874a; padding:8px 0 2px;}
+  .score-sub{text-align:center; color:#999; font-size:13px; margin-bottom:14px;}
+  .score-bar{height:22px; border-radius:999px; background:#f1ece0; overflow:hidden; margin:0 auto 18px; width:88%;}
+  .score-fill{height:100%; width:0%; border-radius:999px; background:linear-gradient(90deg,#ffc46b,#ff9a56); transition:width .35s;}
+  .btn-row{display:flex; gap:12px; justify-content:center; flex-wrap:wrap;}
+  .big-btn{border:none; cursor:pointer; border-radius:999px; padding:13px 26px;
+    font-size:17px; font-weight:bold; color:#fff; box-shadow:0 5px 0 rgba(0,0,0,.15); transition:transform .12s;}
+  .big-btn:active{transform:translateY(3px); box-shadow:0 2px 0 rgba(0,0,0,.15);}
+  .btn-add{background:linear-gradient(180deg,#ffb75e,#ed8f31);}
+  .btn-sub{background:linear-gradient(180deg,#b0b8c4,#8a94a3);}
+  .btn-evo{background:linear-gradient(180deg,#7ecbff,#4a9fe8);}
+  .evolution{margin-top:18px; padding:14px; border-radius:18px; background:#fff7e3; border:2px dashed #ffd76e;}
+  .evolution h3{font-size:15px; color:#b8860b; margin-bottom:10px;}
+  .evo-track{display:flex; gap:6px; flex-wrap:wrap; justify-content:center;}
+  .evo-node{padding:7px 12px; border-radius:999px; font-size:13px; background:#fff;
+    border:2px solid #eee; color:#bbb; display:flex; align-items:center;}
+  .evo-node img{width:32px; height:32px; border-radius:50%; object-fit:cover; margin-right:6px; border:2px solid #fff;}
+  .evo-node.done{border-color:#ffd76e; color:#b8860b; background:#fffdf2; font-weight:bold;}
+  .evo-node.now{border-color:#ff9a56; color:#fff; background:#ff9a56;}
+  .evo-arrow{align-self:center; color:#ccc; font-size:12px;}
+  /* 选择格子通用 */
+  .grid3{display:grid; grid-template-columns:repeat(3,1fr); gap:12px;}
+  .pick{
+    border:3px solid transparent; border-radius:18px; overflow:hidden; cursor:pointer;
+    background:#fff; transition:transform .15s, border-color .15s; padding:0;
+    font-family:inherit;
+  }
+  .pick:hover{transform:scale(1.05);}
+  .pick.sel{border-color:#7ecbff; box-shadow:0 4px 12px rgba(126,203,255,.4);}
+  .pick img{width:100%; aspect-ratio:1/1; object-fit:cover; display:block;}
+  .pick .p-name{display:block; text-align:center; font-size:14px; padding:6px 0; font-weight:bold; color:#666;}
+  .bg-item{height:90px; border-radius:16px; display:flex; align-items:flex-end; justify-content:center;
+    padding-bottom:6px; font-size:13px; font-weight:bold; color:#fff;
+    text-shadow:0 1px 3px rgba(0,0,0,.35); background-size:cover; background-position:center;}
+  /* 进化特效 */
+  .evo-flash{position:fixed; inset:0; z-index:99; pointer-events:none;
+    background:radial-gradient(circle,rgba(255,240,180,.9),rgba(255,200,80,0)); opacity:0;}
+  .evo-flash.go{animation:flash 1s ease-out;}
+  @keyframes flash{0%{opacity:0;}30%{opacity:1;}100%{opacity:0;}}
+  .toast{position:fixed; left:50%; top:18%; transform:translateX(-50%) scale(.8);
+    background:#fff; border:3px solid #ffd76e; border-radius:20px; padding:16px 30px;
+    font-size:20px; font-weight:bold; color:#b8860b; z-index:100; opacity:0;
+    transition:all .35s; pointer-events:none; text-align:center;}
+  .toast.show{opacity:1; transform:translateX(-50%) scale(1);}
+  /* ===== 下方玩法区 ===== */
+  .playzone{width:min(94vw,620px); margin:20px auto 8px; flex:none;}
+  .pz-tabs{display:flex; gap:8px; justify-content:center; margin-bottom:12px; flex-wrap:wrap;}
+  .pz-tab{border:none; cursor:pointer; border-radius:999px; padding:10px 20px; font-size:15px; font-weight:bold;
+    background:#fff; color:#7aa07f; box-shadow:0 3px 0 rgba(0,0,0,.06); transition:.15s;}
+  .pz-tab.on{background:linear-gradient(180deg,#8fd08f,#5fae63); color:#fff; box-shadow:0 4px 0 rgba(0,0,0,.12);}
+  .pz-panel{display:none; background:#fffdf7; border-radius:22px; padding:16px; box-shadow:0 8px 22px rgba(80,120,80,.16);}
+  .pz-panel.on{display:block;}
+  .pz-panel h2{font-size:19px; color:#3a7d44; margin-bottom:4px;}
+  .pz-panel .desc{font-size:12.5px; color:#98a89a; margin-bottom:12px; line-height:1.5;}
+  /* 绘画 */
+  .draw-bar{display:flex; gap:8px; align-items:center; flex-wrap:wrap; margin-bottom:10px;}
+  .size-bar{display:flex; align-items:center; gap:10px; margin-bottom:10px; font-size:13px; color:#6a7d6c;}
+  .size-bar input[type=range]{flex:1; accent-color:#5fae63; cursor:pointer;}
+  .size-val{min-width:22px; text-align:center; font-weight:bold; color:#2f7a35;}
+  .size-dot{display:inline-block; background:#4a5f4c; border-radius:50%; flex:none;}
+  .brush-group{display:flex; gap:6px; flex-wrap:wrap;}
+  .brush-btn{border:2px solid #e3e9df; background:#fff; border-radius:12px; padding:6px 10px; cursor:pointer;
+    font-size:13px; color:#6a7d6c; transition:.15s;}
+  .brush-btn.on{border-color:#5fae63; background:#eaf7e6; color:#2f7a35; font-weight:bold;}
+  .mini-btn{border:none; background:#ffd76e; color:#8a6300; border-radius:10px; padding:7px 12px; font-size:13px; font-weight:bold; cursor:pointer;}
+  .mini-btn:active{transform:translateY(2px);}
+  .bg-palette{display:none; margin:8px 0; padding:10px; border-radius:14px; background:#fff7e3; border:2px dashed #ffd76e;}
+  .bg-palette.show{display:block;}
+  #drawCanvas{width:100%; height:300px; display:block; border-radius:14px; border:3px solid #eef3e8; background:#fff; touch-action:none; cursor:crosshair; margin-top:10px;}
+  .palette-title{font-size:12px; color:#9aa89b; margin:8px 0 6px; font-weight:bold;}
+  .palette{display:grid; grid-template-columns:repeat(10,1fr); gap:5px;}
+  .swatch{aspect-ratio:1/1; border-radius:8px; border:2px solid #fff; box-shadow:0 1px 3px rgba(0,0,0,.15); cursor:pointer; padding:0; transition:transform .12s;}
+  .swatch:hover{transform:scale(1.15);}
+  .swatch.on{outline:3px solid #3a7d44; outline-offset:1px;}
+  /* 捏捏乐 */
+  .squish-modes{display:flex; gap:8px; justify-content:center; margin-bottom:14px;}
+  .squish-mode{border:2px solid #e3e9df; background:#fff; border-radius:12px; padding:8px 16px; cursor:pointer; font-size:14px; font-weight:bold; color:#7aa07f;}
+  .squish-mode.on{border-color:#ff9a56; color:#e8874a; background:#fff3e6;}
+  .squish-stage{display:flex; align-items:center; justify-content:center; min-height:230px;
+    background:radial-gradient(circle at 50% 40%,#fffdf6,#f3f7ef); border-radius:18px; border:2px dashed #d8e6d2; overflow:hidden; touch-action:none;}
+  .squish-toy{position:relative; width:150px; height:150px; border-radius:34% 34% 40% 40% / 38% 38% 32% 32%; cursor:grab;
+    background:radial-gradient(circle at 35% 30%,#ffd9e6,#ff9ec4 55%,#f578ab); box-shadow:0 14px 22px rgba(220,110,160,.35), inset 0 -12px 18px rgba(180,60,120,.18);
+    display:flex; align-items:center; justify-content:center; user-select:none;
+    transition:transform .28s cubic-bezier(.34,1.56,.64,1), box-shadow .2s;}
+  .squish-toy.crispy{background:radial-gradient(circle at 35% 30%,#ffe9c2,#f7c46b 55%,#e59a35); box-shadow:0 14px 22px rgba(200,150,60,.35), inset 0 -12px 18px rgba(160,100,20,.22);}
+  .squish-toy:active,.squish-toy.pressed{cursor:grabbing; transform:scale(.82,1.14) translateY(8px); box-shadow:0 5px 10px rgba(0,0,0,.18), inset 0 -6px 10px rgba(0,0,0,.15);}
+  .squish-face{font-size:52px; line-height:1; filter:drop-shadow(0 2px 2px rgba(0,0,0,.12)); pointer-events:none;}
+  .squish-cracks{position:absolute; inset:0; pointer-events:none; opacity:0; transition:opacity .12s;}
+  .squish-toy.pressed .squish-cracks{opacity:1;}
+  .squish-tip{text-align:center; font-size:13px; color:#9aa89b; margin-top:10px; min-height:20px;}
+  /* 形状选择 */
+  .shape-bar{display:flex; gap:6px; justify-content:center; flex-wrap:wrap; margin-bottom:12px;}
+  .shape-btn{border:2px solid #e3e9df; background:#fff; border-radius:12px; padding:7px 12px; cursor:pointer;
+    font-size:13px; font-weight:bold; color:#7aa07f; transition:.15s;}
+  .shape-btn.on{border-color:#ff9a56; color:#e8874a; background:#fff3e6;}
+  .squish-toy.shape-round{border-radius:50%;}
+  .squish-toy.shape-square{border-radius:16px;}
+  .squish-toy.shape-star{border-radius:0; clip-path:polygon(50% 2%,61% 35%,96% 35%,68% 57%,78% 91%,50% 70%,22% 91%,32% 57%,4% 35%,39% 35%);}
+  .squish-toy.shape-heart{border-radius:0; clip-path:polygon(50% 92%,10% 55%,4% 32%,18% 12%,38% 11%,50% 26%,62% 11%,82% 12%,96% 32%,90% 55%);}
+  /* 果蜡层 */
+  .wax-layer{position:absolute; inset:0; border-radius:inherit; background:#fff; opacity:0; pointer-events:none;
+    transition:opacity .25s; mix-blend-mode:screen;}
+  .wax-bar{display:flex; align-items:center; justify-content:center; gap:10px; flex-wrap:wrap; margin-top:12px;
+    padding:10px; border-radius:14px; background:#fff7e3; border:2px dashed #ffd76e;}
+  .wax-bar .wax-label{font-size:13px; color:#8a6300; font-weight:bold;}
+  .wax-btn{border:none; background:#ffb75e; color:#fff; border-radius:10px; padding:6px 14px;
+    font-size:14px; font-weight:bold; cursor:pointer;}
+  .wax-btn:active{transform:translateY(2px);}
+  .wax-num{font-size:18px; font-weight:900; color:#e8874a; min-width:24px; text-align:center;}
+  .night-toggle{display:flex; align-items:center; gap:8px; margin-top:14px; padding:12px 14px;
+    background:#f7f4ff; border:2px solid #e6d9ff; border-radius:14px; cursor:pointer;
+    font-size:13px; font-weight:bold; color:#7a6a9a;}
+  .night-toggle input{width:18px; height:18px; accent-color:#8e6fd0; cursor:pointer;}
+  /* 戳泡泡纸 */
+  .bubble-bar{display:flex; align-items:center; justify-content:space-between; margin-bottom:12px; flex-wrap:wrap; gap:8px;}
+  .bubble-count{font-size:14px; font-weight:bold; color:#8aa08e;}
+  .bubble-sheet{display:grid; grid-template-columns:repeat(auto-fill,minmax(48px,1fr)); gap:10px; padding:14px;
+    background:linear-gradient(135deg,#eaf6ff,#dceeff); border-radius:18px; border:2px dashed #bcd9f5;}
+  /* ===== 3D 射击场 ===== */
+  .shoot-bar{display:flex; gap:8px; align-items:center; flex-wrap:wrap; margin-bottom:10px;}
+  .gun-btn.on{background:#ffe0b0; border-color:#ffb75e; color:#8a5a00;}
+  .shoot-hud{font-size:14px; font-weight:bold; color:#4a6a8a; background:#eef6ff; border-radius:999px; padding:6px 12px;}
+  .shoot-stage{position:relative; aspect-ratio:16/10; border-radius:18px; overflow:hidden;
+    background:#222; touch-action:none; user-select:none;}
+  #shootCanvas{width:100%; height:100%; display:block;}
+  .hp-bar{position:absolute; top:10px; left:10px; width:44%; height:16px; background:rgba(0,0,0,.45);
+    border-radius:999px; overflow:hidden; border:2px solid rgba(255,255,255,.5);}
+  .hp-fill{height:100%; width:100%; background:linear-gradient(90deg,#ff5a5a,#ff9a5a); transition:width .2s;}
+  .hp-bar span{position:absolute; inset:0; display:flex; align-items:center; justify-content:center;
+    font-size:11px; font-weight:900; color:#fff; text-shadow:0 1px 2px rgba(0,0,0,.6);}
+  .fire-btn{position:absolute; right:14px; bottom:14px; width:64px; height:64px; border-radius:50%;
+    background:radial-gradient(circle at 35% 30%,#ff8a5a,#d43a2a); border:3px solid rgba(255,255,255,.7);
+    display:flex; align-items:center; justify-content:center; font-size:28px; cursor:pointer; z-index:3;
+    box-shadow:0 4px 14px rgba(0,0,0,.4);}
+  .fire-btn:active{transform:scale(.9);}
+  .fly-btn{position:absolute; right:20px; width:52px; height:52px; border-radius:50%;
+    background:radial-gradient(circle at 35% 30%,#8ec2ff,#3a6fd0); border:3px solid rgba(255,255,255,.7);
+    display:flex; align-items:center; justify-content:center; font-size:22px; cursor:pointer; z-index:3;
+    box-shadow:0 4px 14px rgba(0,0,0,.4); user-select:none;}
+  .fly-btn:active{transform:scale(.9);}
+  .fly-btn.on{box-shadow:0 0 0 4px rgba(140,190,255,.55), 0 4px 14px rgba(0,0,0,.4);}
+  .fly-up{bottom:152px;}
+  .fly-down{bottom:92px;}
+  .shoot-hint{position:absolute; bottom:8px; left:10px; right:90px; font-size:11px; color:rgba(255,255,255,.85);
+    text-shadow:0 1px 2px rgba(0,0,0,.7); pointer-events:none;}
+  .dmg-flash{position:absolute; inset:0; background:rgba(255,30,30,.35); opacity:0; pointer-events:none; transition:opacity .25s;}
+  .fs-btn{position:absolute; top:10px; width:40px; height:40px; border-radius:50%; border:2px solid rgba(255,255,255,.6);
+    background:rgba(0,0,0,.5); color:#fff; font-size:16px; cursor:pointer; z-index:4;}
+  .fs-btn:active{transform:scale(.9);}
+  #pauseBtn{right:60px;}
+  #exitBtn{right:12px;}
+  .pause-mask{position:absolute; inset:0; background:rgba(8,18,30,.78); display:none; z-index:5;
+    flex-direction:column; align-items:center; justify-content:center; gap:16px;}
+  .pause-mask.show{display:flex;}
+  .pm-txt{font-size:26px; font-weight:900; color:#fff;}
+  .shoot-stage.pseudo-fs{position:fixed; inset:0; z-index:9999; border-radius:0; aspect-ratio:auto;}
+  .shoot-over{position:absolute; inset:0; background:rgba(10,30,50,.72); display:none;
+    flex-direction:column; align-items:center; justify-content:center; gap:10px; color:#fff; text-align:center;}
+  .shoot-over.show{display:flex;}
+  .so-title{font-size:24px; font-weight:900;}
+  .so-score{font-size:16px;}
+  .so-reward{font-size:14px; color:#ffd76e; min-height:20px;}
+  /* ===== 围棋 ===== */
+  .gomoku-bar{display:flex; gap:8px; align-items:center; flex-wrap:wrap; margin-bottom:10px;}
+  .gk-turn{font-size:14px; font-weight:bold; color:#4a6a8a; background:#f2efe4; border-radius:999px; padding:6px 12px;}
+  .gomoku-stage{display:flex; justify-content:center;}
+  .gk-msg{text-align:center; font-size:16px; font-weight:bold; color:#b8860b; min-height:24px; margin-top:10px;}
+  .go-mode.on{background:#ffe0b0; border-color:#ffb75e; color:#8a5a00;}
+  #goCanvas{width:100%; max-width:460px; border-radius:14px; box-shadow:0 4px 14px rgba(80,60,20,.25); cursor:pointer; touch-action:manipulation;}
+  #goInfo{font-size:13px; color:#7a8a6a; min-height:18px; margin-top:6px;}
+  /* ===== 跑酷 ===== */
+  .run-bar{display:flex; gap:8px; align-items:center; flex-wrap:wrap; margin-bottom:10px;}
+  .run-stage{position:relative; aspect-ratio:16/10; border-radius:18px; overflow:hidden;
+    background:#87ceeb; touch-action:none; user-select:none;}
+  #runCanvas{width:100%; height:100%; display:block;}
+  .run-btn{position:absolute; bottom:30px; width:72px; height:72px; border-radius:50%; border:3px solid rgba(255,255,255,.75);
+    background:radial-gradient(circle at 35% 30%,#ffd76e,#f0952f); color:#fff; font-size:16px; font-weight:900;
+    display:flex; align-items:center; justify-content:center; cursor:pointer; z-index:3;
+    box-shadow:0 4px 14px rgba(0,0,0,.3);}
+  .run-btn:active{transform:scale(.9);}
+  .run-up{right:96px;} .run-down{right:14px;}
+  .run-stage.pseudo-fs{position:fixed; inset:0; z-index:9999; border-radius:0; aspect-ratio:auto;}
+  .outfit-grid{display:grid; grid-template-columns:repeat(auto-fill,minmax(130px,1fr)); gap:12px; margin-top:14px;}
+  .outfit-card{border:2px solid #eef3e8; border-radius:16px; background:#fff; padding:10px; text-align:center; cursor:pointer; transition:.15s;}
+  .outfit-card:active{transform:scale(.96);}
+  .outfit-card.owned{border-color:#bfe0bd;}
+  .outfit-card.wearing{border-color:#ffb75e; background:#fff8ec;}
+  .outfit-card canvas{display:block; margin:0 auto 6px;}
+  .outfit-name{font-size:13px; font-weight:900; color:#5a6f5c;}
+  .outfit-price{font-size:12px; color:#e8874a; font-weight:bold; margin-top:2px;}
+  .outfit-card.wearing .outfit-price{color:#2f7a35;}
+  .pop-bubble{position:relative; aspect-ratio:1/1; border-radius:50%; cursor:pointer;
+    background:radial-gradient(circle at 32% 28%,#ffffff,#cfe6ff 45%,#8ec2f5 78%,#6aa8e8);
+    box-shadow:inset 0 -3px 6px rgba(40,90,160,.3), 0 3px 5px rgba(60,110,180,.35), inset 0 3px 6px rgba(255,255,255,.9);
+    transition:transform .12s, box-shadow .2s, background .2s; user-select:none;}
+  .pop-bubble:hover{transform:scale(1.08);}
+  .pop-bubble.popped{background:#bcd9f5; box-shadow:inset 0 2px 5px rgba(40,90,160,.28); transform:scale(.82); cursor:default;}
+  .pop-bubble.popped::after{content:""; position:absolute; inset:32%; border-radius:50%; background:rgba(40,90,160,.18);}
+  .pop-bubble.pop{animation:popfx .18s ease-out;}
+  @keyframes popfx{0%{transform:scale(1);}45%{transform:scale(1.25);}100%{transform:scale(.82);}}
+  /* 每日目标 */
+  .goal-list{display:flex; flex-direction:column; gap:10px;}
+  .goal-item{display:flex; align-items:center; gap:12px; background:#fff; border:2px solid #eef3e8; border-radius:14px;
+    padding:12px 14px; cursor:pointer; transition:.15s;}
+  .goal-item:active{transform:scale(.98);}
+  .goal-item .g-ico{font-size:26px;}
+  .goal-item .g-txt{flex:1; font-size:15px; color:#4a5f4c; font-weight:bold;}
+  .goal-item .g-pt{font-size:13px; color:#e8874a; font-weight:bold;}
+  .goal-item.done{background:#f3f8f0; border-color:#bfe0bd; opacity:.78;}
+  .goal-item.done .g-pt{color:#5fae63;}
+  .goal-item.done .g-txt{text-decoration:line-through; color:#93a894;}
+  .goal-progress{text-align:center; font-size:13px; color:#8aa08e; margin-bottom:12px;}
+  /* 闯关 */
+  .game-modes{display:flex; gap:8px; justify-content:center; margin-bottom:12px;}
+  .game-mode{border:2px solid #e3e9df; background:#fff; border-radius:12px; padding:8px 16px; cursor:pointer; font-size:14px; font-weight:bold; color:#7aa07f;}
+  .game-mode.on{border-color:#ff9a56; color:#e8874a; background:#fff3e6;}
+  .level-row{display:flex; gap:8px; flex-wrap:wrap; justify-content:center; margin-bottom:14px;
+    max-height:164px; overflow-y:auto; padding:4px; border-radius:12px; background:rgba(255,255,255,.45);}
+  .level-row::-webkit-scrollbar{width:8px;}
+  .level-row::-webkit-scrollbar-thumb{background:#d7e6d2; border-radius:8px;}
+  .level-btn{position:relative; width:42px; height:42px; border-radius:50%; border:3px solid #e3e9df; background:#fff; font-size:14px; font-weight:bold; color:#9aa; cursor:pointer; flex:0 0 auto;}
+  .level-btn.done{background:#eaf7e6; border-color:#8fd08f; color:#2f7a35;}
+  .level-btn.cur{background:#ffd76e; border-color:#ffb75e; color:#8a6300;}
+  .level-btn.lock{opacity:.45; cursor:not-allowed;}
+  .level-btn.lock::after{content:"🔒"; position:absolute; font-size:9px; right:-3px; bottom:-4px;}
+  .quiz-box{background:#fff; border:2px solid #eef3e8; border-radius:16px; padding:16px; text-align:center;}
+  .monster{font-size:60px; line-height:1; transition:transform .2s;}
+  .monster.hit{transform:scale(1.3) rotate(-10deg);}
+  .hp-bar{height:16px; border-radius:999px; background:#f1ece0; overflow:hidden; margin:10px auto; max-width:300px;}
+  .hp-fill{height:100%; width:100%; background:linear-gradient(90deg,#ff7b7b,#ff4d4d); transition:width .3s;}
+  .q-text{font-size:22px; font-weight:bold; color:#3a7d44; margin:12px 0;}
+  .q-opts{display:grid; grid-template-columns:repeat(2,1fr); gap:10px; max-width:360px; margin:0 auto;}
+  .q-opt{border:2px solid #e3e9df; background:#fff; border-radius:12px; padding:12px; font-size:18px; font-weight:bold; color:#5a6f5c; cursor:pointer;}
+  .q-opt:active{transform:scale(.96);}
+  .q-opt.right{background:#eaf7e6; border-color:#8fd08f; color:#2f7a35;}
+  .q-opt.wrong{background:#ffeaea; border-color:#ff9b9b; color:#d33;}
+  .game-msg{font-size:14px; color:#e8874a; margin-top:10px; font-weight:bold; min-height:20px;}
+  /* ===== 分类菜单（学习 / 游戏） ===== */
+  .pz-menus{display:flex; gap:10px; justify-content:center; margin-bottom:10px;}
+  .pz-menu{border:2px solid #e3e9df; background:#fff; border-radius:999px; padding:11px 26px;
+    font-size:16px; font-weight:900; color:#8a9a8e; cursor:pointer; transition:.15s;}
+  .pz-menu:active{transform:scale(.96);}
+  .pz-menu.on{color:#fff; border-color:transparent; box-shadow:0 4px 0 rgba(0,0,0,.12);}
+  .pz-menu.on[data-cat="study"]{background:linear-gradient(180deg,#7ab8f0,#4a86d8);}
+  .pz-menu.on[data-cat="fun"]{background:linear-gradient(180deg,#ffab6e,#f07f3c);}
+  /* ===== 计算器 ===== */
+  .calc-wrap{max-width:330px; margin:0 auto; background:linear-gradient(180deg,#3a3f4e,#2b2f3a);
+    border-radius:22px; padding:16px; box-shadow:0 6px 18px rgba(30,40,60,.3);}
+  .calc-screen{background:#171a22; border-radius:14px; padding:12px 14px; text-align:right; min-height:78px;
+    display:flex; flex-direction:column; justify-content:flex-end; overflow:hidden;}
+  .calc-expr{font-size:13px; color:#8a93a8; min-height:18px;}
+  .calc-main{font-size:32px; font-weight:900; color:#8ff0a8; word-break:break-all; line-height:1.15;}
+  .calc-grid{display:grid; grid-template-columns:repeat(4,1fr); gap:9px; margin-top:12px;}
+  .calc-btn{border:none; border-radius:12px; padding:13px 0; font-size:19px; font-weight:bold;
+    color:#fff; background:#4a5164; cursor:pointer; transition:.1s; user-select:none;}
+  .calc-btn:active{transform:scale(.93); filter:brightness(1.2);}
+  .calc-btn.fn{background:#5a6278; color:#ffd76e;}
+  .calc-btn.op{background:#f0913c;}
+  .calc-btn.eq{background:#4caf6e;}
+  /* 每日作业 */
+  .hw-progress{text-align:center; font-size:13px; color:#7a92c8; margin-bottom:12px;}
+  .hw-table{display:flex; flex-direction:column; gap:9px; margin-bottom:14px;}
+  .hw-row{display:flex; gap:8px; align-items:stretch;}
+  .hw-row input{border:2px solid #e3e9df; border-radius:12px; padding:10px 12px; font-size:14px;
+    font-weight:bold; color:#4a5a6a; background:#fff; outline:none; min-width:0;}
+  .hw-row input:focus{border-color:#7ab8f0; background:#f5faff;}
+  .hw-subj{flex:0 0 88px;}
+  .hw-txt{flex:1;}
+  .hw-ok{flex:0 0 auto; border:none; border-radius:12px; padding:10px 14px; font-size:14px; font-weight:900;
+    color:#fff; background:linear-gradient(180deg,#7ab8f0,#4a86d8); cursor:pointer;}
+  .hw-ok:active{transform:scale(.94);}
+  .hw-del{border:none; background:none; font-size:16px; cursor:pointer; color:#d99; padding:0 6px;}
+  .hw-del:active{transform:scale(.85);}
+</style>
+<link rel="stylesheet" href="../../responsive-performance.css"><link rel="stylesheet" href="../../site-navigation.css"><script defer src="../../site-navigation.js" data-lab-return data-parent="../../index.html" data-label="返回学习工作台" data-home-tab="workspaces"></script></head>
+<body>
+
+<header>
+  <h1>🌻 小蛇铺子 🌻</h1>
+  <div class="sub">点一点花瓣，进小蛇的房间看看吧</div>
+</header>
+
+<div class="stage">
+  <div class="petal p-top" data-room="score">
+    <span class="ico">✨</span><span class="name">加分小屋</span>
+    <span class="tip">进去可以加分，满十分进化！</span>
+  </div>
+  <div class="petal p-left" data-room="mood">
+    <span class="ico">💗</span><span class="name">心情小屋</span>
+    <span class="tip">进去可以变心情</span>
+  </div>
+  <div class="petal p-right" data-room="bg">
+    <span class="ico">🎡</span><span class="name">背景调节点</span>
+    <span class="tip">去游乐场、魔法世界或深山</span>
+  </div>
+  <div class="petal p-bl" data-room="pet">
+    <span class="ico">🐍</span><span class="name">日常小窝</span>
+    <span class="tip">戳一戳小蛇</span>
+  </div>
+  <div class="petal p-br" data-room="pagebg">
+    <span class="ico">🌈</span><span class="name">换底色</span>
+    <span class="tip">整个页面换颜色</span>
+  </div>
+
+  <div class="core" id="core">
+    <div class="halo" id="halo"></div>
+    <div class="crown" id="crown">👑</div>
+    <img decoding="async" class="snake" id="snakeImg" src="assets/001e236ee321059a871f.png" alt="小蛇">
+    <div class="nameplate" id="nameplate">🏷️ 阶级：<span class="lv" id="npLv">蛇蛋新人</span> · <span id="npScore">0/10分</span></div>
+    <div class="bubble" id="bubble"></div>
+  </div>
+</div>
+
+<!-- ===== 下方玩法区：学习类 / 游戏类 ===== -->
+<div class="playzone">
+  <div class="pz-menus">
+    <button class="pz-menu on" data-cat="study">📚 学习</button>
+    <button class="pz-menu" data-cat="fun">🎮 游戏</button>
+  </div>
+  <div class="pz-tabs" data-cat="study">
+    <button class="pz-tab on" data-pz="calc">🧮 计算器</button>
+    <button class="pz-tab" data-pz="hw">📝 每日作业</button>
+    <button class="pz-tab" data-pz="goal">✅ 每日目标</button>
+  </div>
+  <div class="pz-tabs" data-cat="fun" style="display:none;">
+    <button class="pz-tab" data-pz="draw">🎨 画画</button>
+    <button class="pz-tab" data-pz="game">🎮 闯关</button>
+    <button class="pz-tab" data-pz="squish">🫧 捏捏乐</button>
+    <button class="pz-tab" data-pz="bubble">💥 戳泡泡</button>
+    <button class="pz-tab" data-pz="run">🏃 跑酷</button>
+    <button class="pz-tab" data-pz="go">⚪ 围棋</button>
+  </div>
+
+  <!-- 计算器 -->
+  <div class="pz-panel on" id="pz-calc">
+    <h2>🧮 计算器</h2>
+    <div class="desc">写作业遇到不会算的题？用小蛇计算器按一按，马上出答案～</div>
+    <div class="calc-wrap">
+      <div class="calc-screen">
+        <div class="calc-expr" id="calcExpr">&nbsp;</div>
+        <div class="calc-main" id="calcScreen">0</div>
+      </div>
+      <div class="calc-grid" id="calcGrid">
+        <button class="calc-btn fn" data-k="C">C</button>
+        <button class="calc-btn fn" data-k="back">⌫</button>
+        <button class="calc-btn fn" data-k="pct">%</button>
+        <button class="calc-btn op" data-k="÷">÷</button>
+        <button class="calc-btn" data-k="7">7</button>
+        <button class="calc-btn" data-k="8">8</button>
+        <button class="calc-btn" data-k="9">9</button>
+        <button class="calc-btn op" data-k="×">×</button>
+        <button class="calc-btn" data-k="4">4</button>
+        <button class="calc-btn" data-k="5">5</button>
+        <button class="calc-btn" data-k="6">6</button>
+        <button class="calc-btn op" data-k="−">−</button>
+        <button class="calc-btn" data-k="1">1</button>
+        <button class="calc-btn" data-k="2">2</button>
+        <button class="calc-btn" data-k="3">3</button>
+        <button class="calc-btn op" data-k="+">＋</button>
+        <button class="calc-btn fn" data-k="neg">±</button>
+        <button class="calc-btn" data-k="0">0</button>
+        <button class="calc-btn" data-k=".">.</button>
+        <button class="calc-btn eq" data-k="=">＝</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 每日作业 -->
+  <div class="pz-panel" id="pz-hw">
+    <h2>📝 每日作业</h2>
+    <div class="desc">左边写科目名（可以自己改哦），右边写今天的作业，点「✔ 确定」加进清单；做完一项点对号，给小蛇加 1 分！</div>
+    <div class="hw-table" id="hwTable"></div>
+    <div class="hw-progress" id="hwProgress"></div>
+    <div class="goal-list" id="hwList"></div>
+  </div>
+
+  <!-- 画画 -->
+  <div class="pz-panel" id="pz-draw">
+    <h2>🎨 画画</h2>
+    <div class="desc">选颜色、选画笔，在小蛇身后画一画。右上角「背景色」可给整张画铺底色，画好还能保存哦～</div>
+    <div class="draw-bar">
+      <div class="brush-group" id="brushGroup"></div>
+      <button class="mini-btn" id="bgBtn">🖼️ 背景色</button>
+      <button class="mini-btn" id="clearBtn">🧽 清空</button>
+      <button class="mini-btn" id="saveBtn">💾 保存</button>
+    </div>
+    <div class="size-bar">
+      <span>✏️ 粗细</span>
+      <input type="range" id="sizeRange" min="4" max="40" value="9">
+      <span class="size-val" id="sizeVal">9</span>
+      <span class="size-dot" id="sizeDot"></span>
+    </div>
+    <div class="bg-palette" id="bgPalette"><div class="palette-title">选个底色，一键铺满整张画：</div><div class="palette" id="bgSwatches"></div></div>
+    <div class="palette-title">🎨 调色盘（点一下换颜色）：</div>
+    <div class="palette" id="swatches"></div>
+    <canvas id="drawCanvas"></canvas>
+  </div>
+
+  <!-- 每日目标 -->
+  <div class="pz-panel" id="pz-goal">
+    <h2>✅ 每日目标</h2>
+    <div class="desc">完成一个就点一下，加 1 分！满十分记得去加分小屋进化；每天会自动刷新哦～</div>
+    <div class="goal-progress" id="goalProgress"></div>
+    <div class="goal-list" id="goalList"></div>
+  </div>
+
+  <!-- 闯关 -->
+  <div class="pz-panel" id="pz-game">
+    <h2>🎮 闯关</h2>
+    <div class="desc">两种玩法：🧮 数学题　👾 打怪兽，各 100 关。一关一关打，通关有加分奖励！</div>
+    <div class="game-modes">
+      <button class="game-mode on" data-mode="math">🧮 数学题</button>
+      <button class="game-mode" data-mode="monster">👾 打怪兽</button>
+    </div>
+    <div class="level-row" id="levelRow"></div>
+    <div class="quiz-box" id="quizBox"></div>
+  </div>
+
+  <!-- 捏捏乐 -->
+  <div class="pz-panel" id="pz-squish">
+    <h2>🫧 捏捏乐</h2>
+    <div class="desc">按住捏一捏，松手会弹回来～脆皮捏捏是碎冰声，正常捏捏软软糯糯。还能选形状、裹果蜡！</div>
+    <div class="shape-bar" id="shapeBar"></div>
+    <div class="squish-modes">
+      <button class="squish-mode on" data-squish="soft">🫧 正常捏捏</button>
+      <button class="squish-mode" data-squish="crispy">🧊 脆皮捏捏</button>
+    </div>
+    <div class="squish-stage" id="squishStage">
+      <div class="squish-toy" id="squishToy">
+        <svg class="squish-cracks" viewBox="0 0 150 150" xmlns="http://www.w3.org/2000/svg">
+          <g stroke="#8a5a10" stroke-width="2.4" fill="none" stroke-linecap="round">
+            <path d="M75 12 L66 40 L80 58 L64 82 L74 104 L58 132"/>
+            <path d="M66 40 L44 30 M80 58 L104 46 M64 82 L42 76 M74 104 L98 96"/>
+            <path d="M80 58 L92 78 L84 100 L104 126"/>
+          </g>
+        </svg>
+        <div class="wax-layer" id="waxLayer"></div>
+        <span class="squish-face" id="squishFace">🐍</span>
+      </div>
+    </div>
+    <div class="squish-tip" id="squishTip">按住小蛇捏一捏吧～</div>
+    <div class="wax-bar">
+      <span class="wax-label">🕯️ 裹果蜡（越厚声音越闷）：</span>
+      <button class="wax-btn" id="waxMinus">－ 去一层</button>
+      <span class="wax-num" id="waxNum">0</span>
+      <button class="wax-btn" id="waxAdd">＋ 裹一层</button>
+    </div>
+  </div>
+
+  <!-- 戳泡泡 -->
+  <div class="pz-panel" id="pz-bubble">
+    <h2>💥 戳泡泡纸</h2>
+    <div class="desc">戳一戳泡泡，会"啵"的一声瘪掉～全部戳完可以重新铺一张。</div>
+    <div class="bubble-bar">
+      <button class="mini-btn" id="bubbleReset">🔄 重新铺一张</button>
+      <span class="bubble-count" id="bubbleCount">还剩 0 个</span>
+    </div>
+    <div class="bubble-sheet" id="bubbleSheet"></div>
+  </div>
+
+  <!-- 跑酷 -->
+  <div class="pz-panel" id="pz-run">
+    <h2>🏃 阳光跑酷 · 收集金币</h2>
+    <div class="desc">小人儿自己往前跑！上滑 / 点⬆️跳跃躲路障，下滑 / 点⬇️滑铲穿空中障碍。收集 10 枚金币，攒够了还能拿金币买新衣服，跑到小红旗就通关啦～</div>
+    <div class="run-bar">
+      <button class="mini-btn" id="runStart">▶ 开始跑</button>
+      <button class="mini-btn" id="runShop">👕 金币衣帽间</button>
+      <span class="run-hud">🪙 <span id="runCoin">0</span>/10 · 💎 <span id="runGem">0</span> · ⏱ <span id="runTime">30</span>s</span>
+    </div>
+    <div class="run-stage" id="runStage">
+      <canvas id="runCanvas"></canvas>
+      <div class="run-btn run-up" id="runUpBtn">⬆️ 跳</div>
+      <div class="run-btn run-down" id="runDownBtn">⬇️ 滑铲</div>
+      <div class="shoot-hint" style="bottom:6px;">📱 上滑跳 / 下滑滑铲｜💻 ↑或空格跳 · ↓滑铲</div>
+      <button class="fs-btn" id="runPauseBtn">⏸</button>
+      <button class="fs-btn" id="runExitBtn">✕</button>
+      <div class="pause-mask" id="runPauseMask">
+        <div class="pm-txt">⏸ 已暂停</div>
+        <button class="big-btn btn-add" id="runResumeBtn">▶ 继续跑</button>
+      </div>
+      <div class="shoot-over" id="runOver">
+        <div class="so-title" id="runOverTitle">🏁 到达终点！</div>
+        <div class="so-score" id="runOverInfo"></div>
+        <div class="so-reward" id="runOverReward"></div>
+        <button class="big-btn btn-add" id="runAgain">再来一局</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 金币衣帽间 -->
+  <div class="room-mask" id="room-runshop">
+    <div class="room">
+      <button class="close-x" data-close="runshop">✕</button>
+      <h2 style="justify-content:center;">👕 金币衣帽间</h2>
+      <div class="desc" style="text-align:center;">跑酷捡的金币可以买新衣服哦～当前金币：<b id="shopCoins" style="color:#e8874a;font-size:18px;">0</b> 🪙</div>
+      <div class="outfit-grid" id="outfitGrid"></div>
+    </div>
+  </div>
+
+  <!-- 围棋 -->
+  <div class="pz-panel" id="pz-go">
+    <h2>⚪ 围棋</h2>
+    <div class="desc">9 路小棋盘，黑棋先走。把对方的棋子围到没有“气”就能提掉它；双方都停一手后数占地，多的一方赢～（白棋贴目 6.5）<br><b style="color:#d2691e;">🏆 小蛇已升级「大师级 AI」：会算气打吃、做眼破眼、围空占地，还会用蒙特卡洛树搜索推演上千种下法，想赢它可不容易啦！</b></div>
+    <div class="gomoku-bar">
+      <button class="mini-btn go-mode on" data-gmode="ai">🤖 跟小蛇玩</button>
+      <button class="mini-btn go-mode" data-gmode="pvp">👥 双人对战</button>
+      <button class="mini-btn" id="goPass">⏭ 停一手</button>
+      <button class="mini-btn" id="goUndo">↩️ 悔棋</button>
+      <button class="mini-btn" id="goRestart">🔄 新局</button>
+      <span class="gk-turn" id="goTurn">轮到黑棋</span>
+    </div>
+    <div class="gomoku-stage"><canvas id="goCanvas"></canvas></div>
+    <div class="gk-msg" id="goInfo">提子：黑 0 · 白 0</div>
+    <div class="gk-msg" id="goMsg"></div>
+  </div>
+</div>
+
+<footer>心情、场景、阶级和画画都会自动保存哦～</footer>
+
+<!-- 加分小屋 -->
+<div class="room-mask" id="room-score">
+  <div class="room">
+    <button class="close-x" data-close="score">✕</button>
+    <h2>✨ 加分小屋</h2>
+    <div class="desc">满十分可以进化升级；被扣到零分会退回一个阶级哦，小心别扣分！</div>
+    <div class="score-big"><span id="scoreNum">0</span> 分</div>
+    <div class="score-sub">离进化还差 <span id="scoreLeft">10</span> 分</div>
+    <div class="score-bar"><div class="score-fill" id="scoreFill"></div></div>
+    <div class="btn-row">
+      <button class="big-btn btn-add" id="addBtn">＋ 加一分</button>
+      <button class="big-btn btn-sub" id="subBtn">－ 扣一分</button>
+      <button class="big-btn btn-evo" id="evoBtn">🌟 进化！</button>
+    </div>
+    <div class="evolution">
+      <h3>🏅 进化之路（阶级）</h3>
+      <div class="evo-track" id="evoTrack"></div>
+    </div>
+  </div>
+</div>
+
+<!-- 心情小屋 -->
+<div class="room-mask" id="room-mood">
+  <div class="room">
+    <button class="close-x" data-close="mood">✕</button>
+    <h2>💗 心情小屋</h2>
+    <div class="desc">「跟阶级」会显示当前阶级的专属形态；选具体心情则固定那个表情</div>
+    <div class="grid3" id="moodGrid"></div>
+  </div>
+</div>
+
+<!-- 背景调节点 -->
+<div class="room-mask" id="room-bg">
+  <div class="room">
+    <button class="close-x" data-close="bg">✕</button>
+    <h2>🎡 背景调节点</h2>
+    <div class="desc">换的是小蛇身后的场景，不是整个页面哦～</div>
+    <div class="grid3" id="bgGrid"></div>
+  </div>
+</div>
+
+<!-- 换底色 -->
+<div class="room-mask" id="room-pagebg">
+  <div class="room">
+    <button class="close-x" data-close="pagebg">✕</button>
+    <h2>🌈 换底色</h2>
+    <div class="desc">给整个页面换颜色——花朵、花瓣后面都会一起变哦～</div>
+    <div class="grid3" id="pageBgGrid"></div>
+    <label class="night-toggle">
+      <input type="checkbox" id="autoNightChk">
+      <span>☀️🌙 白天自动日出、晚上自动星空（18:00 – 次日 6:00）</span>
+    </label>
+  </div>
+</div>
+
+<!-- 日常小窝 -->
+<div class="room-mask" id="room-pet">
+  <div class="room" style="text-align:center;">
+    <button class="close-x" data-close="pet">✕</button>
+    <h2 style="justify-content:center;">🐍 日常小窝</h2>
+    <div class="desc">这就是平常的小蛇～ 回到花瓣中间戳一戳它吧！</div>
+    <img decoding="async" src="assets/001e236ee321059a871f.png" style="width:60%; border-radius:20px;" alt="小蛇">
+    <p style="margin-top:12px; color:#888; font-size:14px;">心情、场景都会帮你记着哦～</p>
+    <button class="big-btn btn-add" id="openViewerBtn" style="margin-top:14px;">🔄 看立体小蛇（滑动旋转）</button>
+  </div>
+</div>
+
+<!-- 3D 立体查看器 -->
+<div class="viewer-mask" id="viewerMask">
+  <div class="viewer">
+    <button class="viewer-close" id="viewerClose">✕</button>
+    <div class="viewer-title">🔄 立体小蛇 · 360° 看看它</div>
+    <div class="viewer-stage" id="viewerStage">
+      <img decoding="async" id="viewerImg" src="assets/001e236ee321059a871f.png" alt="立体小蛇">
+    </div>
+    <div class="viewer-hint">👆 在图上左右滑动，200 个角度超顺滑转着看</div>
+    <div class="viewer-ctrl">
+      <button id="viewerAuto">▶ 自动旋转</button>
+      <span class="deg" id="viewerDeg">0°</span>
+      <button id="viewerTop">⬆ 俯视</button>
+      <button id="viewerSide">↩ 平视</button>
+    </div>
+    <input class="viewer-slider" id="viewerSlider" type="range" min="0" max="199" value="0">
+  </div>
+</div>
+
+<div class="evo-flash" id="evoFlash"></div>
+<div class="toast" id="toast"></div>
+
+<script>
+/* ===== 图片资源 ===== */
+const IMG = {
+  smile:"assets/001e236ee321059a871f.png", laugh:"assets/c6bc659d56bbc292d303.png", cry:"assets/3e286d56c8e75f52b5ff.png", down:"assets/2816a8a3c797c0f75c4e.png", angry:"assets/79d5192f3f61765e1518.png", egg:"assets/42ea4386bd48c93df93f.png",
+  scene_playground:"assets/896d204e8938abfbba33.jpg", scene_magic:"assets/2b487842ffc1ee22d007.jpg", scene_mountain:"assets/05c13cfd07f50cbd49d2.jpg"
+};
+/* 每个阶级的专属形态图（lv0=蛋） */
+const LVIMG = ["assets/42ea4386bd48c93df93f.png","assets/2faaaa3affa89c6752d5.png","assets/0cdfbbbaf542f530976a.png","assets/db0d1172e9fdf0667c64.png","assets/9ef1db6cdc980641b2b9.png","assets/5c1d1ff1b8d112fe29d7.png","assets/d3376905477cc102e4ba.png","assets/6df9f5aca30e73226f93.png","assets/3fb0b9df05d46b4f42cf.png","assets/7d460dd74bacae47a15c.png"];
+/* 每个形象的眼睛中心位置（百分比），用于贴合戴眼镜 */
+const EYE = {
+  smile:[51,28.5], laugh:[51,36], cry:[51,28], down:[50.5,28.5], angry:[50.5,28], egg:[53.5,36.5],
+  lv0:[53.5,36.5], lv1:[49.8,32.8], lv2:[52.6,30.7], lv3:[52.2,29.3], lv4:[51.3,28.9],
+  lv5:[51,30], lv6:[51,30], lv7:[51,31], lv8:[51.5,30.7], lv9:[52.6,33.5]
+};
+const SCENES = {
+  home:{name:"平常小窝", uri:null, color:"linear-gradient(180deg,#fffdf4,#fff3d9)"},
+  playground:{name:"游乐场", uri:IMG.scene_playground},
+  magic:{name:"魔法世界", uri:IMG.scene_magic},
+  mountain:{name:"深山里", uri:IMG.scene_mountain}
+};
+const MOODS = {
+  auto:{name:"跟阶级"}, smile:{name:"微笑"}, laugh:{name:"大笑"}, cry:{name:"哭泣"}, down:{name:"沮丧"}, angry:{name:"愤怒"}
+};
+// 整页背景色方案
+const PAGE_BGS = {
+  cream :{name:"奶油黄", css:"linear-gradient(180deg,#fdf6ec,#eaf7e6)"},
+  pink  :{name:"粉粉的", css:"linear-gradient(180deg,#ffe9f0,#ffd6e8)"},
+  blue  :{name:"天空蓝", css:"linear-gradient(180deg,#e6f4ff,#c9ecff)"},
+  green :{name:"草地绿", css:"linear-gradient(180deg,#eafbe0,#c8f0c0)"},
+  purple:{name:"薰衣草", css:"linear-gradient(180deg,#f3e9ff,#e2d4ff)"},
+  sunset:{name:"晚霞橘", css:"linear-gradient(180deg,#fff0d6,#ffd6b0)"},
+  mint  :{name:"薄荷绿", css:"linear-gradient(180deg,#e6fff7,#c4f5e6)"},
+  sunrise:{name:"日出", css:"radial-gradient(circle at 50% 80%, #fff6c0 0, #ffd98a 16%, transparent 40%), linear-gradient(180deg,#ffd6a5,#ffb4a2 55%,#e5989b)"},
+  night :{name:"星空", css:"radial-gradient(2px 2px at 18% 26%,#fff,transparent), radial-gradient(2px 2px at 72% 18%,#fff,transparent), radial-gradient(1.5px 1.5px at 40% 58%,#fff,transparent), radial-gradient(2px 2px at 86% 66%,#fff,transparent), radial-gradient(1.5px 1.5px at 56% 84%,#fff,transparent), radial-gradient(1.5px 1.5px at 30% 74%,#fff,transparent), linear-gradient(180deg,#1b1e3a,#2d3561 55%,#4a4070)"},
+  white :{name:"雪白", css:"linear-gradient(180deg,#ffffff,#f4f6f8)"}
+};
+
+/* ===== 存档 ===== */
+const SAVE_KEY = "snakeShopSave";
+const LEVELS = ["蛇蛋新人","破壳小蛇","小蛇学徒","小蛇队员","进阶小蛇","勇敢小蛇","酷炫小蛇","闪亮小蛇","王者小蛇","传说蛇王"];
+let S = {score:0, level:0, total:0, mood:"auto", bg:"home", pageBg:"cream", autoNight:true};
+try{ const raw = localStorage.getItem(SAVE_KEY); if(raw) S = Object.assign(S, JSON.parse(raw)); }catch(e){}
+if(!SCENES[S.bg]) S.bg = "home";
+if(!PAGE_BGS[S.pageBg]) S.pageBg = "cream";
+if(typeof S.autoNight !== "boolean") S.autoNight = true;
+if(!MOODS[S.mood]) S.mood = "smile";
+if(S.level > LEVELS.length-1) S.level = LEVELS.length-1;
+if(S.total < S.level*10) S.total = S.level*10;   // 旧5级存档映射到新阶级
+function save(){ try{ localStorage.setItem(SAVE_KEY, JSON.stringify(S)); }catch(e){} }
+
+const $ = id => document.getElementById(id);
+const WORDS = ["你好呀～","今天也要加油！","摸起来滑滑的","咻咻～","最喜欢你啦","再来戳我呀"];
+
+/* ===== 音效（浏览器实时合成，真正有声音） ===== */
+let _ac = null;
+function ac(){
+  if(!_ac){ const C = window.AudioContext||window.webkitAudioContext; if(!C) return null; _ac = new C(); }
+  if(_ac.state==="suspended") _ac.resume();
+  return _ac;
+}
+// 叮——的一声：两个正弦音叠加 + 快速衰减，像小铃铛
+function ding(){
+  const a=ac(); if(!a) return;
+  const t=a.currentTime;
+  [[1318.5,0.34,0],[1975.5,0.16,0.02]].forEach(([f,g,delay])=>{
+    const o=a.createOscillator(), gn=a.createGain();
+    o.type="sine"; o.frequency.setValueAtTime(f,t+delay);
+    gn.gain.setValueAtTime(0.0001,t+delay);
+    gn.gain.exponentialRampToValueAtTime(g,t+delay+0.012);
+    gn.gain.exponentialRampToValueAtTime(0.0001,t+delay+0.55);
+    o.connect(gn); gn.connect(a.destination); o.start(t+delay); o.stop(t+delay+0.6);
+  });
+}
+// 戳泡泡的"啪"声：极短的高频爆破 + 噪声瞬态，干脆利落
+function popSound(){
+  const a=ac(); if(!a) return;
+  const t=a.currentTime;
+  // 1) 噪声瞬态（"啪"的爆裂感）
+  const len=Math.floor(a.sampleRate*0.03);
+  const buf=a.createBuffer(1,len,a.sampleRate), d=buf.getChannelData(0);
+  for(let i=0;i<len;i++) d[i]=(Math.random()*2-1)*Math.pow(1-i/len,4);
+  const src=a.createBufferSource(); src.buffer=buf;
+  const hp=a.createBiquadFilter(); hp.type="highpass"; hp.frequency.value=2000;
+  const ng=a.createGain(); ng.gain.value=0.35;
+  src.connect(hp); hp.connect(ng); ng.connect(a.destination); src.start(t);
+  // 2) 短促的高频"啪"音调
+  const o=a.createOscillator(), g=a.createGain();
+  o.type="square"; o.frequency.setValueAtTime(1100,t); o.frequency.exponentialRampToValueAtTime(400,t+0.035);
+  g.gain.setValueAtTime(0.0001,t); g.gain.exponentialRampToValueAtTime(0.22,t+0.003);
+  g.gain.exponentialRampToValueAtTime(0.0001,t+0.05);
+  o.connect(g); g.connect(a.destination); o.start(t); o.stop(t+0.06);
+}
+// 根据果蜡层数算低通截止频率：蜡越厚，高频被削得越多，声音越闷
+function waxCutoff(){
+  const lv = (typeof waxLayers!=="undefined") ? waxLayers : 0;
+  return Math.max(420, 9000 * Math.pow(0.72, lv));   // 0层≈9000Hz 清脆，逐层大幅下降
+}
+// 碎冰声：几声细碎的"咔啦"，比原来的咔嚓轻一些
+function crack(){
+  const a=ac(); if(!a) return;
+  const t=a.currentTime, cut=waxCutoff();
+  const grains = 5; // 几粒碎冰
+  for(let k=0;k<grains;k++){
+    const st=t+k*0.022, len=Math.floor(a.sampleRate*0.05);
+    const buf=a.createBuffer(1,len,a.sampleRate), d=buf.getChannelData(0);
+    for(let i=0;i<len;i++) d[i]=(Math.random()*2-1)*Math.pow(1-i/len,2.2);
+    const src=a.createBufferSource(); src.buffer=buf;
+    const hp=a.createBiquadFilter(); hp.type="highpass"; hp.frequency.value=2200;
+    const lp=a.createBiquadFilter(); lp.type="lowpass"; lp.frequency.value=cut;
+    const g=a.createGain(); g.gain.value=0.16; // 轻一点
+    src.connect(hp); hp.connect(lp); lp.connect(g); g.connect(a.destination); src.start(st);
+  }
+}
+// 软捏的啵唧声：低沉正弦滑音（也随蜡层变闷）
+function squishSound(){
+  const a=ac(); if(!a) return;
+  const t=a.currentTime, o=a.createOscillator(), g=a.createGain();
+  o.type="sine"; o.frequency.setValueAtTime(220,t); o.frequency.exponentialRampToValueAtTime(90,t+0.18);
+  g.gain.setValueAtTime(0.0001,t); g.gain.exponentialRampToValueAtTime(0.32,t+0.02);
+  g.gain.exponentialRampToValueAtTime(0.0001,t+0.22);
+  const lp=a.createBiquadFilter(); lp.type="lowpass"; lp.frequency.value=waxCutoff();
+  o.connect(g); g.connect(lp); lp.connect(a.destination); o.start(t); o.stop(t+0.24);
+}
+
+function currentImage(){ return S.mood==="auto" ? LVIMG[S.level] : IMG[S.mood]; }
+
+function applyMood(){
+  $("snakeImg").src = currentImage();
+  document.querySelectorAll("[data-mood]").forEach(b=>b.classList.toggle("sel", b.dataset.mood===S.mood));
+}
+function applyBg(){
+  const sc = SCENES[S.bg];
+  const core = $("core");
+  if(sc.uri){ core.style.backgroundImage = "url("+sc.uri+")"; core.style.backgroundSize="cover"; core.style.backgroundPosition="center"; }
+  else { core.style.backgroundImage = sc.color; }
+  document.querySelectorAll("[data-bg]").forEach(b=>b.classList.toggle("sel", b.dataset.bg===S.bg));
+}
+// 是否夜晚：18:00 到次日 6:00
+function isNight(){
+  const h = new Date().getHours();
+  return h >= 18 || h < 6;
+}
+// 实际生效的底色 key（昼夜自动开：白天→日出，晚上→星空）
+function effectivePageBg(){
+  if(!S.autoNight) return S.pageBg;
+  return isNight() ? "night" : "sunrise";
+}
+function applyPageBg(){
+  const key = effectivePageBg();
+  const pb = PAGE_BGS[key];
+  document.body.style.background = pb.css;
+  document.body.style.backgroundAttachment = "fixed";
+  document.querySelectorAll("[data-pagebg]").forEach(b=>b.classList.toggle("sel", b.dataset.pagebg===key));
+  const chk=$("autoNightChk"); if(chk) chk.checked = S.autoNight;
+}
+function applyScore(){
+  $("scoreNum").textContent = S.score;
+  $("scoreLeft").textContent = 10 - S.score;
+  $("scoreFill").style.width = (S.score*10) + "%";
+  $("npScore").textContent = S.score + "/10分";
+}
+function applyLevel(){
+  $("npLv").textContent = LEVELS[S.level];
+  $("crown").classList.remove("show");
+  $("halo").classList.toggle("on", S.level >= 7);
+  const scale = 1 + S.level*0.012;
+  $("core").style.transform = "scale("+scale+")";
+  const tr = $("evoTrack"); tr.innerHTML = "";
+  const lvImgs = LVIMG;
+  LEVELS.forEach((name,i)=>{
+    const n = document.createElement("div");
+    n.className = "evo-node" + (i<S.level?" done": i===S.level?" now":"");
+    const img = document.createElement("img"); img.src = lvImgs[i]; n.appendChild(img);
+    const sp = document.createElement("span"); sp.textContent = name; n.appendChild(sp);
+    tr.appendChild(n);
+    if(i<LEVELS.length-1){ const a=document.createElement("span"); a.className="evo-arrow"; a.textContent="➜"; tr.appendChild(a); }
+  });
+  applyMood();
+}
+
+/* ===== 动态构建房间 ===== */
+(function buildRooms(){
+  // 心情
+  const mg = $("moodGrid");
+  for(const [k,v] of Object.entries(MOODS)){
+    const b = document.createElement("button");
+    b.className = "pick"; b.dataset.mood = k;
+    const face = (k==="auto") ? '<div style="width:100%;aspect-ratio:1/1;display:flex;align-items:center;justify-content:center;font-size:52px;background:linear-gradient(180deg,#fffdf4,#fff3d9);">🐍</div>' : '<img decoding="async" src="'+IMG[k]+'" alt="">';
+    b.innerHTML = face + '<span class="p-name">'+v.name+'</span>';
+    b.addEventListener("click", ()=>{ S.mood=k; save(); applyMood(); $("room-mood").classList.remove("open"); });
+    mg.appendChild(b);
+  }
+  // 场景
+  const bgg = $("bgGrid");
+  for(const [k,v] of Object.entries(SCENES)){
+    const b = document.createElement("div");
+    b.className = "pick bg-item"; b.dataset.bg = k;
+    b.style.background = v.uri ? ("url("+v.uri+") center/cover") : v.color;
+    b.innerHTML = '<span class="p-name" style="width:100%;text-align:center;color:'+(v.uri?'#fff':'#a08a54')+';text-shadow:0 1px 3px rgba(0,0,0,.35)">'+v.name+'</span>';
+    b.addEventListener("click", ()=>{ S.bg=k; save(); applyBg(); });
+    bgg.appendChild(b);
+  }
+  // 整页底色
+  const pbg = $("pageBgGrid");
+  for(const [k,v] of Object.entries(PAGE_BGS)){
+    const b = document.createElement("div");
+    b.className = "pick bg-item"+(k===S.pageBg?" sel":""); b.dataset.pagebg = k;
+    b.style.background = v.css;
+    b.innerHTML = '<span class="p-name" style="width:100%;text-align:center;color:#fff;text-shadow:0 1px 4px rgba(0,0,0,.5)">'+v.name+'</span>';
+    b.addEventListener("click", ()=>{
+      S.pageBg=k;
+      // 开着昼夜自动时手动选色会看不到效果——自动关掉，立即显示你选的颜色
+      if(S.autoNight){ S.autoNight=false; toast("已关掉昼夜自动，显示你选的颜色～"); }
+      save(); applyPageBg();
+    });
+    pbg.appendChild(b);
+  }
+})();
+
+/* ===== 房间开关 ===== */
+document.querySelectorAll(".petal").forEach(p=>{
+  p.addEventListener("click", ()=> $("room-"+p.dataset.room).classList.add("open"));
+});
+document.querySelectorAll("[data-close]").forEach(b=>{
+  b.addEventListener("click", ()=> $("room-"+b.dataset.close).classList.remove("open"));
+});
+document.querySelectorAll(".room-mask").forEach(m=>{
+  m.addEventListener("click", e=>{ if(e.target===m) m.classList.remove("open"); });
+});
+
+/* ===== 通用加分（加分小屋 / 每日目标 / 闯关共用） ===== */
+function gainScore(n, msg){
+  if(S.score >= 10){ toast("已经满十分啦，点「进化」！"); return false; }
+  n = Math.min(n, 10 - S.score);
+  S.score += n; S.total += n; save(); applyScore();
+  const core=$("core"); core.classList.add("bounce");
+  setTimeout(()=>core.classList.remove("bounce"), 260);
+  if(S.score>=10) toast("满十分啦！点「进化」升级 🌟");
+  else if(msg) toast(msg + " +" + n + "分");
+  return true;
+}
+
+/* ===== 加分小屋 ===== */
+$("addBtn").addEventListener("click", ()=>gainScore(1));
+$("subBtn").addEventListener("click", ()=>{
+  if(S.score <= 0){ toast("已经是 0 分啦，不能再扣咯～"); return; }
+  S.score--; save(); applyScore();
+  const core=$("core"); core.classList.add("bounce");
+  setTimeout(()=>core.classList.remove("bounce"), 260);
+  // 扣到零分 → 退一个阶级
+  if(S.score === 0 && S.level > 0){
+    const oldLv = LEVELS[S.level];
+    S.level--; save();
+    applyLevel(); applyScore();
+    const f=$("evoFlash"); f.classList.remove("go"); void f.offsetWidth; f.classList.add("go");
+    const np=$("nameplate"); np.classList.remove("flash"); void np.offsetWidth; np.classList.add("flash");
+    toast("哎呀，扣到零分，退回「"+LEVELS[S.level]+"」了 😢（原来是"+oldLv+"）");
+  }
+});
+$("evoBtn").addEventListener("click", ()=>{
+  if(S.score < 10){ toast("还差 " + (10-S.score) + " 分才能进化哦～"); return; }
+  if(S.level >= LEVELS.length-1){ toast("已经是最高阶级「传说蛇王」啦 👑"); return; }
+  ding();
+  S.score = 0; S.level++; save();
+  applyScore(); applyLevel();
+  const f=$("evoFlash"); f.classList.remove("go"); void f.offsetWidth; f.classList.add("go");
+  const np=$("nameplate"); np.classList.remove("flash"); void np.offsetWidth; np.classList.add("flash");
+  toast("叮！进化成「"+LEVELS[S.level]+"」啦 🎉");
+});
+
+/* ===== 戳小蛇 → 打开 3D 查看器 ===== */
+$("core").addEventListener("click", ()=>{
+  const core=$("core"); core.classList.add("bounce");
+  setTimeout(()=>core.classList.remove("bounce"), 260);
+  const bub=$("bubble");
+  bub.textContent = WORDS[Math.floor(Math.random()*WORDS.length)];
+  bub.classList.add("show");
+  clearTimeout(bub._t); bub._t = setTimeout(()=>bub.classList.remove("show"), 1400);
+  openViewer();
+});
+
+/* ===== 3D 立体查看器（200 角度 · 1.8° 一帧 · 无缝环绕） ===== */
+const ANGLE_IMGS = [
+  "assets/185c92f5efc2fd9f94e6.webp",
+  "assets/185c92f5efc2fd9f94e6.webp",
+  "assets/8776f033752de20be806.webp",
+  "assets/91ecb66fad00473e34bd.webp",
+  "assets/956c4d3c6d3c76e30ba5.webp",
+  "assets/956c4d3c6d3c76e30ba5.webp",
+  "assets/f5660f08589c968060c9.webp",
+  "assets/411d28f6788635d2c0ab.webp",
+  "assets/e4173859dd9ed735b0c6.webp",
+  "assets/e4173859dd9ed735b0c6.webp",
+  "assets/15be260ff7fcef03675e.webp",
+  "assets/c93cd37347f2ddeb2e3d.webp",
+  "assets/176a909f7458812db6c8.webp",
+  "assets/176a909f7458812db6c8.webp",
+  "assets/faf5fcb4e1f776b85de8.webp",
+  "assets/298b0aa8570b4ac8bd8f.webp",
+  "assets/298b0aa8570b4ac8bd8f.webp",
+  "assets/6460082dbe243510dafb.webp",
+  "assets/2b0f02ab8c49ea92bb30.webp",
+  "assets/4e6a4327d8db937b4eed.webp",
+  "assets/4e6a4327d8db937b4eed.webp",
+  "assets/4e6a4327d8db937b4eed.webp",
+  "assets/cf229c48bcc15ac0ee8a.webp",
+  "assets/ef70ebb71e11fb53c701.webp",
+  "assets/aec06ff421eaa190e70f.webp",
+  "assets/aec06ff421eaa190e70f.webp",
+  "assets/3313c6e865b9ee812fd5.webp",
+  "assets/792ae79e7cb5b9e9684e.webp",
+  "assets/874a359cf4ee087d1a44.webp",
+  "assets/874a359cf4ee087d1a44.webp",
+  "assets/f9310a619fb1167a607e.webp",
+  "assets/9642b7a26f84b857916e.webp",
+  "assets/e5de48dbac7293b2f1df.webp",
+  "assets/e5de48dbac7293b2f1df.webp",
+  "assets/db97bc3dc3cf1acfc373.webp",
+  "assets/09d985372ff68fafc967.webp",
+  "assets/bbca4fb151e01ab4cf24.webp",
+  "assets/bbca4fb151e01ab4cf24.webp",
+  "assets/fd379bd183c940b57982.webp",
+  "assets/2817e41dc16fcf5d975b.webp",
+  "assets/3d2070128c267d1dc600.webp",
+  "assets/3d2070128c267d1dc600.webp",
+  "assets/11cfc678d1ab497a6c4e.webp",
+  "assets/274023777ef8218021ca.webp",
+  "assets/06446303d26f399e5bd3.webp",
+  "assets/06446303d26f399e5bd3.webp",
+  "assets/3506a13f93d307883e7f.webp",
+  "assets/2aa3853db76409deff45.webp",
+  "assets/40d9f74ab534ad0e2b2d.webp",
+  "assets/40d9f74ab534ad0e2b2d.webp",
+  "assets/6313ea208ea48edc93d5.webp",
+  "assets/14fd5543263b804cd1d3.webp",
+  "assets/de58abccbc615684cb84.webp",
+  "assets/de58abccbc615684cb84.webp",
+  "assets/e6a02f8083723c4ce6b9.webp",
+  "assets/82c66aab57214964377d.webp",
+  "assets/18a40572a5c701e41d30.webp",
+  "assets/18a40572a5c701e41d30.webp",
+  "assets/d677d02a040a8c33f62f.webp",
+  "assets/71dd77484be284b84007.webp",
+  "assets/71dd77484be284b84007.webp",
+  "assets/71dd77484be284b84007.webp",
+  "assets/3638e0b7272d67b96227.webp",
+  "assets/d2db11fde5bfdce440cf.webp",
+  "assets/365adf8508dd315dd3b3.webp",
+  "assets/365adf8508dd315dd3b3.webp",
+  "assets/2da11cbb7be3c7aa8f02.webp",
+  "assets/3ff9af24db652d102dbb.webp",
+  "assets/f510590d4fa22cccbf9f.webp",
+  "assets/f510590d4fa22cccbf9f.webp",
+  "assets/c07d28abbd7853a94b51.webp",
+  "assets/15fbeac0d70011e8d437.webp",
+  "assets/cfafac0f1c6b3554ae00.webp",
+  "assets/cfafac0f1c6b3554ae00.webp",
+  "assets/7aac1613ccb361b73a29.webp",
+  "assets/a479043600326c2895a6.webp",
+  "assets/60dcf25fe18a8702fdfa.webp",
+  "assets/60dcf25fe18a8702fdfa.webp",
+  "assets/f3031ae4a778ecb87d4a.webp",
+  "assets/1cc32f4145fa1495b8b5.webp",
+  "assets/ab5d432040a56f5b3abd.webp",
+  "assets/ab5d432040a56f5b3abd.webp",
+  "assets/5a0d370fac51715aa7a3.webp",
+  "assets/09f4555c8b254daf4e34.webp",
+  "assets/33a42d4a2399f240dc8d.webp",
+  "assets/33a42d4a2399f240dc8d.webp",
+  "assets/2815fd3b7d0fbf1cdcba.webp",
+  "assets/d315c96f94b41192764a.webp",
+  "assets/8a1c3338b62567433817.webp",
+  "assets/8a1c3338b62567433817.webp",
+  "assets/78e5450e248c2e646087.webp",
+  "assets/a56c5f4a9e06487595c0.webp",
+  "assets/ca4a73df33c18d93f19a.webp",
+  "assets/ca4a73df33c18d93f19a.webp",
+  "assets/bc7bff06ce6ec124777b.webp",
+  "assets/826aec80d32f777509fa.webp",
+  "assets/3a39d7464be225429ecd.webp",
+  "assets/3a39d7464be225429ecd.webp",
+  "assets/c05b1a52797433a86318.webp",
+  "assets/29e32810971c6f41d012.webp",
+  "assets/29e32810971c6f41d012.webp",
+  "assets/f4aa7895592d218bfa22.webp",
+  "assets/f4aa7895592d218bfa22.webp",
+  "assets/58c8ce44c5b95feda889.webp",
+  "assets/5629bd9bdd7bff59b5b2.webp",
+  "assets/5629bd9bdd7bff59b5b2.webp",
+  "assets/995e1f48736869ab6f9a.webp",
+  "assets/54bdc19b616bb76e6805.webp",
+  "assets/a681b41197208b8fc1d9.webp",
+  "assets/a681b41197208b8fc1d9.webp",
+  "assets/9735425720ff502542ee.webp",
+  "assets/a449e6b1602d1e480783.webp",
+  "assets/424e614f60645af9075d.webp",
+  "assets/424e614f60645af9075d.webp",
+  "assets/8548c5c270e3864b32d1.webp",
+  "assets/0349075717ff33327cbe.webp",
+  "assets/100d8c879bc875d1d0b0.webp",
+  "assets/100d8c879bc875d1d0b0.webp",
+  "assets/4afb6c8056587ce4800c.webp",
+  "assets/eeb21e76e54c5d6fae5c.webp",
+  "assets/117775f41a1608885147.webp",
+  "assets/117775f41a1608885147.webp",
+  "assets/762c26a18ace2e00ab7d.webp",
+  "assets/7efbfd837539e4c74276.webp",
+  "assets/4a6aa7d1c2c3ddd21ad9.webp",
+  "assets/4a6aa7d1c2c3ddd21ad9.webp",
+  "assets/796ea715dc9eb5f265c9.webp",
+  "assets/d8ce9a917c96725a2557.webp",
+  "assets/3a5b5fab2b600d59589a.webp",
+  "assets/3a5b5fab2b600d59589a.webp",
+  "assets/036a98fb9d160897b1fb.webp",
+  "assets/6d26a1c62a088c2ec383.webp",
+  "assets/5ed393967159bfce9e65.webp",
+  "assets/5ed393967159bfce9e65.webp",
+  "assets/e08a8507bfc817eaf94c.webp",
+  "assets/df5ad8b87b795d3f1adc.webp",
+  "assets/63d48c56cdc4d1232f0c.webp",
+  "assets/63d48c56cdc4d1232f0c.webp",
+  "assets/ad07623017beaf7526da.webp",
+  "assets/127500cbe55afa6f3305.webp",
+  "assets/127500cbe55afa6f3305.webp",
+  "assets/03737a2247aa78b3b6b8.webp",
+  "assets/03737a2247aa78b3b6b8.webp",
+  "assets/a604396f5e77729eea22.webp",
+  "assets/236c1c96f5f9654985a4.webp",
+  "assets/236c1c96f5f9654985a4.webp",
+  "assets/1b2206227ae5784032d9.webp",
+  "assets/8875db41e1cb36065abb.webp",
+  "assets/f544c8736edf4e7f8405.webp",
+  "assets/f544c8736edf4e7f8405.webp",
+  "assets/774fceed1048ce1ff042.webp",
+  "assets/ca86e8b51ea597804075.webp",
+  "assets/2e7f00eabcf1882bafd5.webp",
+  "assets/2e7f00eabcf1882bafd5.webp",
+  "assets/3b949bc945f9b4305028.webp",
+  "assets/e2a88b391d8447f04fe4.webp",
+  "assets/059dff9ab893dc6d4caf.webp",
+  "assets/059dff9ab893dc6d4caf.webp",
+  "assets/1c9768ff585df6cd3b4c.webp",
+  "assets/04bad6fc2d013c9dda8a.webp",
+  "assets/f74bf01a7814b62b9268.webp",
+  "assets/f74bf01a7814b62b9268.webp",
+  "assets/62bfafa032e6d7dbda19.webp",
+  "assets/e19a96241ab77c2b7638.webp",
+  "assets/2a6043389be029bbc3d3.webp",
+  "assets/2a6043389be029bbc3d3.webp",
+  "assets/ab3805750f8a3c0256f8.webp",
+  "assets/02252c3a64d142f82041.webp",
+  "assets/cf3f0d248811b75366d3.webp",
+  "assets/cf3f0d248811b75366d3.webp",
+  "assets/5811d09e2cbe882f2c55.webp",
+  "assets/a4fe9039ec5668e24003.webp",
+  "assets/8642ea2242849b5ca6c3.webp",
+  "assets/8642ea2242849b5ca6c3.webp",
+  "assets/9e7fdd54ca4586317941.webp",
+  "assets/55512f16f3a61575f39c.webp",
+  "assets/080c2214605e67042d79.webp",
+  "assets/080c2214605e67042d79.webp",
+  "assets/6b7a8fb2c583dd15c826.webp",
+  "assets/eb9165cb26de143797a8.webp",
+  "assets/eb9165cb26de143797a8.webp",
+  "assets/6153eaeae5c2f2d62828.webp",
+  "assets/6153eaeae5c2f2d62828.webp",
+  "assets/d8ec0626f543024829de.webp",
+  "assets/383a5e5c8ff1e9fc68a0.webp",
+  "assets/a0fb18f148f29e28c463.webp",
+  "assets/a0fb18f148f29e28c463.webp",
+  "assets/d8ec9954df9f362a8549.webp",
+  "assets/69d283381fda817622b3.webp",
+  "assets/69d283381fda817622b3.webp",
+  "assets/4969dd0df85b625f911e.webp",
+  "assets/b5a0a5059984992e697b.webp",
+  "assets/3b09fd80109e703b2829.webp",
+  "assets/3b09fd80109e703b2829.webp",
+  "assets/bc52ac3d2063c20f7e3b.webp",
+  "assets/6fc1b21f348d52352837.webp",
+  "assets/321c5e7f5549f7019963.webp",
+  "assets/321c5e7f5549f7019963.webp",
+  "assets/b7d0cbd313d7cf12c641.webp",
+  "assets/6a9e0950c95e2129e269.webp"
+];
+const ANGLE_N = ANGLE_IMGS.length;          // 200
+const STEP_DEG = 360 / ANGLE_N;             // 1.8°
+const _preload = [];                        // 预解码缓存，滑动更顺
+for(let i=0;i<ANGLE_N;i++){ const im=new Image(); im.src=ANGLE_IMGS[i]; _preload.push(im); }
+let viewIdx = 0, viewAuto = null;
+function showAngle(i){
+  viewIdx = ((i % ANGLE_N) + ANGLE_N) % ANGLE_N;
+  const img=$("viewerImg");
+  if(img.src !== ANGLE_IMGS[viewIdx]) img.src = ANGLE_IMGS[viewIdx];
+  img.style.transform = "";
+  $("viewerDeg").textContent = (viewIdx*STEP_DEG).toFixed(1).replace(/\.0$/,"") + "°";
+  const sl=$("viewerSlider"); if(sl && Number(sl.value)!==viewIdx) sl.value=viewIdx;
+}
+function openViewer(){
+  $("viewerMask").classList.add("open");
+  showAngle(viewIdx);
+}
+function closeViewer(){ $("viewerMask").classList.remove("open"); stopAuto(); }
+function stopAuto(){
+  if(viewAuto){ clearInterval(viewAuto); viewAuto=null; $("viewerAuto").classList.remove("on"); $("viewerAuto").textContent="▶ 自动旋转"; }
+}
+$("viewerClose").addEventListener("click", closeViewer);
+$("viewerMask").addEventListener("click", e=>{ if(e.target===$("viewerMask")) closeViewer(); });
+$("openViewerBtn").addEventListener("click", openViewer);
+$("viewerAuto").addEventListener("click", ()=>{
+  if(viewAuto){ stopAuto(); return; }
+  $("viewerAuto").classList.add("on"); $("viewerAuto").textContent="⏸ 暂停旋转";
+  viewAuto=setInterval(()=>showAngle(viewIdx+1), 40);
+});
+$("viewerTop").addEventListener("click", ()=>{
+  stopAuto();
+  $("viewerImg").style.transform="rotateX(28deg) scale(.92)";
+  $("viewerDeg").textContent="俯视";
+});
+$("viewerSide").addEventListener("click", ()=>{
+  $("viewerImg").style.transform="";
+  $("viewerDeg").textContent=(viewIdx*STEP_DEG).toFixed(1).replace(/\.0$/,"")+"°";
+});
+// 进度滑块（0..199）
+$("viewerSlider").addEventListener("input", e=>{ stopAuto(); showAngle(Number(e.target.value)); });
+// 拖拽 / 滑动切换角度：按位移精细换算，滑动越多转得越多
+(function(){
+  const stage=$("viewerStage"); let dragging=false, lastX=null, acc=0;
+  stage.addEventListener("pointerdown", e=>{
+    stopAuto(); dragging=true; lastX=e.clientX; acc=0;
+    stage.setPointerCapture(e.pointerId);
+  });
+  stage.addEventListener("pointermove", e=>{
+    if(!dragging) return;
+    const dx=e.clientX-lastX; lastX=e.clientX; acc+=dx;
+    const perFrame = 4; // 每4px转一帧(1.8°)
+    while(Math.abs(acc)>=perFrame){
+      const dir = acc>0 ? -1 : 1;
+      showAngle(viewIdx+dir);
+      acc -= dir*perFrame;
+    }
+  });
+  const end=()=>{ dragging=false; lastX=null; acc=0; };
+  stage.addEventListener("pointerup", end);
+  stage.addEventListener("pointercancel", end);
+})();
+
+let toastT;
+function toast(msg){
+  const t=$("toast"); t.textContent=msg; t.classList.add("show");
+  clearTimeout(toastT); toastT=setTimeout(()=>t.classList.remove("show"), 1800);
+}
+
+/* ===== 夜间自动星空 ===== */
+$("autoNightChk").addEventListener("change", e=>{
+  S.autoNight = e.target.checked; save(); applyPageBg();
+  toast(S.autoNight ? "☀️🌙 白天日出、晚上星空自动啦" : "昼夜自动已关闭");
+});
+// 定时检查时段变化：跨过 18:00 / 6:00 时自动切换
+let _lastNight = isNight();
+setInterval(()=>{
+  const nowNight = isNight();
+  if(nowNight !== _lastNight){ _lastNight = nowNight; applyPageBg(); }
+}, 30*1000);
+// 从后台切回前台时也检查一次（手机/电脑锁屏后回来）
+document.addEventListener("visibilitychange", ()=>{
+  if(!document.hidden){
+    const nowNight = isNight();
+    if(nowNight !== _lastNight){ _lastNight = nowNight; applyPageBg(); }
+  }
+});
+
+applyPageBg(); applyBg(); applyLevel(); applyScore();
+
+/* ============================================================
+   ===== 下方玩法区：画画 / 每日目标 / 闯关 =====
+   ============================================================ */
+if(!S.goals) S.goals = {date:"", done:{}};
+if(!S.hw)    S.hw    = {date:"", done:{}};
+if(!S.game)  S.game  = {math:0, monster:0};
+if(!S.drawBg) S.drawBg = "#ffffff";
+
+/* ---- 分类菜单（学习 / 游戏）+ 标签切换 ---- */
+const lastTab = {study:"calc", fun:"draw"};
+document.querySelectorAll(".pz-menu").forEach(m=>{
+  m.addEventListener("click", ()=>{
+    document.querySelectorAll(".pz-menu").forEach(x=>x.classList.toggle("on", x===m));
+    document.querySelectorAll(".pz-tabs").forEach(r=>{ r.style.display = (r.dataset.cat===m.dataset.cat) ? "flex" : "none"; });
+    const t=document.querySelector('.pz-tabs[data-cat="'+m.dataset.cat+'"] .pz-tab[data-pz="'+lastTab[m.dataset.cat]+'"]');
+    (t||document.querySelector('.pz-tabs[data-cat="'+m.dataset.cat+'"] .pz-tab')).click();
+  });
+});
+document.querySelectorAll(".pz-tab").forEach(t=>{
+  t.addEventListener("click", ()=>{
+    const cat = t.closest(".pz-tabs").dataset.cat;
+    lastTab[cat] = t.dataset.pz;
+    document.querySelectorAll(".pz-tab").forEach(x=>x.classList.toggle("on", x===t));
+    document.querySelectorAll(".pz-panel").forEach(p=>p.classList.remove("on"));
+    $("pz-"+t.dataset.pz).classList.add("on");
+    if(t.dataset.pz==="draw") requestAnimationFrame(setupCanvas);
+  });
+});
+
+/* ================= 画画 ================= */
+const BRUSHES = {
+  crayon:{name:"🖍️ 蜡笔", w:9,   alpha:.72, cap:"round", shadow:0},
+  brush :{name:"🖌️ 毛笔", w:7,   alpha:1,   cap:"round", shadow:0, pressure:true},
+  oil   :{name:"🖊️ 油笔", w:4.5, alpha:1,   cap:"round", shadow:5},
+  pen   :{name:"✒️ 钢笔", w:2.2, alpha:1,   cap:"round", shadow:0},
+  eraser:{name:"🧽 橡皮", w:18,  alpha:1,   cap:"round", shadow:0, erase:true}
+};
+const COLORS = ["#000000","#ffffff","#e74c3c","#c0392b","#e67e22","#d35400","#f1c40f","#f39c12",
+  "#2ecc71","#27ae60","#1abc9c","#16a085","#3498db","#2980b9","#9b59b6","#8e44ad",
+  "#e91e63","#ad1457","#795548","#5d4037","#607d8b","#455a64","#ffb6c1","#87ceeb",
+  "#98fb98","#ffd700","#ff69b4","#00ced1","#7b68ee","#a0522d"];
+const BG_COLORS = ["#ffffff","#fff7e6","#fff0f0","#f0fbf0","#eef6ff","#f7f0ff","#fffbe6","#f5f5f5",
+  "#ffe9d6","#d9f2e6","#dcecff","#ffe0ec","#f0e6d2","#e8ffea"];
+let curBrush = "crayon", curColor = "#e74c3c", curSize = 9, drawing=false, lastPt=null;
+const cv = $("drawCanvas"), cx = cv.getContext("2d");
+
+function setupCanvas(){
+  const rect = cv.getBoundingClientRect();
+  if(!rect.width) return;
+  const dpr = window.devicePixelRatio || 1;
+  const needW = Math.round(rect.width*dpr), needH = Math.round(rect.height*dpr);
+  if(cv.width===needW && cv.height===needH && cv.dataset.ready) return;
+  let snapshot = null;
+  try{ if(cv.dataset.ready) snapshot = cv.toDataURL("image/png"); }catch(e){}
+  cv.width = needW; cv.height = needH; cv.dataset.ready="1";
+  cv.style.background = S.drawBg;
+  cx.lineCap="round"; cx.lineJoin="round";
+  if(snapshot){ const im=new Image(); im.onload=()=>cx.drawImage(im,0,0,cv.width,cv.height); im.src=snapshot; }
+}
+function pointOf(e){
+  const r = cv.getBoundingClientRect();
+  return {x:(e.clientX-r.left)*(cv.width/r.width), y:(e.clientY-r.top)*(cv.height/r.height), t:Date.now()};
+}
+function paintStroke(p0,p1){
+  const b = BRUSHES[curBrush];
+  const ratio = curSize / b.w;          // 粗细滑块相对该笔默认粗细的倍率
+  let w = b.w * ratio;
+  if(b.pressure){
+    const d = Math.hypot(p1.x-p0.x, p1.y-p0.y);
+    const base = b.w * ratio;
+    w = Math.max(base*0.35, Math.min(base*1.6, base*2.2 - d*0.35));
+  }
+  // 橡皮：用 destination-out 擦掉笔迹，露出底色
+  cx.globalCompositeOperation = b.erase ? "destination-out" : "source-over";
+  cx.strokeStyle = b.erase ? "rgba(0,0,0,1)" : curColor;
+  cx.globalAlpha = b.erase ? 1 : b.alpha;
+  cx.lineCap = b.cap;
+  cx.shadowBlur = b.erase ? 0 : b.shadow; cx.shadowColor = b.shadow?curColor:"transparent";
+  cx.lineWidth = w * (window.devicePixelRatio||1);
+  cx.beginPath(); cx.moveTo(p0.x,p0.y); cx.lineTo(p1.x,p1.y); cx.stroke();
+  cx.shadowBlur = 0; cx.globalAlpha = 1; cx.globalCompositeOperation = "source-over";
+}
+cv.addEventListener("pointerdown", e=>{ cv.setPointerCapture(e.pointerId); drawing=true; lastPt=pointOf(e); paintStroke(lastPt,{x:lastPt.x+.01,y:lastPt.y+.01,t:lastPt.t}); });
+cv.addEventListener("pointermove", e=>{ if(!drawing) return; const p=pointOf(e); paintStroke(lastPt,p); lastPt=p; });
+cv.addEventListener("pointerup", ()=>{ if(!drawing) return; drawing=false; lastPt=null; try{ S.drawing=cv.toDataURL("image/png"); save(); }catch(e){} });
+cv.addEventListener("pointercancel", ()=>{ drawing=false; lastPt=null; });
+
+(function buildDraw(){
+  const bg=$("brushGroup");
+  for(const [k,b] of Object.entries(BRUSHES)){
+    const el=document.createElement("button");
+    el.className="brush-btn"+(k===curBrush?" on":""); el.textContent=b.name;
+    el.addEventListener("click", ()=>{ curBrush=k; bg.querySelectorAll(".brush-btn").forEach(x=>x.classList.toggle("on",x===el)); });
+    bg.appendChild(el);
+  }
+  const sw=$("swatches");
+  COLORS.forEach((c,i)=>{
+    const el=document.createElement("button");
+    el.className="swatch"+(c===curColor?" on":""); el.style.background=c; el.title=c;
+    el.addEventListener("click", ()=>{ curColor=c; sw.querySelectorAll(".swatch").forEach(x=>x.classList.remove("on")); el.classList.add("on"); });
+    sw.appendChild(el);
+  });
+  const bsw=$("bgSwatches");
+  BG_COLORS.forEach(c=>{
+    const el=document.createElement("button");
+    el.className="swatch"+(c===S.drawBg?" on":""); el.style.background=c; el.title=c;
+    el.addEventListener("click", ()=>{
+      S.drawBg=c; save(); cv.style.background=c;
+      bsw.querySelectorAll(".swatch").forEach(x=>x.classList.remove("on")); el.classList.add("on");
+      $("bgPalette").classList.remove("show");
+    });
+    bsw.appendChild(el);
+  });
+})();
+// 粗细滑块
+function applySize(){
+  curSize = Number($("sizeRange").value);
+  $("sizeVal").textContent = curSize;
+  const d = Math.max(8, Math.min(30, curSize*1.3));
+  $("sizeDot").style.width = d+"px"; $("sizeDot").style.height = d+"px";
+}
+$("sizeRange").addEventListener("input", applySize);
+applySize();
+$("bgBtn").addEventListener("click", ()=>$("bgPalette").classList.toggle("show"));
+$("clearBtn").addEventListener("click", ()=>{
+  cx.clearRect(0,0,cv.width,cv.height);
+  try{ S.drawing=null; save(); }catch(e){}
+  toast("画板清空啦～");
+});
+$("saveBtn").addEventListener("click", ()=>{
+  try{
+    const tmp=document.createElement("canvas"); tmp.width=cv.width; tmp.height=cv.height;
+    const t=tmp.getContext("2d"); t.fillStyle=S.drawBg; t.fillRect(0,0,tmp.width,tmp.height);
+    t.drawImage(cv,0,0);
+    const a=document.createElement("a"); a.download="我的画.png"; a.href=tmp.toDataURL("image/png"); a.click();
+    toast("画保存好啦 💾");
+  }catch(e){ toast("保存失败，再试一次～"); }
+});
+// 恢复上次画布
+if(S.drawing){
+  const im=new Image();
+  im.onload=()=>{ setupCanvas(); if(cv.dataset.ready) cx.drawImage(im,0,0,cv.width,cv.height); };
+  im.src=S.drawing;
+}
+
+/* ================= 每日目标 ================= */
+const GOALS = [
+  {ico:"📖", txt:"读书 20 分钟"},
+  {ico:"🥦", txt:"吃蔬菜不挑食"},
+  {ico:"🧮", txt:"做 10 道算术题"},
+  {ico:"🛏️", txt:"自己整理床铺"},
+  {ico:"🚰", txt:"多喝水身体棒"},
+  {ico:"🌙", txt:"按时睡觉不拖拉"}
+];
+function todayKey(){ const d=new Date(); return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"); }
+function checkGoalDay(){
+  const t=todayKey();
+  if(S.goals.date!==t){ S.goals={date:t, done:{}}; save(); }
+}
+function renderGoals(){
+  checkGoalDay();
+  const list=$("goalList"); list.innerHTML="";
+  let done=0;
+  GOALS.forEach((g,i)=>{
+    const ok=!!S.goals.done[i];
+    if(ok) done++;
+    const el=document.createElement("div");
+    el.className="goal-item"+(ok?" done":"");
+    el.innerHTML='<span class="g-ico">'+g.ico+'</span><span class="g-txt">'+g.txt+'</span><span class="g-pt">'+(ok?"✅ 已完成":"+1 分")+'</span>';
+    el.addEventListener("click", ()=>{
+      checkGoalDay();
+      if(S.goals.done[i]){ toast("这个目标今天完成过啦～"); return; }
+      S.goals.done[i]=true; save();
+      gainScore(1, "完成「"+g.txt+"」");
+      renderGoals();
+      if(GOALS.every((_,j)=>S.goals.done[j])) toast("今日目标全部完成！太棒啦 🎉");
+    });
+    list.appendChild(el);
+  });
+  $("goalProgress").textContent = "今天完成 "+done+" / "+GOALS.length+" 个目标";
+}
+renderGoals();
+
+/* ================= 每日作业（自填三科作业表） ================= */
+function defaultHwRows(){ return [{s:"语文",t:""},{s:"数学",t:""},{s:"英语",t:""}]; }
+if(!S.hw || !S.hw.rows){ S.hw = {date:"", rows:defaultHwRows(), items:[]}; }
+function checkHwDay(){
+  const t=todayKey();
+  if(S.hw.date!==t){ S.hw.date=t; S.hw.items=[]; save(); }
+}
+function renderHwTable(){
+  const tb=$("hwTable"); tb.innerHTML="";
+  S.hw.rows.forEach((r,i)=>{
+    const row=document.createElement("div");
+    row.className="hw-row";
+    row.innerHTML='<input class="hw-subj" placeholder="科目" value="">'+
+                   '<input class="hw-txt" placeholder="今天的作业…" value="">'+
+                   '<button class="hw-ok">✔ 确定</button>';
+    const si=row.querySelector(".hw-subj"), ti=row.querySelector(".hw-txt");
+    si.value=r.s; ti.value=r.t;
+    si.addEventListener("input", ()=>{ r.s=si.value; save(); });
+    ti.addEventListener("input", ()=>{ r.t=ti.value; save(); });
+    row.querySelector(".hw-ok").addEventListener("click", ()=>{
+      if(!ti.value.trim()){ toast("先写上今天的作业内容哦～"); ti.focus(); return; }
+      checkHwDay();
+      S.hw.items.push({s:(si.value.trim()||"作业"), t:ti.value.trim(), done:false});
+      r.t=""; ti.value=""; save(); renderHw();
+      toast("已加入今日作业！做完记得点对号～");
+    });
+    tb.appendChild(row);
+  });
+}
+function renderHw(){
+  checkHwDay();
+  renderHwTable();
+  const list=$("hwList"); list.innerHTML="";
+  let done=0;
+  S.hw.items.forEach((h,i)=>{
+    if(h.done) done++;
+    const el=document.createElement("div");
+    el.className="goal-item"+(h.done?" done":"");
+    el.innerHTML='<span class="g-ico">'+(h.done?"☑️":"⬜")+'</span>'+
+                 '<span class="g-txt">'+h.s+"："+h.t+'</span>'+
+                 '<span class="g-pt">'+(h.done?"+1 分已领":"点我打勾 +1 分")+'</span>'+
+                 '<button class="hw-del" title="删掉这条">✕</button>';
+    el.addEventListener("click", ()=>{
+      checkHwDay();
+      if(h.done){ toast("这项作业已经打过卡啦～"); return; }
+      h.done=true; save();
+      gainScore(1, "完成作业「"+h.s+"」");
+      renderHw();
+      if(S.hw.items.length && S.hw.items.every(x=>x.done)) toast("今日作业全部完成！玩会儿奖励自己吧 🎉");
+    });
+    el.querySelector(".hw-del").addEventListener("click", (e)=>{
+      e.stopPropagation();
+      if(h.done){ toast("完成的作业不能删哦～"); return; }
+      S.hw.items.splice(i,1); save(); renderHw();
+    });
+    list.appendChild(el);
+  });
+  const total=S.hw.items.length;
+  $("hwProgress").textContent = total ? ("今日作业完成 "+done+" / "+total+" 项") : "今天的作业清单还是空的，先在上面填一条吧～";
+}
+renderHw();
+
+/* ================= 计算器 ================= */
+let cA=null, cOp=null, cCur="0", cFresh=true;
+function cFmt(n){
+  if(!isFinite(n)) return "错误";
+  return String(Math.round(n*1e10)/1e10);
+}
+function cShow(){
+  $("calcExpr").textContent = (cA!==null && cOp) ? cFmt(cA)+" "+cOp : "\u00A0";
+  $("calcScreen").textContent = cCur;
+}
+function cApply(a,b,op){
+  if(op==="+") return a+b;
+  if(op==="−") return a-b;
+  if(op==="×") return a*b;
+  if(op==="÷") return b===0 ? NaN : a/b;
+  return b;
+}
+function cClear(){
+  cA=null; cOp=null; cCur="0"; cFresh=true;
+  $("calcExpr").textContent="\u00A0"; cShow();
+}
+function cErr(){
+  cA=null; cOp=null; cCur="错误"; cFresh=true;
+  $("calcExpr").textContent="\u00A0"; cShow();
+}
+function cCalc(op){
+  const v = parseFloat(cCur);
+  if(cA===null){ cA=v; }
+  else if(!cFresh){
+    const r=cApply(cA, v, cOp);
+    if(!isFinite(r)) return false;
+    cA=r; cCur=cFmt(r);
+  }
+  cOp=op; cFresh=true; return true;
+}
+document.querySelectorAll("#calcGrid .calc-btn").forEach(b=>{
+  b.addEventListener("click", ()=>{
+    const k=b.dataset.k;
+    if(cCur==="错误" && k!=="C") return;
+    if(k>="0" && k<="9"){
+      if(cFresh){ cCur=k; cFresh=false; }
+      else if(cCur.replace("-","").replace(".","").length<12){ cCur = (cCur==="0") ? k : cCur+k; }
+    } else if(k==="."){
+      if(cFresh){ cCur="0."; cFresh=false; }
+      else if(!cCur.includes(".")) cCur+=".";
+    } else if(k==="C"){ cClear(); }
+    else if(k==="back"){
+      if(!cFresh){ cCur=cCur.slice(0,-1); if(cCur===""||cCur==="-") cCur="0"; }
+    } else if(k==="pct"){
+      if(!cFresh){ cCur=cFmt(parseFloat(cCur)/100); if(cCur==="错误") return cErr(); }
+    } else if(k==="neg"){
+      if(cCur!=="0") cCur = cCur.startsWith("-") ? cCur.slice(1) : "-"+cCur;
+    } else if(k==="+"){ if(!cCalc("+")) return cErr(); }
+    else if(k==="−"){ if(!cCalc("−")) return cErr(); }
+    else if(k==="×"){ if(!cCalc("×")) return cErr(); }
+    else if(k==="÷"){ if(!cCalc("÷")) return cErr(); }
+    else if(k==="="){
+      if(cOp!==null && cA!==null && !cFresh){
+        const r=cApply(cA, parseFloat(cCur), cOp);
+        if(!isFinite(r)) return cErr();
+        cCur=cFmt(r); cA=null; cOp=null; cFresh=true;
+        $("calcExpr").textContent="＝";
+      }
+    }
+    cShow();
+  });
+});
+cShow();
+
+/* ================= 闯关（数学题 / 打怪兽） ================= */
+const MONSTERS = ["👾","🦖","👹","🐲","👻","🦄👑"];
+let GQ = {mode:"math", level:1, questions:[], idx:0, correct:0, hp:0, maxHp:0, locked:false};
+const MAX_LV = {math:100, monster:100};   // 数学题、打怪兽都 100 关
+function maxLv(){ return MAX_LV[GQ.mode] || 6; }
+function rand(a,b){ return Math.floor(Math.random()*(b-a+1))+a; }
+function makeQuestion(lv){
+  let a,b,op,ans;
+  const tier = Math.floor((lv-1)/20);          // 每 20 关升一档，最高档 4
+  const type = rand(0,4);                       // 0+ 1− 2× 3÷ 4混合
+  if(type===0){ a=rand(1,9+lv); b=rand(1,9+lv); op="+"; ans=a+b; }
+  else if(type===1){ a=rand(2,9+lv); b=rand(1,a); op="−"; ans=a-b; }
+  else if(type===2){ const m=9+tier*3; a=rand(2,m); b=rand(2,m); op="×"; ans=a*b; }
+  else if(type===3){ const m=9+tier*3; b=rand(2,m); ans=rand(2,m); a=b*ans; op="÷"; }
+  else { a=rand(2,12+tier*4); b=rand(2,9+tier*2); if(Math.random()<.5){ op="+"; ans=a+b; } else { op="×"; ans=a*b; } }
+  const opts=new Set([ans]);
+  let guard=0;
+  while(opts.size<4 && guard++<60){ const d=ans+rand(-9,9); if(d>=0) opts.add(d); }
+  while(opts.size<4) opts.add(ans+opts.size);
+  return {q:a+" "+op+" "+b+" = ?", opts:[...opts].sort(()=>Math.random()-.5), ans};
+}
+function renderLevels(){
+  const row=$("levelRow"); row.innerHTML="";
+  const passed = S.game[GQ.mode];
+  const total = maxLv();
+  const shownMode = GQ._shownMode||GQ.mode;
+  for(let i=1;i<=total;i++){
+    const el=document.createElement("button");
+    const unlocked = i<=passed+1;
+    el.className="level-btn"+(i<=passed?" done": i===passed+1?" cur":" lock")+(i===GQ.level&&GQ.mode===shownMode&&unlocked?" cur":"");
+    el.textContent=i;
+    if(!unlocked){ el.disabled=true; }
+    el.addEventListener("click", ()=>{ startLevel(i); });
+    row.appendChild(el);
+  }
+  // 自动滚到当前关，避免 100 关时要手动找
+  if(GQ.mode===shownMode){
+    const cur=row.querySelector(".level-btn.cur");
+    if(cur) row.scrollTop = Math.max(0, cur.offsetTop - row.offsetTop - row.clientHeight/2 + cur.clientHeight/2);
+  }
+}
+function startLevel(lv){
+  const passed=S.game[GQ.mode];
+  if(lv>passed+1){ toast("先通过前面的关卡才能解锁哦～"); return; }
+  GQ.level=lv; GQ.idx=0; GQ.correct=0; GQ.locked=false;
+  GQ.questions=Array.from({length:5},()=>makeQuestion(lv));
+  if(GQ.mode==="monster"){ GQ.maxHp=2+Math.min(lv,4); GQ.hp=GQ.maxHp; }
+  renderLevels(); renderQuestion();
+}
+function renderQuestion(){
+  const box=$("quizBox");
+  if(GQ.idx>=GQ.questions.length){ finishLevel(); return; }
+  const q=GQ.questions[GQ.idx];
+  let head="";
+  if(GQ.mode==="monster"){
+    head='<div class="monster" id="monster">'+MONSTERS[(GQ.level-1)%MONSTERS.length]+'</div>'+
+      '<div class="hp-bar"><div class="hp-fill" style="width:'+(GQ.hp/GQ.maxHp*100)+'%"></div></div>'+
+      '<div style="font-size:12px;color:#aaa;margin-bottom:6px;">第 '+GQ.level+' 关 · 怪兽血 '+GQ.hp+'/'+GQ.maxHp+' · 答对就攻击！</div>';
+  } else {
+    head='<div style="font-size:13px;color:#8aa08e;margin-bottom:6px;">第 '+GQ.level+' 关 · 第 '+(GQ.idx+1)+'/'+GQ.questions.length+' 题 · 答对 '+GQ.correct+' 题</div>';
+  }
+  const opts=q.opts.map(o=>'<button class="q-opt" data-ans="'+o+'">'+o+'</button>').join("");
+  box.innerHTML=head+'<div class="q-text">'+q.q+'</div><div class="q-opts">'+opts+'</div><div class="game-msg" id="gameMsg"></div>';
+  box.querySelectorAll(".q-opt").forEach(b=>{
+    b.addEventListener("click", ()=>{
+      if(GQ.locked) return;
+      GQ.locked=true;
+      const ok = Number(b.dataset.ans)===q.ans;
+      const msg=$("gameMsg");
+      if(ok){
+        b.classList.add("right"); GQ.correct++;
+        if(GQ.mode==="monster"){
+          GQ.hp--;
+          const m=$("monster"); if(m){ m.classList.add("hit"); }
+          msg.textContent="打中啦！怪兽 -1 ❤️";
+        } else { msg.textContent="答对啦！🎉"; }
+      } else {
+        b.classList.add("wrong"); msg.textContent="答错啦，正确答案是 "+q.ans;
+        box.querySelectorAll(".q-opt").forEach(x=>{ if(Number(x.dataset.ans)===q.ans) x.classList.add("right"); });
+      }
+      setTimeout(()=>{ GQ.idx++; GQ.locked=false; renderQuestion(); }, 850);
+    });
+  });
+}
+function finishLevel(){
+  const box=$("quizBox");
+  const need = GQ.mode==="monster" ? (GQ.hp<=0) : (GQ.correct>=Math.ceil(GQ.questions.length*0.8));
+  const passed=S.game[GQ.mode];
+  if(need){
+    let reward="";
+    if(GQ.level>passed){ S.game[GQ.mode]=GQ.level; reward="通关奖励！"; }
+    save(); renderLevels();
+    box.innerHTML='<div style="font-size:48px;">🏆</div><div class="q-text">通关啦！</div>'+
+      '<div style="font-size:14px;color:#8aa08e;">答对 '+GQ.correct+' / '+GQ.questions.length+' 题</div>'+
+      '<div class="game-msg">'+(reward||"再接再厉～")+'</div>'+
+      '<div class="btn-row" style="margin-top:12px;">'+
+        (GQ.level<maxLv()?'<button class="big-btn btn-evo" id="nextLv">下一关 ➜</button>':'')+
+        '<button class="big-btn btn-sub" id="replayLv">再玩一次</button></div>';
+    if(reward) gainScore(2, "闯关 "+reward);
+    if($("nextLv")) $("nextLv").addEventListener("click",()=>startLevel(GQ.level+1));
+    $("replayLv").addEventListener("click",()=>startLevel(GQ.level));
+  } else {
+    box.innerHTML='<div style="font-size:48px;">💪</div><div class="q-text">差一点点！</div>'+
+      '<div style="font-size:14px;color:#8aa08e;">答对 '+GQ.correct+' / '+GQ.questions.length+' 题，加油再来～</div>'+
+      '<div class="btn-row" style="margin-top:12px;"><button class="big-btn btn-evo" id="retryLv">再试一次</button></div>';
+    $("retryLv").addEventListener("click",()=>startLevel(GQ.level));
+  }
+}
+document.querySelectorAll(".game-mode").forEach(m=>{
+  m.addEventListener("click", ()=>{
+    document.querySelectorAll(".game-mode").forEach(x=>x.classList.toggle("on",x===m));
+    GQ.mode=m.dataset.mode;
+    GQ._shownMode=GQ.mode;
+    GQ.level=Math.min(S.game[GQ.mode]+1, maxLv());
+    renderLevels();
+    $("quizBox").innerHTML='<div style="font-size:15px;color:#8aa08e;padding:24px 8px;">点上面的关卡开始闯关吧！'+(GQ.mode==="monster"?"👾":"🧮")+'</div>';
+  });
+});
+GQ.level=Math.min(S.game.math+1, maxLv());
+renderLevels();
+
+/* ================= 捏捏乐 ================= */
+let squishMode = "soft";
+let waxLayers = 0;          // 果蜡层数（声音函数 waxCutoff 会读取）
+const MAX_WAX = 6;
+const toy=$("squishToy"), tip=$("squishTip");
+
+// 形状
+const SHAPES = [
+  {k:"snake", name:"🐍 小蛇", cls:""},
+  {k:"round", name:"⭕ 圆形", cls:"shape-round"},
+  {k:"square",name:"🟨 方形", cls:"shape-square"},
+  {k:"star",  name:"⭐ 星星", cls:"shape-star"},
+  {k:"heart", name:"💗 爱心", cls:"shape-heart"}
+];
+let curShape="snake";
+(function buildShapes(){
+  const bar=$("shapeBar");
+  SHAPES.forEach((s,i)=>{
+    const b=document.createElement("button");
+    b.className="shape-btn"+(i===0?" on":""); b.textContent=s.name;
+    b.addEventListener("click", ()=>{
+      curShape=s.k;
+      SHAPES.forEach(x=>{ if(x.cls) toy.classList.remove(x.cls); });
+      if(s.cls) toy.classList.add(s.cls);
+      bar.querySelectorAll(".shape-btn").forEach(x=>x.classList.toggle("on",x===b));
+      tip.textContent="换成"+s.name+"啦，捏捏看～";
+    });
+    bar.appendChild(b);
+  });
+})();
+
+// 手感切换
+document.querySelectorAll(".squish-mode").forEach(b=>{
+  b.addEventListener("click", ()=>{
+    squishMode=b.dataset.squish;
+    document.querySelectorAll(".squish-mode").forEach(x=>x.classList.toggle("on",x===b));
+    toy.classList.toggle("crispy", squishMode==="crispy");
+    $("squishFace").textContent = squishMode==="crispy" ? "🧊" : "🐍";
+    tip.textContent = squishMode==="crispy" ? "脆皮的，捏一下是碎冰声～" : "软软的，尽情捏吧～";
+  });
+});
+
+// 果蜡：每裹一层声音更闷，视觉上也更白更厚
+function applyWax(play){
+  const wl=$("waxLayer");
+  wl.style.opacity = Math.min(0.62, waxLayers*0.12);
+  $("waxNum").textContent = waxLayers;
+  if(play){ // 裹/去蜡时试听当前层的碎冰声
+    if(squishMode==="crispy") crack(); else squishSound();
+    tip.textContent = waxLayers===0 ? "没裹蜡，声音最清脆～" : ("裹了"+waxLayers+"层蜡，声音闷闷的～");
+  }
+}
+$("waxAdd").addEventListener("click", ()=>{
+  if(waxLayers>=MAX_WAX){ toast("最多裹 "+MAX_WAX+" 层蜡啦～"); return; }
+  waxLayers++; applyWax(true);
+});
+$("waxMinus").addEventListener("click", ()=>{
+  if(waxLayers<=0){ toast("已经没有蜡啦～"); return; }
+  waxLayers--; applyWax(true);
+});
+applyWax(false);
+
+function squishStart(e){
+  e.preventDefault();
+  toy.classList.add("pressed");
+  if(squishMode==="crispy"){ crack(); tip.textContent="咔啦！碎冰裂开了～"; }
+  else { squishSound(); tip.textContent="啵唧～好软呀！"; }
+}
+function squishEnd(){
+  if(!toy.classList.contains("pressed")) return;
+  toy.classList.remove("pressed");
+  tip.textContent = squishMode==="crispy" ? "松手又复原啦，再捏一次～" : "弹回来啦，再捏一次～";
+}
+toy.addEventListener("pointerdown", e=>{ toy.setPointerCapture(e.pointerId); squishStart(e); });
+toy.addEventListener("pointerup", squishEnd);
+toy.addEventListener("pointercancel", squishEnd);
+toy.addEventListener("pointerleave", e=>{ if(e.buttons===0) squishEnd(); });
+
+/* ================= 戳泡泡纸 ================= */
+const sheet=$("bubbleSheet");
+const BUBBLE_TOTAL = 100;
+function buildBubbles(){
+  sheet.innerHTML="";
+  for(let i=0;i<BUBBLE_TOTAL;i++){
+    const b=document.createElement("div");
+    b.className="pop-bubble";
+    b.addEventListener("click", ()=>{
+      if(b.classList.contains("popped")) return;
+      popSound();
+      b.classList.add("popped","pop");
+      setTimeout(()=>b.classList.remove("pop"), 200);
+      updateBubbleCount();
+    });
+    sheet.appendChild(b);
+  }
+  updateBubbleCount();
+}
+function updateBubbleCount(){
+  const left=sheet.querySelectorAll(".pop-bubble:not(.popped)").length;
+  $("bubbleCount").textContent = left===0 ? "全部戳完啦！🎉" : ("还剩 "+left+" 个");
+  if(left===0) toast("泡泡全戳完啦，真解压～ 🎉");
+}
+$("bubbleReset").addEventListener("click", ()=>{ buildBubbles(); toast("重新铺好一张泡泡纸～"); });
+buildBubbles();
+
+/* ================= 阳光跑酷 · 收集金币 ================= */
+(function(){
+  const cv=$("runCanvas"), st=$("runStage"), cx=cv.getContext("2d");
+  let dpr=1, W=0, H=0;
+  function fit(){
+    dpr=Math.min(window.devicePixelRatio||1,1.5);
+    const r=st.getBoundingClientRect();
+    W=Math.max(320,Math.floor(r.width||520));
+    H=Math.max(200,Math.floor(r.height||325));
+    cv.width=Math.floor(W*dpr); cv.height=Math.floor(H*dpr);
+    cx.setTransform(dpr,0,0,dpr,0,0);
+  }
+  window.addEventListener("resize",fit);
+  document.addEventListener("fullscreenchange",()=>setTimeout(fit,80));
+
+  // ---- 金币 / 衣服存档 ----
+  if(S.runCoins===undefined) S.runCoins=0;
+  if(!S.runOwned) S.runOwned=[0];
+  if(S.runOutfit===undefined) S.runOutfit=0;
+  const OUTFITS=[
+    {name:"🐍 小绿",   price:0,  body:"#5fae63", dark:"#3f7a45"},
+    {name:"💙 天蓝",   price:5,  body:"#5aa9e8", dark:"#2a6fd0"},
+    {name:"💗 粉色",   price:8,  body:"#ff9ec4", dark:"#e0679a"},
+    {name:"💛 黄金",   price:12, body:"#ffd54a", dark:"#e0a800"},
+    {name:"🚀 宇航",   price:18, body:"#e8eef5", dark:"#9fb6d0", visor:true}
+  ];
+
+  const SPEED=300, RUN_TIME=30, GRAV=2200, JUMPV=760;
+  const BODY_W=34, STAND_H=48, SLIDE_H=22;
+  let playing=false,paused=false,over=false;
+  let t=0, wx=0, coins=0, gems=0, vy=0, y0=0, onGround=true, slideT=0;
+  let level=[], cloudOff=0, raf=null, lastT=0;
+
+  function groundY(){ return H*0.82; }
+  function makeLevel(){
+    level=[]; let x=460, genCoins=0;
+    while(x < SPEED*(RUN_TIME-2)){
+      level.push({x, type:Math.random()<0.78?"ground":"air", hit:false});
+      const n=3+Math.floor(Math.random()*3);
+      for(let k=0;k<n;k++){
+        const isGem = genCoins>=10 && Math.random()<0.35;
+        level.push({x:x+120+k*44, type:isGem?"gem":"coin", taken:false, ph:Math.random()*6});
+        genCoins++;
+      }
+      x += 300+Math.random()*170;
+    }
+    level.push({x:SPEED*(RUN_TIME-1), type:"flag"});
+    level.sort((a,b)=>a.x-b.x);
+  }
+  function hud(){
+    $("runCoin").textContent=coins;
+    $("runGem").textContent=gems;
+    $("runTime").textContent=Math.max(0,Math.ceil(RUN_TIME-t));
+  }
+  function goFull(){
+    try{
+      if(st.requestFullscreen){
+        const pr=st.requestFullscreen();
+        if(pr && pr.catch) pr.catch(()=>st.classList.add("pseudo-fs"));
+      } else st.classList.add("pseudo-fs");
+    }catch(e){ st.classList.add("pseudo-fs"); }
+  }
+  function exitFull(){
+    try{ if(document.fullscreenElement) document.exitFullscreen(); }catch(e){}
+    st.classList.remove("pseudo-fs");
+  }
+  function start(){
+    fit(); t=0; wx=0; coins=0; gems=0; vy=0; y0=0; onGround=true; slideT=0;
+    playing=true; paused=false; over=false; makeLevel(); hud();
+    $("runOver").classList.remove("show"); $("runPauseMask").classList.remove("show");
+    goFull(); if(!raf) raf=requestAnimationFrame(loop);
+  }
+  function finish(win){
+    if(over) return;
+    over=true; playing=false;
+    if(win) gainScore(2,"跑酷通关！");
+    $("runOverTitle").textContent = win? "🏁 到达终点！":"⏰ 时间到啦～";
+    $("runOverInfo").textContent = "本局收集 🪙 "+coins+" 枚金币 · 💎 "+gems+" 颗钻石";
+    $("runOverReward").textContent = win? "🏅 通关奖励 2 分到账！金币已存进衣帽间～" : "金币已存进衣帽间，再试一次冲到红旗吧！";
+    $("runOver").classList.add("show");
+  }
+  function jump(){
+    if(!playing||paused||over) return;
+    if(onGround){ vy=-JUMPV; onGround=false; slideT=0; }
+  }
+  function slide(){
+    if(!playing||paused||over) return;
+    slideT=0.7;
+  }
+  function update(dt){
+    t+=dt; wx+=SPEED*dt; cloudOff+=dt*8;
+    if(!onGround){ vy+=GRAV*dt; y0+=vy*dt; if(y0>=0){ y0=0; vy=0; onGround=true; } }
+    if(slideT>0) slideT=Math.max(0,slideT-dt);
+    const gy=groundY(), py=gy+y0, ph=slideT>0?SLIDE_H:STAND_H, pt=py-ph;
+    const px=W*0.2, pcx=px+BODY_W/2, pcy=pt+ph/2;
+    for(const it of level){
+      const dx=it.x-wx;
+      if(dx<-90||dx>W+70) continue;
+      if(it.type==="coin"||it.type==="gem"){
+        if(it.taken) continue;
+        if(Math.hypot(pcx-(px+dx), pcy-(py-32))<27){
+          it.taken=true;
+          if(it.type==="coin"){ coins++; S.runCoins++; }
+          else { gems++; S.runCoins+=3; }
+          save(); hud();
+        }
+      } else if(it.type==="ground"||it.type==="air"){
+        if(it.hit) continue;
+        const obL=px+dx, obR=obL+38;
+        if(obR>px+4 && obL<px+BODY_W-4){
+          let collide=false;
+          if(it.type==="ground"){ if(py>gy-40+4) collide=true; }
+          else { if(pt<gy-74-2) collide=true; }
+          if(collide){ it.hit=true; wx=Math.max(0,wx-70); if(navigator.vibrate) navigator.vibrate(60); }
+        }
+      } else if(it.type==="flag"){
+        if(dx<BODY_W+12 && dx>-46) finish(true);
+      }
+    }
+    if(t>=RUN_TIME && !over) finish(false);
+  }
+  function drawMan(px,py,ph,running){
+    const of=OUTFITS[S.runOutfit]||OUTFITS[0];
+    const sc=ph/48;
+    cx.save(); cx.translate(px,py); cx.lineCap="round";
+    if(ph<30){ // 滑铲
+      cx.strokeStyle="#3a3a3a"; cx.lineWidth=5*sc;
+      cx.beginPath(); cx.moveTo(0,-4); cx.lineTo(26,-10); cx.stroke();
+      cx.fillStyle=of.body; cx.beginPath(); cx.ellipse(15,-17,16,8,0,0,7); cx.fill();
+      cx.fillStyle=of.dark; cx.beginPath(); cx.arc(29,-22,8,0,7); cx.fill();
+      cx.fillStyle="#333"; cx.fillRect(32,-24,2,2);
+    } else {
+      const sw=running? Math.sin(t*17)*7:0;
+      cx.strokeStyle="#3a3a3a"; cx.lineWidth=5*sc;
+      cx.beginPath(); cx.moveTo(7,-22*sc+sw); cx.lineTo(7+sw,0); cx.stroke();
+      cx.beginPath(); cx.moveTo(21,-22*sc-sw); cx.lineTo(21-sw,0); cx.stroke();
+      cx.fillStyle=of.body; cx.fillRect(4,-44*sc,20,24*sc);
+      cx.strokeStyle=of.body; cx.lineWidth=5*sc;
+      cx.beginPath(); cx.moveTo(6,-40*sc); cx.lineTo(2+sw,-27*sc); cx.stroke();
+      cx.beginPath(); cx.moveTo(22,-40*sc); cx.lineTo(26-sw,-27*sc); cx.stroke();
+      cx.fillStyle="#f0c8a0"; cx.beginPath(); cx.arc(14,-52*sc,11*sc,0,7); cx.fill();
+      cx.fillStyle=of.dark; cx.beginPath(); cx.arc(14,-54*sc,11*sc,Math.PI,0); cx.fill(); cx.fillRect(3,-56*sc,22,4*sc);
+      cx.fillStyle="#333"; cx.fillRect(18,-54*sc,2,2);
+      if(of.visor){ cx.fillStyle="rgba(120,210,255,.85)"; cx.fillRect(7,-56*sc,15,7*sc); }
+    }
+    cx.restore();
+  }
+  function render(){
+    const gy=groundY();
+    // 阳光天空
+    const sky=cx.createLinearGradient(0,0,0,gy);
+    sky.addColorStop(0,"#4fa3e6"); sky.addColorStop(.7,"#9bd2f7"); sky.addColorStop(1,"#e6f5ff");
+    cx.fillStyle=sky; cx.fillRect(0,0,W,gy);
+    cx.fillStyle="rgba(255,240,150,.95)";
+    cx.beginPath(); cx.arc(W*0.82,58,26,0,7); cx.fill();
+    cx.fillStyle="rgba(255,255,255,.9)";
+    for(let i=0;i<4;i++){
+      const cxx=((i*280-cloudOff)%(W+320))-120;
+      cx.beginPath(); cx.ellipse(cxx,72,34,13,0,0,7); cx.ellipse(cxx+24,66,23,11,0,0,7); cx.fill();
+    }
+    // 远山
+    cx.fillStyle="#84bd8e"; cx.beginPath(); cx.moveTo(0,gy);
+    for(let x=0;x<=W;x+=36) cx.lineTo(x,gy-(26+22*Math.sin((x+wx*0.2)/95)));
+    cx.lineTo(W,gy); cx.fill();
+    // 地面
+    cx.fillStyle="#5da05a"; cx.fillRect(0,gy,W,H-gy);
+    cx.fillStyle="#4b8a48";
+    for(let x=-((wx)%64);x<W;x+=64) cx.fillRect(x,gy,32,6);
+    // 关卡物件
+    for(const it of level){
+      const dx=it.x-wx;
+      if(dx<-70||dx>W+60) continue;
+      const sx=W*0.2+dx;
+      if(it.type==="ground"&&!it.hit){
+        cx.fillStyle="#e8703a";
+        cx.beginPath(); cx.moveTo(sx,gy); cx.lineTo(sx+8,gy-40); cx.lineTo(sx+30,gy-40); cx.lineTo(sx+38,gy); cx.fill();
+        cx.fillStyle="#fff";
+        for(let k=0;k<3;k++) cx.fillRect(sx+9+k*9,gy-30,4,9);
+      } else if(it.type==="air"){
+        cx.fillStyle="#7a6a55"; cx.fillRect(sx,gy-110,38,36);
+        cx.fillStyle="#c8b48e"; cx.fillRect(sx,gy-110,38,5);
+        cx.fillStyle="#e8dcc0";
+        for(let k=0;k<3;k++) cx.fillRect(sx+4+k*12,gy-100,5,14);
+      } else if((it.type==="coin"||it.type==="gem")&&!it.taken){
+        const bob=Math.sin(t*4+it.ph)*4, iy=gy-32+bob;
+        if(it.type==="coin"){
+          const sq=Math.abs(Math.cos(t*3+it.ph))*0.7+0.3;
+          cx.save(); cx.translate(sx+19,iy); cx.scale(sq,1);
+          cx.fillStyle="#ffd23c"; cx.beginPath(); cx.arc(0,0,13,0,7); cx.fill();
+          cx.fillStyle="#e8a800"; cx.beginPath(); cx.arc(0,0,9,0,7); cx.fill();
+          cx.fillStyle="#fff3b0"; cx.font="bold 13px sans-serif"; cx.textAlign="center"; cx.textBaseline="middle"; cx.fillText("¥",0,1);
+          cx.restore();
+        } else {
+          cx.save(); cx.translate(sx+19,iy); cx.rotate(Math.sin(t*3+it.ph)*0.25);
+          cx.fillStyle="#5fd0ff"; cx.beginPath();
+          cx.moveTo(0,-15); cx.lineTo(12,-3); cx.lineTo(7,14); cx.lineTo(-7,14); cx.lineTo(-12,-3); cx.closePath(); cx.fill();
+          cx.fillStyle="#bff0ff"; cx.beginPath(); cx.moveTo(0,-15); cx.lineTo(5,-3); cx.lineTo(0,8); cx.lineTo(-5,-3); cx.fill();
+          cx.restore();
+        }
+      } else if(it.type==="flag"){
+        cx.fillStyle="#e8e8e8"; cx.fillRect(sx+16,gy-150,4,150);
+        cx.fillStyle="#ff4d4d"; cx.beginPath(); cx.moveTo(sx+20,gy-150); cx.lineTo(sx+66,gy-136); cx.lineTo(sx+20,gy-120); cx.fill();
+        cx.fillStyle="#fff"; cx.fillRect(sx,gy-3,38,3);
+      }
+    }
+    // 小人
+    const gy2=groundY(), py=gy2+y0, ph=slideT>0?SLIDE_H:STAND_H;
+    drawMan(W*0.2,py,ph,playing&&!paused&&!over);
+    // 未开始的遮罩提示
+    if(!playing&&!over){
+      cx.fillStyle="rgba(0,0,0,.35)"; cx.fillRect(0,0,W,H);
+      cx.fillStyle="#fff"; cx.textAlign="center";
+      cx.font="bold 22px sans-serif"; cx.fillText("🏃 阳光跑酷",W/2,H*0.42);
+      cx.font="15px sans-serif"; cx.fillText("点「开始跑」，上跳跃、下滑铲，收集 10 金币！",W/2,H*0.42+30);
+    }
+  }
+  function loop(ts){
+    raf=requestAnimationFrame(loop);
+    const rw=Math.max(320,Math.floor(st.clientWidth)), rh=Math.max(200,Math.floor(st.clientHeight));
+    if(W!==rw||H!==rh) fit();
+    const dt=Math.min(0.05,lastT?(ts-lastT)/1000:0.016); lastT=ts;
+    if(playing&&!paused&&!over) update(dt);
+    render();
+  }
+
+  // ---- 按钮 ----
+  $("runStart").addEventListener("click",start);
+  $("runAgain").addEventListener("click",start);
+  $("runUpBtn").addEventListener("pointerdown",e=>{ e.stopPropagation(); jump(); });
+  $("runDownBtn").addEventListener("pointerdown",e=>{ e.stopPropagation(); slide(); });
+  $("runPauseBtn").addEventListener("click",()=>{ if(!playing||over)return; paused=true; $("runPauseMask").classList.add("show"); });
+  $("runResumeBtn").addEventListener("click",()=>{ paused=false; $("runPauseMask").classList.remove("show"); });
+  $("runExitBtn").addEventListener("click",()=>{
+    paused=false; $("runPauseMask").classList.remove("show"); exitFull();
+    if(playing){ playing=false; over=true; $("runOverTitle").textContent="🚪 已退出"; $("runOverInfo").textContent="本局收集 🪙 "+coins+" · 💎 "+gems; $("runOverReward").textContent=""; $("runOver").classList.add("show"); }
+  });
+  // 键盘
+  window.addEventListener("keydown",e=>{
+    const k=e.key.toLowerCase();
+    if(k==="arrowup"||k===" "||k==="w"){ if(playing&&!paused){ e.preventDefault(); jump(); } }
+    else if(k==="arrowdown"||k==="s"){ if(playing&&!paused){ e.preventDefault(); slide(); } }
+  });
+  // 触摸滑动：上滑跳、下滑滑铲
+  let touchY=null;
+  st.addEventListener("pointerdown",e=>{
+    if(e.target.closest(".run-btn")||e.target.closest(".fs-btn")||e.target.closest(".pause-mask")||e.target.closest(".shoot-over")) return;
+    touchY=e.clientY;
+  });
+  st.addEventListener("pointerup",e=>{
+    if(touchY===null) return;
+    const dy=e.clientY-touchY; touchY=null;
+    if(dy<-28) jump(); else if(dy>28) slide();
+  });
+
+  // ---- 衣帽间 ----
+  function drawPreview(c,i){
+    const x=c.getContext("2d"), of=OUTFITS[i], d=Math.min(devicePixelRatio||1,2);
+    c.width=64*d; c.height=64*d; c.style.width="64px"; c.style.height="64px"; x.setTransform(d,0,0,d,0,0);
+    x.fillStyle="#f7f4e8"; x.fillRect(0,0,64,64);
+    x.lineCap="round";
+    x.strokeStyle="#3a3a3a"; x.lineWidth=5;
+    x.beginPath(); x.moveTo(26,40); x.lineTo(26,54); x.stroke();
+    x.beginPath(); x.moveTo(38,40); x.lineTo(38,54); x.stroke();
+    x.fillStyle=of.body; x.fillRect(23,24,18,20);
+    x.fillStyle="#f0c8a0"; x.beginPath(); x.arc(32,18,10,0,7); x.fill();
+    x.fillStyle=of.dark; x.beginPath(); x.arc(32,16,10,Math.PI,0); x.fill(); x.fillRect(22,14,20,4);
+    x.fillStyle="#333"; x.fillRect(36,17,2,2);
+    if(of.visor){ x.fillStyle="rgba(120,210,255,.85)"; x.fillRect(25,14,14,6); }
+  }
+  function renderShop(){
+    $("shopCoins").textContent=S.runCoins;
+    const g=$("outfitGrid"); g.innerHTML="";
+    OUTFITS.forEach((o,i)=>{
+      const owned=S.runOwned.includes(i), wearing=S.runOutfit===i;
+      const card=document.createElement("div");
+      card.className="outfit-card"+(owned?" owned":"")+(wearing?" wearing":"");
+      const c=document.createElement("canvas"); drawPreview(c,i);
+      const nm=document.createElement("div"); nm.className="outfit-name"; nm.textContent=o.name;
+      const pr=document.createElement("div"); pr.className="outfit-price";
+      pr.textContent = wearing? "✅ 穿着中" : (owned? "点击穿上" : ("🪙 "+o.price));
+      card.appendChild(c); card.appendChild(nm); card.appendChild(pr);
+      card.addEventListener("click",()=>{
+        if(wearing) return;
+        if(owned){ S.runOutfit=i; save(); renderShop(); toast("换上"+o.name+"啦～"); }
+        else if(S.runCoins>=o.price){
+          S.runCoins-=o.price; S.runOwned.push(i); S.runOutfit=i; save(); renderShop(); toast("买下并穿上"+o.name+"！");
+        } else toast("金币不够，还差 "+(o.price-S.runCoins)+" 枚，再去跑一局吧～");
+      });
+      g.appendChild(card);
+    });
+  }
+  $("runShop").addEventListener("click",()=>{ renderShop(); $("room-runshop").classList.add("open"); });
+
+  // 调试钩子
+  window._run={
+    jump, slide, tp:x=>{ wx=x; },
+    get state(){ return {playing,paused,over,t:+t.toFixed(2),wx:Math.round(wx),coins,gems,fly:!onGround,sliding:slideT>0,outfit:S.runOutfit,runCoins:S.runCoins}; }
+  };
+  fit(); render();
+})();
+
+/* ================= 围棋（9路 · 大师级 AI） ================= */
+(function(){
+  "use strict";
+  const N=9, NN=81, cv=$("goCanvas"), cx=cv.getContext("2d"), W=460;
+  const DIRS=[[1,0],[-1,0],[0,1],[0,-1]];
+  const DIAGS=[[1,1],[1,-1],[-1,1],[-1,-1]];
+  let cell, pad, board, turn, over, mode="ai", busy=false;
+  let caps={1:0,2:0}, hist=[], koSet=new Set(), lastMove=null, passCount=0, rewarded=false;
+  let gen=0; // 思考代次：新局/悔棋时自增，作废旧计算
+  const inB=(x,y)=>x>=0&&y>=0&&x<N&&y<N;
+  // 复用标记数组 + 版本号，避免搜索热路径里反复分配内存
+  const _seen=new Int32Array(NN), _lset=new Int32Array(NN), _cmark=new Int32Array(NN), _tmark=new Int32Array(NN);
+  let _gver=0, _cver=0, _tver=0;
+  function dpr(){ return Math.min(window.devicePixelRatio||1,2); }
+  function px(i){ return pad+i*cell; }
+  function key(b){ return b.join(""); }
+  function fromGrid(g){
+    const b=new Int8Array(NN);
+    for(let y=0;y<N;y++)for(let x=0;x<N;x++) b[y*N+x]=+g[y][x]||0;
+    return b;
+  }
+  function toGrid(b){
+    return Array.from({length:N},(_,y)=>Array.from({length:N},(_,x)=>String(b[y*N+x])));
+  }
+
+  // 找整块棋及其气
+  function group(b, s){
+    const p=b[s]; if(!p) return null;
+    const ver=++_gver;
+    const st=[s]; _seen[s]=ver;
+    const stones=[]; let libs=0;
+    while(st.length){
+      const c=st.pop(); stones.push(c);
+      const x=c%N, y=(c/N)|0;
+      for(let d=0;d<4;d++){
+        const nx=x+DIRS[d][0], ny=y+DIRS[d][1];
+        if(!inB(nx,ny)) continue;
+        const ni=ny*N+nx, v=b[ni];
+        if(v===0){ if(_lset[ni]!==ver){ _lset[ni]=ver; libs++; } }
+        else if(v===p && _seen[ni]!==ver){ _seen[ni]=ver; st.push(ni); }
+      }
+    }
+    return {stones, libs};
+  }
+
+  // 真眼判断：四邻全是己方（边角可用边界补），对角敌子不超阈值
+  function isEye(b, s, p){
+    if(b[s]!==0) return false;
+    const x=s%N, y=(s/N)|0;
+    let off=0, mine=0;
+    for(let d=0;d<4;d++){
+      const nx=x+DIRS[d][0], ny=y+DIRS[d][1];
+      if(!inB(nx,ny)){ off++; continue; }
+      const v=b[ny*N+nx];
+      if(v===p) mine++; else return false;
+    }
+    if(mine+off<4) return false;
+    let diagEnemy=0;
+    for(const [dx,dy] of DIAGS){
+      const nx=x+dx, ny=y+dy;
+      if(!inB(nx,ny)) continue;
+      if(b[ny*N+nx]===3-p) diagEnemy++;
+    }
+    const corner=(x===0||x===N-1)&&(y===0||y===N-1);
+    return diagEnemy <= (corner?0:1);
+  }
+
+  // 试下一手：提子、自杀禁着、打劫禁着
+  function play(b, s, p, koKey, noKey){
+    if(s<0||s>=NN||b[s]!==0) return null;
+    const nb=b.slice(); nb[s]=p;
+    const x=s%N, y=(s/N)|0;
+    let cap=0;
+    for(let d=0;d<4;d++){
+      const nx=x+DIRS[d][0], ny=y+DIRS[d][1];
+      if(!inB(nx,ny)) continue;
+      const ni=ny*N+nx;
+      if(nb[ni]!==3-p) continue;
+      const g=group(nb, ni);
+      if(g.libs===0){ for(const c of g.stones) nb[c]=0; cap+=g.stones.length; }
+    }
+    if(group(nb, s).libs===0) return null;
+    let k="";
+    if(!noKey){
+      k=key(nb);
+      if(koKey!==undefined && k===koKey) return null;
+    }
+    return {b:nb, cap, key:k};
+  }
+
+  // 候选点：只在已有棋子的邻域生成，空盘给出星位/天元
+  function candidates(b, radius){
+    const ver=++_cver, out=[];
+    for(let s=0;s<NN;s++) if(b[s]){
+      const x=s%N, y=(s/N)|0;
+      for(let dy=-radius;dy<=radius;dy++)for(let dx=-radius;dx<=radius;dx++){
+        const nx=x+dx, ny=y+dy;
+        if(!inB(nx,ny)) continue;
+        const ni=ny*N+nx;
+        if(!b[ni] && _cmark[ni]!==ver){ _cmark[ni]=ver; out.push(ni); }
+      }
+    }
+    if(!out.length) out.push(40, 20, 24, 60, 64, 2, 6, 74, 78);
+    return out;
+  }
+
+  // 启发式着法评估：提子/打吃/逃棋/连接/围空/边角/破眼
+  function evaluate(b, s, p, koKey, deep){
+    if(b[s]!==0) return null;
+    const mv=play(b, s, p, koKey, true);
+    if(!mv) return null;
+    const x=s%N, y=(s/N)|0;
+    let v = mv.cap*(deep?28:18);
+    let mine=0, opp=0;
+    for(let d=0;d<4;d++){
+      const nx=x+DIRS[d][0], ny=y+DIRS[d][1];
+      if(!inB(nx,ny)) continue;
+      const val=b[ny*N+nx];
+      if(val===p) mine++; else if(val===3-p) opp++;
+    }
+    v += mine*(deep?2.6:2.2) + opp*(deep?1.7:1.4);
+    let mineRing=0, oppRing=0;
+    for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){
+      if(!dx&&!dy) continue;
+      const nx=x+dx, ny=y+dy;
+      if(!inB(nx,ny)) continue;
+      const val=b[ny*N+nx];
+      if(val===p) mineRing++; else if(val===3-p) oppRing++;
+    }
+    v += mineRing*(deep?0.9:0.7) + oppRing*(deep?0.55:0.4);
+    const edge=Math.min(x,8-x)+Math.min(y,8-y);
+    if(edge<=1) v += deep?3.2:2.0;
+    if((x===2||x===6)&&(y===2||y===6)) v += deep?2.6:1.6;
+    if(x===4&&y===4) v += deep?1.0:0.6;
+    if(isEye(b, s, p)) v -= deep?400:70;
+    if(deep){
+      let atk=0, save=0;
+      for(let d=0;d<4;d++){
+        const nx=x+DIRS[d][0], ny=y+DIRS[d][1];
+        if(!inB(nx,ny)) continue;
+        const ni=ny*N+nx;
+        if(mv.b[ni]===3-p){
+          const g=group(mv.b, ni);
+          if(g.libs===1) atk++;
+          else if(g.libs===2) v+=1.0;
+        } else if(mv.b[ni]===p){
+          const g=group(mv.b, ni);
+          if(g.libs===1) save++;
+        }
+      }
+      v += atk*11 - save*5;
+      v += Math.min(group(mv.b, s).libs, 5)*1.1;
+      for(const [dx,dy] of DIAGS){
+        const nx=x+dx, ny=y+dy;
+        if(inB(nx,ny) && b[ny*N+nx]===3-p && isEye(b, ny*N+nx, 3-p)) v+=5;
+      }
+    }
+    v += Math.random()*(deep?0.35:1.6);
+    return {b:mv.b, cap:mv.cap, key:mv.key, v};
+  }
+
+  // 中国规则简化数子（空地归包围方，白贴 6.5 目）
+  function territory(b){
+    const ver=++_tver; let black=0, white=0;
+    for(let s=0;s<NN;s++){
+      if(b[s]!==0||_tmark[s]===ver) continue;
+      const st=[s]; _tmark[s]=ver; const reg=[];
+      let tb=false, tw=false;
+      while(st.length){
+        const c=st.pop(); reg.push(c);
+        const x=c%N, y=(c/N)|0;
+        for(let d=0;d<4;d++){
+          const nx=x+DIRS[d][0], ny=y+DIRS[d][1];
+          if(!inB(nx,ny)) continue;
+          const ni=ny*N+nx;
+          if(b[ni]===0&&_tmark[ni]!==ver){ _tmark[ni]=ver; st.push(ni); }
+          else if(b[ni]===1) tb=true;
+          else if(b[ni]===2) tw=true;
+        }
+      }
+      if(tb&&!tw) black+=reg.length;
+      else if(tw&&!tb) white+=reg.length;
+    }
+    return {b:black, w:white+6.5};
+  }
+
+  // 快速随机对局：带启发式策略走到终局，返回白方视角胜负
+  function playout(b0, t0){
+    let b=b0.slice(), t=t0, passes=0;
+    for(let step=0;step<80;step++){
+      let list=[];
+      for(const s of candidates(b,1)){
+        if(isEye(b,s,t)) continue;
+        const e=evaluate(b,s,t,undefined,false);
+        if(e) list.push({s,e,v:e.v});
+      }
+      if(!list.length){
+        passes++;
+        if(passes>=2) break;
+        t=3-t; continue;
+      }
+      passes=0;
+      list.sort((a,b)=>b.v-a.v);
+      const k=Math.min(3,list.length);
+      const pick=list[(Math.random()*k)|0];
+      b=pick.e.b; t=3-t;
+    }
+    const sc=territory(b);
+    return sc.w>sc.b?1:(sc.w<sc.b?-1:0);
+  }
+
+  // ---- 蒙特卡洛树搜索 ----
+  function mkNode(b, t, s, parent, prior){
+    return {b,t,s,parent,prior:prior||0,n:0,w:0,kids:null,expanded:false};
+  }
+  function expand(nd){
+    const list=[];
+    for(const s of candidates(nd.b,2)){
+      if(isEye(nd.b,s,nd.t)) continue;
+      const e=evaluate(nd.b,s,nd.t,undefined,true);
+      if(e) list.push({s,e,v:e.v});
+    }
+    list.sort((a,b)=>b.v-a.v);
+    const maxV=list.length?list[0].v:0;
+    const keep=list.slice(0,16).filter(o=>o.v>maxV-14);
+    nd.kids=keep.map(o=>mkNode(o.e.b,3-nd.t,o.s,nd,o.v));
+    if(!keep.length || maxV<2) nd.kids.push(mkNode(nd.b,3-nd.t,-1,nd,0));
+    nd.expanded=true;
+  }
+  function select(nd){
+    let best=null,bv=-1e9;
+    const lg=Math.log(Math.max(1,nd.n));
+    for(const c of nd.kids){
+      let v;
+      if(c.n===0) v=1e6+c.prior;
+      else v=c.w/c.n + 1.35*Math.sqrt(lg/c.n) + Math.max(0,c.prior)*0.012;
+      if(v>bv){bv=v;best=c;}
+    }
+    return best;
+  }
+  function oneIter(root){
+    let nd=root;
+    for(let depth=0;depth<30;depth++){
+      if(!nd.expanded) expand(nd);
+      if(!nd.kids||!nd.kids.length) break;
+      const nx=select(nd);
+      if(!nx) break;
+      if(nx.n===0){ nd=nx; break; }
+      nd=nx;
+    }
+    if(!nd.expanded) expand(nd);
+    const res=playout(nd.b,nd.t);
+    for(let c=nd;c;c=c.parent){ c.n++; c.w+=res; }
+  }
+  function bestKid(root){
+    let best=null,bv=-1e9;
+    for(const c of root.kids){
+      const v=c.n*3 + (c.w/Math.max(1,c.n))*4 + c.prior*0.05;
+      if(v>bv){bv=v;best=c;}
+    }
+    return best;
+  }
+  // 开局：对手占角则占另一角星位，避免开局乱下
+  function openingMove(b,p){
+    let cnt=0,first=-1;
+    for(let i=0;i<NN;i++) if(b[i]){ cnt++; if(first<0&&b[i]===3-p) first=i; }
+    if(cnt>3||first<0) return -1;
+    const star=[2*N+2,2*N+6,6*N+2,6*N+6];
+    const ox=first%N, oy=(first/N)|0;
+    let best=-1,bs=-1e9;
+    for(const s of star){
+      if(b[s]) continue;
+      const x=s%N,y=(s/N)|0;
+      const d=Math.abs(x-ox)+Math.abs(y-oy);
+      const sc=(d>=4&&d<=8?12-d:18-d);
+      if(sc>bs){bs=sc;best=s;}
+    }
+    return best;
+  }
+  function think(cb){
+    const myGen=gen;
+    const root=mkNode(board.slice(),turn,-1,null,0);
+    expand(root);
+    const ob=openingMove(board,turn);
+    if(ob>=0){ const k=root.kids.find(c=>c.s===ob); if(k){ k.n=50; k.w=32; } }
+    let iter=0;
+    const budget=900;
+    function run(){
+      if(myGen!==gen) return;
+      const t0=performance.now();
+      while(iter<budget && performance.now()-t0<12){ oneIter(root); iter++; }
+      if(iter<budget){ setTimeout(run,0); return; }
+      if(myGen!==gen) return;
+      const b=bestKid(root);
+      cb(b?b.s:-1);
+    }
+    setTimeout(run,0);
+  }
+
+  // ---- 界面与对局流程 ----
+  function init(){
+    cell=W/(N+1); pad=cell;
+    board=new Int8Array(NN);
+    turn=1; over=false; busy=false; caps={1:0,2:0}; hist=[]; koSet=new Set();
+    lastMove=null; passCount=0; rewarded=false; gen++;
+    cv.width=W*dpr(); cv.height=W*dpr();
+    cv.style.width=W+"px"; cv.style.height=W+"px";
+    $("goTurn").textContent="轮到黑棋";
+    $("goMsg").textContent="";
+    updInfo(); draw();
+  }
+  function updInfo(){
+    $("goInfo").textContent=`提子：黑 ${caps[1]} · 白 ${caps[2]}`+(passCount?"　（连续停手 "+passCount+" 次）":"");
+  }
+  function commit(s,p,sim){
+    hist.push({board:board.slice(),turn,caps:{...caps},lastMove,ko:new Set(koSet),passCount});
+    board=sim.b; caps[p]+=sim.cap;
+    lastMove=[s%N,(s/N)|0,p];
+    koSet.add(key(board));
+    if(koSet.size>250) koSet.delete(koSet.values().next().value);
+    passCount=0; draw(); updInfo();
+  }
+  function draw(){
+    const d=dpr();
+    cx.setTransform(d,0,0,d,0,0);
+    const wood=cx.createLinearGradient(0,0,W,W);
+    wood.addColorStop(0,"#edcf95"); wood.addColorStop(0.5,"#e2bd7c"); wood.addColorStop(1,"#d6ab68");
+    cx.fillStyle=wood;
+    cx.beginPath();
+    if(cx.roundRect) cx.roundRect(0,0,W,W,16); else cx.rect(0,0,W,W);
+    cx.fill();
+    cx.strokeStyle="rgba(140,100,40,.07)"; cx.lineWidth=2;
+    for(let i=0;i<8;i++){ cx.beginPath(); cx.moveTo(0,i*60+8); cx.bezierCurveTo(W*.3,i*60+18,W*.6,i*60-6,W,i*60+10); cx.stroke(); }
+    cx.strokeStyle="#6d4d22"; cx.lineWidth=1.2;
+    for(let i=0;i<N;i++){
+      cx.beginPath(); cx.moveTo(px(0),px(i)); cx.lineTo(px(N-1),px(i)); cx.stroke();
+      cx.beginPath(); cx.moveTo(px(i),px(0)); cx.lineTo(px(i),px(N-1)); cx.stroke();
+    }
+    cx.fillStyle="#6d4d22";
+    [[2,2],[6,2],[4,4],[2,6],[6,6]].forEach(([x,y])=>{ cx.beginPath(); cx.arc(px(x),px(y),3.5,0,7); cx.fill(); });
+    for(let y=0;y<N;y++)for(let x=0;x<N;x++){
+      const v=board[y*N+x]; if(!v) continue;
+      const g=cx.createRadialGradient(px(x)-cell*.14,px(y)-cell*.16,cell*.06,px(x),px(y),cell*.48);
+      if(v===1){ g.addColorStop(0,"#5c5c5c"); g.addColorStop(1,"#0e0e0e"); }
+      else { g.addColorStop(0,"#ffffff"); g.addColorStop(1,"#bfc4c8"); }
+      cx.fillStyle=g;
+      cx.beginPath(); cx.arc(px(x),px(y),cell*.46,0,7); cx.fill();
+    }
+    if(lastMove){
+      const [x,y,p]=lastMove;
+      cx.fillStyle=p===1?"#fff":"#222";
+      cx.beginPath(); cx.arc(px(x),px(y),cell*.11,0,7); cx.fill();
+    }
+  }
+  function finish(reason){
+    over=true; busy=false;
+    const s=territory(board);
+    let txt;
+    if(s.b>s.w) txt=`黑棋获胜！黑 ${s.b} : 白 ${s.w.toFixed(1)} 🎉`;
+    else if(s.w>s.b) txt=`白棋获胜！白 ${s.w.toFixed(1)} : 黑 ${s.b}`;
+    else txt=`平局！黑 ${s.b} : 白 ${s.w.toFixed(1)}`;
+    $("goTurn").textContent="本局结束";
+    $("goMsg").textContent=(reason||"双方停手，")+txt;
+    if(mode==="ai"&&s.b>s.w&&!rewarded){
+      rewarded=true; gainScore(2,"围棋赢过小蛇！"); toast("🏅 赢了小蛇，奖励 2 分！");
+    }
+  }
+  function pass(){
+    if(over||busy) return;
+    hist.push({board:board.slice(),turn,caps:{...caps},lastMove,ko:new Set(koSet),passCount});
+    passCount++;
+    if(passCount>=2){ finish(); return; }
+    turn=3-turn;
+    $("goTurn").textContent=turn===1?"轮到黑棋":"轮到白棋";
+    $("goMsg").textContent="停一手…";
+    updInfo();
+    if(mode==="ai"&&turn===2) aiTurn();
+  }
+  function undo(){
+    if(busy||!hist.length) return;
+    gen++;
+    let times=mode==="ai"?2:1;
+    while(times-->0&&hist.length){
+      const h=hist.pop(); board=h.board; turn=h.turn; caps=h.caps;
+      lastMove=h.lastMove; koSet=h.ko; passCount=h.passCount;
+    }
+    over=false; rewarded=false;
+    $("goTurn").textContent=turn===1?"轮到黑棋":"轮到白棋";
+    $("goMsg").textContent="";
+    updInfo(); draw();
+  }
+  function aiTurn(){
+    if(over) return;
+    busy=true;
+    $("goTurn").textContent="小蛇思考中…";
+    $("goMsg").textContent="🏆 大师级计算中…";
+    think(s=>{
+      busy=false;
+      if(s<0){ pass(); return; }
+      const sim=play(board,s,turn,key(board));
+      if(!sim){ pass(); return; }
+      commit(s,turn,sim);
+      turn=1;
+      $("goTurn").textContent="轮到黑棋";
+      $("goMsg").textContent="小蛇下完啦，该你啦～";
+    });
+  }
+  cv.addEventListener("pointerdown",e=>{
+    if(over||busy) return;
+    const r=cv.getBoundingClientRect(), scale=W/r.width;
+    const mx=(e.clientX-r.left)*scale, my=(e.clientY-r.top)*scale;
+    const x=Math.round((mx-pad)/cell), y=Math.round((my-pad)/cell);
+    if(!inB(x,y)||board[y*N+x]) return;
+    const s=y*N+x;
+    const sim=play(board,s,turn,key(board));
+    if(!sim){ $("goMsg").textContent="这里不能下：没气了或会重复局面～"; return; }
+    commit(s,turn,sim);
+    turn=3-turn;
+    $("goTurn").textContent=turn===1?"轮到黑棋":"轮到白棋";
+    $("goMsg").textContent="";
+    if(mode==="ai"&&turn===2) aiTurn();
+  });
+  $("goPass").addEventListener("click",pass);
+  $("goUndo").addEventListener("click",undo);
+  $("goRestart").addEventListener("click",()=>{ init(); toast("新的围棋局开始～"); });
+  document.querySelectorAll(".go-mode").forEach(b=>{
+    b.addEventListener("click",()=>{
+      mode=b.dataset.gmode;
+      document.querySelectorAll(".go-mode").forEach(x=>x.classList.toggle("on",x===b));
+      init();
+    });
+  });
+  init();
+  window._go={
+    get state(){ return {turn,over,mode,caps:{...caps},passCount,lastMove,
+      board:toGrid(board).map(r=>r.join(""))}; },
+    set:(g,t)=>{ board=fromGrid(g); turn=t||1; over=false; busy=false; lastMove=null;
+      koSet=new Set(); hist=[]; caps={1:0,2:0}; passCount=0; rewarded=false; gen++; draw(); updInfo(); },
+    cell:(x,y,p)=>{ board[y*N+x]=p; draw(); },
+    pass, undo, restart:init,
+    score:()=>territory(board),
+    busy:()=>busy,
+    // 同步版 AI（测试用，budget 可自定义）
+    ai:(budget)=>{
+      const root=mkNode(board.slice(),turn,-1,null,0);
+      expand(root);
+      const ob=openingMove(board,turn);
+      if(ob>=0){ const k=root.kids.find(c=>c.s===ob); if(k){ k.n=50; k.w=32; } }
+      for(let i=0;i<(budget||300);i++) oneIter(root);
+      const b=bestKid(root);
+      return b?{x:b.s%N,y:(b.s/N)|0,pass:b.s===-1,visits:b.n,win:b.w/Math.max(1,b.n)}:null;
+    }
+  };
+})();
+
+</script>
+</body>
+</html>
