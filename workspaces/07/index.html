@@ -1,0 +1,3784 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>真知棒</title>
+<style>
+  :root{
+    --cream:#F7F1E6;        /* 奶油米白底 */
+    --cream-deep:#EFE3CE;
+    --caramel:#E9C79A;      /* 奶油金发 */
+    --caramel-deep:#D9AE76;
+    --pink:#E9A7B8;         /* 黑夹克上的粉绣花 */
+    --pink-deep:#D9849C;
+    --ink:#3B342E;          /* 深灰（夹克/鞋） */
+    --ink-soft:#6B6159;
+    --white:#FFFDF9;
+    --shadow:0 12px 30px rgba(120,96,70,.16);
+    --shadow-soft:0 6px 18px rgba(120,96,70,.10);
+    --radius:26px;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+  body{
+    font-family:"PingFang SC","Microsoft YaHei","Hiragino Sans GB",sans-serif;
+    background:
+      radial-gradient(circle at 12% 18%, #fff8ea 0, transparent 30%),
+      radial-gradient(circle at 88% 82%, #fbe6ee 0, transparent 32%),
+      var(--cream);
+    color:var(--ink);
+    min-height:100vh;
+    padding:18px clamp(14px,4vw,40px) 40px;
+  }
+  .wrap{max-width:1180px;margin:0 auto}
+
+  /* ---------- 顶部 ---------- */
+  .topbar{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:22px}
+  .brand{display:flex;align-items:center;gap:14px}
+  .brand-avatar{
+    width:62px;height:62px;border-radius:50%;overflow:hidden;
+    border:3px solid #fff;box-shadow:var(--shadow-soft);background:#fff;flex:none;
+  }
+  .brand-avatar img{width:100%;height:100%;object-fit:cover;object-position:top center}
+  .brand h1{font-size:clamp(22px,3.2vw,32px);letter-spacing:2px;color:var(--ink)}
+  .brand h1 span{color:var(--pink-deep)}
+  .brand p{font-size:13px;color:var(--ink-soft);margin-top:2px;letter-spacing:.5px}
+  .me-btn{
+    background:var(--white);border:none;border-radius:18px;padding:10px 18px;
+    font-size:15px;font-weight:700;color:var(--ink);cursor:pointer;
+    box-shadow:var(--shadow-soft);display:flex;align-items:center;gap:8px;
+    transition:transform .15s,box-shadow .15s;
+  }
+  .me-btn:hover{transform:translateY(-2px);box-shadow:var(--shadow)}
+  .me-btn .dot{width:30px;height:30px;border-radius:50%;background:linear-gradient(145deg,var(--caramel),var(--pink));display:grid;place-items:center;color:#fff;font-size:15px}
+
+  /* ---------- 欢迎卡 ---------- */
+  .hero{
+    position:relative;border-radius:var(--radius);overflow:hidden;
+    background:linear-gradient(120deg,#fffaf0 0%,#fdeef2 100%);
+    box-shadow:var(--shadow);margin-bottom:20px;min-height:150px;
+    display:flex;align-items:center;padding:22px 26px;
+  }
+  .hero-txt{flex:1;z-index:2;padding-right:190px}
+  @media(max-width:720px){.hero-txt{padding-right:120px}}
+  .hero-txt .hi{font-size:clamp(19px,2.6vw,26px);font-weight:800;margin-bottom:8px}
+  .hero-txt .hi em{font-style:normal;color:var(--pink-deep)}
+  .hero-txt p{font-size:15px;color:var(--ink-soft);line-height:1.7;max-width:560px}
+  .hero-txt .tags{margin-top:12px;display:flex;gap:8px;flex-wrap:wrap}
+  .tag{background:#fff;border-radius:20px;padding:6px 14px;font-size:13px;color:var(--ink-soft);box-shadow:var(--shadow-soft)}
+  .hero-pet-wrap{position:absolute;right:18px;bottom:-14px;height:250px;width:180px;z-index:3}
+  .hero-pet{height:100%;width:100%;cursor:pointer;filter:drop-shadow(0 10px 14px rgba(120,96,70,.2));transition:transform .2s}
+  .hero-pet:hover{transform:scale(1.05) rotate(-2deg)}
+  .hero-pet img{height:100%;width:100%;object-fit:contain;object-position:bottom center}
+  .hero-pet.tap{animation:moodTap .45s ease}
+  @keyframes moodTap{0%{transform:scale(1)}40%{transform:scale(1.12) rotate(3deg)}100%{transform:scale(1)}}
+  @media(max-width:720px){.hero-pet-wrap{height:180px;width:130px;opacity:.95}}
+  /* 曲琦心情气泡 + 选择器 */
+  .mood-bubble{
+    display:inline-block;margin-top:12px;background:#fff;border-radius:16px;padding:9px 15px;font-size:13px;
+    color:var(--ink-soft);font-weight:600;box-shadow:var(--shadow-soft);position:relative;max-width:440px;
+  }
+  .mood-bubble::before{content:"";position:absolute;left:20px;top:-7px;width:14px;height:14px;background:#fff;transform:rotate(45deg)}
+  .mood-picker{display:flex;gap:6px;margin-top:10px;flex-wrap:wrap}
+  .mood-chip{
+    border:2px solid var(--cream-deep);background:var(--white);border-radius:18px;padding:5px 11px;
+    font-size:12px;font-weight:700;color:var(--ink-soft);cursor:pointer;transition:.15s;
+  }
+  .mood-chip:hover{border-color:var(--pink);transform:translateY(-2px)}
+  .mood-chip.on{background:linear-gradient(135deg,var(--pink),var(--pink-deep));color:#fff;border-color:var(--pink-deep)}
+
+  /* ---------- 工具区 ---------- */
+  .section-title{font-size:18px;font-weight:800;margin:6px 0 14px;display:flex;align-items:center;gap:9px}
+  .section-title::before{content:"";width:8px;height:22px;border-radius:6px;background:linear-gradient(var(--pink),var(--caramel))}
+  .tools{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:26px}
+  @media(max-width:820px){.tools{grid-template-columns:repeat(2,1fr)}}
+  @media(max-width:420px){.tools{grid-template-columns:1fr 1fr;gap:10px}}
+  .tool{
+    background:var(--white);border-radius:22px;padding:20px 16px 18px;text-align:center;
+    cursor:pointer;box-shadow:var(--shadow-soft);border:2px solid transparent;
+    transition:transform .18s,box-shadow .18s,border-color .18s;position:relative;overflow:hidden;
+  }
+  .tool:hover{transform:translateY(-6px);box-shadow:var(--shadow)}
+  .tool.primary{border-color:var(--pink);background:linear-gradient(160deg,#fff 60%,#fff0f4)}
+  .tool .ico{
+    width:76px;height:76px;border-radius:22px;margin:0 auto 12px;overflow:hidden;
+    background:linear-gradient(145deg,var(--cream-deep),#fff);box-shadow:inset 0 -6px 12px rgba(120,96,70,.08);
+  }
+  .tool .ico img{width:100%;height:100%;object-fit:cover;object-position:top center}
+  .tool h3{font-size:18px;margin-bottom:5px}
+  .tool p{font-size:12.5px;color:var(--ink-soft);line-height:1.5;min-height:36px}
+  .tool .badge{
+    position:absolute;top:10px;right:10px;background:var(--ink);color:#fff;
+    font-size:10px;padding:3px 9px;border-radius:12px;letter-spacing:.5px;
+  }
+  .tool.soon .ico{filter:grayscale(.35) opacity(.72)}
+  .tool.soon h3{color:var(--ink-soft)}
+  .tool .go{
+    margin-top:12px;display:inline-block;font-size:13px;font-weight:700;color:var(--pink-deep);
+    background:#fff0f4;border-radius:16px;padding:6px 16px;
+  }
+  .tool.soon .go{color:var(--ink-soft);background:var(--cream)}
+
+  /* ---------- 底部说明 ---------- */
+  .foot{text-align:center;color:var(--ink-soft);font-size:13px;margin-top:30px;line-height:1.8}
+
+  /* ---------- 曲曲工具面板 ---------- */
+  .overlay{
+    position:fixed;inset:0;background:rgba(59,52,46,.42);backdrop-filter:blur(4px);
+    display:none;align-items:center;justify-content:center;padding:16px;z-index:50;
+  }
+  .overlay.open{display:flex}
+  .panel{
+    width:min(1000px,100%);height:min(88vh,760px);background:var(--cream);
+    border-radius:28px;box-shadow:0 30px 70px rgba(0,0,0,.3);overflow:hidden;
+    display:flex;flex-direction:column;
+  }
+  .panel-head{
+    display:flex;align-items:center;justify-content:space-between;padding:16px 22px;
+    background:linear-gradient(120deg,#fffaf0,#fdeef2);border-bottom:2px solid #f3e6d8;
+  }
+  .panel-head .who{display:flex;align-items:center;gap:12px}
+  .panel-head .who img{width:52px;height:52px;border-radius:50%;object-fit:cover;object-position:top center;background:#fff;border:2px solid #fff;box-shadow:var(--shadow-soft)}
+  .panel-head h2{font-size:19px}
+  .panel-head .sub{font-size:12px;color:var(--ink-soft);margin-top:2px}
+  .close-btn{border:none;background:#fff;width:40px;height:40px;border-radius:50%;font-size:22px;color:var(--ink-soft);cursor:pointer;box-shadow:var(--shadow-soft)}
+  .close-btn:hover{color:var(--ink)}
+
+  .panel-body{display:flex;flex:1;min-height:0}
+  /* 左侧：宠物 + 监督状态 */
+  .side{
+    width:270px;flex:none;background:linear-gradient(180deg,#fff6e9,#fbe9f0);
+    padding:18px;display:flex;flex-direction:column;align-items:center;border-right:2px solid #f3e6d8;
+  }
+  @media(max-width:760px){.side{display:none}}
+  .side-pet{width:100%;height:250px;border-radius:20px;overflow:hidden;background:#fff;box-shadow:var(--shadow-soft)}
+  .side-pet img{width:100%;height:100%;object-fit:cover;object-position:top center;transition:opacity .3s}
+  .mood{margin-top:10px;font-size:14px;font-weight:700;color:var(--pink-deep);text-align:center}
+  .supervise{
+    margin-top:16px;width:100%;background:#fff;border-radius:18px;padding:14px;box-shadow:var(--shadow-soft);font-size:13px;
+  }
+  .supervise h4{font-size:14px;margin-bottom:10px;display:flex;align-items:center;gap:6px}
+  .sup-row{display:flex;justify-content:space-between;align-items:center;margin:8px 0;color:var(--ink-soft)}
+  .sup-row b{color:var(--ink);font-size:15px}
+  .sup-bar{height:8px;border-radius:6px;background:var(--cream-deep);overflow:hidden;margin-top:3px}
+  .sup-bar i{display:block;height:100%;border-radius:6px;transition:width .4s}
+  .bar-study{background:linear-gradient(90deg,var(--caramel),var(--caramel-deep))}
+  .bar-screen{background:linear-gradient(90deg,var(--pink),var(--pink-deep))}
+  .tip{margin-top:12px;width:100%;background:#fff8ec;border:2px dashed var(--caramel);border-radius:16px;padding:12px;font-size:12.5px;color:var(--ink-soft);line-height:1.6}
+
+  /* 右侧：对话 */
+  .chat-area{flex:1;display:flex;flex-direction:column;min-width:0}
+  .chat{
+    flex:1;overflow-y:auto;padding:22px;display:flex;flex-direction:column;gap:14px;scroll-behavior:smooth;
+  }
+  .msg{display:flex;gap:10px;align-items:flex-start;max-width:88%}
+  .msg .av{width:38px;height:38px;border-radius:50%;flex:none;overflow:hidden;background:#fff;border:2px solid #fff;box-shadow:var(--shadow-soft)}
+  .msg .av img{width:100%;height:100%;object-fit:cover;object-position:top center}
+  .bubble{padding:12px 16px;border-radius:18px;font-size:14.5px;line-height:1.7;box-shadow:var(--shadow-soft)}
+  .msg.qu .bubble{background:#fff;border-top-left-radius:6px}
+  .msg.me{align-self:flex-end;flex-direction:row-reverse}
+  .msg.me .bubble{background:linear-gradient(135deg,var(--caramel-deep),var(--pink));color:#fff;border-top-right-radius:6px}
+  .msg.me .av{background:linear-gradient(145deg,var(--caramel),var(--pink))}
+  .step-chip{display:inline-block;background:#fff0f4;color:var(--pink-deep);font-size:11px;font-weight:700;padding:2px 10px;border-radius:10px;margin-bottom:6px}
+  .quick{display:flex;gap:8px;flex-wrap:wrap;padding:0 22px 8px}
+  .quick button{
+    border:2px solid var(--caramel);background:#fff;color:var(--ink);border-radius:16px;
+    padding:7px 14px;font-size:13px;cursor:pointer;transition:.15s;
+  }
+  .quick button:hover{background:var(--caramel);color:#fff}
+  .input-row{display:flex;gap:10px;padding:14px 22px 18px;border-top:2px solid #f3e6d8;background:#fffdf9}
+  .input-row input{
+    flex:1;border:2px solid var(--cream-deep);border-radius:16px;padding:12px 16px;font-size:14px;
+    outline:none;background:#fff;font-family:inherit;
+  }
+  .input-row input:focus{border-color:var(--pink)}
+  .send{
+    border:none;background:linear-gradient(135deg,var(--caramel-deep),var(--pink));color:#fff;
+    border-radius:16px;padding:0 24px;font-size:15px;font-weight:700;cursor:pointer;transition:.15s;
+  }
+  .send:hover{filter:brightness(1.05)}
+  .send:active{transform:scale(.96)}
+
+  /* 打字动画 */
+  .typing::after{content:"";animation:blink .8s steps(2) infinite}
+  @keyframes blink{50%{opacity:0}}
+
+  /* ---------- 琦琦工具面板 ---------- */
+  .q-wrap{display:flex;flex:1;min-height:0}
+  .q-main{flex:1;display:flex;flex-direction:column;min-width:0;padding:18px 22px;overflow-y:auto;-webkit-overflow-scrolling:touch}
+  .q-main>*{flex-shrink:0}
+  .q-headrow{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px;flex-wrap:wrap}
+  .q-count{font-size:13px;color:var(--ink-soft);background:#fff;border-radius:14px;padding:7px 14px;box-shadow:var(--shadow-soft)}
+  .q-count b{color:var(--pink-deep);font-size:16px}
+  .q-points{font-size:14px;font-weight:800;color:var(--caramel-deep);background:#fff;border-radius:14px;padding:7px 16px;box-shadow:var(--shadow-soft)}
+  .q-points .coin{display:inline-block;width:20px;height:20px;border-radius:50%;background:linear-gradient(145deg,#f6d365,#e9a23b);color:#fff;text-align:center;line-height:20px;font-size:11px;margin-right:4px}
+
+  /* 添加任务输入 */
+  .q-form{display:flex;gap:8px;flex-wrap:wrap;background:#fff;border-radius:18px;padding:12px;box-shadow:var(--shadow-soft);margin-bottom:6px}
+  .q-form input[type=text]{flex:1;min-width:160px;border:2px solid var(--cream-deep);border-radius:12px;padding:10px 13px;font-size:14px;font-family:inherit;outline:none}
+  .q-form input[type=text]:focus{border-color:var(--pink)}
+  .q-form input[type=number]{width:80px;border:2px solid var(--cream-deep);border-radius:12px;padding:10px 8px;font-size:14px;font-family:inherit;outline:none;text-align:center}
+  .q-form button{border:none;background:linear-gradient(135deg,var(--caramel-deep),var(--pink));color:#fff;border-radius:12px;padding:0 18px;font-size:14px;font-weight:700;cursor:pointer}
+  .q-form button:hover{filter:brightness(1.05)}
+  .q-form button.clear-tasks{background:#fff;color:var(--ink-soft);border:2px solid var(--cream-deep)}
+  .q-form button.clear-tasks:hover{color:var(--pink-deep);border-color:var(--pink);filter:none}
+  .q-form-tip{font-size:12px;color:var(--ink-soft);margin:4px 2px 14px;line-height:1.6}
+
+  /* 任务表（照手绘：任务｜时间｜积分｜勾选） */
+  .q-table{background:#fff;border-radius:18px;overflow:hidden;box-shadow:var(--shadow-soft);flex-shrink:0}
+  .q-tr{display:grid;grid-template-columns:1fr 74px 74px 46px;align-items:center;gap:8px;padding:12px 14px;border-bottom:1px solid #f4ece0}
+  .q-tr:last-child{border-bottom:none}
+  .q-th{background:linear-gradient(90deg,#fff6e9,#fdeef2);font-size:12.5px;font-weight:800;color:var(--ink-soft)}
+  .q-tr .q-taskname{font-size:14.5px;font-weight:600}
+  .q-tr .q-taskname .seq{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--caramel);color:#fff;font-size:11px;margin-right:7px}
+  .q-tr.done .q-taskname{text-decoration:line-through;color:#aaa}
+  .q-min,.q-score{text-align:center;font-size:13.5px;color:var(--ink-soft)}
+  .q-score b{color:var(--pink-deep)}
+  .q-check{width:28px;height:28px;border-radius:8px;border:2px solid var(--caramel);background:#fff;cursor:pointer;font-size:17px;color:transparent;transition:.15s;display:grid;place-items:center}
+  .q-tr.done .q-check{background:var(--pink);border-color:var(--pink);color:#fff}
+  .q-empty{text-align:center;color:var(--ink-soft);font-size:13.5px;padding:30px 14px;line-height:1.8}
+
+  /* 底部红色彩带：每日鼓励语 */
+  .q-ribbon{
+    flex:none;background:linear-gradient(120deg,#E8607A,#D9849C 60%,#e79ab0);
+    color:#fff;padding:16px 22px;font-size:15px;font-weight:700;text-align:center;
+    box-shadow:0 -6px 18px rgba(217,132,156,.3);letter-spacing:.5px;
+  }
+  .q-ribbon .rib-star{margin-right:8px}
+
+  /* 右侧：商城 + 相机 */
+  .q-side{width:250px;flex:none;background:linear-gradient(180deg,#fff6e9,#fbe9f0);border-right:2px solid #f3e6d8;padding:16px;overflow-y:auto;display:flex;flex-direction:column;gap:14px}
+  @media(max-width:760px){.q-side{display:none}}
+  .q-side h4{font-size:14px;margin-bottom:10px;display:flex;align-items:center;gap:6px}
+  .shop-card{background:#fff;border-radius:16px;padding:13px;box-shadow:var(--shadow-soft)}
+  .skin-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .skin{background:var(--cream);border-radius:14px;padding:8px;text-align:center;cursor:pointer;border:2px solid transparent;transition:.15s;position:relative}
+  .skin:hover{transform:translateY(-3px)}
+  .skin.equipped{border-color:var(--pink);background:#fff0f4}
+  .skin img{width:100%;height:82px;object-fit:cover;object-position:top center;border-radius:10px;background:#fff}
+  .skin .sk-name{font-size:11.5px;font-weight:700;margin-top:6px}
+  .skin .sk-cost{font-size:10.5px;margin-top:3px;color:var(--caramel-deep)}
+  .skin.owned .sk-cost{color:#5f9e6e}
+  .skin.equipped .sk-cost{color:var(--pink-deep)}
+  .upload-btn{width:100%;border:2px dashed var(--caramel);background:#fff;border-radius:14px;padding:12px 8px;cursor:pointer;font-size:13px;font-weight:700;color:var(--ink-soft);display:block}
+  .upload-btn:hover{background:#fff8ec}
+  #proofImg{max-width:100%;max-height:130px;border-radius:12px;margin-top:10px;display:none;box-shadow:var(--shadow-soft)}
+
+  /* ---------- 学宠小岛入口 ---------- */
+  .island-entry{
+    display:flex;align-items:center;gap:20px;text-align:left;
+    background:linear-gradient(120deg,#fffaf0,#fdeef2);padding:16px 20px;
+  }
+  .island-entry-img{width:150px;height:110px;border-radius:18px;overflow:hidden;flex:none;box-shadow:var(--shadow-soft)}
+  .island-entry-img img{width:100%;height:100%;object-fit:cover}
+  .island-entry-txt{flex:1}
+  .island-entry-title{font-size:20px;font-weight:800;margin-bottom:6px}
+  .island-entry-txt p{font-size:14px;color:var(--ink-soft);line-height:1.6;max-width:640px}
+  @media(max-width:560px){.island-entry-img{width:96px;height:84px}}
+
+  /* ================= 真真 · 心情账单 ================= */
+  .z-wrap{display:flex;flex:1;min-height:0}
+  .z-main{flex:1;min-width:0;padding:18px 22px;overflow-y:auto}
+  .z-headrow{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:14px}
+  .z-points{font-size:14px;font-weight:800;color:var(--caramel-deep);background:#fff;border-radius:14px;padding:7px 16px;box-shadow:var(--shadow-soft)}
+  .z-points .coin{display:inline-block;width:20px;height:20px;border-radius:50%;background:linear-gradient(145deg,#f6d365,#e9a23b);color:#fff;text-align:center;line-height:20px;font-size:11px;margin-right:4px}
+
+  .z-month{font-size:15px;font-weight:800;color:var(--ink-soft);margin:4px 0 12px}
+  .z-cal{display:grid;grid-template-columns:repeat(7,1fr);gap:9px}
+  @media(max-width:560px){.z-cal{gap:5px}}
+  .z-day{
+    aspect-ratio:1;border-radius:50%;border:3px solid #eadfce;background:#fffdf9;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;
+    cursor:pointer;transition:.15s;position:relative;box-shadow:var(--shadow-soft);
+  }
+  .z-day:hover{transform:translateY(-3px);border-color:var(--pink)}
+  .z-day .dnum{position:absolute;top:5px;left:0;right:0;text-align:center;font-size:10px;color:#b6a898;font-weight:700}
+  .z-day .dface{font-size:26px;line-height:1;margin-top:8px}
+  .z-day .dcost{font-size:9px;color:var(--pink-deep);margin-top:2px}
+  .z-day .dusage{font-size:8px;color:#b08a6a;margin-top:1px;max-width:90%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .z-day.locked{background:repeating-linear-gradient(45deg,#f4eee4,#f4eee4 6px,#f0e8db 6px,#f0e8db 12px);border-color:#e6dcca;cursor:not-allowed;color:#c3b6a6}
+  .z-day.locked:hover{transform:none}
+  .z-day.today{border-color:var(--pink);box-shadow:0 0 0 4px rgba(233,167,184,.25)}
+  .z-day.today::after{content:"今天";position:absolute;bottom:-17px;font-size:9px;color:var(--pink-deep);font-weight:700}
+  .z-day .dlock{font-size:22px;opacity:.55}
+  .z-legend{display:flex;gap:16px;flex-wrap:wrap;font-size:12px;color:var(--ink-soft);margin-top:26px}
+  .z-legend span{display:flex;align-items:center;gap:5px}
+
+  .z-tip{background:#fff8ec;border:2px dashed var(--caramel);border-radius:14px;padding:10px 14px;font-size:12.5px;color:var(--ink-soft);line-height:1.6;margin-top:14px}
+
+  .z-side{width:250px;flex:none;background:linear-gradient(180deg,#fff6e9,#fbe9f0);border-right:2px solid #f3e6d8;padding:16px;display:flex;flex-direction:column;gap:12px;overflow-y:auto}
+  @media(max-width:760px){.z-side{display:none}}
+
+  /* 表情选择条 */
+  .face-picker{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+  .face-opt{width:52px;height:52px;border-radius:16px;border:2px solid var(--cream-deep);background:#fff;cursor:pointer;font-size:26px;display:grid;place-items:center;transition:.15s}
+  .face-opt:hover{transform:scale(1.1);border-color:var(--pink)}
+  .face-opt.sel{border-color:var(--pink);background:#fff0f4}
+
+  /* 弹窗（通用小 modal） */
+  .mini-overlay{position:fixed;inset:0;background:rgba(59,52,46,.5);backdrop-filter:blur(3px);display:none;align-items:center;justify-content:center;padding:16px;z-index:80}
+  .mini-overlay.open{display:flex}
+  .mini-card{width:min(440px,100%);background:var(--cream);border-radius:26px;padding:22px;box-shadow:0 24px 60px rgba(0,0,0,.3);max-height:92vh;overflow-y:auto}
+  .mini-card h3{font-size:18px;margin-bottom:4px}
+  .mini-card .sub{font-size:12px;color:var(--ink-soft);margin-bottom:16px}
+  .mini-label{font-size:13px;font-weight:700;margin:14px 0 8px;color:var(--ink-soft)}
+  .cost-input{width:100%;border:2px solid var(--cream-deep);border-radius:14px;padding:12px 14px;font-size:16px;font-family:inherit;outline:none}
+  .cost-input:focus{border-color:var(--pink)}
+  .cost-label{font-size:12.5px;color:var(--ink-soft);margin:10px 0 5px;font-weight:700}
+  .usage-input{width:100%;border:2px solid var(--cream-deep);border-radius:14px;padding:11px 14px;font-size:14px;font-family:inherit;outline:none;box-sizing:border-box;color:var(--ink)}
+  .usage-input:focus{border-color:var(--pink)}
+  .canvas-box{position:relative;width:100%;height:150px;background:#fff;border:2px dashed var(--caramel);border-radius:16px;overflow:hidden}
+  .canvas-box canvas{width:100%;height:100%;touch-action:none;cursor:crosshair}
+  .canvas-clear{position:absolute;top:8px;right:8px;background:#fff;border:2px solid var(--cream-deep);border-radius:10px;padding:4px 10px;font-size:12px;cursor:pointer}
+  .pen-colors{display:flex;gap:9px;flex-wrap:wrap;margin-bottom:9px;align-items:center}
+  .pen-dot{width:27px;height:27px;border-radius:50%;cursor:pointer;border:3px solid #fff;box-shadow:0 2px 6px rgba(120,96,70,.25);transition:transform .15s,box-shadow .15s}
+  .pen-dot:hover{transform:scale(1.18)}
+  .pen-dot.on{box-shadow:0 0 0 2px var(--pink),0 2px 6px rgba(120,96,70,.25);transform:scale(1.12)}
+  .mini-actions{display:flex;gap:10px;margin-top:18px}
+  .mini-actions button{flex:1;border:none;border-radius:14px;padding:12px;font-size:15px;font-weight:700;cursor:pointer}
+  .btn-main{background:linear-gradient(135deg,var(--caramel-deep),var(--pink));color:#fff}
+  .btn-ghost{background:#fff;color:var(--ink-soft);border:2px solid var(--cream-deep)!important}
+
+  /* ================= 小岛/房屋 ================= */
+  .is-panel{width:min(1040px,100%)}
+  .is-body{flex:1;overflow-y:auto;padding:20px;display:flex;flex-direction:column;gap:16px}
+  .is-scene{position:relative;border-radius:22px;overflow:hidden;box-shadow:var(--shadow);background:#fff;min-height:300px;flex:1}
+  .is-scene img{width:100%;height:100%;object-fit:contain;display:block;background:radial-gradient(circle at 50% 40%,#fffdf8,#f7ecdc)}
+  .is-scene.island-scene img{object-fit:contain}
+  .is-hotspot{position:absolute;transform:translate(-50%,-50%);background:linear-gradient(145deg,var(--caramel),var(--pink));color:#fff;border:3px solid #fff;border-radius:50%;padding:9px 12px;font-size:13px;font-weight:800;cursor:pointer;box-shadow:var(--shadow);white-space:nowrap;animation:floaty 2.6s ease-in-out infinite}
+  .is-hotspot:hover{filter:brightness(1.08)}
+  @keyframes floaty{0%,100%{margin-top:0}50%{margin-top:-7px}}
+  .is-tabs{display:flex;gap:8px;flex-wrap:wrap}
+  .is-tab{border:2px solid var(--cream-deep);background:#fff;border-radius:14px;padding:8px 16px;font-size:13px;font-weight:700;cursor:pointer;color:var(--ink-soft)}
+  .is-tab:hover{border-color:var(--pink)}
+  .is-tab.active{background:var(--pink);color:#fff;border-color:var(--pink)}
+  .is-infobar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+  .is-info{font-size:13px;color:var(--ink-soft);line-height:1.6}
+  .is-points{font-size:14px;font-weight:800;color:var(--caramel-deep);background:#fff;border-radius:14px;padding:8px 16px;box-shadow:var(--shadow-soft)}
+
+  .shop-filter{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px;padding-bottom:14px;border-bottom:2px dashed var(--cream-deep)}
+  .filter-chip{border:2px solid var(--cream-deep);background:#fff;border-radius:18px;padding:7px 15px;font-size:13px;font-weight:700;cursor:pointer;color:var(--ink-soft);transition:.15s;white-space:nowrap}
+  .filter-chip:hover{border-color:var(--pink)}
+  .filter-chip.active{background:linear-gradient(135deg,var(--caramel-deep),var(--pink));color:#fff;border-color:transparent;box-shadow:var(--shadow-soft)}
+  .is-shopgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:12px}
+  .is-item{background:#fff;border-radius:18px;padding:14px 10px;text-align:center;box-shadow:var(--shadow-soft);border:2px solid transparent;cursor:pointer;transition:.15s}
+  .is-item:hover{transform:translateY(-4px)}
+  .is-item .iicon{font-size:42px;line-height:1.2}
+  .is-item .iimg{height:70px;display:flex;align-items:center;justify-content:center}
+  .is-item .iimg img{max-width:100%;max-height:70px;object-fit:contain;filter:drop-shadow(0 3px 4px rgba(120,96,70,.18))}
+  .is-item .iname{font-size:13px;font-weight:700;margin-top:6px}
+  .is-item .icost{font-size:11px;margin-top:4px;color:var(--caramel-deep)}
+  .is-item.owned{border-color:#cfe4cf}
+  .is-item.owned .icost{color:#5f9e6e}
+  .is-item.active{border-color:var(--pink);background:#fff0f4}
+  .is-item.active .icost{color:var(--pink-deep)}
+
+  .room-scene{border-radius:22px;overflow:hidden;box-shadow:var(--shadow);border:3px solid #fff}
+  .room-wall{position:relative;height:210px;background:linear-gradient(180deg,#fff8f0,#f9ecdc);border-bottom:8px solid #e6c9a4;overflow:hidden}
+  .room-wall::after{content:"";position:absolute;left:0;right:0;bottom:-8px;height:8px;background:repeating-linear-gradient(90deg,#e6c9a4,#e6c9a4 18px,#d9b98f 18px,#d9b98f 20px);z-index:1}
+  .room-wall-label,.room-floor-label{position:absolute;left:12px;top:10px;font-size:11px;color:#c0ab95;font-weight:700;letter-spacing:1px;z-index:2}
+  .wall-item,.floor-item{position:absolute;touch-action:none;user-select:none;-webkit-user-drag:none;transition:filter .15s,transform .12s}
+  .wall-item{height:120px;cursor:grab;filter:drop-shadow(0 4px 5px rgba(120,96,70,.2));animation:floaty 3.4s ease-in-out infinite}
+  .floor-item{height:118px;cursor:grab;filter:drop-shadow(0 6px 7px rgba(120,96,70,.25));animation:floaty 3.6s ease-in-out infinite}
+  .wall-item:hover,.floor-item:hover{filter:drop-shadow(0 8px 10px rgba(120,96,70,.35))}
+  .wall-item.dragging,.floor-item.dragging{cursor:grabbing;animation:none;z-index:20;filter:drop-shadow(0 16px 18px rgba(120,96,70,.45));transform:scale(1.1)}
+  .room-floor-area{position:relative;background:linear-gradient(180deg,#f0dcc0,#e5c9a2);min-height:250px}
+  .room-floor{position:relative;min-height:250px;overflow:hidden}
+  .room-floor-label{top:10px}
+  .drag-hint{position:absolute;right:12px;top:10px;font-size:11px;color:#c0ab95;font-weight:700;z-index:2}
+  .room-pet{position:absolute;right:18px;bottom:10px;width:104px;height:132px;border-radius:16px;overflow:hidden;box-shadow:var(--shadow);z-index:5}
+  .room-pet img{width:100%;height:100%;object-fit:cover;object-position:top center;cursor:pointer}
+  .room-tip{font-size:12px;color:var(--ink-soft);margin-top:10px;line-height:1.6}
+  .room-empty{font-size:13px;color:#a89078;line-height:1.8;padding:30px 10px}
+
+  /* ===== 曲琦的冒险地图 ===== */
+  .map-panel{max-width:940px}
+  .map-body{display:block;overflow:auto;padding:18px 22px}
+  .map-head-stats{display:flex;gap:10px;align-items:center}
+  .map-stat{background:var(--white);border-radius:12px;padding:7px 13px;font-size:13px;font-weight:800;box-shadow:var(--shadow-soft);display:flex;align-items:center;gap:6px}
+  .map-stat b{color:var(--pink-deep)}
+  /* 卷轴封面 */
+  .scroll-cover{
+    position:relative;border-radius:20px;overflow:hidden;min-height:360px;
+    background:radial-gradient(circle at 50% 40%,#fffaf0 0%,#f7e9d2 60%,#efd9b6 100%);
+    box-shadow:inset 0 0 0 3px rgba(255,255,255,.5),var(--shadow-soft);
+    display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:24px;
+  }
+  .scroll-cover::before{
+    content:"";position:absolute;inset:0;
+    background-image:radial-gradient(circle at 15% 20%,rgba(217,174,118,.18) 0,transparent 25%),radial-gradient(circle at 85% 80%,rgba(233,167,184,.18) 0,transparent 25%);
+  }
+  .scroll-img{width:min(420px,80%);position:relative;z-index:1;filter:drop-shadow(0 16px 18px rgba(120,96,70,.28));cursor:pointer;transition:transform .25s}
+  .scroll-img:hover{transform:scale(1.05) rotate(-2deg)}
+  .scroll-img.unroll{animation:unrollAnim .8s ease forwards}
+  @keyframes unrollAnim{0%{transform:scale(1)}40%{transform:scale(1.15) rotate(3deg)}100%{transform:scale(1.4) translateY(-20px);opacity:0}}
+  .scroll-cover h3{position:relative;z-index:1;font-size:20px;color:#7a5c3a;letter-spacing:1px}
+  .scroll-cover p{position:relative;z-index:1;font-size:13px;color:#9c7f5e;max-width:420px;text-align:center;line-height:1.7}
+  .unroll-btn{
+    position:relative;z-index:1;border:none;border-radius:16px;padding:13px 30px;font-size:16px;font-weight:800;color:#fff;cursor:pointer;
+    background:linear-gradient(135deg,var(--caramel-deep),#c98f52);box-shadow:0 6px 0 rgba(150,105,55,.3),var(--shadow-soft);transition:.15s;
+  }
+  .unroll-btn:hover{transform:translateY(-3px)}
+  .unroll-btn:active{transform:translateY(3px);box-shadow:0 3px 0 rgba(150,105,55,.3)}
+  /* 展开后的羊皮纸地图 */
+  .map-wrap{
+    position:relative;border-radius:20px;overflow:hidden;padding:18px 16px 22px;
+    background:
+      radial-gradient(circle at 15% 25%,rgba(255,255,255,.55) 0,transparent 28%),
+      radial-gradient(circle at 85% 75%,rgba(217,174,118,.18) 0,transparent 30%),
+      linear-gradient(160deg,#fbf1dd 0%,#f4e4c8 45%,#eedab6 100%);
+    box-shadow:inset 0 0 0 4px rgba(255,252,244,.7),inset 0 0 22px rgba(180,140,90,.2),var(--shadow-soft);
+    animation:fadeIn .4s ease;
+  }
+  @keyframes fadeIn{from{opacity:0;transform:scale(.97)}to{opacity:1;transform:scale(1)}}
+  .map-title{font-size:14px;font-weight:800;color:#7a5c3a;margin-bottom:14px;display:flex;align-items:center;gap:8px}
+  .map-title .sp{flex:1}
+  .map-title .hint{font-size:12px;color:#9c7f5e;font-weight:600}
+  .map-title .reroll{font-size:12px;color:#9c7f5e;background:#fff;border-radius:10px;padding:4px 10px;border:none;cursor:pointer;font-weight:700}
+  /* 8个小岛：4列2行，波浪错落 */
+  .map-path{position:relative;display:grid;grid-template-columns:repeat(4,1fr);gap:14px 10px}
+  .map-row{display:contents}
+  .node{
+    border:none;cursor:pointer;position:relative;padding:6px 4px 10px;
+    background:transparent;display:flex;flex-direction:column;align-items:center;gap:3px;
+    transition:transform .18s;
+  }
+  .node:hover{transform:translateY(-6px)}
+  .node:nth-child(even){margin-top:14px}
+  .node .island-pic{
+    width:100%;max-width:130px;height:118px;object-fit:contain;position:relative;
+    filter:drop-shadow(0 8px 8px rgba(120,96,70,.28));animation:floaty 3.2s ease-in-out infinite;
+  }
+  .node:nth-child(2n) .island-pic{animation-delay:.6s}
+  .node:nth-child(3n) .island-pic{animation-delay:1.1s}
+  .node .lv{position:absolute;top:-4px;left:6px;width:26px;height:26px;border-radius:50%;background:var(--ink);color:#fff;font-size:12px;font-weight:800;display:grid;place-items:center;box-shadow:var(--shadow-soft);z-index:2}
+  .node .nm{font-size:12px;font-weight:800;color:#6b4f2e;text-align:center;line-height:1.3}
+  .node .sc{font-size:11px;font-weight:800;color:#fff;background:linear-gradient(135deg,var(--pink),var(--pink-deep));border-radius:10px;padding:2px 9px}
+  .node.passed .island-pic{filter:drop-shadow(0 8px 8px rgba(120,96,70,.2)) saturate(1.1)}
+  .node.passed::after{content:"✓";position:absolute;top:-4px;right:8px;width:26px;height:26px;border-radius:50%;background:#7cc45a;color:#fff;font-size:16px;font-weight:800;display:grid;place-items:center;box-shadow:var(--shadow-soft);z-index:2}
+  .node.locked .island-pic{filter:grayscale(.9) brightness(.9);opacity:.72;animation:none}
+  .node.locked .nm,.node.locked .sc{color:#a8947c}
+  .node.locked .sc{background:#d8c8b2}
+  .node .lockicon{position:absolute;top:38px;left:50%;transform:translateX(-50%);font-size:26px;z-index:3;filter:drop-shadow(0 2px 3px rgba(0,0,0,.2))}
+  @media(max-width:620px){.map-path{grid-template-columns:repeat(2,1fr)}.node .island-pic{height:100px}}
+  /* 关卡弹窗 */
+  .q-overlay{position:fixed;inset:0;background:rgba(59,52,46,.45);backdrop-filter:blur(4px);display:none;align-items:center;justify-content:center;z-index:120;padding:16px}
+  .q-overlay.open{display:flex}
+  .q-card{background:var(--white);border-radius:26px;padding:24px;max-width:500px;width:100%;box-shadow:var(--shadow);position:relative;animation:pop .25s ease}
+  @keyframes pop{from{transform:scale(.9);opacity:0}to{transform:scale(1);opacity:1}}
+  .q-top{display:flex;align-items:center;gap:12px;margin-bottom:16px}
+  .q-top img{width:56px;height:56px;border-radius:50%;object-fit:cover;object-position:top center;border:3px solid #fff;box-shadow:var(--shadow-soft);flex:none}
+  .q-top .t{font-size:18px;font-weight:800}
+  .q-top .t small{display:block;font-size:12px;color:var(--ink-soft);font-weight:600;margin-top:3px}
+  .q-score-tag{margin-left:auto;background:linear-gradient(135deg,var(--pink),var(--pink-deep));color:#fff;font-size:13px;font-weight:800;border-radius:12px;padding:6px 12px;white-space:nowrap}
+  .q-question{font-size:16px;font-weight:700;line-height:1.6;background:var(--cream);border-radius:16px;padding:16px 18px;margin-bottom:14px}
+  .q-opts{display:flex;flex-direction:column;gap:9px}
+  .q-opt{
+    text-align:left;border:2px solid var(--cream-deep);border-radius:14px;padding:12px 16px;font-size:14px;
+    background:var(--white);color:var(--ink);cursor:pointer;font-family:inherit;transition:.15s;font-weight:600;
+    display:flex;align-items:center;gap:11px;
+  }
+  .q-opt:hover:not(:disabled){border-color:var(--caramel);transform:translateX(3px)}
+  .q-opt .k{width:26px;height:26px;border-radius:8px;background:var(--cream-deep);display:grid;place-items:center;font-size:13px;font-weight:800;flex:none;color:var(--ink-soft)}
+  .q-opt.right{border-color:#7cc45a;background:#f0fae8}
+  .q-opt.right .k{background:#7cc45a;color:#fff}
+  .q-opt.wrong{border-color:#e57a7a;background:#fdf0f0}
+  .q-opt.wrong .k{background:#e57a7a;color:#fff}
+  .q-fb{margin-top:14px;font-size:14px;font-weight:700;line-height:1.6;border-radius:14px;padding:12px 15px;display:none}
+  .q-fb.ok{display:block;background:#f0fae8;color:#4e7a37}
+  .q-fb.no{display:block;background:#fdf0f0;color:#b45050}
+  .q-next{margin-top:14px;width:100%;border:none;border-radius:14px;padding:13px;font-size:15px;font-weight:800;color:#fff;cursor:pointer;background:linear-gradient(135deg,var(--pink),var(--pink-deep));transition:.15s;display:none}
+  .q-next.show{display:block}
+  .q-next:hover{transform:translateY(-2px)}
+  .q-close{position:absolute;top:16px;right:16px;width:32px;height:32px;border-radius:50%;border:none;background:var(--cream);color:var(--ink-soft);font-size:20px;cursor:pointer}
+
+  /* 提示 toast */
+  .yy-panel{max-width:1000px}
+  .yy-btntop{display:flex;gap:8px;align-items:center}
+  .yy-bt{
+    background:var(--white);border:none;border-radius:14px;padding:9px 14px;font-size:13px;font-weight:700;
+    color:var(--ink);cursor:pointer;box-shadow:var(--shadow-soft);transition:.15s;display:flex;align-items:center;gap:6px;
+  }
+  .yy-bt:hover{transform:translateY(-2px)}
+  .yy-bt.on{background:linear-gradient(135deg,#5AC8D8,#3EA9C4);color:#fff}
+  .yy-body{display:grid;grid-template-columns:1fr 1.05fr;gap:18px}
+  @media(max-width:820px){.yy-body{grid-template-columns:1fr}}
+  .yy-card{background:var(--cream);border-radius:20px;padding:16px;box-shadow:var(--shadow-soft inset)}
+  .yy-h{font-size:14px;font-weight:800;color:var(--ink);margin-bottom:12px;display:flex;align-items:center;gap:7px}
+  .yy-h .sp{flex:1}
+  .yy-h .mini{font-size:11px;color:var(--ink-soft);font-weight:600}
+  /* 搜索 */
+  .yy-search{display:flex;gap:8px;margin-bottom:12px}
+  .yy-search input{
+    flex:1;border:2px solid var(--cream-deep);border-radius:14px;padding:11px 14px;font-size:14px;
+    background:var(--white);color:var(--ink);outline:none;font-family:inherit;transition:.15s;
+  }
+  .yy-search input:focus{border-color:var(--pink)}
+  .yy-search button{
+    border:none;border-radius:14px;padding:0 18px;background:linear-gradient(135deg,var(--pink),var(--pink-deep));
+    color:#fff;font-size:14px;font-weight:800;cursor:pointer;transition:.15s;
+  }
+  .yy-search button:hover{transform:translateY(-2px)}
+  .yy-quick{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+  .yy-chip{
+    background:var(--white);border:1.5px solid var(--cream-deep);border-radius:18px;padding:5px 11px;
+    font-size:12px;color:var(--ink-soft);cursor:pointer;transition:.15s;
+  }
+  .yy-chip:hover{border-color:var(--pink);color:var(--pink-deep);transform:translateY(-1px)}
+  /* 列表（勾选框） */
+  .yy-list{max-height:250px;overflow:auto;display:flex;flex-direction:column;gap:7px}
+  .yy-row{
+    display:flex;align-items:center;gap:10px;background:var(--white);border-radius:13px;padding:9px 10px;
+    box-shadow:var(--shadow-soft);cursor:pointer;transition:.15s;border:2px solid transparent;
+  }
+  .yy-row:hover{border-color:var(--caramel)}
+  .yy-row.playing{border-color:var(--pink-deep);background:#fff3f6}
+  .yy-cbox{
+    width:18px;height:18px;border-radius:6px;border:2px solid var(--caramel-deep);flex:none;
+    display:grid;place-items:center;color:#fff;font-size:12px;background:var(--white);
+  }
+  .yy-cbox.on{background:var(--pink-deep);border-color:var(--pink-deep)}
+  .yy-cover{width:40px;height:40px;border-radius:9px;object-fit:cover;background:var(--cream-deep);flex:none}
+  .yy-meta{flex:1;min-width:0}
+  .yy-meta .n{font-size:13px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .yy-meta .a{font-size:11px;color:var(--ink-soft);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .yy-dur{font-size:11px;color:var(--ink-soft);flex:none}
+  .yy-empty{font-size:13px;color:#a89078;line-height:1.9;text-align:center;padding:26px 10px}
+  /* 正在播放 */
+  .yy-now{position:relative;overflow:hidden}
+  .yy-now-top{display:flex;gap:14px;align-items:center}
+  .yy-now-cover{
+    width:92px;height:92px;border-radius:18px;object-fit:cover;background:var(--cream-deep);
+    box-shadow:var(--shadow);flex:none;
+  }
+  .yy-now-info{flex:1;min-width:0}
+  .yy-now-info .t{font-size:17px;font-weight:800;line-height:1.3}
+  .yy-now-info .s{font-size:13px;color:var(--ink-soft);margin-top:4px}
+  .yy-now-info .badge30{display:inline-block;margin-top:8px;font-size:11px;background:#fff0f4;color:var(--pink-deep);border-radius:10px;padding:3px 9px;font-weight:700}
+  .yy-pet{
+    position:absolute;right:10px;bottom:6px;width:78px;height:99px;border-radius:14px;overflow:hidden;
+    box-shadow:var(--shadow-soft);pointer-events:none;opacity:.95;
+  }
+  .yy-pet img{width:100%;height:100%;object-fit:cover;object-position:top center}
+  /* 播放控制 */
+  .yy-ctrl{display:flex;align-items:center;gap:10px;margin-top:14px}
+  .yy-play{
+    width:50px;height:50px;border-radius:50%;border:none;cursor:pointer;flex:none;
+    background:linear-gradient(135deg,var(--pink),var(--pink-deep));color:#fff;font-size:20px;
+    display:grid;place-items:center;box-shadow:var(--shadow);transition:.15s;
+  }
+  .yy-play:hover{transform:scale(1.07)}
+  .yy-skip{
+    width:36px;height:36px;border-radius:50%;border:none;cursor:pointer;flex:none;
+    background:var(--white);color:var(--ink);font-size:15px;box-shadow:var(--shadow-soft);transition:.15s;
+  }
+  .yy-skip:hover{transform:scale(1.08)}
+  .yy-prog-wrap{flex:1;min-width:0}
+  .yy-prog{height:7px;border-radius:6px;background:var(--cream-deep);overflow:hidden;cursor:pointer}
+  .yy-prog i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--caramel),var(--pink));border-radius:6px;transition:width .2s}
+  .yy-time{display:flex;justify-content:space-between;font-size:11px;color:var(--ink-soft);margin-top:4px}
+  /* 视频分享 */
+  .yy-video-box{margin-top:14px}
+  .yy-video{
+    width:100%;border-radius:16px;background:#2a2420;aspect-ratio:16/9;display:grid;place-items:center;
+    color:#fff;font-size:13px;overflow:hidden;box-shadow:var(--shadow-soft);
+  }
+  .yy-video video{width:100%;height:100%;object-fit:contain}
+  .yy-vrow{display:flex;gap:8px;margin-top:10px}
+  .yy-vrow input{
+    flex:1;border:2px solid var(--cream-deep);border-radius:12px;padding:9px 12px;font-size:13px;
+    background:var(--white);color:var(--ink);outline:none;font-family:inherit;min-width:0;
+  }
+  .yy-vrow input:focus{border-color:var(--caramel)}
+  .yy-vbtn{
+    border:none;border-radius:12px;padding:0 13px;background:var(--caramel-deep);color:#fff;
+    font-size:12px;font-weight:700;cursor:pointer;white-space:nowrap;transition:.15s;
+  }
+  .yy-vbtn:hover{transform:translateY(-2px)}
+  .yy-tip{font-size:11px;color:var(--ink-soft);line-height:1.7;margin-top:8px}
+  .yy-loading{font-size:13px;color:var(--ink-soft);text-align:center;padding:20px}
+
+  /* 提示 toast */
+  .toast{
+    position:fixed;left:50%;bottom:34px;transform:translateX(-50%) translateY(20px);
+    background:var(--ink);color:#fff;padding:12px 22px;border-radius:16px;font-size:14px;
+    opacity:0;pointer-events:none;transition:.3s;z-index:99;box-shadow:var(--shadow);
+  }
+  .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+  /* ===== 捏捏 · 解压泡泡纸 ===== */
+  .bubble-body{display:flex;flex-direction:column;overflow-y:auto}
+  .bubble-top{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-bottom:12px;flex-wrap:wrap}
+  .bubble-pet-wrap{display:flex;align-items:center;gap:12px}
+  .bubble-pet{width:66px;height:66px;border-radius:50%;overflow:hidden;border:3px solid #fff;box-shadow:var(--shadow-soft);flex:none;background:#fff}
+  .bubble-pet img{width:100%;height:100%;object-fit:cover;object-position:top center}
+  .bubble-pet.tap{animation:petTap .35s ease}
+  @keyframes petTap{0%,100%{transform:scale(1)}40%{transform:scale(1.12) rotate(-5deg)}}
+  .bubble-say{background:#fff;border-radius:16px;padding:9px 15px;font-size:13.5px;font-weight:700;color:var(--pink-deep);box-shadow:var(--shadow-soft);position:relative}
+  .bubble-say::before{content:"";position:absolute;left:-8px;top:50%;transform:translateY(-50%);border:8px solid transparent;border-right-color:#fff;border-left:0}
+  .bubble-stats{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+  .bs-item{background:#fff;border-radius:14px;padding:8px 14px;font-size:12.5px;color:var(--ink-soft);box-shadow:var(--shadow-soft)}
+  .bs-item b{color:var(--pink-deep);font-size:15px}
+  .bs-sound{background:var(--cream-deep);border-radius:14px;padding:8px 12px;font-size:12px;color:var(--ink-soft)}
+
+  .bubble-sheet{
+    position:relative;flex:1;min-height:320px;overflow:hidden;
+    background:linear-gradient(135deg,rgba(255,255,255,.6) 0%,rgba(255,252,244,.35) 40%,rgba(247,235,212,.55) 100%);
+    border:2px solid rgba(255,255,255,.95);border-radius:20px;padding:15px;
+    box-shadow:inset 0 0 34px rgba(196,168,126,.16),inset 0 2px 0 rgba(255,255,255,.9),0 8px 20px rgba(120,95,65,.15);
+  }
+  .bubble-sheet::before{
+    content:"";position:absolute;inset:0;border-radius:18px;pointer-events:none;
+    background:linear-gradient(115deg,transparent 28%,rgba(255,255,255,.26) 40%,transparent 49%,rgba(255,255,255,.16) 68%,transparent 76%);
+  }
+  .bubble-sheet.shake{animation:sheetShake .5s ease}
+  @keyframes sheetShake{
+    0%,100%{transform:rotate(0) translate(0,0)}
+    15%{transform:rotate(-2deg) translate(-7px,4px)}
+    30%{transform:rotate(2deg) translate(7px,-4px)}
+    45%{transform:rotate(-1.5deg) translate(-5px,3px)}
+    60%{transform:rotate(1.5deg) translate(5px,-3px)}
+    80%{transform:rotate(-.6deg) translate(-2px,1px)}
+  }
+  .bubble-grid{display:grid;grid-template-columns:repeat(10,1fr);gap:9px;position:relative;z-index:1}
+  .pop-bubble{
+    position:relative;width:100%;aspect-ratio:1;border-radius:50%;border:none;padding:0;
+    background:radial-gradient(circle at 33% 27%,
+      rgba(255,255,255,.98) 0%,rgba(255,255,255,.72) 10%,rgba(255,250,235,.46) 26%,
+      rgba(228,208,170,.34) 55%,rgba(190,163,120,.44) 82%,rgba(160,132,92,.52) 100%);
+    box-shadow:inset 0 -4px 7px rgba(140,110,75,.28),inset 0 4px 7px rgba(255,255,255,.85),0 3px 5px rgba(120,92,60,.22);
+    cursor:pointer;transition:transform .12s ease,filter .2s;-webkit-tap-highlight-color:transparent;
+  }
+  .pop-bubble::after{
+    content:"";position:absolute;left:23%;top:17%;width:22%;height:15%;border-radius:50%;
+    background:rgba(255,255,255,.92);filter:blur(1px);transform:rotate(-25deg);
+  }
+  .pop-bubble:hover{transform:scale(1.07);filter:brightness(1.04)}
+  .pop-bubble:active{transform:scale(.93)}
+  .pop-bubble.popped{
+    background:radial-gradient(circle at 50% 48%,rgba(150,122,86,.36) 0%,rgba(185,158,118,.28) 45%,rgba(215,196,162,.38) 80%,rgba(230,214,186,.5) 100%);
+    box-shadow:inset 0 2px 6px rgba(110,86,58,.3),inset 0 -1px 2px rgba(255,255,255,.3);
+    transform:scale(.9);cursor:default;filter:saturate(.7);
+  }
+  .pop-bubble.popped::after{opacity:0}
+  .pop-bubble.popping{animation:popit .2s ease-out}
+  @keyframes popit{0%{transform:scale(1)}45%{transform:scale(1.2)}100%{transform:scale(.9)}}
+
+  .bubble-controls{display:flex;gap:9px;flex-wrap:wrap;margin-top:14px}
+  .bbtn{
+    border:2px solid var(--cream-deep);background:#fff;color:var(--ink);border-radius:14px;
+    padding:10px 16px;font-size:13px;font-weight:700;cursor:pointer;box-shadow:var(--shadow-soft);
+    transition:.15s;font-family:inherit;
+  }
+  .bbtn:hover{transform:translateY(-2px);border-color:var(--pink)}
+  .bbtn.hot{border:none;background:linear-gradient(135deg,var(--caramel-deep),var(--pink));color:#fff}
+  .bbtn.ghost{color:var(--ink-soft)}
+
+  /* 玩具切换 tab */
+  .toy-tabs{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+  .toy-tab{
+    border:2px solid var(--cream-deep);background:#fff;color:var(--ink-soft);
+    border-radius:16px;padding:9px 16px;font-size:13.5px;font-weight:700;cursor:pointer;
+    box-shadow:var(--shadow-soft);transition:.15s;font-family:inherit;
+  }
+  .toy-tab:hover{transform:translateY(-2px);border-color:var(--pink)}
+  .toy-tab.on{background:linear-gradient(135deg,var(--pink),var(--pink-deep));color:#fff;border-color:var(--pink-deep);box-shadow:var(--shadow)}
+  .toy-stage{width:100%}
+
+  /* 脆皮捏捏 */
+  .squishy-tray{
+    display:grid;grid-template-columns:repeat(4,1fr);gap:16px;padding:20px 14px;
+    background:radial-gradient(circle at 50% 0%,#fff,var(--cream));border:2px solid #fff;
+    border-radius:20px;box-shadow:var(--shadow-soft);min-height:330px;align-items:center;
+  }
+  .squishy{display:flex;flex-direction:column;align-items:center;gap:10px;user-select:none;touch-action:none;cursor:pointer}
+  .sq-body{
+    position:relative;width:118px;height:118px;transition:transform .5s cubic-bezier(.2,1.6,.4,1);
+    filter:drop-shadow(0 12px 10px rgba(120,90,60,.22));transform-origin:50% 90%;
+  }
+  .sq-body::after{
+    content:"";position:absolute;left:20%;top:12%;width:34%;height:20%;border-radius:50%;
+    background:linear-gradient(160deg,rgba(255,255,255,.85),rgba(255,255,255,0));transform:rotate(-20deg);pointer-events:none;
+  }
+  .sq-face{position:absolute;left:0;right:0;top:52%;text-align:center;pointer-events:none}
+  .sq-eye{display:inline-block;width:7px;height:9px;border-radius:50%;background:#5a4636;margin:0 9px;position:relative}
+  .sq-eye::after{content:"";position:absolute;right:1px;top:1px;width:2.5px;height:2.5px;background:#fff;border-radius:50%}
+  .sq-mouth{display:block;width:12px;height:6px;border:2px solid #5a4636;border-top:0;border-radius:0 0 9px 9px;margin:4px auto 0}
+  .sq-cheek{position:absolute;top:6px;width:13px;height:8px;border-radius:50%;background:rgba(233,120,150,.45)}
+  .sq-cheek.l{left:20%}.sq-cheek.r{right:20%}
+  .sq-name{font-size:12.5px;font-weight:700;color:var(--ink-soft);background:#fff;border-radius:12px;padding:4px 12px;box-shadow:var(--shadow-soft)}
+  /* 四种捏捏造型 */
+  .sq-strawberry{border-radius:48% 52% 46% 54% / 50% 46% 54% 50%;background:radial-gradient(circle at 34% 26%,#fff 0%,#ffd9e2 16%,#f7a9bd 55%,#e77896 100%);box-shadow:inset 0 -12px 18px rgba(160,60,90,.28),inset 0 8px 14px rgba(255,255,255,.7)}
+  .sq-matcha{border-radius:50% 50% 46% 54% / 48% 52% 48% 52%;background:radial-gradient(circle at 34% 26%,#fff 0%,#e7f3c8 16%,#b7d787 55%,#8fb75f 100%);box-shadow:inset 0 -12px 18px rgba(70,110,40,.28),inset 0 8px 14px rgba(255,255,255,.7)}
+  .sq-peach{border-radius:48% 52% 50% 50% / 52% 48% 52% 48%;background:radial-gradient(circle at 34% 26%,#fff 0%,#ffe0cf 16%,#ffb99f 55%,#f28f78 100%);box-shadow:inset 0 -12px 18px rgba(170,70,50,.26),inset 0 8px 14px rgba(255,255,255,.7)}
+  .sq-bear{border-radius:46% 54% 50% 50% / 50% 50% 50% 50%;background:radial-gradient(circle at 34% 26%,#fff 0%,#f6ddc4 16%,#dcae80 55%,#bd885b 100%);box-shadow:inset 0 -12px 18px rgba(120,75,40,.3),inset 0 8px 14px rgba(255,255,255,.7)}
+  .sq-bear::before,.sq-strawberry::before{
+    content:"";position:absolute;left:14%;top:-9%;width:32px;height:32px;border-radius:50% 50% 45% 55%;
+    background:inherit;box-shadow:inset -3px -5px 8px rgba(0,0,0,.12);
+  }
+  .sq-bear::before{left:auto;right:14%}
+  /* 蜡裹层：半透明蜡壳 + 光泽 + 裂纹 */
+  .sq-body.squishy-wax .wax-coat{
+    position:absolute;inset:0;border-radius:inherit;pointer-events:none;
+    background:linear-gradient(135deg,rgba(255,255,255,.5) 0%,rgba(255,255,255,.06) 40%,rgba(255,255,255,.34) 70%,rgba(255,255,255,.05) 100%);
+    box-shadow:inset 0 0 0 3px rgba(255,255,255,.55),inset 0 0 14px rgba(255,255,255,.6);
+    transition:opacity .15s;
+  }
+  .sq-body.squishy-wax .wax-crack{position:absolute;inset:0;pointer-events:none;opacity:0;transition:opacity .12s}
+  .sq-body.squishy-wax .wax-crack::before,.sq-body.squishy-wax .wax-crack::after{
+    content:"";position:absolute;background:rgba(255,255,255,.92);box-shadow:0 0 3px rgba(120,90,60,.3)
+  }
+  .sq-body.squishy-wax .wax-crack::before{left:30%;top:8%;width:2.5px;height:52%;transform:rotate(18deg);border-radius:2px}
+  .sq-body.squishy-wax .wax-crack::after{left:38%;top:30%;width:2px;height:38%;transform:rotate(-38deg);border-radius:2px;box-shadow:56px 6px 0 rgba(255,255,255,.85)}
+  .sq-body.squishy-wax.cracked .wax-crack{opacity:1}
+  .sq-body.squishy-wax.cracked .wax-coat{opacity:.45}
+
+  /* ===== 财富木鱼 ===== */
+  .muyu-wrap{position:relative;display:grid;place-items:center;min-height:320px;border:2px solid #fff;border-radius:20px;background:radial-gradient(circle at 50% 88%,#fffdf5,#f5e8cf);box-shadow:var(--shadow-soft);overflow:hidden;touch-action:manipulation}
+  .muyu-count{position:absolute;top:12px;left:50%;transform:translateX(-50%);z-index:7;background:#fff;border:2px solid #f0dcaa;border-radius:999px;padding:7px 18px;font-size:15px;font-weight:900;color:#a8761c;box-shadow:var(--shadow-soft);white-space:nowrap}
+  .muyu-count.bump{animation:wealthBump .36s cubic-bezier(.2,1.7,.4,1)}
+  @keyframes wealthBump{0%{transform:translateX(-50%) scale(1)}45%{transform:translateX(-50%) scale(1.22)}100%{transform:translateX(-50%) scale(1)}}
+  .muyu-scene{position:relative;width:260px;height:230px;display:grid;place-items:center}
+  .muyu-fish{position:relative;width:208px;height:148px;cursor:pointer;user-select:none;z-index:2;border-radius:48% 52% 46% 54% / 58% 56% 44% 42%;background:radial-gradient(ellipse at 38% 20%,#f3cf8d 0%,#d99b4f 42%,#b16f2c 78%,#8a4c1b 100%);box-shadow:inset 0 -14px 20px rgba(90,45,10,.35),inset 0 12px 18px rgba(255,235,190,.55),0 18px 22px rgba(120,75,30,.3);transform-origin:50% 82%;transition:transform .12s ease-out}
+  .muyu-fish::before{content:"";position:absolute;left:19%;top:11%;width:36%;height:22%;border-radius:50%;background:linear-gradient(150deg,rgba(255,244,215,.9),rgba(255,244,215,0));transform:rotate(-16deg);pointer-events:none}
+  .muyu-fish::after{content:"";position:absolute;left:18%;right:18%;bottom:-10px;height:16px;border-radius:50%;background:rgba(90,45,10,.2);filter:blur(5px);z-index:-1}
+  .muyu-slot{position:absolute;left:25%;right:25%;top:33%;height:9px;border-radius:9px;background:linear-gradient(180deg,#6b3a14,#47240a);box-shadow:inset 0 2px 3px rgba(0,0,0,.5),0 2px 0 rgba(255,225,170,.4)}
+  .muyu-face{position:absolute;left:0;right:0;top:53%;text-align:center;pointer-events:none}
+  .muyu-face .eye{display:inline-block;width:9px;height:11px;border-radius:50%;background:#4a2a10;margin:0 13px;position:relative}
+  .muyu-face .eye::after{content:"";position:absolute;right:1.5px;top:1px;width:3px;height:3px;background:#fff;border-radius:50%}
+  .muyu-face .mouth{display:block;width:13px;height:7px;border:2px solid #4a2a10;border-top:0;border-radius:0 0 10px 10px;margin:4px auto 0}
+  .muyu-mallet{position:absolute;right:16px;top:24px;width:24px;height:118px;z-index:4;pointer-events:none;transform-origin:50% 90%;transform:rotate(28deg);transition:transform .1s ease-out}
+  .muyu-mallet::before{content:"";position:absolute;left:8px;top:26px;width:8px;height:92px;border-radius:6px;background:linear-gradient(90deg,#a8712f,#e3b571 45%,#a8712f);box-shadow:0 2px 4px rgba(90,45,10,.28)}
+  .muyu-mallet::after{content:"";position:absolute;left:0;top:0;width:24px;height:30px;border-radius:50% 50% 45% 45%;background:radial-gradient(circle at 35% 25%,#f3cf8d,#c98a42 55%,#965d26 100%);box-shadow:0 3px 6px rgba(90,45,10,.32)}
+  .muyu-mallet.knock{transform:rotate(3deg)}
+  .muyu-fish.hit{transform:scale(1.05,.9) translateY(5px)}
+  .wealth-pop{position:absolute;z-index:8;pointer-events:none;font-size:20px;font-weight:900;color:#dd8518;text-shadow:0 2px 0 #fff,0 4px 10px rgba(221,133,24,.45);white-space:nowrap;animation:wealthFloat 1.1s ease-out forwards}
+  @keyframes wealthFloat{0%{opacity:0;transform:translate(-50%,12px) scale(.6)}20%{opacity:1;transform:translate(-50%,-6px) scale(1.12)}100%{opacity:0;transform:translate(-50%,-94px) scale(1)}}
+  .coin-spark{position:absolute;z-index:6;pointer-events:none;width:12px;height:12px;border-radius:50%;background:radial-gradient(circle at 32% 28%,#fff6c4,#f5c542 55%,#d69a1d);box-shadow:0 0 6px rgba(245,197,66,.75);animation:coinFly .8s ease-out forwards}
+  @keyframes coinFly{0%{opacity:1;transform:translate(0,0) scale(1)}100%{opacity:0;transform:translate(var(--cx),var(--cy)) scale(.35)}}
+
+  /* ===== 分部位换装 ===== */
+  .dress-layout{display:grid;grid-template-columns:320px 1fr;gap:18px;align-items:start;padding:6px 2px}
+  @media(max-width:820px){.dress-layout{grid-template-columns:1fr}}
+  .dress-stage{background:radial-gradient(circle at 50% 20%,#fff,var(--cream-deep));border:2px solid #fff;border-radius:22px;padding:12px;box-shadow:var(--shadow-soft);text-align:center}
+  .dress-paperdoll{position:relative;width:100%;max-width:300px;margin:0 auto;aspect-ratio:1024/1466}
+  .dress-paperdoll img{position:absolute;left:0;top:0;width:100%;height:100%;object-fit:contain;image-rendering:auto}
+  .dress-stage .dress-name{margin-top:8px;font-size:14px;font-weight:800;color:var(--pink-deep)}
+  .dress-stage .dress-tip{font-size:11.5px;color:var(--ink-soft);line-height:1.6;margin-top:4px}
+  .dress-slots{display:flex;flex-direction:column;gap:12px}
+  .dress-slot{background:#fff;border-radius:16px;padding:12px 14px;box-shadow:var(--shadow-soft)}
+  .dress-slot h4{margin:0 0 9px;font-size:14px;color:var(--ink);display:flex;align-items:center;gap:6px}
+  .dress-slot h4 .cur{font-size:11px;font-weight:600;color:var(--pink-deep);margin-left:auto}
+  .dress-opts{display:flex;gap:9px;flex-wrap:wrap}
+  .dress-opt{width:74px;border:2px solid var(--cream-deep);border-radius:13px;padding:6px 4px 5px;text-align:center;cursor:pointer;transition:.15s;background:var(--cream);position:relative}
+  .dress-opt:hover{transform:translateY(-3px);border-color:var(--pink)}
+  .dress-opt.on{border-color:var(--pink);background:#fff0f4}
+  .dress-opt.locked{opacity:.62}
+  .dress-opt img{width:100%;height:56px;object-fit:contain;display:block}
+  .dress-opt .dn{font-size:10.5px;font-weight:700;color:var(--ink);margin-top:2px;line-height:1.2}
+  .dress-opt .dc{font-size:9.5px;margin-top:2px;color:var(--caramel-deep)}
+  .dress-opt.on .dc{color:var(--pink-deep)}
+  .dress-opt.locked .dc{color:#5f9e6e}
+  .dress-opt .naked{height:56px;display:grid;place-items:center;font-size:26px;color:var(--ink-soft)}
+  .dress-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:4px}
+
+  /* 捏捏小屋入口缩略图 */
+  .nie-entry-img{position:relative;display:flex;align-items:center;justify-content:center;gap:6px;background:radial-gradient(circle at 50% 30%,#fff,#ffeef3)}
+  .nie-entry-img .nie-mini{width:52px;height:52px;transform:none;filter:drop-shadow(0 6px 5px rgba(120,90,60,.22))}
+  .nie-entry-img .nie-mini .sq-eye{width:4px;height:5px;margin:0 5px;background:#5a4636}
+  .nie-entry-img .nie-mini .sq-eye::after{display:none}
+  .nie-entry-img .nie-muyu{
+    position:relative;border-radius:48% 52% 46% 54% / 58% 56% 44% 42%;
+    background:radial-gradient(ellipse at 38% 20%,#f3cf8d 0%,#d99b4f 42%,#b16f2c 78%,#8a4c1b 100%);
+    box-shadow:inset 0 -8px 12px rgba(90,45,10,.35),inset 0 6px 10px rgba(255,235,190,.55);
+    display:grid;place-items:center;
+  }
+  .nie-entry-img .nie-muyu::before{content:"";position:absolute;left:25%;right:25%;top:32%;height:4px;border-radius:4px;background:#5c300f;box-shadow:0 1px 0 rgba(255,225,170,.5)}
+  .nie-entry-img .nie-muyu .sq-eye{margin-top:8px}
+
+  /* ===== 棋艺区 ===== */
+  .chess-entry-img{background:radial-gradient(circle at 50% 25%,#fffdf6,#f3e7cf)}
+  .chess-mini{filter:drop-shadow(0 6px 4px rgba(110,80,45,.3))}
+  .chess-mini-king,.chess-mini-queen{font-size:40px;line-height:1}
+  .chess-mini-king{color:#4a3a2c;text-shadow:0 2px 1px rgba(255,255,255,.6)}
+  .chess-mini-queen{color:#fff;text-shadow:0 1px 2px rgba(90,60,35,.55),0 0 0 1px #c9a86f}
+  .chess-mini-stone{width:34px;height:34px;border-radius:50%;background:radial-gradient(circle at 34% 28%,#fff,#e7dcc8 60%,#c9b99b);border:1px solid #b9a684}
+
+  .chess-panel{width:min(920px,96vw);max-height:94vh;overflow:auto}
+  .chess-panel .panel-body{display:block}
+  .chess-modebar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:4px 2px 14px}
+  .chess-mode-label{font-size:13px;font-weight:800;color:var(--ink-soft)}
+  .mode-btn{padding:8px 15px;border-radius:13px;border:2px solid var(--cream-deep);background:var(--cream);font-weight:800;font-size:12.5px;color:var(--ink-soft);cursor:pointer;transition:.15s}
+  .mode-btn:hover{transform:translateY(-2px);border-color:var(--pink)}
+  .mode-btn.on{background:linear-gradient(135deg,#7db0e0,#5a8fd0);color:#fff;border-color:transparent;box-shadow:var(--shadow-soft)}
+  .chess-tabs{display:flex;flex-direction:row;gap:9px;flex-wrap:wrap;padding:2px 2px 12px}
+  .chess-tab{flex:none}
+  .chess-tab{padding:9px 18px;border-radius:14px;border:2px solid var(--cream-deep);background:var(--cream);font-weight:800;font-size:14px;color:var(--ink-soft);cursor:pointer;transition:.15s}
+  .chess-tab:hover{transform:translateY(-2px);border-color:var(--pink)}
+  .chess-tab.on{background:linear-gradient(135deg,var(--caramel-deep),var(--pink));color:#fff;border-color:transparent;box-shadow:var(--shadow-soft)}
+  .chess-view{display:none}
+  .chess-view.on{display:block}
+  .chess-stage{display:grid;grid-template-columns:minmax(0,1fr) 210px;gap:18px;align-items:start}
+  @media(max-width:760px){.chess-stage{grid-template-columns:1fr}}
+  .chess-board-wrap{display:flex;justify-content:center;padding:14px;border-radius:20px;background:radial-gradient(circle at 50% 20%,#fff,#f7eddc);box-shadow:var(--shadow-soft);border:2px solid #fff}
+  .cboard{display:grid;gap:0;border-radius:10px;overflow:hidden;box-shadow:0 8px 20px rgba(110,80,45,.28),0 0 0 5px #8b6b46,0 0 0 8px #a98659;touch-action:manipulation;user-select:none}
+  .cboard.tt{width:min(360px,80vw);grid-template-columns:repeat(3,1fr)}
+  .cboard.gm{width:min(460px,84vw);grid-template-columns:repeat(13,1fr)}
+  .cboard.ch{width:min(460px,84vw);grid-template-columns:repeat(8,1fr)}
+  .ccell{position:relative;aspect-ratio:1;display:grid;place-items:center;cursor:pointer;border:none;padding:0;font-size:0;transition:background .12s}
+  .cboard.tt .ccell{background:linear-gradient(145deg,#fff6e8,#f0dfc2);border:2px solid #d9bd92}
+  .cboard.gm .ccell{background:#f3e2c4;border:1px solid rgba(150,115,70,.18)}
+  .cboard.gm .ccell.light{background:#f7ead2}
+  .cboard.ch .ccell.light{background:#f2dfbe}
+  .cboard.ch .ccell.dark{background:#a9784f}
+  .cboard .ccell:hover{filter:brightness(1.06)}
+  .cboard .ccell.hl::after{content:"";position:absolute;inset:8%;border-radius:50%;background:rgba(255,224,120,.55);box-shadow:0 0 0 3px rgba(255,210,90,.5)}
+  .cboard.ch .ccell.sel::after{content:"";position:absolute;inset:3%;border:3px solid #ffd863;border-radius:6px;box-shadow:0 0 12px rgba(255,216,99,.8)}
+  .cboard.ch .ccell.hint::before{content:"";width:26%;height:26%;border-radius:50%;background:rgba(60,180,110,.6)}
+  .cstone{width:78%;height:78%;border-radius:50%;display:block}
+  .cstone.x{background:radial-gradient(circle at 34% 28%,#ff9a8b,#e2573f 62%,#b53a26);box-shadow:inset 0 -3px 5px rgba(120,30,20,.4),0 3px 5px rgba(120,30,20,.3)}
+  .cstone.o{background:radial-gradient(circle at 34% 28%,#fff,#eef3f6 60%,#b9c9d4);box-shadow:inset 0 -3px 5px rgba(90,110,130,.35),0 3px 5px rgba(90,110,130,.3)}
+  .cstone.b{background:radial-gradient(circle at 34% 28%,#6b6b73,#2c2c33 65%,#141419);box-shadow:inset 0 -3px 5px rgba(0,0,0,.5),0 3px 5px rgba(0,0,0,.4)}
+  .cstone.w{background:radial-gradient(circle at 34% 28%,#fff,#f3ede0 62%,#cdbfa2);box-shadow:inset 0 -3px 5px rgba(120,100,70,.4),0 3px 5px rgba(120,100,70,.35)}
+  .cpiece{font-size:clamp(18px,5.2vw,34px);line-height:1;filter:drop-shadow(0 3px 2px rgba(0,0,0,.35))}
+  .cpiece.wb{color:#fffaf0;text-shadow:0 0 0 1px #7a5a38,0 2px 2px rgba(0,0,0,.45)}
+  .cpiece.bb{color:#2b2119;text-shadow:0 1px 0 rgba(255,255,255,.25),0 2px 2px rgba(0,0,0,.4)}
+  .chess-side{display:flex;flex-direction:column;gap:12px}
+  .chess-card{background:#fff;border-radius:16px;padding:14px;box-shadow:var(--shadow-soft)}
+  .chess-card h4{margin:0 0 8px;font-size:14px;color:var(--ink)}
+  .chess-status{font-size:13px;line-height:1.7;color:var(--ink-soft);min-height:44px}
+  .chess-status b{color:var(--pink-deep)}
+  .turn-badge{display:inline-flex;align-items:center;gap:6px;padding:5px 12px;border-radius:999px;font-weight:800;font-size:12px;margin-bottom:8px}
+  .turn-badge.me{background:#fdeef2;color:#c0567a}
+  .turn-badge.ai{background:#eef1f4;color:#5a6472}
+  .chess-btns{display:flex;flex-direction:column;gap:8px}
+  .cbtn{padding:10px 12px;border-radius:12px;border:none;font-weight:800;font-size:13px;cursor:pointer;transition:.15s}
+  .cbtn:hover{transform:translateY(-2px)}
+  .cbtn.primary{background:linear-gradient(135deg,var(--caramel-deep),var(--pink));color:#fff}
+  .cbtn.ghost{background:var(--cream);color:var(--ink-soft)}
+  .chess-score{display:flex;gap:10px;font-size:12px;color:var(--ink-soft);flex-wrap:wrap}
+  .chess-score span{background:var(--cream);padding:5px 10px;border-radius:10px}
+  .chess-win{animation:chessWin .6s ease}
+  @keyframes chessWin{0%{transform:scale(1)}50%{transform:scale(1.07)}100%{transform:scale(1)}}
+
+  /* ===== 明星介绍页 ===== */
+  .star-panel{width:min(960px,96vw);max-height:94vh;overflow:auto}
+  .star-panel .panel-body{display:block}
+  .star-body{padding:4px 6px 10px}
+  .star-card{border-radius:22px;padding:16px 18px;margin-bottom:16px;box-shadow:var(--shadow-soft);border:2px solid #fff;position:relative;overflow:hidden}
+  .star-card::before{content:"";position:absolute;inset:0;opacity:.5;pointer-events:none}
+  .star-yuqi{background:linear-gradient(135deg,#fff0f5,#fbe6ef)}
+  .star-yuqi::before{background:radial-gradient(circle at 12% 20%,rgba(255,255,255,.9),transparent 55%)}
+  .star-zhen{background:linear-gradient(135deg,#eef6ff,#e6f0fb)}
+  .star-zhen::before{background:radial-gradient(circle at 12% 20%,rgba(255,255,255,.9),transparent 55%)}
+  .star-card>*{position:relative;z-index:1}
+  .star-name{font-size:24px;font-weight:900;color:var(--ink);letter-spacing:1px;display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+  .star-name span{font-size:13px;font-weight:700;color:var(--ink-soft);letter-spacing:0}
+  .star-tags{display:flex;gap:7px;flex-wrap:wrap;margin:8px 0 12px}
+  .star-tags span{background:rgba(255,255,255,.85);border:1.5px solid rgba(210,160,120,.35);border-radius:999px;padding:4px 11px;font-size:12px;font-weight:700;color:var(--caramel-deep)}
+  .star-row{display:flex;gap:10px;font-size:13px;line-height:1.7;margin-bottom:5px;align-items:baseline}
+  .star-row b{flex:none;min-width:46px;color:var(--pink-deep);font-weight:800}
+  .star-zhen .star-row b{color:#4a7fb5}
+  .star-row span{color:var(--ink)}
+  .star-fact{margin-top:11px;background:rgba(255,255,255,.8);border-radius:12px;padding:9px 12px;font-size:12.5px;line-height:1.7;color:var(--ink-soft);border-left:4px solid var(--pink)}
+  .star-zhen .star-fact{border-left-color:#7db0e0}
+  .star-foot{text-align:center;font-size:13px;color:var(--ink-soft);padding:10px;line-height:1.7}
+
+  /* ===== 记事本 ===== */
+  .note-panel{width:min(940px,96vw);max-height:92vh}
+  .note-panel .panel-body{display:block}
+  .note-layout{display:grid;grid-template-columns:250px 1fr;gap:16px;padding:4px 6px 10px;min-height:380px}
+  @media(max-width:720px){.note-layout{grid-template-columns:1fr}}
+  .note-side{background:var(--cream);border-radius:18px;padding:12px;box-shadow:var(--shadow-soft inset)}
+  .note-new{width:100%;border:none;border-radius:14px;padding:11px;font-size:13.5px;font-weight:800;color:#fff;background:linear-gradient(135deg,var(--pink),var(--caramel));cursor:pointer;box-shadow:var(--shadow-soft);transition:.15s}
+  .note-new:hover{transform:translateY(-2px)}
+  .note-list{display:flex;flex-direction:column;gap:8px;margin-top:10px;max-height:380px;overflow:auto}
+  .note-item{border:2px solid #fff;border-radius:14px;padding:10px 12px;background:#fff;cursor:pointer;box-shadow:var(--shadow-soft);transition:.15s}
+  .note-item:hover{transform:translateX(2px)}
+  .note-item.on{border-color:var(--pink);background:#fff6f9}
+  .note-item h4{font-size:13.5px;color:var(--ink);margin:0 0 4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .note-item p{font-size:11.5px;color:var(--ink-soft);margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .note-item time{font-size:10.5px;color:#b9a795}
+  .note-empty{font-size:12.5px;color:var(--ink-soft);text-align:center;padding:26px 10px;line-height:1.7}
+  .note-main{display:flex;flex-direction:column;gap:10px;min-width:0}
+  .note-title{border:2px solid #fff;border-radius:14px;padding:11px 14px;font-size:17px;font-weight:800;color:var(--ink);background:var(--cream);box-shadow:var(--shadow-soft inset);width:100%;box-sizing:border-box;outline:none}
+  .note-title:focus,.note-body-input:focus{border-color:var(--pink);background:#fffdfb}
+  .note-body-input{flex:1;min-height:230px;border:2px solid #fff;border-radius:16px;padding:14px;font-size:13.5px;line-height:1.8;color:var(--ink);background:var(--cream);box-shadow:var(--shadow-soft inset);resize:vertical;width:100%;box-sizing:border-box;font-family:inherit;outline:none}
+  .note-bar{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+  .cbtn.small{padding:8px 14px;font-size:12.5px}
+  .note-saved{font-size:11.5px;color:var(--ink-soft);margin-left:auto}
+
+  /* ===== 首页 · 明星简介墙 ===== */
+  .star-wall{display:flex;gap:18px;flex-wrap:wrap;margin:0 0 18px}
+  .star-wall-card{
+    flex:1 1 300px;min-width:0;cursor:pointer;border-radius:22px;padding:16px 20px;
+    border:2px solid #fff;box-shadow:var(--shadow-soft);
+    transition:transform .18s,box-shadow .18s;position:relative;overflow:hidden;
+  }
+  .star-wall-card:hover{transform:translateY(-4px);box-shadow:var(--shadow)}
+  .star-wall-card::before{content:"";position:absolute;inset:0;opacity:.55;pointer-events:none}
+  .star-wall-card.yuqi{background:linear-gradient(135deg,#fff0f5,#fbe6ef)}
+  .star-wall-card.yuqi::before{background:radial-gradient(circle at 10% 15%,rgba(255,255,255,.95),transparent 55%)}
+  .star-wall-card.zhen{background:linear-gradient(135deg,#eef6ff,#e6f0fb)}
+  .star-wall-card.zhen::before{background:radial-gradient(circle at 10% 15%,rgba(255,255,255,.95),transparent 55%)}
+  .star-wall-card>*{position:relative;z-index:1}
+  .star-wall-name{font-size:20px;font-weight:900;color:var(--ink)}
+  .star-wall-name small{font-size:12px;font-weight:700;color:var(--ink-soft);margin-left:8px}
+  .star-wall-tags{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}
+  .star-wall-tags span{background:rgba(255,255,255,.85);border:1.5px solid rgba(210,160,120,.35);border-radius:999px;padding:3px 10px;font-size:11.5px;font-weight:700;color:var(--caramel-deep)}
+  .star-wall-line{font-size:12.5px;color:var(--ink-soft);line-height:1.7}
+  .star-wall-go{display:inline-block;margin-top:9px;font-size:12px;font-weight:800;color:var(--pink-deep)}
+  .star-wall-card.zhen .star-wall-go{color:#4a7fb5}
+  @media(max-width:540px){.star-wall{gap:12px}.star-wall-card{flex-basis:100%}}
+
+  @media(max-width:640px){
+
+    .bubble-grid{grid-template-columns:repeat(6,1fr);gap:7px}
+    .bubble-top{flex-direction:column;align-items:flex-start}
+    .squishy-tray{grid-template-columns:repeat(2,1fr)}
+  }
+</style>
+<link rel="stylesheet" href="../../responsive-performance.css"><link rel="stylesheet" href="../../site-navigation.css"><script defer src="../../site-navigation.js" data-lab-return data-parent="../../index.html" data-label="返回学习工作台" data-home-tab="workspaces"></script></head>
+<body>
+<div class="wrap">
+
+  <!-- 顶部 -->
+  <div class="topbar">
+    <div class="brand">
+      <div class="brand-avatar"><img decoding="async" src="assets/b9108d9590f611b13ac0.png" alt="曲琦"></div>
+      <div>
+        <h1>真知<span>棒</span></h1>
+        <p>家用学习小天地 · 张家瑜专属</p>
+      </div>
+    </div>
+    <button class="me-btn" onclick="toast('这是「我」的入口，以后可以继续完善哦～')">
+      <span class="dot">瑜</span> 我
+    </button>
+  </div>
+
+  <!-- 欢迎卡 -->
+  <div class="hero">
+    <div class="hero-txt">
+      <div class="hi">嗨，家瑜！<em>曲琦</em>在这儿陪你啦 ✨</div>
+      <p>今天想学什么、想问什么，都可以点下面的小工具。不会的题不用急，曲琦不会直接给答案，会像好朋友一样一步一步问你、陪你想出来。</p>
+      <div class="mood-bubble" id="moodBubble">点右边的曲琦，看看她现在的样子～</div>
+      <div class="mood-picker" id="moodPicker"></div>
+      <div class="tags">
+        <span class="tag">🏸 羽毛球</span>
+        <span class="tag">⭐ 追星</span>
+        <span class="tag">📺 综艺短剧</span>
+        <span class="tag">🧩 拼豆</span>
+      </div>
+    </div>
+    <div class="hero-pet-wrap">
+      <div class="hero-pet" id="heroPet" onclick="cycleMood()" title="点我有惊喜～"><img decoding="async" id="heroPetImg" src="assets/2688113adff0cb98c5d5.png" alt="曲琦"></div>
+    </div>
+  </div>
+
+  <!-- 工具入口 -->
+  <div class="section-title">我的小工具</div>
+  <div class="tools">
+    <div class="tool primary" onclick="openQuqu()">
+      <span class="badge">可用</span>
+      <div class="ico"><img decoding="async" src="assets/4ff0537ec67e77105671.png" alt="曲曲"></div>
+      <h3>曲曲</h3>
+      <p>陪你学习、监督玩手机，不会的题一步步引导你</p>
+      <span class="go">立即使用 →</span>
+    </div>
+    <div class="tool primary" onclick="openQiqi()">
+      <span class="badge">可用</span>
+      <div class="ico"><img decoding="async" src="assets/f148c2a9b1f9016bd3b4.png" alt="琦琦"></div>
+      <h3>琦琦</h3>
+      <p>排学习任务、领积分，还能换学宠皮肤</p>
+      <span class="go">立即使用 →</span>
+    </div>
+    <div class="tool primary" onclick="openZhenzhen()">
+      <span class="badge">可用</span>
+      <div class="ico"><img decoding="async" src="assets/b9108d9590f611b13ac0.png" alt="真真"></div>
+      <h3>真真</h3>
+      <p>记录每天心情和花费，坚持记录领积分</p>
+      <span class="go">立即使用 →</span>
+    </div>
+    <div class="tool primary" onclick="openNotebook()">
+      <span class="badge">可用</span>
+      <div class="ico"><img decoding="async" src="assets/c50b61ee12e8fba7250c.png" alt="源源"></div>
+      <h3>源源</h3>
+      <p>随手记下想法、作业和心情，曲琦帮你收好</p>
+      <span class="go">立即使用 →</span>
+    </div>
+  </div>
+
+  <!-- 学宠小岛入口 -->
+  <div class="section-title" style="margin-top:6px">曲琦的小天地</div>
+  <div class="tool island-entry" onclick="openIsland()">
+    <div class="island-entry-img"><img decoding="async" src="assets/07a3c6e183b2963a3c51.png" alt="曲琦的小岛"></div>
+    <div class="island-entry-txt">
+      <div class="island-entry-title">🏝️ 曲琦的小岛</div>
+      <p>去小岛看看曲琦的家，给小屋换外观、加家具、布置房间，还能用积分在商城兑换～</p>
+      <span class="go" style="margin-top:10px">进去逛逛 →</span>
+    </div>
+  </div>
+  <div class="tool island-entry" onclick="openMap()" style="margin-top:14px;background:linear-gradient(120deg,#fffaf0,#fdeef2)">
+    <div class="island-entry-img"><img decoding="async" src="assets/599d26331cfed32e45e8.png" alt="曲琦的冒险地图卷轴"></div>
+    <div class="island-entry-txt">
+      <div class="island-entry-title">🗺️ 曲琦的冒险地图</div>
+      <p>展开卷轴，8 座小岛 8 道关卡！羽毛球、追星、拼豆、学习…关卡每天换新题，每过一关得 10～30 分，攒着去商城换东西～</p>
+      <span class="go" style="margin-top:10px">开始闯关 →</span>
+    </div>
+  </div>
+  <div class="tool island-entry" onclick="openBubble()" style="margin-top:14px;background:linear-gradient(120deg,#fff7f2,#fdeef4)">
+    <div class="island-entry-img nie-entry-img">
+      <div class="nie-mini sq-body sq-strawberry"><span class="sq-eye"></span><span class="sq-eye"></span></div>
+      <div class="nie-mini nie-muyu"><span class="sq-eye"></span><span class="sq-eye"></span></div>
+    </div>
+    <div class="island-entry-txt">
+      <div class="island-entry-title">🧸 曲琦的捏捏小屋</div>
+      <p>三种解压玩具随便挑：快递气泡膜戳破了啪啪响、蜡裹捏捏按下去咔嚓裂开、财富木鱼敲一下蹦出"财富+1"～随手玩一玩，烦恼都跑光！</p>
+      <span class="go" style="margin-top:10px">进去捏一捏 →</span>
+    </div>
+  </div>
+  <div class="tool island-entry" onclick="openChess()" style="margin-top:14px;background:linear-gradient(120deg,#fffaf2,#f6efe0)">
+    <div class="island-entry-img chess-entry-img">
+      <div class="chess-mini chess-mini-king">♚</div>
+      <div class="chess-mini chess-mini-queen">♛</div>
+      <div class="chess-mini chess-mini-stone"></div>
+    </div>
+    <div class="island-entry-txt">
+      <div class="island-entry-title">♟️ 曲琦的棋艺区</div>
+      <p>和曲琦下棋：井字棋、五子棋、国际象棋！动动脑筋赢一局，还能领积分～</p>
+      <span class="go" style="margin-top:10px">去下棋 →</span>
+    </div>
+  </div>
+
+  <div class="foot">
+    曲琦工作台 · 由 张家瑜 和 曲琦 一起慢慢长大 🌱<br>
+    页面会一直保留你已经确认过的内容，想加新东西随时说～
+  </div>
+</div>
+
+<!-- 曲曲工具面板 -->
+<div class="overlay" id="overlay">
+  <div class="panel">
+    <div class="panel-head">
+      <div class="who">
+        <img decoding="async" id="headPet" src="assets/4ff0537ec67e77105671.png" alt="曲曲">
+        <div>
+          <h2>曲曲 · 学习小伙伴</h2>
+          <div class="sub">不直接给答案 · 一个问题一个问题陪你想</div>
+        </div>
+      </div>
+      <button class="close-btn" onclick="closeQuqu()" aria-label="关闭">×</button>
+    </div>
+
+    <div class="panel-body">
+      <!-- 左侧监督 -->
+      <div class="side">
+        <div class="side-pet"><img decoding="async" id="sidePet" src="assets/4ff0537ec67e77105671.png" alt="曲曲状态"></div>
+        <div class="mood" id="mood">📖 认真陪你学习中</div>
+
+        <div class="supervise">
+          <h4>⏱️ 今日小监督</h4>
+          <div class="sup-row"><span>学习专注</span><b id="studyVal">25 分钟</b></div>
+          <div class="sup-bar"><i class="bar-study" id="studyBar" style="width:42%"></i></div>
+          <div class="sup-row" style="margin-top:12px"><span>电子产品</span><b id="screenVal">30 分钟</b></div>
+          <div class="sup-bar"><i class="bar-screen" id="screenBar" style="width:50%"></i></div>
+        </div>
+
+        <div class="tip" id="tipBox">
+          💡 小提醒：学一会儿就休息一下眼睛，起来动一动，对羽毛球也有帮助哦～
+        </div>
+      </div>
+
+      <!-- 右侧对话 -->
+      <div class="chat-area">
+        <div class="chat" id="chat"></div>
+        <div class="quick" id="quick"></div>
+        <div class="input-row">
+          <input id="inp" type="text" placeholder="把不会的题，或者想说的话打在这里…" onkeydown="if(event.key==='Enter')send()">
+          <button class="send" onclick="send()">发送</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- 琦琦工具面板 -->
+<div class="overlay" id="qiqiOverlay">
+  <div class="panel">
+    <div class="panel-head">
+      <div class="who">
+        <img decoding="async" src="assets/f148c2a9b1f9016bd3b4.png" alt="琦琦" style="width:52px;height:52px;border-radius:50%;object-fit:cover;object-position:top center;background:#fff;border:2px solid #fff;box-shadow:var(--shadow-soft)">
+        <div>
+          <h2>琦琦 · 学习计划官</h2>
+          <div class="sub">你说任务 · 她来安排 · 完成领积分换皮肤</div>
+        </div>
+      </div>
+      <button class="close-btn" onclick="closeQiqi()" aria-label="关闭">×</button>
+    </div>
+
+    <div class="q-wrap">
+      <!-- 左侧：任务区（照手绘布局） -->
+      <div class="q-main">
+        <div class="q-headrow">
+          <div class="section-title" style="margin:0">今日任务 <span id="taskToday" style="font-size:12px;font-weight:700;color:var(--pink-deep);margin-left:6px"></span></div>
+          <div style="display:flex;gap:10px;flex-wrap:wrap">
+            <div class="q-count">共 <b id="taskCount">0</b> 项 · 已完成 <b id="doneCount">0</b></div>
+            <div class="q-points"><span class="coin">★</span><span id="pointsVal">0</span> 积分</div>
+          </div>
+        </div>
+
+        <div class="q-form">
+          <input type="text" id="taskName" placeholder="比如：先完成数学练习册，再背 20 个单词" onkeydown="if(event.key==='Enter')addTask()">
+          <input type="number" id="taskMin" placeholder="分钟" min="1" max="600" value="30">
+          <button onclick="addTask()">＋ 添加</button>
+          <button class="clear-tasks" onclick="clearTasks()">🧹 清空任务</button>
+        </div>
+        <div class="q-form-tip">💡 小提示：用"，再""然后"把几件事连起来写。任务每天会自动清空，第二天就是全新的一天啦～</div>
+
+        <div class="q-table">
+          <div class="q-tr q-th">
+            <div>任务</div><div class="q-min">时间</div><div class="q-score">积分</div><div style="text-align:center">完成</div>
+          </div>
+          <div id="taskRows"></div>
+        </div>
+      </div>
+
+      <!-- 右侧：商城 + 相机 -->
+      <div class="q-side">
+        <div class="shop-card">
+          <h4>🎁 积分商城 · 换皮肤</h4>
+          <div class="skin-grid" id="skinGrid"></div>
+        </div>
+        <div class="shop-card">
+          <h4>📷 拍照上传</h4>
+          <button class="upload-btn" onclick="document.getElementById('proofInput').click()">点这里上传作业照片</button>
+          <input type="file" id="proofInput" accept="image/*" style="display:none" onchange="showProof(event)">
+          <img decoding="async" id="proofImg" alt="作业照片">
+          <div style="font-size:11.5px;color:var(--ink-soft);margin-top:8px;line-height:1.6">做完的任务可以拍照留个纪念～</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="q-ribbon" id="ribbon"><span class="rib-star">✦</span><span id="ribbonText">今天也要加油呀！</span></div>
+  </div>
+</div>
+
+<!-- 真真工具面板 -->
+<div class="overlay" id="zhenzhenOverlay">
+  <div class="panel">
+    <div class="panel-head">
+      <div class="who">
+        <img decoding="async" src="assets/b9108d9590f611b13ac0.png" alt="真真" style="width:52px;height:52px;border-radius:50%;object-fit:cover;object-position:top center;background:#fff;border:2px solid #fff;box-shadow:var(--shadow-soft)">
+        <div>
+          <h2>真真 · 心情记账本</h2>
+          <div class="sub">每天记一记心情和花费 · 坚持就领积分</div>
+        </div>
+      </div>
+      <button class="close-btn" onclick="closeZhenzhen()" aria-label="关闭">×</button>
+    </div>
+
+    <div class="z-wrap">
+      <div class="z-main">
+        <div class="z-headrow">
+          <div class="section-title" style="margin:0">心心 情情</div>
+          <div class="z-points"><span class="coin">★</span><span id="zPointsVal">0</span> 积分</div>
+        </div>
+        <div class="z-month" id="zMonth">— 月</div>
+        <div class="z-cal" id="zCal"></div>
+        <div class="z-legend">
+          <span><b>😊</b> 已记录</span>
+          <span><b>🔒</b> 还没到那天（未解锁）</span>
+          <span><b>粉色圈</b> 今天</span>
+        </div>
+        <div class="z-tip">💡 点今天的圆圈，选一个表情、画一画、填一下今天花了多少钱。每记录一天就 +10 积分；以后的日子会先锁着，到了那天才能记哦～</div>
+      </div>
+
+      <div class="z-side">
+        <div class="shop-card">
+          <h4>📒 本月小统计</h4>
+          <div style="font-size:13px;line-height:2;color:var(--ink-soft)">
+            <div>记录天数：<b id="zDays" style="color:var(--pink-deep)">0</b> 天</div>
+            <div>本月花费：<b id="zTotal" style="color:var(--caramel-deep)">0</b> 元</div>
+            <div>连续记录：<b id="zStreak" style="color:var(--pink-deep)">0</b> 天</div>
+          </div>
+        </div>
+        <div class="shop-card">
+          <h4>🎁 我的积分</h4>
+          <div style="font-size:13px;line-height:1.7;color:var(--ink-soft)">攒够积分去「曲琦的小岛」商城兑换服装、家具和小屋外观吧～</div>
+          <button class="upload-btn" style="margin-top:10px" onclick="closeZhenzhen();openIsland()">去小岛商城 →</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- 记录当天的小弹窗 -->
+<div class="mini-overlay" id="zRecordOverlay">
+  <div class="mini-card">
+    <h3 id="zRecordTitle">今天心情怎么样？</h3>
+    <div class="sub" id="zRecordDate"></div>
+
+    <div class="mini-label">① 选一个心情</div>
+    <div class="face-picker" id="facePicker"></div>
+
+    <div class="mini-label">② 也可以自己画一画（可选）</div>
+    <div class="pen-colors" id="penColors"></div>
+    <div class="canvas-box">
+      <canvas id="drawCanvas" width="400" height="150"></canvas>
+      <button class="canvas-clear" onclick="clearCanvas()">清空</button>
+    </div>
+
+    <div class="mini-label">③ 今天花了多少钱？（元）</div>
+    <input class="cost-input" id="costInput" type="number" min="0" step="0.5" placeholder="比如 12.5，没有就填 0">
+    <div class="cost-label">这笔钱用来干什么啦？（选填）</div>
+    <input class="usage-input" id="usageInput" type="text" maxlength="30" placeholder="比如：买文具、吃奶茶、打车…">
+
+    <div class="mini-actions">
+      <button class="btn-ghost" onclick="closeRecord()">取消</button>
+      <button class="btn-main" onclick="saveRecord()">保存记录 +10 ★</button>
+    </div>
+  </div>
+</div>
+
+<!-- 学宠小岛面板 -->
+<div class="overlay" id="islandOverlay">
+  <div class="panel is-panel">
+    <div class="panel-head">
+      <div class="who">
+        <img decoding="async" src="assets/07a3c6e183b2963a3c51.png" alt="小岛" style="width:52px;height:52px;border-radius:14px;object-fit:cover;background:#fff;border:2px solid #fff;box-shadow:var(--shadow-soft)">
+        <div>
+          <h2>曲琦的小岛</h2>
+          <div class="sub">逛小岛 · 布置小屋 · 打扮房间 · 积分商城</div>
+        </div>
+      </div>
+      <button class="close-btn" onclick="closeIsland()" aria-label="关闭">×</button>
+    </div>
+
+    <div class="is-body">
+      <div class="is-tabs">
+        <div class="is-tab active" id="tab-island" onclick="switchIsland('island')">🗺️ 总地图</div>
+        <div class="is-tab" id="tab-house" onclick="switchIsland('house')">🏠 小屋</div>
+        <div class="is-tab" id="tab-room" onclick="switchIsland('room')">🛋️ 房间</div>
+        <div class="is-tab" id="tab-shop" onclick="switchIsland('shop')">🎁 商城</div>
+      </div>
+
+      <div class="is-infobar">
+        <div class="is-info" id="isHint">点小岛上发光的按钮，就能进入曲琦的小家～</div>
+        <div class="is-points"><span class="coin" style="display:inline-block;width:20px;height:20px;border-radius:50%;background:linear-gradient(145deg,#f6d365,#e9a23b);color:#fff;text-align:center;line-height:20px;font-size:11px;margin-right:4px">★</span><span id="isPointsVal">0</span> 积分</div>
+      </div>
+
+      <!-- 总地图 -->
+      <div class="is-scene island-scene" id="view-island">
+        <img decoding="async" src="assets/07a3c6e183b2963a3c51.png" alt="曲琦的小岛">
+        <div class="is-hotspot" style="left:64%;top:47%" onclick="switchIsland('house')">🏠 小屋</div>
+        <div class="is-hotspot" style="left:33%;top:62%" onclick="switchIsland('shop')">🎁 商城</div>
+        <div class="is-hotspot" style="left:51%;top:28%" onclick="switchIsland('room')">🛋️ 房间</div>
+      </div>
+
+      <!-- 小屋外观 -->
+      <div class="is-scene" id="view-house" style="display:none">
+        <img decoding="async" src="assets/ccfa0e73c491c2c80bc6.png" alt="曲琦的小屋">
+        <div class="is-hotspot" style="left:88%;top:14%" onclick="switchIsland('shop')">🎁 换外观</div>
+      </div>
+
+      <!-- 房间 -->
+      <div id="view-room" style="display:none">
+        <div class="room-scene">
+          <div class="room-wall" id="roomWall">
+            <div class="room-wall-label">墙面装饰</div>
+          </div>
+          <div class="room-floor-area">
+            <div class="room-floor" id="roomFloor">
+              <div class="room-floor-label">地板家具</div>
+            </div>
+            <div class="room-pet" title="这是曲琦"><img decoding="async" id="roomPetImg" src="assets/b9108d9590f611b13ac0.png" alt="曲琦"></div>
+          </div>
+        </div>
+        <div class="room-tip">💡 按住家具可以拖到任意位置摆放，松手就固定住；点一下家具就收起来；想添新家具，去商城用积分兑换～</div>
+      </div>
+
+      <!-- 商城 -->
+      <div id="view-shop" style="display:none">
+        <div class="shop-filter" id="shopFilter"></div>
+        <div class="is-shopgrid" id="isShopGrid"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- 源源 · 追星介绍页 -->
+<div class="overlay" id="yuanyuanOverlay">
+  <div class="panel star-panel">
+    <div class="panel-head">
+      <div class="who">
+        <img decoding="async" src="assets/72b095ae401bb79dade0.png" alt="曲琦" style="width:54px;height:54px;border-radius:50%;object-fit:cover;object-position:top center;border:3px solid #fff;box-shadow:var(--shadow-soft);flex:none">
+        <div>
+          <h2>⭐ 我喜欢的明星 · 宋雨琦 &amp; 张真源</h2>
+          <div class="sub">把喜欢的两个人都记下来，一起为他们加油～</div>
+        </div>
+      </div>
+      <button class="close-btn" onclick="closeYuanyuan()" aria-label="关闭">×</button>
+    </div>
+
+    <div class="panel-body star-body">
+      <!-- 宋雨琦 -->
+      <div class="star-card star-yuqi">
+        <div class="star-info">
+          <div class="star-name">宋雨琦 <span>YUQI</span></div>
+          <div class="star-tags"><span>🎤 歌手</span><span>🎬 演员</span><span>💃 舞者</span></div>
+          <div class="star-row"><b>生日</b><span>1999年9月23日 · 北京</span></div>
+          <div class="star-row"><b>组合</b><span>韩国女子组合 i-dle 成员</span></div>
+          <div class="star-row"><b>出道</b><span>2018年5月，随组合发专辑《I am》</span></div>
+          <div class="star-row"><b>代表作</b><span>LATATA、TOMBOY、Queencard、A Page、Motivation</span></div>
+          <div class="star-row"><b>综艺</b><span>《奔跑吧》常驻主持、《爆裂舞台》</span></div>
+          <div class="star-fact">✨ 小知识：她从小学街舞和傣族舞，2015年被 CUBE 公司选中当练习生；粉丝名就叫"曲琦"哦，和工作台的曲琦一样～</div>
+        </div>
+      </div>
+
+      <!-- 张真源 -->
+      <div class="star-card star-zhen">
+        <div class="star-info">
+          <div class="star-name">张真源 <span>Zhen Yuan</span></div>
+          <div class="star-tags"><span>🎤 歌手</span><span>🎬 演员</span><span>🎭 音乐剧</span></div>
+          <div class="star-row"><b>生日</b><span>2003年4月16日 · 重庆</span></div>
+          <div class="star-row"><b>组合</b><span>时代少年团成员</span></div>
+          <div class="star-row"><b>学业</b><span>毕业于中央戏剧学院音乐剧表演专业</span></div>
+          <div class="star-row"><b>代表作</b><span>《光影》《心桥》《全校通报》《爆米花》《要你管》</span></div>
+          <div class="star-row"><b>综艺</b><span>《时光音乐会2》《全员加速中2023》《接招吧！前辈》</span></div>
+          <div class="star-fact">✨ 小知识：2015年加入 TF 家族当练习生，2019年加入时代少年团；就读中央戏剧学院音乐剧表演专业，还演过音乐剧《家》～</div>
+        </div>
+      </div>
+
+      <div class="star-foot">💛 追星也要好好学习哦——把喜欢的他们当作努力的动力，一起慢慢长大～</div>
+    </div>
+  </div>
+</div>
+
+<!-- 记事本 -->
+<div class="overlay" id="notebookOverlay">
+  <div class="panel note-panel">
+    <div class="panel-head">
+      <div class="who">
+        <img decoding="async" src="assets/72b095ae401bb79dade0.png" alt="曲琦" style="width:54px;height:54px;border-radius:50%;object-fit:cover;object-position:top center;border:3px solid #fff;box-shadow:var(--shadow-soft);flex:none">
+        <div>
+          <h2>📒 记事本</h2>
+          <div class="sub">随手记一记，曲琦帮你把小秘密都收好～</div>
+        </div>
+      </div>
+      <button class="close-btn" onclick="closeNotebook()" aria-label="关闭">×</button>
+    </div>
+
+    <div class="panel-body">
+      <div class="note-layout">
+        <div class="note-side">
+          <button class="note-new" onclick="noteNew()">＋ 写一篇</button>
+          <div class="note-list" id="noteList"></div>
+        </div>
+        <div class="note-main">
+          <input class="note-title" id="noteTitle" placeholder="给这篇起个标题吧～" maxlength="40" oninput="noteInput()">
+          <textarea class="note-body-input" id="noteBody" placeholder="今天发生了什么？写下来吧，曲琦帮你记着～" oninput="noteInput()"></textarea>
+          <div class="note-bar">
+            <button class="cbtn ghost small" onclick="noteDelete()">🗑 删除</button>
+            <span class="note-saved" id="noteSaved">写好后自动保存 ✓</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- 曲琦的冒险地图 -->
+<div class="overlay" id="mapOverlay">
+  <div class="panel map-panel">
+    <div class="panel-head">
+      <div class="who">
+        <img decoding="async" src="assets/c50b61ee12e8fba7250c.png" alt="曲琦" style="width:54px;height:54px;border-radius:50%;object-fit:cover;object-position:top center;border:3px solid #fff;box-shadow:var(--shadow-soft);flex:none">
+        <div>
+          <h2>🗺️ 曲琦的冒险地图</h2>
+          <div class="sub">一关一关闯，每关都有小挑战，过关攒积分</div>
+        </div>
+      </div>
+      <div class="map-head-stats">
+        <div class="map-stat">★ 积分 <b id="mapPoints">0</b></div>
+        <button class="close-btn" onclick="closeMap()" aria-label="关闭">×</button>
+      </div>
+    </div>
+
+    <div class="panel-body map-body">
+      <!-- 卷轴封面 -->
+      <div class="scroll-cover" id="scrollCover">
+        <img decoding="async" class="scroll-img" id="scrollImg" src="assets/599d26331cfed32e45e8.png" alt="卷起来的藏宝地图" onclick="unrollScroll()">
+        <h3>🗺️ 一卷藏宝地图</h3>
+        <p>曲琦找到一卷神奇地图，里面藏着 8 座小岛，每座岛上都有一道关卡。关卡每天都会换新题哦，今天没想出来，明天再来试试～展开卷轴，一关一关去闯吧！</p>
+        <button class="unroll-btn" onclick="unrollScroll()">📜 展开卷轴</button>
+      </div>
+      <!-- 展开后的地图 -->
+      <div id="mapContent" style="display:none">
+        <div class="map-wrap">
+          <div class="map-title">🌈 闯关小岛 <span class="sp"></span><span class="hint" id="mapProgress">已过 0 / 8 关</span><button class="reroll" onclick="rollScroll()">📜 收起卷轴</button></div>
+          <div class="map-path" id="mapPath"></div>
+        </div>
+        <div class="room-tip" style="margin-top:12px">💡 从第一座岛开始，答对就过关拿积分；答错没关系，再想想就能重试。积分能去小岛商城换东西～</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- 解压捏捏：泡泡纸 -->
+<div class="overlay" id="bubbleOverlay">
+  <div class="panel bubble-panel">
+    <div class="panel-head">
+      <div class="who">
+        <img decoding="async" src="assets/2688113adff0cb98c5d5.png" alt="曲琦" style="width:54px;height:54px;border-radius:50%;object-fit:cover;object-position:top center;border:3px solid #fff;box-shadow:var(--shadow-soft);flex:none">
+        <div>
+          <h2>🧸 捏捏小屋 · 解压玩具箱</h2>
+          <div class="sub">挑一个喜欢的玩具，戳一戳、捏一捏，把烦恼都捏跑～</div>
+        </div>
+      </div>
+      <button class="close-btn" onclick="closeBubble()" aria-label="关闭">×</button>
+    </div>
+
+    <div class="panel-body bubble-body">
+      <!-- 玩具切换 -->
+      <div class="toy-tabs" id="toyTabs">
+        <button class="toy-tab on" data-toy="bubble" onclick="switchToy('bubble')">🫧 快递气泡膜</button>
+        <button class="toy-tab" data-toy="squishy" onclick="switchToy('squishy')">🕯️ 蜡裹捏捏</button>
+        <button class="toy-tab" data-toy="muyu" onclick="switchToy('muyu')">🪵 财富木鱼</button>
+      </div>
+
+      <!-- 共有顶部：曲琦 + 台词 + 统计 -->
+      <div class="bubble-top">
+        <div class="bubble-pet-wrap">
+          <div class="bubble-pet" id="bubblePet"><img decoding="async" id="bubblePetImg" src="assets/2688113adff0cb98c5d5.png" alt="曲琦"></div>
+          <div class="bubble-say" id="bubbleSay">来，挑一个玩具试试～</div>
+        </div>
+        <div class="bubble-stats">
+          <div class="bs-item" id="bsCount">本张 <b id="bubblePopped">0</b> / <span id="bubbleTotal">48</span></div>
+          <div class="bs-item">累计解压 <b id="bubbleAllTime">0</b></div>
+          <div class="bs-sound" id="bsSound">🔊 音效开</div>
+        </div>
+      </div>
+
+      <!-- 舞台1：快递气泡膜 -->
+      <div class="toy-stage" id="toy-bubble">
+        <div class="bubble-sheet" id="bubbleSheet">
+          <div class="bubble-grid" id="bubbleGrid"></div>
+        </div>
+        <div class="bubble-controls">
+          <button class="bbtn sound-toggle" onclick="toggleBubbleSound()">🔊 音效开</button>
+          <button class="bbtn" onclick="bubbleSmash()">📦 摔一下快递</button>
+          <button class="bbtn hot" onclick="popAllBubbles()">💥 全部戳破</button>
+          <button class="bbtn ghost" onclick="resetBubbles()">♻️ 换新气泡膜</button>
+        </div>
+        <div class="room-tip" style="margin-top:12px">💡 每个泡泡的声音都不太一样，戴上耳机戳更解压哦～戳完一整张就换新膜再来一遍！</div>
+      </div>
+
+      <!-- 舞台2：脆皮捏捏 -->
+      <div class="toy-stage" id="toy-squishy" style="display:none">
+        <div class="squishy-tray" id="squishyTray"></div>
+        <div class="bubble-controls">
+          <button class="bbtn sound-toggle" onclick="toggleBubbleSound()">🔊 音效开</button>
+          <button class="bbtn hot" onclick="squishAll()">👐 全部捏一遍</button>
+          <button class="bbtn ghost" onclick="resetSquishy()">↩️ 让它们弹回来</button>
+        </div>
+        <div class="room-tip" style="margin-top:12px">💡 这些捏捏外面裹了一层脆脆的蜡！按住捏下去，"咔嚓"一声蜡壳就裂开，松手又慢慢鼓回来～戴上耳机听更脆！</div>
+      </div>
+
+      <!-- 舞台3：财富木鱼 -->
+      <div class="toy-stage" id="toy-muyu" style="display:none">
+        <div class="muyu-wrap" id="muyuWrap">
+          <div class="muyu-count" id="muyuCount">💰 财富 0</div>
+          <div class="muyu-scene" id="muyuScene">
+            <div class="muyu-fish" id="muyuFish" onclick="knockMuyu(event)">
+              <div class="muyu-slot"></div>
+              <div class="muyu-face"><span class="eye l"></span><span class="eye r"></span><span class="mouth"></span></div>
+            </div>
+            <div class="muyu-mallet" id="muyuMallet"></div>
+          </div>
+        </div>
+        <div class="bubble-controls">
+          <button class="bbtn sound-toggle" onclick="toggleBubbleSound()">🔊 音效开</button>
+          <button class="bbtn hot" onclick="knockMuyu()">🪵 敲一下</button>
+          <button class="bbtn ghost" onclick="resetWealth()">↩️ 财富清零</button>
+        </div>
+        <div class="room-tip" style="margin-top:12px">💡 点一下木鱼（或敲木鱼），"笃"的一声蹦出<b>财富 +1</b>的金光特效，攒的财富会记住哦～心烦的时候敲一敲，消消气～</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- 棋艺区 -->
+<div class="overlay" id="chessOverlay">
+  <div class="panel chess-panel">
+    <div class="panel-head">
+      <div class="who">
+        <img decoding="async" src="assets/72b095ae401bb79dade0.png" alt="曲琦" style="width:54px;height:54px;border-radius:50%;object-fit:cover;object-position:top center;border:3px solid #fff;box-shadow:var(--shadow-soft);flex:none">
+        <div>
+          <h2>♟️ 曲琦的棋艺区</h2>
+          <div class="sub">和曲琦动动脑筋下一局，赢了还能领积分～</div>
+        </div>
+      </div>
+      <button class="close-btn" onclick="closeChess()" aria-label="关闭">×</button>
+    </div>
+    <div class="panel-body">
+      <div class="chess-modebar">
+        <span class="chess-mode-label">对局模式</span>
+        <button class="mode-btn on" id="mode-solo" onclick="setChessMode('solo')">👤 单人 · 对战曲琦</button>
+        <button class="mode-btn" id="mode-duo" onclick="setChessMode('duo')">👥 双人 · 面对面下</button>
+      </div>
+      <div class="chess-tabs" id="chessTabs">
+        <button class="chess-tab on" data-game="ttt" onclick="switchChess('ttt')">⭕ 井字棋</button>
+        <button class="chess-tab" data-game="gomoku" onclick="switchChess('gomoku')">⚪ 五子棋</button>
+        <button class="chess-tab" data-game="chess" onclick="switchChess('chess')">♞ 国际象棋</button>
+      </div>
+
+      <!-- 井字棋 -->
+      <div class="chess-view on" id="chessview-ttt">
+        <div class="chess-stage">
+          <div class="chess-board-wrap"><div class="cboard tt" id="tttBoard"></div></div>
+          <div class="chess-side">
+            <div class="chess-card">
+              <div class="turn-badge me" id="tttTurn">轮到你啦</div>
+              <div class="chess-status" id="tttStatus">你执 <b>❤️ 红叉</b>，曲琦执 <b>🤍 白圈</b>。三人连成一线就赢！</div>
+              <div class="chess-btns">
+                <button class="cbtn primary" onclick="tttRestart()">↻ 再来一局</button>
+                <button class="cbtn ghost" onclick="tttHint()">💡 提示一步</button>
+              </div>
+            </div>
+            <div class="chess-card">
+              <h4>🏆 战绩</h4>
+              <div class="chess-score"><span>你赢 <b id="tttWin">0</b></span><span>曲琦赢 <b id="tttLose">0</b></span><span>平 <b id="tttDraw">0</b></span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 五子棋 -->
+      <div class="chess-view" id="chessview-gomoku">
+        <div class="chess-stage">
+          <div class="chess-board-wrap"><div class="cboard gm" id="gmBoard"></div></div>
+          <div class="chess-side">
+            <div class="chess-card">
+              <div class="turn-badge me" id="gmTurn">轮到你啦</div>
+              <div class="chess-status" id="gmStatus">你执 <b>⚫ 黑子</b>，先下。横竖斜连成 <b>5 颗</b> 就赢！</div>
+              <div class="chess-btns">
+                <button class="cbtn primary" onclick="gmRestart()">↻ 再来一局</button>
+                <button class="cbtn ghost" onclick="gmUndo()">↩️ 悔一步</button>
+              </div>
+            </div>
+            <div class="chess-card">
+              <h4>🏆 战绩</h4>
+              <div class="chess-score"><span>你赢 <b id="gmWin">0</b></span><span>曲琦赢 <b id="gmLose">0</b></span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 国际象棋 -->
+      <div class="chess-view" id="chessview-chess">
+        <div class="chess-stage">
+          <div class="chess-board-wrap">
+            <div class="cboard ch" id="chBoard"></div>
+            <div class="chess-score" style="justify-content:center;margin-top:10px">
+              <span>♟️ 你执白 · 曲琦执黑</span><span id="chCaptured">吃子：0</span>
+            </div>
+          </div>
+          <div class="chess-side">
+            <div class="chess-card">
+              <div class="turn-badge me" id="chTurn">轮到你啦</div>
+              <div class="chess-status" id="chStatus">点自己的棋子，再点想走到的格子。将死对方的王就赢！</div>
+              <div class="chess-btns">
+                <button class="cbtn primary" onclick="chRestart()">↻ 再来一局</button>
+                <button class="cbtn ghost" onclick="chUndo()">↩️ 悔一步</button>
+              </div>
+            </div>
+            <div class="chess-card">
+              <h4>🏆 战绩</h4>
+              <div class="chess-score"><span>你赢 <b id="chWin">0</b></span><span>曲琦赢 <b id="chLose">0</b></span><span>和 <b id="chDraw">0</b></span></div>
+            </div>
+            <div class="chess-card" style="font-size:12px;color:var(--ink-soft);line-height:1.7">
+              小提示：♔王 ♕后 ♖车 ♗象 ♘马 ♙兵，点一下看绿点提示能走哪。
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- 关卡题目弹窗 -->
+<div class="q-overlay" id="qOverlay">
+  <div class="q-card">
+    <button class="q-close" onclick="closeQuestion()" aria-label="关闭">×</button>
+    <div class="q-top">
+      <img decoding="async" id="qPet" src="assets/4ff0537ec67e77105671.png" alt="曲琦">
+      <div class="t" id="qLevelName">第 1 关</div>
+      <div class="q-score-tag" id="qScoreTag">★ 10 分</div>
+    </div>
+    <div class="q-question" id="qQuestion">题目</div>
+    <div class="q-opts" id="qOpts"></div>
+    <div class="q-fb" id="qFeedback"></div>
+    <button class="q-next" id="qNext" onclick="afterAnswer()">继续 →</button>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* ============ 基础 ============ */
+const IMG = {
+  guide : 'assets/4ff0537ec67e77105671.png', // 认真引导
+  happy : 'assets/c50b61ee12e8fba7250c.png', // 开心表扬
+  remind: 'assets/f148c2a9b1f9016bd3b4.png', // 温柔提醒
+};
+const chat = document.getElementById('chat');
+const inp  = document.getElementById('inp');
+const quick= document.getElementById('quick');
+let step = 0;        // 当前引导步数
+let currentProblem = '';
+let pendingStep = -1; // 正在等学生确认答案的步骤索引（-1 表示不在确认状态）
+
+function toast(msg){
+  const t=document.getElementById('toast');
+  t.textContent=msg; t.classList.add('show');
+  clearTimeout(t._t); t._t=setTimeout(()=>t.classList.remove('show'),2200);
+}
+function setMood(img,text,moodText){
+  document.getElementById('headPet').src=img;
+  const s=document.getElementById('sidePet');
+  s.style.opacity=0;
+  setTimeout(()=>{s.src=img;s.style.opacity=1;},150);
+  if(moodText) document.getElementById('mood').textContent=moodText;
+}
+
+/* ============ 消息 ============ */
+function addMsg(who,text,{chip='',img=IMG.guide}={}){
+  const div=document.createElement('div');
+  div.className='msg '+who;
+  const avWho = who==='qu' ? img : '';
+  if(who==='qu'){
+    div.innerHTML=`<div class="av"><img decoding="async" src="${avWho}"></div>
+      <div class="bubble">${chip?`<span class="step-chip">${chip}</span>`:''}<span class="txt">${text}</span></div>`;
+  }else{
+    div.innerHTML=`<div class="av">🙂</div><div class="bubble">${text}</div>`;
+  }
+  chat.appendChild(div);
+  chat.scrollTop=chat.scrollHeight;
+  return div;
+}
+// 打字效果（逐字显示，打完后再渲染加粗/换行）
+function typeMsg(text,opts={},done){
+  const div=addMsg('qu','',opts);
+  const span=div.querySelector('.txt');
+  const plain=text.replace(/<br\s*\/?>/gi,'\n').replace(/<[^>]+>/g,'');
+  let i=0; span.classList.add('typing');
+  const timer=setInterval(()=>{
+    span.textContent=plain.slice(0,++i);
+    chat.scrollTop=chat.scrollHeight;
+    if(i>=plain.length){
+      clearInterval(timer);
+      span.classList.remove('typing');
+      span.innerHTML=text; // 打完后再显示真正的格式（加粗、换行）
+      chat.scrollTop=chat.scrollHeight;
+      done&&done();
+    }
+  },28);
+}
+
+/* ============ 快捷按钮 ============ */
+function setQuick(arr){
+  quick.innerHTML='';
+  arr.forEach(([label,fn])=>{
+    const b=document.createElement('button');
+    b.textContent=label;
+    b.onclick=fn;
+    quick.appendChild(b);
+  });
+}
+
+/* ============ 引导流程（核心） ============ */
+// 这里用“先问一个问题，一步一步引导”的方式，不直接给答案
+const GUIDE_STEPS = [
+  {
+    chip:'第 1 步 · 读懂题',
+    qu:'好呀，我们一起看这道题 📖<br>先别急着算——<b>这道题到底在问我们什么？</b>你能用自己的话说一遍题目想让你求的是什么吗？',
+    mood:['guide','📖 认真陪你读题'],
+    teach:'读题有个小窍门：先看题目<b>最后一句</b>，那通常就是问题。把它读两遍，然后用自己的话说——"它到底要我算什么？"找到这个，就读懂啦。'
+  },
+  {
+    chip:'第 2 步 · 找已知',
+    qu:'说得很棒！👏 那接下来，<b>题目给了你哪些已知的条件和数字？</b>把它们一条一条找出来，说出来听听。',
+    mood:['guide','🔍 陪你找条件'],
+    teach:'把题目里的<b>数字一个个圈出来</b>，每个数字后面写清楚它代表什么（比如"3 个苹果"里的 3 是数量）。注意别漏掉藏在汉字里的数字，比如"一半""两天"。'
+  },
+  {
+    chip:'第 3 步 · 找关系',
+    qu:'条件都找到啦～ 现在最关键的问题来了：<b>这些条件之间是什么关系？</b>比如是加起来、乘起来，还是先算哪一步再算哪一步？',
+    mood:['guide','🤔 陪你想关系'],
+    teach:'想想数字之间怎么连起来：看到"<b>一共</b>"多半用加法，"<b>每份有多少</b>"常用乘法或除法，"<b>比…多/少</b>"要先看清谁大谁小。也可以在草稿纸上画个小图，关系一下就清楚了。'
+  },
+  {
+    chip:'第 4 步 · 自己算',
+    qu:'思路有了！✨ 那<b>就按你想的办法自己算一遍</b>，把结果告诉我。算错也没关系，我们一步一步检查。',
+    mood:['guide','✏️ 等你算一算'],
+    teach:'把算式<b>一行一行写下来</b>，先算简单的那一小步。算完一定要回头检查：数字抄对了吗？进位、退位有没有弄错？检查一遍，错误就跑不掉啦。'
+  },
+];
+
+function startGuiding(problem){
+  currentProblem=problem;
+  step=1;
+  pendingStep=0;
+  setMood(IMG.guide,...GUIDE_STEPS[0].mood);
+  setTimeout(()=>typeMsg(GUIDE_STEPS[0].qu,{chip:GUIDE_STEPS[0].chip,img:IMG.guide}),300);
+  setQuick([
+    ['我还是不太会',()=>hint()],
+    ['我先想想…',()=>addMsg('me','让我想一想 🤔')]
+  ]);
+}
+
+function hint(){
+  const i = Math.max(0, Math.min(pendingStep,3));
+  const teach = GUIDE_STEPS[i] ? GUIDE_STEPS[i].teach : GUIDE_STEPS[0].teach;
+  typeMsg('别急，曲琦教你怎么想这一步 💡<br>'+teach, {img:IMG.guide});
+  setMood(IMG.guide,'💡 给你一点小提示');
+}
+
+function respondToUser(text){
+  // 还没开始引导：把用户输入当成一道题，开始一步步问
+  if(step===0){
+    addMsg('me',text);
+    currentProblem=text;
+    setMood(IMG.remind,'✅ 收到题目啦');
+    setTimeout(()=>typeMsg('收到你的问题啦！我们不着急要答案～<br>我先问你一个问题：<b>这道题想让你求的是什么？</b>用你自己的话说给我听。',{chip:'第 1 步 · 读懂题',img:IMG.guide}),300);
+    step=1;
+    pendingStep=0;
+    setQuick([['给点提示',()=>hint()]]);
+    return;
+  }
+  addMsg('me',text);
+
+  // 正在等这一步的答案 → 复述并让学生自己确认对不对
+  if(pendingStep>=0 && pendingStep<GUIDE_STEPS.length){
+    setMood(IMG.guide,'🤔 我看看你说的');
+    setTimeout(()=>typeMsg('你说的是：<b>'+esc(text)+'</b><br>这一步，你觉得<b>做对了吗</b>？',{img:IMG.guide},()=>{
+      setQuick([
+        ['✅ 我做对了',()=>qRight()],
+        ['❌ 教教我',()=>qWrong()]
+      ]);
+    }),300);
+    return;
+  }
+
+  // 引导结束后的普通聊天
+  typeMsg('嗯嗯，然后呢？把你的想法继续说给曲琦听～',{img:IMG.guide});
+}
+
+// 学生确认做对 → 表扬并进入下一步
+function qRight(){
+  addMsg('me','✅ 我做对了');
+  const done=pendingStep;
+  setMood(IMG.happy,'🎉 答对啦，真棒！');
+  if(done<GUIDE_STEPS.length-1){
+    const next=done+1;
+    const s=GUIDE_STEPS[next];
+    pendingStep=next;
+    typeMsg('答对啦，太棒了！👏 那我们看下一步～<br>'+s.qu,{chip:s.chip,img:s.img});
+    setQuick([['给点提示',()=>hint()]]);
+  }else{
+    pendingStep=-1;
+    step=5;
+    typeMsg('太厉害啦！你自己一步一步想出来，这种感觉是不是特别棒 🎉<br>下次遇到不会的题，也用这个办法：先读懂 → 找条件 → 想关系 → 自己算。<br>曲琦相信你越来越厉害！',{img:IMG.happy});
+    setQuick([['再来一题',resetChat],['谢谢曲曲',()=>addMsg('me','谢谢曲曲！😊')]]);
+  }
+}
+
+// 学生说没做对 → 针对这一步教方法，再让学生试一次
+function qWrong(){
+  addMsg('me','❌ 教教我');
+  const s=GUIDE_STEPS[pendingStep];
+  setMood(IMG.remind,'💡 曲琦教教你');
+  typeMsg('没关系，错了才会进步！曲琦来教你怎么想这一步 💡<br>'+s.teach+'<br>现在你再试一试，按这个思路说说看～',{img:IMG.remind},()=>{
+    setQuick([['给点提示',()=>hint()],['我再想想…',()=>addMsg('me','让我想一想 🤔')]]);
+  });
+}
+
+function send(){
+  const v=inp.value.trim();
+  if(!v){toast('先打几个字再发送哦～');return;}
+  inp.value='';
+  respondToUser(v);
+}
+
+function resetChat(){
+  chat.innerHTML=''; step=0; pendingStep=-1; currentProblem='';
+  setMood(IMG.guide,'📖 认真陪你学习中');
+  typeMsg('欢迎回来！我又准备好啦 😊<br>把今天不会的题发给我，我们一步一步来。',{img:IMG.guide});
+  setQuick([['我有一道题不会',()=>{inp.focus();toast('把题目打在下面输入框里吧～')}],
+            ['我想先休息一下',restTip]]);
+}
+
+function restTip(){
+  setMood(IMG.remind,'⏰ 温柔提醒中');
+  typeMsg('好呀，休息一下很重要！👀 站起来动一动、看看远处，<br>喝口水再来。电子产品也要适当放下哦～',{img:IMG.remind});
+  document.getElementById('tipBox').innerHTML='🌿 休息建议：远眺 20 秒 + 活动肩颈，然后回来继续加油！';
+}
+
+/* ============ 面板开关 ============ */
+function openQuqu(){
+  document.getElementById('overlay').classList.add('open');
+  // 首次进入的欢迎语
+  chat.innerHTML='';
+  setMood(IMG.guide,'📖 认真陪你学习中');
+  typeMsg('嗨，家瑜！我是曲曲 😊<br>你负责想一想，我负责陪你问、陪你找。<br><b>我不会直接把答案告诉你</b>，但是会问你一个问题，一步一步带你自己做出来。',{img:IMG.guide},()=>{
+    typeMsg('现在，把不会的题打在下面，或者点个按钮开始吧～',{img:IMG.guide});
+  });
+  setQuick([['我有一道题不会',()=>{inp.focus();toast('把题目打在下面输入框里吧～')}],
+            ['我想先休息一下',restTip]]);
+}
+function closeQuqu(){
+  document.getElementById('overlay').classList.remove('open');
+}
+
+// 点击遮罩空白处关闭
+document.getElementById('overlay').addEventListener('click',e=>{
+  if(e.target.id==='overlay') closeQuqu();
+});
+
+/* ============================================================
+   ==================  琦琦 · 学习计划官  =====================
+   ============================================================ */
+const SKINS = [
+  {id:'default', name:'奶油曲奇', img:'assets/b9108d9590f611b13ac0.png',   cost:0},
+  {id:'study',   name:'认真学霸', img:'assets/4ff0537ec67e77105671.png', cost:30},
+  {id:'happy',   name:'元气满分', img:'assets/c50b61ee12e8fba7250c.png', cost:50},
+  {id:'gentle',  name:'温柔提醒', img:'assets/f148c2a9b1f9016bd3b4.png', cost:80},
+];
+// 每日鼓励语（每天不同，用日期挑一句）
+const ENCOURAGES = [
+  '家瑜，今天也一步一步来，你超棒的！',
+  '完成一件小事，就离目标近一大步 🚀',
+  '慢慢来没关系，认真的人都闪闪发光 ✨',
+  '先把最难的啃下来，后面就顺啦 💪',
+  '休息也是任务之一，学一会儿记得动一动～',
+  '曲琦看好你哦，今天的你比昨天更厉害！',
+  '别玩太久手机，任务完成就自由啦 😉',
+];
+
+// 数据（存本地，刷新不丢）
+let tasks = JSON.parse(localStorage.getItem('qq_tasks') || '[]');
+let points = parseInt(localStorage.getItem('qq_points') || '0');
+let owned = JSON.parse(localStorage.getItem('qq_owned') || '["default"]');
+let equipped = localStorage.getItem('qq_equip') || 'default';
+let taskSeq = parseInt(localStorage.getItem('qq_seq') || '0');
+let taskDate = localStorage.getItem('qq_tasks_date') || '';   // 这批任务属于哪一天
+
+function saveState(){
+  localStorage.setItem('qq_tasks', JSON.stringify(tasks));
+  localStorage.setItem('qq_tasks_date', taskDate);
+  localStorage.setItem('qq_points', points);
+  localStorage.setItem('qq_owned', JSON.stringify(owned));
+  localStorage.setItem('qq_equip', equipped);
+  localStorage.setItem('qq_seq', taskSeq);
+  // 真真 & 小岛共用同一份积分
+  localStorage.setItem('zz_records', JSON.stringify(records));
+  localStorage.setItem('zz_isowned', JSON.stringify(isOwned));
+  localStorage.setItem('zz_furn', JSON.stringify(activeFurn));
+  localStorage.setItem('zz_furn_pos', JSON.stringify(furnPos));
+  localStorage.setItem('zz_decor', JSON.stringify(activeDecor));
+}
+// 统一刷新所有积分显示
+function refreshPoints(){
+  document.getElementById('pointsVal').textContent = points;
+  document.getElementById('zPointsVal').textContent = points;
+  document.getElementById('isPointsVal').textContent = points;
+}
+
+function clearTasks(){
+  if(!tasks.length){ toast('今天还没有任务呢～'); return; }
+  if(!confirm('确定要清空今天的所有任务吗？清空后就不能恢复啦～')) return;
+  tasks = [];
+  taskDate = dateKey(new Date());
+  saveState();
+  renderTasks();
+  toast('🧹 任务清空啦，明天又是新的一天～');
+}
+function renderTasks(){
+  const now = new Date();
+  const todayEl = document.getElementById('taskToday');
+  if(todayEl) todayEl.textContent = `（${now.getMonth()+1}月${now.getDate()}日）`;
+  const box = document.getElementById('taskRows');
+  if(tasks.length===0){
+    box.innerHTML = '<div class="q-empty">还没有任务哦～<br>在上面输入今天要做的事，琦琦帮你排好顺序 📝</div>';
+  }else{
+    box.innerHTML = tasks.map((t,i)=>`
+      <div class="q-tr ${t.done?'done':''}">
+        <div class="q-taskname"><span class="seq">${i+1}</span>${t.name}</div>
+        <div class="q-min">${t.min} 分</div>
+        <div class="q-score"><b>+${t.score}</b></div>
+        <div style="text-align:center"><button class="q-check" onclick="toggleTask(${i})" title="标记完成">✓</button></div>
+      </div>`).join('');
+  }
+  document.getElementById('taskCount').textContent = tasks.length;
+  document.getElementById('doneCount').textContent = tasks.filter(t=>t.done).length;
+  document.getElementById('pointsVal').textContent = points;
+  renderShop();
+}
+
+function addTask(){
+  const nameIn = document.getElementById('taskName');
+  const minIn  = document.getElementById('taskMin');
+  const name = nameIn.value.trim();
+  const min  = Math.max(1, parseInt(minIn.value)||30);
+  if(!name){ toast('先写一下任务是什么吧～'); nameIn.focus(); return; }
+  // 一行可以是多个任务，用“再/然后/接着”等词拆分
+  const parts = name.split(/，|,|；|;|再|然后|接着|之后/).map(s=>s.trim()).filter(s=>s);
+  parts.forEach(p=>{
+    const partMin = Math.max(1, Math.round(min/parts.length));
+    const score = Math.max(2, Math.round(partMin/5));
+    tasks.push({name:p, min:partMin, score, done:false});
+  });
+  nameIn.value=''; minIn.value='30';
+  saveState(); renderTasks();
+  toast('加好啦！顺序就是"先…再…"，完成就打勾 ✓');
+}
+
+function toggleTask(i){
+  const t = tasks[i];
+  if(!t.done){
+    t.done=true;
+    points += t.score;
+    toast(`完成「${t.name}」！+${t.score} 积分 🎉`);
+    celebrate();
+  }else{
+    t.done=false;
+    points = Math.max(0, points - t.score);
+  }
+  saveState(); renderTasks();
+}
+
+function celebrate(){
+  const r = document.getElementById('ribbonText');
+  r.textContent = '🎉 太棒啦！又完成一项，积分到手～';
+  setTimeout(()=>{ setRibbonByDate(); }, 2600);
+}
+
+/* ---- 皮肤商城 ---- */
+function renderShop(){
+  document.getElementById('skinGrid').innerHTML = SKINS.map(s=>{
+    const isOwned = owned.includes(s.id);
+    const isEquip = equipped===s.id;
+    let label, cls='skin';
+    if(isEquip){ label='穿着中'; cls+=' equipped'; }
+    else if(isOwned){ label='点击换上'; cls+=' owned'; }
+    else{ label=`★ ${s.cost}`; }
+    return `<div class="${cls}" onclick="${isOwned?`equipSkin('${s.id}')`:`buySkin('${s.id}')`}">
+      <img decoding="async" src="${s.img}" alt="${s.name}">
+      <div class="sk-name">${s.name}</div>
+      <div class="sk-cost">${label}</div>
+    </div>`;
+  }).join('');
+}
+
+function buySkin(id){
+  const s = SKINS.find(x=>x.id===id);
+  if(owned.includes(id)){ equipSkin(id); return; }
+  if(points < s.cost){ toast(`还差 ${s.cost-points} 积分，再完成几个任务吧～`); return; }
+  points -= s.cost;
+  owned.push(id);
+  equipped = id;
+  saveState(); renderTasks();
+  toast(`兑换成功！曲琦换上「${s.name}」啦 ✨`);
+  applySkinToHome();
+}
+
+function equipSkin(id){
+  equipped = id;
+  saveState(); renderShop();
+  applySkinToHome();
+  toast('换好啦，看看首页的曲琦～');
+}
+
+function applySkinToHome(){
+  const s = SKINS.find(x=>x.id===equipped) || SKINS[0];
+  document.querySelector('.brand-avatar img').src = s.img;
+  document.querySelector('.hero-pet').src = s.img;
+}
+
+/* ---- 相机上传 ---- */
+function showProof(e){
+  const f = e.target.files[0];
+  if(!f) return;
+  const img = document.getElementById('proofImg');
+  const reader = new FileReader();
+  reader.onload = ev=>{ img.src = ev.target.result; img.style.display='block'; toast('照片上传好啦 📷'); };
+  reader.readAsDataURL(f);
+}
+
+/* ---- 每日鼓励语 ---- */
+function setRibbonByDate(){
+  const day = new Date().getDate();
+  document.getElementById('ribbonText').textContent = ENCOURAGES[day % ENCOURAGES.length];
+}
+
+/* ---- 开关 ---- */
+// 每天第一次打开琦琦：任务按天清零，积分/皮肤/商城都保留
+function checkTaskDay(){
+  const today = dateKey(new Date());
+  if(!taskDate){ taskDate = today; saveState(); return; }  // 老数据没日期，标记今天，先不误清
+  if(taskDate !== today){
+    tasks = [];
+    taskDate = today;
+    saveState();
+    try{ toast('🌅 新的一天，昨天的任务已清空，重新安排吧～'); }catch(e){}
+  }
+}
+function openQiqi(){
+  checkTaskDay();
+  document.getElementById('qiqiOverlay').classList.add('open');
+  setRibbonByDate();
+  renderTasks();
+  applySkinToHome();
+}
+function closeQiqi(){
+  document.getElementById('qiqiOverlay').classList.remove('open');
+}
+document.getElementById('qiqiOverlay').addEventListener('click',e=>{
+  if(e.target.id==='qiqiOverlay') closeQiqi();
+});
+
+/* ============================================================
+   ==================  真真 · 心情记账本  ======================
+   ============================================================ */
+const FACES = ['😄','🥰','😌','😢','😠','😱','😴','🤔','😎','🥺','😋','🤩','😭','😤','😇','🙃'];
+let records = JSON.parse(localStorage.getItem('zz_records') || '{}');   // {'2026-12-01':{face,draw,cost}}
+let isOwned = JSON.parse(localStorage.getItem('zz_isowned') || '[]');   // 小岛商城买过的物品id
+let activeFurn = JSON.parse(localStorage.getItem('zz_furn') || '[]');   // 房间摆着的家具
+let furnPos = JSON.parse(localStorage.getItem('zz_furn_pos') || '{}');  // 家具摆放位置 {id:{x,y}} 单位为 %
+let activeDecor = JSON.parse(localStorage.getItem('zz_decor') || '[]'); // 小屋外观装饰
+let selectedFace = '😄';
+let currentRecordDate = '';
+let hasDrawn = false;
+
+function dateKey(d){ return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); }
+const TODAY = new Date();
+const TODAY_KEY = dateKey(TODAY);
+
+function renderCalendar(){
+  const y=TODAY.getFullYear(), m=TODAY.getMonth();
+  document.getElementById('zMonth').textContent = (m+1)+' 月 · '+y+' 年';
+  const firstDay = new Date(y,m,1).getDay();
+  const days = new Date(y,m+1,0).getDate();
+  let html='';
+  for(let i=0;i<firstDay;i++) html+='<div></div>';
+  for(let d=1;d<=days;d++){
+    const key = `${y}-${String(m+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+    const rec = records[key];
+    const isFuture = key > TODAY_KEY;
+    const isToday = key === TODAY_KEY;
+    let cls='z-day', inner='';
+    if(isFuture){
+      cls+=' locked';
+      inner='<div class="dlock">🔒</div>';
+    }else if(rec){
+      inner = rec.draw
+        ? `<img decoding="async" src="${rec.draw}" style="width:100%;height:100%;object-fit:cover;border-radius:50%">`
+        : `<div class="dface">${rec.face}</div>`;
+      if(rec.cost>0) inner+=`<div class="dcost">¥${rec.cost}</div>`;
+      if(rec.usage) inner+=`<div class="dusage" title="${String(rec.usage).replace(/"/g,'&quot;')}">${String(rec.usage).slice(0,4)}</div>`;
+    }else{
+      inner='<div class="dface" style="opacity:.25;font-size:20px">·</div>';
+    }
+    if(isToday) cls+=' today';
+    const click = isFuture ? '' : `onclick="openRecord('${key}')"`;
+    html+=`<div class="${cls}" ${click}><div class="dnum">${d}</div>${inner}</div>`;
+  }
+  document.getElementById('zCal').innerHTML=html;
+
+  // 统计
+  const monthRecs = Object.keys(records).filter(k=>k.startsWith(`${y}-${String(m+1).padStart(2,'0')}`));
+  let total=0; monthRecs.forEach(k=>total+=Number(records[k].cost)||0);
+  document.getElementById('zDays').textContent = monthRecs.length;
+  document.getElementById('zTotal').textContent = total;
+  // 连续记录
+  let streak=0; let cur=new Date(TODAY);
+  while(records[dateKey(cur)]){ streak++; cur.setDate(cur.getDate()-1); }
+  document.getElementById('zStreak').textContent = streak;
+  refreshPoints();
+}
+
+function openRecord(key){
+  currentRecordDate=key;
+  const [y,m,d]=key.split('-').map(Number);
+  document.getElementById('zRecordDate').textContent = `${y}年${m}月${d}日`;
+  const rec=records[key];
+  selectedFace = rec?.face || '😄';
+  document.getElementById('costInput').value = rec?.cost || '';
+  document.getElementById('usageInput').value = rec?.usage || '';
+  // 表情条
+  document.getElementById('facePicker').innerHTML = FACES.map(f=>
+    `<div class="face-opt ${f===selectedFace?'sel':''}" onclick="pickFace('${f}',this)">${f}</div>`).join('');
+  // 画布
+  const cv=document.getElementById('drawCanvas');
+  clearCanvas();
+  hasDrawn=false;
+  if(rec?.draw){
+    const img=new Image();
+    img.onload=()=>cv.getContext('2d').drawImage(img,0,0,cv.width,cv.height);
+    img.src=rec.draw;
+    hasDrawn=true;
+  }
+  document.getElementById('zRecordOverlay').classList.add('open');
+}
+function pickFace(f,el){
+  selectedFace=f;
+  document.querySelectorAll('.face-opt').forEach(x=>x.classList.remove('sel'));
+  el.classList.add('sel');
+}
+function closeRecord(){ document.getElementById('zRecordOverlay').classList.remove('open'); }
+document.getElementById('zRecordOverlay').addEventListener('click',e=>{
+  if(e.target.id==='zRecordOverlay') closeRecord();
+});
+
+// 手绘 · 彩色画笔
+const PEN_COLORS = ['#3B342E','#e8607a','#f08c3c','#e9c22e','#5bb974','#3fa7d6','#8a6bd1','#f4a6c0'];
+let currentPen = PEN_COLORS[0];
+function renderPens(){
+  document.getElementById('penColors').innerHTML = PEN_COLORS.map(c=>
+    `<div class="pen-dot ${c===currentPen?'on':''}" style="background:${c}" onclick="pickPen('${c}')" title="选这个颜色"></div>`
+  ).join('');
+}
+function pickPen(c){ currentPen=c; renderPens(); }
+
+(function initDraw(){
+  const cv=document.getElementById('drawCanvas');
+  const ctx=cv.getContext('2d');
+  ctx.fillStyle='#fff'; ctx.fillRect(0,0,cv.width,cv.height);
+  let drawing=false;
+  function pos(e){
+    const r=cv.getBoundingClientRect();
+    const p=e.touches?e.touches[0]:e;
+    return {x:(p.clientX-r.left)*(cv.width/r.width), y:(p.clientY-r.top)*(cv.height/r.height)};
+  }
+  function start(e){ e.preventDefault(); drawing=true; const {x,y}=pos(e); ctx.beginPath(); ctx.moveTo(x,y); ctx.strokeStyle=currentPen; ctx.lineWidth=3; ctx.lineCap='round'; ctx.lineJoin='round'; hasDrawn=true; }
+  function move(e){ if(!drawing)return; e.preventDefault(); const {x,y}=pos(e); ctx.lineTo(x,y); ctx.strokeStyle=currentPen; ctx.lineWidth=3; ctx.lineCap='round'; ctx.lineJoin='round'; ctx.stroke(); }
+  function end(){ drawing=false; }
+  cv.addEventListener('mousedown',start); cv.addEventListener('mousemove',move);
+  window.addEventListener('mouseup',end);
+  cv.addEventListener('touchstart',start,{passive:false}); cv.addEventListener('touchmove',move,{passive:false});
+  window.addEventListener('touchend',end);
+  renderPens();
+})();
+function clearCanvas(){
+  const cv=document.getElementById('drawCanvas');
+  const ctx=cv.getContext('2d');
+  ctx.fillStyle='#fff'; ctx.fillRect(0,0,cv.width,cv.height);
+  hasDrawn=false;
+}
+
+function saveRecord(){
+  const cost=Math.max(0, Number(document.getElementById('costInput').value)||0);
+  const usage=(document.getElementById('usageInput').value||'').trim();
+  const isNew=!records[currentRecordDate];
+  const cv=document.getElementById('drawCanvas');
+  const draw=hasDrawn?cv.toDataURL('image/png'):null;
+  records[currentRecordDate]={face:selectedFace,draw,cost,usage};
+  if(isNew){ points+=10; toast('记录成功！+10 积分 ★'); }
+  else toast('修改好啦～');
+  saveState(); refreshPoints(); renderCalendar();
+  closeRecord();
+}
+
+/* ============================================================
+   ==================  学宠小岛 + 商城  ========================
+   ============================================================ */
+const IS_ITEMS = [
+  // 服装（复用曲琦照片）
+  {id:'c_study', type:'cloth', cat:'服装', name:'学霸造型', img:'assets/4ff0537ec67e77105671.png', cost:30},
+  {id:'c_happy', type:'cloth', cat:'服装', name:'元气造型', img:'assets/c50b61ee12e8fba7250c.png', cost:50},
+  {id:'c_gentle',type:'cloth', cat:'服装', name:'温柔造型', img:'assets/f148c2a9b1f9016bd3b4.png', cost:80},
+  // 地面家具（真实贴纸）
+  {id:'f_bed',    type:'floor', cat:'家具', name:'软软小床', img:'assets/7da124e43bf273d9d59e.png',    cost:25},
+  {id:'f_desk',   type:'floor', cat:'家具', name:'木质书桌', img:'assets/3935f89918d2b8d9bd83.png',   cost:20},
+  {id:'f_chair',  type:'floor', cat:'家具', name:'小椅子',   img:'assets/bc5e793dae0d863fa268.png',  cost:12},
+  {id:'f_sofa',   type:'floor', cat:'家具', name:'蓬松沙发', img:'assets/0e3f36660fd7f349f046.png',   cost:28},
+  {id:'f_table',  type:'floor', cat:'家具', name:'圆茶几',   img:'assets/efb5c5c08a0485eb5ea9.png',  cost:16},
+  {id:'f_rug',    type:'floor', cat:'家具', name:'椭圆地毯', img:'assets/d689a85f864875fa61c6.png',    cost:10},
+  {id:'f_stove',  type:'floor', cat:'家具', name:'灶台烤箱', img:'assets/dc42bd866d9a9648dbc4.png',  cost:30},
+  {id:'f_pot',    type:'floor', cat:'家具', name:'汤锅',     img:'assets/449b8cde6c3cd6666ea9.png',    cost:14},
+  {id:'f_cabinet',type:'floor', cat:'家具', name:'小橱柜',   img:'assets/ec95f0bfffe27d1a378b.png',cost:22},
+  {id:'f_kettle', type:'floor', cat:'家具', name:'烧水壶',   img:'assets/625581f09fe5544310b6.png', cost:15},
+  {id:'f_cup',    type:'floor', cat:'家具', name:'水杯',     img:'assets/c46baf75e72223dc7457.png',    cost:8},
+  {id:'f_bowl',   type:'floor', cat:'家具', name:'小碗',     img:'assets/92dba02b5c27d4a59a0f.png',   cost:8},
+  // 墙面装饰（挂画/挂钟/绿植）
+  {id:'w_flower',type:'wall', cat:'墙面', name:'花朵壁画', img:'assets/20822cbed9bf4df6d26b.png', cost:18},
+  {id:'w_star',  type:'wall', cat:'墙面', name:'星星装饰画',img:'assets/7c55f839ae044f6876bf.png',  cost:18},
+  {id:'w_clock', type:'wall', cat:'墙面', name:'圆形挂钟', img:'assets/bd1889b57577f52b1404.png',         cost:20},
+  {id:'w_plant', type:'wall', cat:'墙面', name:'垂吊绿植', img:'assets/facc8e6a15bba382d0ba.png',         cost:15},
+  // 房屋外观
+  {id:'d_fence',type:'decor',cat:'小屋', name:'白色栅栏', icon:'🪵', cost:20},
+  {id:'d_tree', type:'decor',cat:'小屋', name:'樱花树',   icon:'🌸', cost:30},
+  {id:'d_flag', type:'decor',cat:'小屋', name:'彩色小旗', icon:'🎏', cost:15},
+  // —— 风格家具（地面，可摆进房间）——
+  // 🏸 运动风
+  {id:'sp_racket',  type:'floor',cat:'风格',style:'🏸 运动风',name:'羽毛球拍', img:'assets/42bc0e2d4560e2ad1993.png',  cost:16},
+  {id:'sp_trophy',  type:'floor',cat:'风格',style:'🏸 运动风',name:'奖杯',     img:'assets/a6fed741a2498997cdc5.png',  cost:20},
+  {id:'sp_bottle',  type:'floor',cat:'风格',style:'🏸 运动风',name:'运动水壶', img:'assets/eefd48c10a418cfb0caa.png',  cost:12},
+  {id:'sp_yogamat', type:'floor',cat:'风格',style:'🏸 运动风',name:'瑜伽垫',   img:'assets/bbbb49d69cf1e2ac3140.png', cost:14},
+  {id:'sp_ball',    type:'floor',cat:'风格',style:'🏸 运动风',name:'篮球',     img:'assets/29404cd2aa1268624df9.png',    cost:15},
+  {id:'sp_shoes',   type:'floor',cat:'风格',style:'🏸 运动风',name:'运动鞋',   img:'assets/d596479e739b065a2bbb.png',   cost:18},
+  // ⭐ 追星风
+  {id:'id_mic',       type:'floor',cat:'风格',style:'⭐ 追星风',name:'麦克风',    img:'assets/2407a741604b0c2da850.png',       cost:20},
+  {id:'id_lightstick',type:'floor',cat:'风格',style:'⭐ 追星风',name:'应援荧光棒',img:'assets/be599182c875706fa792.png',cost:16},
+  {id:'id_poster',    type:'wall', cat:'风格',style:'⭐ 追星风',name:'偶像海报',  img:'assets/5a845e5e4b20347e32cd.png',    cost:18},
+  {id:'id_camera',    type:'floor',cat:'风格',style:'⭐ 追星风',name:'拍立得相机',img:'assets/9cc24f5d2c9096a6931d.png',    cost:24},
+  {id:'id_vinyl',     type:'floor',cat:'风格',style:'⭐ 追星风',name:'黑胶唱片',  img:'assets/30bd2ebe0bbb6ba33166.png',     cost:18},
+  {id:'id_spotlight', type:'floor',cat:'风格',style:'⭐ 追星风',name:'舞台灯',    img:'assets/a0c2388256abf3fedf80.png', cost:22},
+  // 🍰 甜品风
+  {id:'sw_cake',     type:'floor',cat:'风格',style:'🍰 甜品风',name:'草莓蛋糕', img:'assets/2379b37b04992ddf71c0.png',     cost:16},
+  {id:'sw_icecream', type:'floor',cat:'风格',style:'🍰 甜品风',name:'冰淇淋',   img:'assets/4ba76eb8f06def5912c4.png', cost:12},
+  {id:'sw_candyjar', type:'floor',cat:'风格',style:'🍰 甜品风',name:'糖果罐',   img:'assets/394669c469530bb9fb5e.png', cost:14},
+  {id:'sw_coffee',   type:'floor',cat:'风格',style:'🍰 甜品风',name:'咖啡杯',   img:'assets/c43d8399eb506736a175.png',   cost:10},
+  {id:'sw_donut',    type:'floor',cat:'风格',style:'🍰 甜品风',name:'甜甜圈',   img:'assets/f1752bea9db1db9c6629.png',    cost:10},
+  {id:'sw_milktea',  type:'floor',cat:'风格',style:'🍰 甜品风',name:'珍珠奶茶', img:'assets/d8b21ae063d10063c9cb.png',  cost:12},
+  // 📚 书香风
+  {id:'bk_books',     type:'floor',cat:'风格',style:'📚 书香风',name:'叠叠书',   img:'assets/0b57a78745642054282d.png',     cost:12},
+  {id:'bk_globe',     type:'floor',cat:'风格',style:'📚 书香风',name:'地球仪',   img:'assets/1715e30b09e6d95887dd.png',     cost:18},
+  {id:'bk_lamp',      type:'floor',cat:'风格',style:'📚 书香风',name:'台灯',     img:'assets/a02b94375c2b7b51f104.png',      cost:16},
+  {id:'bk_penholder', type:'floor',cat:'风格',style:'📚 书香风',name:'笔筒',     img:'assets/d2296d8dd28d7b82e124.png', cost:10},
+  {id:'bk_scroll',    type:'floor',cat:'风格',style:'📚 书香风',name:'卷画',     img:'assets/599d26331cfed32e45e8.png',    cost:14},
+  {id:'bk_microscope',type:'floor',cat:'风格',style:'📚 书香风',name:'显微镜',   img:'assets/e0191767b5c65a505193.png', cost:22},
+  // 🌿 自然风
+  {id:'nt_plant',    type:'floor',cat:'风格',style:'🌿 自然风',name:'小盆栽',   img:'assets/1ea5bf3cca2f75d45ea7.png',    cost:12},
+  {id:'nt_sunflower',type:'wall', cat:'风格',style:'🌿 自然风',name:'向日葵花瓶',img:'assets/44db47a640b198d46b72.png',cost:14},
+  {id:'nt_cactus',   type:'floor',cat:'风格',style:'🌿 自然风',name:'仙人掌',   img:'assets/5648bca4e15471674239.png',   cost:12},
+  {id:'nt_birdcage', type:'floor',cat:'风格',style:'🌿 自然风',name:'小鸟笼',   img:'assets/a8f4c6e779f93bb77311.png', cost:16},
+  {id:'nt_fishtank', type:'floor',cat:'风格',style:'🌿 自然风',name:'圆鱼缸',   img:'assets/95cd26b98d760dfdbca1.png', cost:20},
+  {id:'nt_chair',    type:'floor',cat:'风格',style:'🌿 自然风',name:'藤编吊椅', img:'assets/b70d142176ad9e73fbeb.png',    cost:24},
+  // 👑 梦幻风
+  {id:'dr_vanity',     type:'floor',cat:'风格',style:'👑 梦幻风',name:'梳妆台镜', img:'assets/eee6c3c72ee6c82fe6fa.png',     cost:26},
+  {id:'dr_chandelier', type:'wall', cat:'风格',style:'👑 梦幻风',name:'水晶吊灯', img:'assets/255ff1d13eafc78d115c.png', cost:24},
+  {id:'dr_crown',      type:'floor',cat:'风格',style:'👑 梦幻风',name:'皇冠',     img:'assets/9d89b981e2f8a73b0171.png',      cost:20},
+  {id:'dr_sofa',       type:'floor',cat:'风格',style:'👑 梦幻风',name:'丝绒沙发', img:'assets/6ff155e6cb78ffd4575b.png',       cost:30},
+  {id:'dr_gramophone', type:'floor',cat:'风格',style:'👑 梦幻风',name:'留声机',   img:'assets/b8222463ed57cff9bad2.png', cost:26},
+  {id:'dr_perfume',    type:'floor',cat:'风格',style:'👑 梦幻风',name:'香水瓶',   img:'assets/cf46929401ed547eed99.png',    cost:16},
+];
+
+/* ================= 分部位换装 ================= */
+const DRESS_SLOTS=[
+  {key:'top',    name:'👕 上衣',   layer:'dollTop'},
+  {key:'bottom', name:'👗 下装',   layer:'dollBottom'},
+  {key:'shoes',  name:'👟 鞋子',   layer:'dollShoes'},
+  {key:'acc',    name:'🎀 头饰',   layer:'dollAcc'},
+  {key:'hand',   name:'🏸 手持',   layer:'dollHand'}
+];
+const DRESS_ITEMS=[
+  {id:'dt_jacket', slot:'top',    name:'粉绣皮夹克', img:'assets/46004eedda176c3d0a00.png', thumb:'assets/49618d2dc8c9b8583d07.png',  cost:0,  def:true},
+  {id:'dt_hoodie', slot:'top',    name:'草莓卫衣',   img:'assets/fb1607cb0cc3c53a2c4b.png', thumb:'assets/35feb6c26289a7937349.png',  cost:35},
+  {id:'db_skirt',  slot:'bottom', name:'蕾丝百褶裙', img:'assets/74f497a8b30c06b16948.png', thumb:'assets/c81190d16aae9ebba18c.png',cost:0,  def:true},
+  {id:'ds_snkr',   slot:'shoes',  name:'粉白运动鞋', img:'assets/58ee5a7fd0b30d0d3f0c.png', thumb:'assets/0d78d4a57e25ee012cc7.png',cost:0, def:true},
+  {id:'da_bow',    slot:'acc',    name:'蝴蝶结发卡', img:'assets/9c8cf13f25ac4d44004f.png', thumb:'assets/65c58953c0b08f730372.png',     cost:15},
+  {id:'dh_racket', slot:'hand',   name:'羽毛球拍',   img:'assets/355540bf20197f4e0a98.png', thumb:'assets/6ce823b896d2dc982ac0.png', cost:20}
+];
+function defaultWear(){
+  const w={};
+  DRESS_ITEMS.forEach(it=>{ if(it.def) w[it.slot]=it.id; });
+  return w;
+}
+function loadDress(){
+  let wear=null, owned=[];
+  try{ wear=JSON.parse(localStorage.getItem('qq_dress_wear')||'null'); }catch(e){}
+  try{ owned=JSON.parse(localStorage.getItem('qq_dress_owned')||'[]'); }catch(e){}
+  // 首次进入：默认三件套就是曲琦现在这套（夹克+裙+鞋）
+  if(!wear || typeof wear!=='object') wear=defaultWear();
+  // 默认款免费拥有
+  DRESS_ITEMS.forEach(it=>{ if(it.def && owned.indexOf(it.id)<0) owned.push(it.id); });
+  return {wear,owned};
+}
+let dressState=loadDress();
+function saveDress(){
+  try{
+    localStorage.setItem('qq_dress_wear',JSON.stringify(dressState.wear));
+    localStorage.setItem('qq_dress_owned',JSON.stringify(dressState.owned));
+  }catch(e){}
+}
+function dressWorn(slot){
+  return dressState.wear[slot] || '';
+}
+function renderDress(){
+  // 先铺底图，再叠各层
+  const apply=(slot,layer)=>{
+    const id=dressWorn(slot);
+    const it=DRESS_ITEMS.find(x=>x.id===id);
+    document.getElementById(layer).src = it?it.img:'';
+  };
+  DRESS_SLOTS.forEach(s=>apply(s.key,s.layer));
+  // 各部位选项
+  const box=document.getElementById('dressSlots');
+  box.innerHTML=DRESS_SLOTS.map(s=>{
+    const items=DRESS_ITEMS.filter(x=>x.slot===s.key);
+    const cur=dressWorn(s.key);
+    const curName=(items.find(x=>x.id===cur)||{}).name||'不穿';
+    const opts=items.map(it=>{
+      const owned=dressState.owned.indexOf(it.id)>=0;
+      const on=cur===it.id;
+      return `<div class="dress-opt ${on?'on':''} ${owned?'':'locked'}" onclick="wearDress('${it.id}')" title="${it.name}">
+        <img decoding="async" src="${it.thumb||it.img}" alt="${it.name}">
+        <div class="dn">${it.name}</div>
+        <div class="dc">${on?'穿着中':owned?'点我穿':`★ ${it.cost}`}</div>
+      </div>`;
+    }).join('');
+    const naked=`<div class="dress-opt ${cur?'':'on'}" onclick="takeOffDress('${s.key}')" title="不穿">
+        <div class="naked">🚫</div><div class="dn">不穿</div><div class="dc">${cur?'点我脱':'素体'}</div>
+      </div>`;
+    return `<div class="dress-slot"><h4>${s.name}<span class="cur">当前：${curName}</span></h4><div class="dress-opts">${naked}${opts}</div></div>`;
+  }).join('');
+  // 名称
+  const cnt=DRESS_SLOTS.filter(s=>dressWorn(s.key)).length;
+  document.getElementById('dressName').textContent = cnt? `曲琦 · 穿了 ${cnt} 件` : '曲琦 · 原始造型';
+  refreshPoints();
+}
+function wearDress(id){
+  const it=DRESS_ITEMS.find(x=>x.id===id);
+  if(!it) return;
+  if(dressState.owned.indexOf(id)<0){
+    if(points<it.cost){ toast(`还差 ${it.cost-points} 积分，去做任务或记心情攒一攒吧～`); return; }
+    points-=it.cost; dressState.owned.push(id);
+    toast(`兑换成功：${it.name} 🎉`);
+  }
+  dressState.wear[it.slot]=id;
+  saveDress(); renderDress(); renderIsShop();
+  toast(`给曲琦穿上「${it.name}」啦 👗`);
+}
+function takeOffDress(slot){
+  delete dressState.wear[slot];
+  saveDress(); renderDress();
+  toast('脱下来啦，曲琦换回打底～');
+}
+function resetDress(){
+  dressState.wear=defaultWear();
+  saveDress(); renderDress();
+  toast('↩️ 曲琦恢复原始造型啦！');
+}
+
+function isTab(name){
+  ['island','house','room','shop'].forEach(v=>{
+    document.getElementById('view-'+v).style.display = v===name?'':'none';
+    const tab=document.getElementById('tab-'+v); if(tab) tab.classList.toggle('active', v===name);
+  });
+  const hints={island:'点小岛上发光的按钮，就能进入曲琦的小家～',house:'这是曲琦的小屋，点「换外观」去商城挑装饰～',room:'房间里有墙面和地板，点家具可以收起/放回～',shop:'用积分兑换家具、墙面装饰和小屋外观吧～'};
+  document.getElementById('isHint').textContent=hints[name]||'';
+  if(name==='room') renderRoom();
+  if(name==='shop') renderIsShop();
+}
+function switchIsland(name){ isTab(name); }
+
+let shopFilterStyle = '全部';
+const STYLE_FILTERS = ['全部','🏸 运动风','⭐ 追星风','🍰 甜品风','📚 书香风','🌿 自然风','👑 梦幻风'];
+
+function renderShopFilter(){
+  document.getElementById('shopFilter').innerHTML = STYLE_FILTERS.map(f=>
+    `<div class="filter-chip ${f===shopFilterStyle?'active':''}" onclick="setShopFilter('${f}')">${f}</div>`).join('');
+}
+function setShopFilter(f){ shopFilterStyle=f; renderShopFilter(); renderIsShop(); }
+
+function renderIsShop(){
+  renderShopFilter();
+  // 按筛选条件过滤：风格类按 style 筛，其余类始终显示（除非选了具体风格）
+  const filtered = IS_ITEMS.filter(it=>{
+    if(shopFilterStyle==='全部') return true;
+    return it.style===shopFilterStyle;
+  });
+  // 分组：风格类按 style 分，其余按 cat 分
+  const groups=[];
+  const baseCats=['服装','家具','墙面','小屋'];
+  baseCats.forEach(cat=>{
+    const items=filtered.filter(it=>it.cat===cat);
+    if(items.length) groups.push({title:(cat==='服装'?'👗':cat==='家具'?'🛋️':cat==='墙面'?'🖼️':'🏠')+' '+cat, items});
+  });
+  STYLE_FILTERS.slice(1).forEach(style=>{
+    const items=filtered.filter(it=>it.style===style);
+    if(items.length) groups.push({title:style, items});
+  });
+
+  let html='';
+  groups.forEach(g=>{
+    html+=`<div style="grid-column:1/-1;font-size:15px;font-weight:800;color:var(--ink);margin:10px 0 0">${g.title}</div>`;
+    html+=g.items.map(it=>{
+      const owned=isOwned.includes(it.id);
+      const active = it.type==='cloth' ? equipped===mapIsSkin(it.id)
+        : (it.type==='floor'||it.type==='wall') ? activeFurn.includes(it.id) : activeDecor.includes(it.id);
+      let label = active?'使用中':owned?'点击使用':`★ ${it.cost}`;
+      let cls='is-item'+(owned?' owned':'')+(active?' active':'');
+      const preview = it.img
+        ? `<div class="iimg"><img src="${it.img}" alt="${it.name}" loading="lazy" decoding="async"></div>`
+        : `<div class="iicon">${it.icon}</div>`;
+      return `<div class="${cls}" onclick="useIsItem('${it.id}')">
+        ${preview}
+        <div class="iname">${it.name}</div>
+        <div class="icost">${label}</div>
+      </div>`;
+    }).join('');
+  });
+  document.getElementById('isShopGrid').innerHTML = html;
+  refreshPoints();
+}
+function mapIsSkin(id){ return {c_study:'study',c_happy:'happy',c_gentle:'gentle'}[id]; }
+function useIsItem(id){
+  const it=IS_ITEMS.find(x=>x.id===id);
+  if(!isOwned.includes(id)){
+    if(points<it.cost){ toast(`还差 ${it.cost-points} 积分，再去做任务/记心情吧～`); return; }
+    points-=it.cost; isOwned.push(id);
+    toast(`兑换成功：${it.name} 🎉`);
+  }
+  // 使用 / 切换
+  if(it.type==='cloth'){
+    const skinId=mapIsSkin(id);
+    if(equipped===skinId){ toast('已经穿着这件啦～'); }
+    else { equipped=skinId; applySkinToHome(); toast('给曲琦换上新衣服啦 👗'); }
+  }else if(it.type==='floor'||it.type==='wall'){
+    const i=activeFurn.indexOf(id);
+    if(i>=0){ activeFurn.splice(i,1); toast('收起来啦～'); }
+    else { activeFurn.push(id); toast(it.type==='wall'?'挂到墙上啦 🖼️':'摆好了 🛋️'); }
+  }else if(it.type==='decor'){
+    const i=activeDecor.indexOf(id);
+    if(i>=0){ activeDecor.splice(i,1); toast('收起装饰啦'); }
+    else { activeDecor.push(id); toast('小屋变漂亮啦 ✨'); }
+  }
+  saveState(); renderIsShop(); renderRoom(); renderHouseDecor(); refreshPoints();
+}
+
+function renderHouseDecor(){
+  // 在小屋图上叠加已兑换的外观装饰
+  const scene=document.getElementById('view-house');
+  scene.querySelectorAll('.decor-chip').forEach(x=>x.remove());
+  activeDecor.forEach(id=>{
+    const it=IS_ITEMS.find(x=>x.id===id);
+    const chip=document.createElement('div');
+    chip.className='decor-chip is-hotspot';
+    const pos={d_fence:['50%','86%'],d_tree:['16%','70%'],d_flag:['78%','40%']}[id]||['50%','50%'];
+    chip.style.left=pos[0]; chip.style.top=pos[1];
+    chip.textContent=it.icon;
+    scene.appendChild(chip);
+  });
+}
+
+function furnPosStyle(it,idx,type){
+  // 已有位置就用；没有则给一个交错的默认位置
+  let p=furnPos[it.id];
+  if(!p){
+    const cols=type==='wall'?4:5;
+    const row=Math.floor(idx/cols), col=idx%cols;
+    p={x:8+col*(type==='wall'?23:19), y:type==='wall'?(16+row*46):(26+row*30)};
+    furnPos[it.id]=p;
+  }
+  p.x=Math.max(0,Math.min(88,p.x)); p.y=Math.max(0,Math.min(70,p.y));
+  return `left:${p.x}%;top:${p.y}%`;
+}
+function renderRoom(){
+  const wall=document.getElementById('roomWall');
+  const floor=document.getElementById('roomFloor');
+  const wallItems=activeFurn.map(id=>IS_ITEMS.find(x=>x.id===id)).filter(it=>it&&it.type==='wall');
+  const floorItems=activeFurn.map(id=>IS_ITEMS.find(x=>x.id===id)).filter(it=>it&&it.type==='floor');
+  wall.innerHTML='<div class="room-wall-label">墙面装饰</div><div class="drag-hint">✥ 拖动摆放</div>' + (wallItems.length
+    ? wallItems.map((it,i)=>`<img decoding="async" class="wall-item" id="furn-${it.id}" src="${it.img}" alt="${it.name}" title="${it.name}·拖动摆放，点一下收起" style="${furnPosStyle(it,i,'wall')}">`).join('')
+    : '<div class="room-empty" style="padding:40px 0 0">墙上还空空的～去商城挑幅壁画挂上吧 🖼️</div>');
+  floor.innerHTML='<div class="room-floor-label">地板家具</div><div class="drag-hint">✥ 拖动摆放</div>' + (floorItems.length
+    ? floorItems.map((it,i)=>`<img decoding="async" class="floor-item" id="furn-${it.id}" src="${it.img}" alt="${it.name}" title="${it.name}·拖动摆放，点一下收起" style="${furnPosStyle(it,i,'floor')}">`).join('')
+    : '<div class="room-empty">地板还空空的～去商城用积分兑换家具吧 🛋️</div>');
+  // 给每件家具绑定拖拽
+  wallItems.concat(floorItems).forEach(it=>bindFurnDrag(it.id));
+  const s=SKINS.find(x=>x.id===equipped)||SKINS[0];
+  document.getElementById('roomPetImg').src=s.img;
+}
+function bindFurnDrag(id){
+  const el=document.getElementById('furn-'+id);
+  if(!el) return;
+  el.onpointerdown=function(e){
+    e.preventDefault();
+    const wrap=el.parentElement.getBoundingClientRect();
+    const r=el.getBoundingClientRect();
+    const st={sx:e.clientX,sy:e.clientY,ox:e.clientX-r.left,oy:e.clientY-r.top,
+      w:wrap.width,h:wrap.height,ew:r.width,eh:r.height,moved:false,pid:e.pointerId,
+      lastX:(r.left-wrap.left)/wrap.width*100, lastY:(r.top-wrap.top)/wrap.height*100};
+    el.setPointerCapture&&el.setPointerCapture(e.pointerId);
+    el.classList.add('dragging');
+    function move(ev){
+      if(Math.abs(ev.clientX-st.sx)+Math.abs(ev.clientY-st.sy)<4) return;
+      st.moved=true;
+      const x=Math.max(0,Math.min(st.w-st.ew,ev.clientX-wrap.left-st.ox));
+      const y=Math.max(0,Math.min(st.h-st.eh,ev.clientY-wrap.top-st.oy));
+      el.style.left=(x/st.w*100)+'%';
+      el.style.top=(y/st.h*100)+'%';
+      st.lastX=x/st.w*100; st.lastY=y/st.h*100;
+    }
+    function up(ev){
+      el.onpointermove=null; el.onpointerup=null; el.onpointercancel=null;
+      el.classList.remove('dragging');
+      if(st.moved){
+        furnPos[id]={x:st.lastX,y:st.lastY}; saveState();
+        toast('摆好啦，位置记住咯 ✥');
+      }else{
+        toggleFurn(id);
+      }
+    }
+    el.onpointermove=move; el.onpointerup=up; el.onpointercancel=up;
+  };
+}
+function toggleFurn(id){
+  const i=activeFurn.indexOf(id);
+  if(i>=0) activeFurn.splice(i,1);
+  saveState(); renderRoom(); renderIsShop();
+}
+
+/* ---- 开关 ---- */
+function openZhenzhen(){
+  document.getElementById('zhenzhenOverlay').classList.add('open');
+  renderCalendar();
+}
+function closeZhenzhen(){ document.getElementById('zhenzhenOverlay').classList.remove('open'); }
+document.getElementById('zhenzhenOverlay').addEventListener('click',e=>{
+  if(e.target.id==='zhenzhenOverlay') closeZhenzhen();
+});
+
+function openIsland(){
+  document.getElementById('islandOverlay').classList.add('open');
+  isTab('island');
+  renderHouseDecor(); refreshPoints();
+}
+function closeIsland(){ document.getElementById('islandOverlay').classList.remove('open'); }
+document.getElementById('islandOverlay').addEventListener('click',e=>{
+  if(e.target.id==='islandOverlay') closeIsland();
+});
+
+/* ============ 源源 · 美好时刻 点歌机 ============ */
+let yyPlaylist = JSON.parse(localStorage.getItem('qq_yy_list') || '[]'); // [{id,title,artist,cover,preview,loved}]
+let yyCurIndex = -1;
+let yyAudio = null;
+let yyBtOn = false;
+
+const YY_QUICK = ['周杰伦','Taylor Swift','邓紫棋','五月天','BLACKPINK','孤勇者','林俊杰'];
+
+function saveYY(){ try{ localStorage.setItem('qq_yy_list', JSON.stringify(yyPlaylist)); }catch(e){} }
+
+function openYuanyuan(){
+  document.getElementById('yuanyuanOverlay').classList.add('open');
+}
+function closeYuanyuan(){
+  document.getElementById('yuanyuanOverlay').classList.remove('open');
+  if(yyAudio){ yyAudio.pause(); }
+}
+document.getElementById('yuanyuanOverlay').addEventListener('click',e=>{
+  if(e.target.id==='yuanyuanOverlay') closeYuanyuan();
+});
+
+/* ============ 记事本 ============ */
+let noteList = JSON.parse(localStorage.getItem('qq_notes') || '[]'); // [{id,title,body,ts}]
+let noteCurId = null;
+let noteTimer = null;
+
+function noteSaveAll(){
+  try{ localStorage.setItem('qq_notes', JSON.stringify(noteList)); }catch(e){}
+}
+function noteNow(){
+  const d = new Date();
+  return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')+' '+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');
+}
+function noteBrief(s){ s=(s||'').replace(/\s+/g,' ').trim(); return s.length>26 ? s.slice(0,26)+'…' : (s||'（空白）'); }
+
+function openNotebook(){
+  document.getElementById('notebookOverlay').classList.add('open');
+  if(!noteList.length){ noteNew(); }
+  else { noteCurId = noteList[0].id; noteRender(); }
+}
+function closeNotebook(){
+  noteFlush();
+  document.getElementById('notebookOverlay').classList.remove('open');
+}
+document.getElementById('notebookOverlay').addEventListener('click',e=>{
+  if(e.target.id==='notebookOverlay') closeNotebook();
+});
+
+function noteRender(){
+  const box = document.getElementById('noteList');
+  if(!noteList.length){ box.innerHTML='<div class="note-empty">还没有笔记，点上面「写一篇」开始吧～</div>'; return; }
+  box.innerHTML = noteList.map(n=>{
+    const on = (n.id===noteCurId)?' on':'';
+    return `<div class="note-item${on}" onclick="noteOpen(${n.id})">
+      <h4>${esc(n.title||'没标题')}</h4>
+      <p>${esc(noteBrief(n.body))}</p>
+      <time>${esc(n.ts||'')}</time>
+    </div>`;
+  }).join('');
+  const cur = noteList.find(n=>n.id===noteCurId);
+  document.getElementById('noteTitle').value = cur ? (cur.title||'') : '';
+  document.getElementById('noteBody').value = cur ? (cur.body||'') : '';
+}
+
+function noteNew(){
+  noteFlush();
+  const id = Date.now();
+  noteList.unshift({id:id, title:'', body:'', ts:noteNow()});
+  noteCurId = id;
+  noteSaveAll();
+  noteRender();
+  document.getElementById('notebookOverlay').querySelector('.note-main').scrollTop=0;
+}
+
+function noteOpen(id){
+  if(id===noteCurId) return;
+  noteFlush();
+  noteCurId = id;
+  noteRender();
+}
+
+function noteFlush(){
+  if(noteCurId===null) return;
+  const cur = noteList.find(n=>n.id===noteCurId);
+  if(!cur) return;
+  cur.title = document.getElementById('noteTitle').value.trim();
+  cur.body = document.getElementById('noteBody').value;
+  cur.ts = noteNow();
+  noteSaveAll();
+  noteRender();
+}
+function noteInput(){
+  const s = document.getElementById('noteSaved');
+  s.textContent = '正在保存…';
+  clearTimeout(noteTimer);
+  noteTimer = setTimeout(()=>{
+    noteFlush();
+    document.getElementById('noteSaved').textContent = '已保存 ✓';
+  }, 600);
+}
+function noteDelete(){
+  if(noteCurId===null) return;
+  if(!confirm('确定删除这篇笔记吗？删除后找不回来哦～')) return;
+  noteList = noteList.filter(n=>n.id!==noteCurId);
+  noteCurId = noteList.length ? noteList[0].id : null;
+  noteSaveAll();
+  if(!noteList.length){ noteNew(); }
+  else { noteRender(); toast('笔记已删除'); }
+}
+
+function renderQuick(){
+  document.getElementById('yyQuick').innerHTML = YY_QUICK.map(k=>
+    `<span class="yy-chip" onclick="searchByKeyword('${k}')">${k}</span>`).join('');
+}
+function searchByKeyword(k){
+  document.getElementById('yySearchInput').value = k;
+  searchSongs();
+}
+
+/* 搜索真实歌曲（iTunes API，返回官方30秒试听） */
+function searchSongs(){
+  const q = document.getElementById('yySearchInput').value.trim();
+  if(!q){ toast('先输入想听的歌名或歌手～'); return; }
+  const box = document.getElementById('yyList');
+  box.innerHTML = '<div class="yy-loading">🔍 正在找歌…</div>';
+  // 中文关键词在美区搜不到，做常见中文名→英文名的映射
+  const map = {
+    '周杰伦':'Jay Chou','周杰倫':'Jay Chou','林俊杰':'JJ Lin','邓紫棋':'G.E.M.',
+    '五月天':'Mayday','苏打绿':'Sodagreen',' Taylor':'Taylor Swift','taylor':'Taylor Swift',
+    '孤勇者':'孤勇者','黑马':'Black Horse','BLACKPINK':'BLACKPINK','BTS':'BTS',
+    '蔡依林':'Jolin Tsai','王力宏':'Leehom Wang','陈奕迅':'Eason Chan','容祖儿':'Joey Yung',
+    '张杰':'Zhang Jie','华晨宇':'Hua Chenyu','田馥甄':'Hebe Tien','SHE':'S.H.E',
+    'Taylor Swift':'Taylor Swift','周深':'Zhou Shen','毛不易':'Mao Buyi'
+  };
+  const term = map[q] || q;
+  const url = `https://itunes.apple.com/search?term=${encodeURIComponent(term)}&entity=song&limit=20&country=US`;
+  const cbName = 'yyCb_' + Date.now();
+  window[cbName] = function(data){
+    const list = (data.results||[]).filter(r=>r.previewUrl);
+    if(!list.length){
+      box.innerHTML = '<div class="yy-empty">没找到这首歌～<br>换个歌名或英文名试试（比如 Jay Chou）🎵</div>';
+      delete window[cbName]; return;
+    }
+    // 把搜索结果暂存为"候选歌单"，点一下加入我的歌单
+    yyCandidates = list.map(r=>({
+      id:String(r.trackId), title:r.trackName, artist:r.artistName,
+      cover:(r.artworkUrl100||'').replace('100x100bb','200x200bb'),
+      preview:r.previewUrl, loved:false
+    }));
+    renderCandidates();
+    delete window[cbName];
+  };
+  const s = document.createElement('script');
+  s.src = url + '&callback=' + cbName;
+  s.onerror = function(){ box.innerHTML='<div class="yy-empty">网络没连上，搜不了歌～<br>检查网络后再试试 🌐</div>'; delete window[cbName]; };
+  document.body.appendChild(s);
+}
+
+let yyCandidates = [];
+function renderCandidates(){
+  const box = document.getElementById('yyList');
+  document.getElementById('yyListCount').textContent = yyCandidates.length + ' 首可选';
+  box.innerHTML = yyCandidates.map((it,i)=>`
+    <div class="yy-row" onclick="addSong(${i})">
+      <div class="yy-cbox">+</div>
+      <img decoding="async" class="yy-cover" src="${it.cover}" alt="">
+      <div class="yy-meta"><div class="n">${esc(it.title)}</div><div class="a">${esc(it.artist)}</div></div>
+      <span class="yy-dur">加入</span>
+    </div>`).join('');
+}
+function esc(s){ return String(s||'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
+
+function addSong(i){
+  const it = yyCandidates[i];
+  if(yyPlaylist.some(s=>s.id===it.id)){ toast('这首歌已经在歌单里啦～'); return; }
+  yyPlaylist.push(it); saveYY();
+  toast('已加入歌单 🎵');
+  renderYYList();
+  // 若是第一首，自动播放
+  if(yyPlaylist.length===1){ playSong(0); }
+}
+function renderYYList(){
+  const box = document.getElementById('yyList');
+  document.getElementById('yyListCount').textContent = yyPlaylist.length + ' 首';
+  if(!yyPlaylist.length){
+    box.innerHTML = '<div class="yy-empty">歌单还空空的～<br>在上面搜一首歌，点一下就加进来啦 🎶</div>'; return;
+  }
+  box.innerHTML = yyPlaylist.map((it,i)=>`
+    <div class="yy-row ${i===yyCurIndex?'playing':''}" onclick="playSong(${i})">
+      <div class="yy-cbox ${it.loved?'on':''}" onclick="event.stopPropagation();toggleLove(${i})">${it.loved?'♥':''}</div>
+      <img decoding="async" class="yy-cover" src="${it.cover}" alt="">
+      <div class="yy-meta"><div class="n">${esc(it.title)}</div><div class="a">${esc(it.artist)}</div></div>
+      <span class="yy-dur">${i===yyCurIndex?'♪':'▶'}</span>
+    </div>`).join('');
+}
+function toggleLove(i){ yyPlaylist[i].loved=!yyPlaylist[i].loved; saveYY(); renderYYList(); }
+
+function renderNow(){
+  const it = yyPlaylist[yyCurIndex];
+  if(it){
+    document.getElementById('yyCover').src = it.cover;
+    document.getElementById('yyTitle').textContent = it.title;
+    document.getElementById('yyArtist').textContent = it.artist;
+    document.getElementById('yyPet').src = 'assets/c50b61ee12e8fba7250c.png';
+  }else{
+    document.getElementById('yyCover').src = 'assets/c50b61ee12e8fba7250c.png';
+    document.getElementById('yyTitle').textContent = '选一首歌吧';
+    document.getElementById('yyArtist').textContent = '曲琦在这儿等你点歌～';
+    document.getElementById('yyPet').src = 'assets/c50b61ee12e8fba7250c.png';
+  }
+}
+
+function playSong(i){
+  if(i<0||i>=yyPlaylist.length) return;
+  yyCurIndex = i;
+  const it = yyPlaylist[i];
+  if(yyAudio){ yyAudio.pause(); }
+  yyAudio = new Audio(it.preview);
+  yyAudio.addEventListener('timeupdate',function(){
+    if(!yyAudio) return;
+    const p = yyAudio.duration ? (yyAudio.currentTime/yyAudio.duration) : 0;
+    document.getElementById('yyProgFill').style.width = (p*100)+'%';
+    document.getElementById('yyCur').textContent = fmtTime(yyAudio.currentTime);
+  });
+  yyAudio.addEventListener('ended',function(){ nextSong(); });
+  yyAudio.play().then(()=>{
+    document.getElementById('yyPlayBtn').textContent='⏸';
+    document.getElementById('yyPet').src='assets/c50b61ee12e8fba7250c.png';
+  }).catch(()=>toast('点一下播放按钮就能听啦 ▶'));
+  renderNow(); renderYYList();
+}
+function fmtTime(s){ s=Math.floor(s||0); return Math.floor(s/60)+':'+String(s%60).padStart(2,'0'); }
+
+function togglePlay(){
+  if(yyCurIndex<0){ if(yyPlaylist.length) playSong(0); else toast('先点歌，再来播放～'); return; }
+  if(!yyAudio) return;
+  if(yyAudio.paused){ yyAudio.play(); document.getElementById('yyPlayBtn').textContent='⏸'; }
+  else { yyAudio.pause(); document.getElementById('yyPlayBtn').textContent='▶'; }
+}
+function prevSong(){ if(yyPlaylist.length) playSong((yyCurIndex-1+yyPlaylist.length)%yyPlaylist.length); }
+function nextSong(){ if(yyPlaylist.length) playSong((yyCurIndex+1)%yyPlaylist.length); }
+function seekSong(e){
+  if(!yyAudio||!yyAudio.duration) return;
+  const r = document.getElementById('yyProg').getBoundingClientRect();
+  const p = (e.clientX-r.left)/r.width;
+  yyAudio.currentTime = p*yyAudio.duration;
+}
+
+/* 蓝牙：尝试调用浏览器 Web Bluetooth，不支持则演示 */
+function toggleBluetooth(){
+  const btn = document.getElementById('btBtn');
+  const st = document.getElementById('yyBtState');
+  if(yyBtOn){
+    yyBtOn=false; btn.classList.remove('on'); btn.textContent='🔵 连接蓝牙'; st.textContent='未连接蓝牙';
+    toast('已断开蓝牙'); return;
+  }
+  if(navigator.bluetooth && navigator.bluetooth.requestDevice){
+    navigator.bluetooth.requestDevice({acceptAllDevices:true}).then(device=>{
+      yyBtOn=true; btn.classList.add('on'); btn.textContent='🟢 蓝牙已连接'; st.textContent=(device.name||'设备')+' 已连接';
+      toast('蓝牙连上啦 🎧');
+    }).catch(()=>{
+      yyBtOn=true; btn.classList.add('on'); btn.textContent='🟢 蓝牙已连接'; st.textContent='演示模式已连接';
+      toast('已开启演示连接（真实连接请在系统蓝牙设置里配对）');
+    });
+  }else{
+    yyBtOn=true; btn.classList.add('on'); btn.textContent='🟢 蓝牙已连接'; st.textContent='演示模式已连接';
+    toast('这个浏览器不支持网页蓝牙，已开启演示连接～真实连接请在系统蓝牙里配对');
+  }
+}
+
+/* 视频分享 */
+function playVideoUrl(){
+  const url = document.getElementById('yyVideoUrl').value.trim();
+  if(!url){ toast('先粘贴一个视频链接～'); return; }
+  const v = document.getElementById('yyVideo');
+  document.getElementById('yyVideoBox').querySelector('#yyVideoHint').style.display='none';
+  v.style.display='block'; v.src=url; v.play().catch(()=>{});
+  toast('视频加载中，点一下播放就好～');
+}
+function playVideoFile(e){
+  const f = e.target.files[0]; if(!f) return;
+  const v = document.getElementById('yyVideo');
+  document.getElementById('yyVideoBox').querySelector('#yyVideoHint').style.display='none';
+  v.style.display='block'; v.src=URL.createObjectURL(f); v.play().catch(()=>{});
+  toast('视频已分享进来啦 🎬');
+}
+
+/* ============ 曲琦的冒险地图 ============ */
+/* 原始固定题库存档（已升级为按天轮换，保留不删） */
+const MAP_LEVELS_ARCHIVE = [
+  {name:'羽毛球岛', face:'🏸', island:'assets/67892a87f18901d7e4dc.png', score:10, q:'羽毛球比赛里，一局通常先得多少分才算赢？', opts:['11 分','15 分','21 分','25 分'], ans:2, why:'标准的羽毛球一局是 21 分制，先到 21 分且领先 2 分就赢啦～', cheer:'答对啦！发球姿势很帅 🏸'},
+  {name:'追星岛', face:'⭐', island:'assets/48a332e99299f5dc7b7a.png', score:10, q:'"演唱会"的英文单词是哪一个？', opts:['concert','movie','album','stage'], ans:0, why:'concert 是"演唱会/音乐会"；album 是专辑，stage 是舞台。', cheer:'追星小达人就是你！⭐'},
+  {name:'剧场岛', face:'🎬', island:'assets/161f6031089e8ba4e620.png', score:15, q:'下面哪一部不是"四大名著"？', opts:['《西游记》','《水浒传》','《聊斋志异》','《三国演义》'], ans:2, why:'四大名著是《西游记》《水浒传》《三国演义》《红楼梦》，《聊斋志异》是蒲松龄的短篇小说集。', cheer:'文学功底不错嘛 🎬'},
+  {name:'拼豆岛', face:'🧩', island:'assets/0a8a2cba450dd170526c.png', score:15, q:'按规律排颜色：红、黄、红、黄、红、？下一个颜色是？', opts:['红','黄','蓝','绿'], ans:1, why:'颜色是"红、黄"两个一组重复，红后面就该是黄啦～', cheer:'规律一眼就看穿，拼豆高手 🧩'},
+  {name:'数学岛', face:'📐', island:'assets/1bc9dbcbf0814b596db3.png', score:20, q:'解方程：2x + 6 = 20，x 等于多少？', opts:['5','6','7','8'], ans:2, why:'两边先减 6 得 2x=14，再除以 2，所以 x=7。', cheer:'方程解得漂亮！📐'},
+  {name:'英语岛', face:'🔤', island:'assets/2b50f263253bbbf53266.png', score:20, q:'选正确的词：I ____ to music every day.', opts:['listen','listens','listening','listened'], ans:0, why:'主语是 I（第一人称），一般现在时用动词原形 listen。', cheer:'English 很稳！🔤'},
+  {name:'竹林岛', face:'📖', island:'assets/637c4cef73fe744d2daf.png', score:30, q:'"春眠不觉晓，处处闻啼鸟"是谁写的？', opts:['李白','杜甫','孟浩然','白居易'], ans:2, why:'这是唐代诗人孟浩然的《春晓》。', cheer:'古诗小才子！📖'},
+  {name:'城堡岛', face:'👑', island:'assets/dce191fa3ee6e85beeb7.png', score:30, q:'一个正方形边长 5 厘米，它的周长是多少厘米？', opts:['10','15','20','25'], ans:2, why:'正方形周长 = 边长 × 4 = 5 × 4 = 20 厘米。', cheer:'终极关也拿下，太厉害啦 👑'}
+];
+
+/* 按天轮换的关卡题库：每座岛有多道题，隔一天换一道 */
+const MAP_LEVELS = [
+  {name:'羽毛球岛', face:'🏸', island:'assets/67892a87f18901d7e4dc.png', score:10, qs:[
+    {q:'羽毛球比赛里，一局通常先得多少分才算赢？', opts:['11 分','15 分','21 分','25 分'], ans:2, why:'标准的羽毛球一局是 21 分制，先到 21 分且领先 2 分就赢啦～', cheer:'答对啦！发球姿势很帅 🏸'},
+    {q:'羽毛球一局里，先到 20 分平手后要怎样才算赢？', opts:['谁先到 21 分就赢','要连续领先 2 分才算赢','比谁发球多','直接算平局'], ans:1, why:'20 平之后要一直打到领先 2 分（比如 22:20）才算赢哦～', cheer:'连赛点都懂，羽毛球小高手 🏸'},
+    {q:'打羽毛球时，发球一般要用哪只手拿球？', opts:['惯用手（比如右手）','非惯用手','两只手一起','随便哪只都行'], ans:1, why:'通常用非惯用手拿球、惯用手挥拍，这样发力更顺～', cheer:'发球姿势很专业 🏸'},
+    {q:'羽毛球场地中间隔着的网，叫什么？', opts:['球网','栅栏','挡板','隔离带'], ans:0, why:'中间那个叫球网，球要从网的上方飞过去落到对方场地～', cheer:'场地常识满分 🏸'}
+  ]},
+  {name:'追星岛', face:'⭐', island:'assets/48a332e99299f5dc7b7a.png', score:10, qs:[
+    {q:'"演唱会"的英文单词是哪一个？', opts:['concert','movie','album','stage'], ans:0, why:'concert 是"演唱会/音乐会"；album 是专辑，stage 是舞台。', cheer:'追星小达人就是你！⭐'},
+    {q:'下面哪个是"粉丝"的英文单词？', opts:['fan','star','idol','song'], ans:0, why:'fan 是粉丝，star 是明星，idol 是偶像，song 是歌曲～', cheer:'英文也不错哦 ⭐'},
+    {q:'偶像组合里，粉丝送给成员的应援物品通常叫什么？', opts:['应援物','作业本','课本','文具盒'], ans:0, why:'荧光棒、海报这类叫应援物，是粉丝表达支持的小物件～', cheer:'应援小能手 ⭐'},
+    {q:'"专辑"的英文单词是哪一个？', opts:['album','concert','stage','ticket'], ans:0, why:'album 是专辑，concert 演唱会，ticket 是门票～', cheer:'追星英语满分 ⭐'}
+  ]},
+  {name:'剧场岛', face:'🎬', island:'assets/161f6031089e8ba4e620.png', score:15, qs:[
+    {q:'下面哪一部不是"四大名著"？', opts:['《西游记》','《水浒传》','《聊斋志异》','《三国演义》'], ans:2, why:'四大名著是《西游记》《水浒传》《三国演义》《红楼梦》，《聊斋志异》是蒲松龄的短篇小说集。', cheer:'文学功底不错嘛 🎬'},
+    {q:'《西游记》里，会七十二变的是谁？', opts:['孙悟空','猪八戒','沙僧','唐僧'], ans:0, why:'会七十二变、能翻筋斗云的是孙悟空～', cheer:'西游小专家 🎬'},
+    {q:'《三国演义》里，"桃园三结义"不包括下面谁？', opts:['刘备','关羽','张飞','诸葛亮'], ans:3, why:'桃园三结义的是刘备、关羽、张飞，诸葛亮是后来才出山的～', cheer:'三国也难不倒你 🎬'},
+    {q:'《水浒传》里，"倒拔垂杨柳"的是谁？', opts:['鲁智深','武松','林冲','宋江'], ans:0, why:'力大无穷倒拔垂杨柳的是花和尚鲁智深～', cheer:'水浒读得细 🎬'}
+  ]},
+  {name:'拼豆岛', face:'🧩', island:'assets/0a8a2cba450dd170526c.png', score:15, qs:[
+    {q:'按规律排颜色：红、黄、红、黄、红、？下一个颜色是？', opts:['红','黄','蓝','绿'], ans:1, why:'颜色是"红、黄"两个一组重复，红后面就该是黄啦～', cheer:'规律一眼就看穿，拼豆高手 🧩'},
+    {q:'按规律填数：1、3、5、7、？下一个数是？', opts:['8','9','10','11'], ans:1, why:'这些都是单数（奇数），每次加 2，7 后面是 9～', cheer:'数字规律拿捏 🧩'},
+    {q:'拼豆时，要把豆子固定成型，通常用什么？', opts:['熨斗','剪刀','胶水','订书机'], ans:0, why:'拼好豆子后用熨斗隔纸熨一下，冷却后就粘成整块啦～', cheer:'拼豆步骤很懂 🧩'},
+    {q:'一个正方形有几个角？', opts:['3','4','5','6'], ans:1, why:'正方形有 4 条边、4 个角，而且每个角都是直角～', cheer:'图形小能手 🧩'}
+  ]},
+  {name:'数学岛', face:'📐', island:'assets/1bc9dbcbf0814b596db3.png', score:20, qs:[
+    {q:'解方程：2x + 6 = 20，x 等于多少？', opts:['5','6','7','8'], ans:2, why:'两边先减 6 得 2x=14，再除以 2，所以 x=7。', cheer:'方程解得漂亮！📐'},
+    {q:'一个三角形，两个角分别是 60° 和 70°，第三个角是多少度？', opts:['40°','50°','60°','70°'], ans:1, why:'三角形内角和是 180°，180-60-70=50°～', cheer:'角度算得准 📐'},
+    {q:'25 × 4 等于多少？', opts:['100','90','105','110'], ans:0, why:'25×4=100，记住这个组合，算起来特别快～', cheer:'口算小达人 📐'},
+    {q:'一个数是 8 的 3 倍，这个数是多少？', opts:['11','24','32','16'], ans:1, why:'8 的 3 倍就是 8×3=24～', cheer:'倍数没问题 📐'}
+  ]},
+  {name:'英语岛', face:'🔤', island:'assets/2b50f263253bbbf53266.png', score:20, qs:[
+    {q:'选正确的词：I ____ to music every day.', opts:['listen','listens','listening','listened'], ans:0, why:'主语是 I（第一人称），一般现在时用动词原形 listen。', cheer:'English 很稳！🔤'},
+    {q:'"苹果"的英文单词是哪一个？', opts:['apple','banana','orange','grape'], ans:0, why:'apple 是苹果，banana 香蕉，orange 橙子，grape 葡萄～', cheer:'单词记得牢 🔤'},
+    {q:'"早上好"用英文怎么说？', opts:['Good morning','Good night','Goodbye','Thank you'], ans:0, why:'Good morning 是早上好，Good night 是晚安～', cheer:'日常英语很棒 🔤'},
+    {q:'He ____ a student.', opts:['is','am','are','be'], ans:0, why:'主语 He（他）是第三人称单数，用 is；I 用 am，you 用 are～', cheer:'be 动词用得对 🔤'}
+  ]},
+  {name:'竹林岛', face:'📖', island:'assets/637c4cef73fe744d2daf.png', score:30, qs:[
+    {q:'"春眠不觉晓，处处闻啼鸟"是谁写的？', opts:['李白','杜甫','孟浩然','白居易'], ans:2, why:'这是唐代诗人孟浩然的《春晓》。', cheer:'古诗小才子！📖'},
+    {q:'"床前明月光，疑是地上霜"出自哪首诗？', opts:['《静夜思》','《春晓》','《咏鹅》','《登鹳雀楼》'], ans:0, why:'这是李白的《静夜思》，讲的是想念家乡～', cheer:'李白粉丝就是你 📖'},
+    {q:'"鹅，鹅，鹅，曲项向天歌"是谁小时候写的？', opts:['骆宾王','李白','杜甫','王维'], ans:0, why:'这是骆宾王七岁时写的《咏鹅》，是不是很厉害～', cheer:'古诗积累丰富 📖'},
+    {q:'"欲穷千里目，更上一层楼"出自哪首诗？', opts:['《登鹳雀楼》','《静夜思》','《春晓》','《悯农》'], ans:0, why:'这是王之涣的《登鹳雀楼》，站得高才能看得远～', cheer:'背诗真厉害 📖'}
+  ]},
+  {name:'城堡岛', face:'👑', island:'assets/dce191fa3ee6e85beeb7.png', score:30, qs:[
+    {q:'一个正方形边长 5 厘米，它的周长是多少厘米？', opts:['10','15','20','25'], ans:2, why:'正方形周长 = 边长 × 4 = 5 × 4 = 20 厘米。', cheer:'终极关也拿下，太厉害啦 👑'},
+    {q:'长方形长 8 厘米、宽 3 厘米，面积是多少平方厘米？', opts:['11','24','16','48'], ans:1, why:'长方形面积 = 长 × 宽 = 8 × 3 = 24 平方厘米～', cheer:'面积算得快 👑'},
+    {q:'100 里面有多少个 10？', opts:['10','100','90','20'], ans:0, why:'100 ÷ 10 = 10，所以有 10 个 10～', cheer:'除法很稳 👑'},
+    {q:'钟面上，时针走一大格是多长时间？', opts:['1 分钟','5 分钟','1 小时','12 小时'], ans:2, why:'时针走一大格是 1 小时，分针走一大格才是 5 分钟～', cheer:'时间观念满分 👑'}
+  ]}
+];
+
+/* 按当天日期选今天这道题：隔一天索引就变 */
+function daySeed(){ const d=new Date(); return Math.floor(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/86400000); }
+function getTodayQ(lv){ return lv.qs[daySeed()%lv.qs.length]; }
+
+let mapPassed = JSON.parse(localStorage.getItem('qq_map_passed') || '[]');
+let mapPassedDate = localStorage.getItem('qq_map_passed_date') || '';
+let mapTodayStr = dateKey(new Date());
+let mapCurQ = -1;
+let mapAnswered = false;
+
+function saveMap(){ try{ localStorage.setItem('qq_map_passed', JSON.stringify(mapPassed)); localStorage.setItem('qq_map_passed_date', mapTodayStr); }catch(e){} }
+
+/* 隔一天：清空今天的过关记录，题目也随之换新 */
+function checkMapDay(){
+  const now=dateKey(new Date());
+  if(mapPassedDate!==now){
+    mapPassed=[]; mapTodayStr=now; mapPassedDate=now; saveMap();
+  }
+}
+
+function openMap(){
+  checkMapDay();
+  document.getElementById('mapOverlay').classList.add('open');
+  rollScroll(); // 每次打开先显示卷轴封面
+}
+function closeMap(){ document.getElementById('mapOverlay').classList.remove('open'); }
+document.getElementById('mapOverlay').addEventListener('click',e=>{
+  if(e.target.id==='mapOverlay') closeMap();
+});
+
+/* 卷轴展开/收起 */
+function unrollScroll(){
+  const img=document.getElementById('scrollImg');
+  img.classList.add('unroll');
+  setTimeout(()=>{
+    document.getElementById('scrollCover').style.display='none';
+    document.getElementById('mapContent').style.display='block';
+    renderMap();
+    img.classList.remove('unroll');
+  },700);
+}
+function rollScroll(){
+  document.getElementById('scrollCover').style.display='flex';
+  document.getElementById('mapContent').style.display='none';
+  document.getElementById('scrollImg').classList.remove('unroll');
+}
+
+function renderMap(){
+  document.getElementById('mapPoints').textContent = points;
+  document.getElementById('mapProgress').textContent = `已过 ${mapPassed.length} / ${MAP_LEVELS.length} 关`;
+  const path = document.getElementById('mapPath');
+  let html='', row=[];
+  MAP_LEVELS.forEach((lv,i)=>{
+    const passed = mapPassed.indexOf(i)>=0;
+    const unlocked = i===0 || mapPassed.indexOf(i-1)>=0;
+    let cls, inner;
+    if(passed){
+      cls='node passed';
+      inner=`<div class="lv">${i+1}</div><img decoding="async" class="island-pic" src="${lv.island}" alt="${lv.name}"><div class="nm">${lv.name}</div><div class="sc">✓ 已过</div>`;
+    }else if(unlocked){
+      cls='node open';
+      inner=`<div class="lv">${i+1}</div><img decoding="async" class="island-pic" src="${lv.island}" alt="${lv.name}"><div class="nm">${lv.name}</div><div class="sc">★ ${lv.score} 分</div>`;
+    }else{
+      cls='node locked';
+      inner=`<div class="lv">${i+1}</div><img decoding="async" class="island-pic" src="${lv.island}" alt="${lv.name}"><div class="lockicon">🔒</div><div class="nm">${lv.name}</div><div class="sc">先过上一关</div>`;
+    }
+    row.push(`<button class="${cls}" onclick="onNodeClick(${i})">${inner}</button>`);
+    if(row.length===4){ html+=`<div class="map-row">${row.join('')}</div>`; row=[]; }
+  });
+  if(row.length) html+=`<div class="map-row">${row.join('')}</div>`;
+  path.innerHTML = html;
+}
+
+function onNodeClick(i){
+  const passed = mapPassed.indexOf(i)>=0;
+  const unlocked = i===0 || mapPassed.indexOf(i-1)>=0;
+  if(!unlocked){ toast('先把前面的关卡过了才能来这关哦 🔒'); return; }
+  if(passed){ toast('这关你已经过啦，积分拿到手了 ✓'); return; }
+  openQuestion(i);
+}
+
+function openQuestion(i){
+  mapCurQ = i; mapAnswered = false;
+  const lv = MAP_LEVELS[i];
+  const q = getTodayQ(lv);
+  document.getElementById('qLevelName').textContent = `第 ${i+1} 关 · ${lv.name}`;
+  document.getElementById('qScoreTag').textContent = `★ ${lv.score} 分 · 今日题`;
+  document.getElementById('qQuestion').textContent = q.q;
+  document.getElementById('qPet').src = 'assets/4ff0537ec67e77105671.png';
+  document.getElementById('qOpts').innerHTML = q.opts.map((o,k)=>
+    `<button class="q-opt" id="qopt${k}" onclick="answer(${k})"><span class="k">${'ABCD'[k]}</span>${o}</button>`).join('');
+  const fb=document.getElementById('qFeedback'); fb.className='q-fb'; fb.textContent='';
+  document.getElementById('qNext').classList.remove('show');
+  document.getElementById('qOverlay').classList.add('open');
+}
+function closeQuestion(){ document.getElementById('qOverlay').classList.remove('open'); }
+document.getElementById('qOverlay').addEventListener('click',e=>{
+  if(e.target.id==='qOverlay') closeQuestion();
+});
+
+function answer(k){
+  if(mapAnswered) return;
+  mapAnswered = true;
+  const lv = MAP_LEVELS[mapCurQ];
+  const q = getTodayQ(lv);
+  const fb = document.getElementById('qFeedback');
+  const correct = k===q.ans;
+  document.getElementById('qopt'+k).classList.add(correct?'right':'wrong');
+  if(!correct) document.getElementById('qopt'+q.ans).classList.add('right');
+  if(correct){
+    fb.className='q-fb ok';
+    fb.textContent = '🎉 '+q.cheer+'\n'+q.why;
+    document.getElementById('qPet').src = 'assets/c50b61ee12e8fba7250c.png';
+    document.getElementById('qNext').textContent = `领取 ${lv.score} 积分 →`;
+    if(mapPassed.indexOf(mapCurQ)<0){
+      mapPassed.push(mapCurQ); saveMap();
+      points += lv.score; saveState(); refreshPoints();
+      document.getElementById('mapPoints').textContent = points;
+    }
+  }else{
+    fb.className='q-fb no';
+    fb.textContent = '差一点点～再想想，正确答案已经用绿色标出来啦。下次一定行！';
+    document.getElementById('qPet').src = 'assets/f148c2a9b1f9016bd3b4.png';
+    document.getElementById('qNext').textContent = '再试一次 →';
+  }
+  document.getElementById('qNext').classList.add('show');
+}
+function afterAnswer(){
+  const lv = MAP_LEVELS[mapCurQ];
+  const wasCorrect = mapPassed.indexOf(mapCurQ)>=0;
+  closeQuestion();
+  renderMap();
+  if(wasCorrect && mapCurQ===MAP_LEVELS.length-1){ toast('🏆 全部关卡通关！你太棒啦！'); }
+}
+
+/* ============ 首页 · 曲琦心情互动 ============ */
+const MOODS = [
+  {key:'wow',   label:'😲 惊讶', img:'assets/72b095ae401bb79dade0.png', say:'哇！你来看我啦，眼睛都亮晶晶的～'},
+  {key:'sad',   label:'😔 低落', img:'assets/c75580ab417c3ddcb4fa.png', say:'有一点点想家瑜了呢…陪我一会儿好不好？'},
+  {key:'pout',  label:'🥺 委屈', img:'assets/62dd233e07dead8e3129.png', say:'唔…曲琦抱着饼干等你来哄我呀～'},
+  {key:'happy', label:'😄 开心', img:'assets/2688113adff0cb98c5d5.png', say:'见到你就超开心！张开手抱一个～'},
+  {key:'shy',   label:'😊 害羞', img:'assets/8c32bad10c9822dccb9f.png', say:'嘿嘿，被你夸得脸都红啦，曲奇分你一半🍪'}
+];
+let moodIndex = 3; // 默认开心
+
+function renderMoodPicker(){
+  document.getElementById('moodPicker').innerHTML = MOODS.map((m,i)=>
+    `<button class="mood-chip ${i===moodIndex?'on':''}" onclick="homeMood(${i})">${m.label}</button>`).join('');
+}
+function homeMood(i){
+  moodIndex = i;
+  const m = MOODS[i];
+  const img = document.getElementById('heroPetImg');
+  img.src = m.img;
+  document.getElementById('moodBubble').textContent = m.say;
+  const pet = document.getElementById('heroPet');
+  pet.classList.remove('tap'); void pet.offsetWidth; pet.classList.add('tap');
+  renderMoodPicker();
+  try{ localStorage.setItem('qq_mood', String(i)); }catch(e){}
+}
+function cycleMood(){ homeMood((moodIndex+1)%MOODS.length); }
+
+// 初始化
+renderTasks();
+applySkinToHome();
+refreshPoints();
+renderCalendar();
+// 商城与地图在实际打开时渲染，减轻首页加载。
+(function(){ let v=3; try{ const s=localStorage.getItem('qq_mood'); if(s!==null){ const n=parseInt(s); if(!isNaN(n)&&n>=0&&n<MOODS.length) v=n; } }catch(e){} homeMood(v); })();
+
+/* ===== 捏捏 · 解压泡泡纸 ===== */
+const BUBBLE_TOTAL = 48;
+let bubblePoppedCount = 0;
+let bubbleSoundOn = true;
+let bubbleAllTime = 0;
+let bubbleAudio = null;
+try{
+  const s=localStorage.getItem('qq_bubble_sound'); if(s!==null) bubbleSoundOn = (s!=='0');
+  const a=localStorage.getItem('qq_bubble_all');  if(a!==null) bubbleAllTime = parseInt(a)||0;
+}catch(e){}
+const BUBBLE_SAYS = ['啪！一个没了～','好解压呀，继续戳！','啵～这个声音好听！','把烦恼都戳跑！','再戳一个，真棒！','嘿嘿，好好玩～','啪啪啪，心情变好了！'];
+const BUBBLE_DONE = ['哇！一整张都戳完啦，你太厉害了！','全部戳破！烦恼也全跑光光啦～','戳完一张，是不是舒服多啦？'];
+
+function playBubblePop(strong){
+  if(!bubbleSoundOn) return;
+  try{
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if(!AC) return;
+    bubbleAudio = bubbleAudio || new AC();
+    const ctx = bubbleAudio, t = ctx.currentTime;
+    if(ctx.state==='suspended') ctx.resume();
+    const osc = ctx.createOscillator(), g = ctx.createGain();
+    osc.type = 'sine';
+    const base = (strong ? 320 : 470) + Math.random()*140;
+    osc.frequency.setValueAtTime(base, t);
+    osc.frequency.exponentialRampToValueAtTime(base*0.35, t+0.06);
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(strong?0.5:0.32, t+0.005);
+    g.gain.exponentialRampToValueAtTime(0.0001, t+0.1);
+    osc.connect(g); g.connect(ctx.destination);
+    osc.start(t); osc.stop(t+0.11);
+    const len = Math.floor(ctx.sampleRate*0.05);
+    const buf = ctx.createBuffer(1, len, ctx.sampleRate), d = buf.getChannelData(0);
+    for(let i=0;i<len;i++) d[i] = (Math.random()*2-1)*(1-i/len);
+    const noise = ctx.createBufferSource(); noise.buffer = buf;
+    const bp = ctx.createBiquadFilter(); bp.type='bandpass'; bp.frequency.value = strong?900:1400; bp.Q.value=1.2;
+    const ng = ctx.createGain(); ng.gain.setValueAtTime(strong?0.26:0.16, t);
+    ng.gain.exponentialRampToValueAtTime(0.0001, t+0.05);
+    noise.connect(bp); bp.connect(ng); ng.connect(ctx.destination);
+    noise.start(t); noise.stop(t+0.06);
+  }catch(e){}
+}
+function updateBubbleStats(){
+  document.getElementById('bubblePopped').textContent = bubblePoppedCount;
+  document.getElementById('bubbleTotal').textContent = BUBBLE_TOTAL;
+  document.getElementById('bubbleAllTime').textContent = bubbleAllTime;
+}
+function renderBubbles(){
+  const grid = document.getElementById('bubbleGrid');
+  let html='';
+  for(let i=0;i<BUBBLE_TOTAL;i++) html += `<button class="pop-bubble" aria-label="戳破第 ${i+1} 个泡泡" onclick="popBubble(this)"></button>`;
+  grid.innerHTML = html;
+  bubblePoppedCount = 0;
+  updateBubbleStats();
+}
+function popBubble(el, keepSay){
+  if(!el || el.classList.contains('popped')) return;
+  el.classList.add('popped','popping');
+  setTimeout(()=>el.classList.remove('popping'), 220);
+  playBubblePop(false);
+  bubblePoppedCount++; bubbleAllTime++;
+  try{ localStorage.setItem('qq_bubble_all', String(bubbleAllTime)); }catch(e){}
+  updateBubbleStats();
+  const pet = document.getElementById('bubblePet');
+  pet.classList.remove('tap'); void pet.offsetWidth; pet.classList.add('tap');
+  if(bubblePoppedCount>=BUBBLE_TOTAL){
+    document.getElementById('bubbleSay').textContent = BUBBLE_DONE[Math.floor(Math.random()*BUBBLE_DONE.length)];
+    toast('🎉 一整张都戳破啦！点「换新气泡膜」再来一遍～');
+  }else if(!keepSay){
+    document.getElementById('bubbleSay').textContent = BUBBLE_SAYS[Math.floor(Math.random()*BUBBLE_SAYS.length)];
+  }
+}
+function popAllBubbles(){
+  const list = Array.prototype.slice.call(document.querySelectorAll('#bubbleGrid .pop-bubble:not(.popped)'));
+  if(!list.length){ toast('已经全戳破啦，换新膜再来～'); return; }
+  list.forEach((el,i)=> setTimeout(()=>popBubble(el), i*45));
+}
+function bubbleSmash(){
+  const sheet = document.getElementById('bubbleSheet');
+  sheet.classList.remove('shake'); void sheet.offsetWidth; sheet.classList.add('shake');
+  setTimeout(()=>sheet.classList.remove('shake'), 550);
+  playBubblePop(true);
+  document.getElementById('bubbleSay').textContent = '哇！快递摔了一下，噼里啪啦～';
+  const all = Array.prototype.slice.call(document.querySelectorAll('#bubbleGrid .pop-bubble:not(.popped)'));
+  if(!all.length){ toast('全是瘪的了，换新膜再摔～'); return; }
+  const n = Math.min(8, all.length);
+  for(let i=0;i<n;i++){
+    const idx = Math.floor(Math.random()*all.length), el = all.splice(idx,1)[0];
+    setTimeout(()=>popBubble(el, true), 130+i*60);
+  }
+}
+function resetBubbles(){
+  renderBubbles();
+  document.getElementById('bubbleSay').textContent = '新气泡膜来啦，随便戳～';
+  toast('♻️ 换好新气泡膜啦！');
+}
+/* 软糯音效：squish=噗叽 */
+function playSoftSound(kind){
+  if(!bubbleSoundOn) return;
+  try{
+    const AC=window.AudioContext||window.webkitAudioContext; if(!AC) return;
+    bubbleAudio=bubbleAudio||new AC(); const ctx=bubbleAudio,t=ctx.currentTime;
+    if(ctx.state==='suspended') ctx.resume();
+    const o=ctx.createOscillator(),g=ctx.createGain(),lp=ctx.createBiquadFilter();
+    lp.type='lowpass';
+    if(kind==='squish'){
+      o.type='sine'; lp.frequency.value=900;
+      o.frequency.setValueAtTime(300,t); o.frequency.exponentialRampToValueAtTime(90,t+.14);
+      g.gain.setValueAtTime(.0001,t); g.gain.exponentialRampToValueAtTime(.32,t+.012); g.gain.exponentialRampToValueAtTime(.0001,t+.18);
+      o.connect(lp); lp.connect(g); g.connect(ctx.destination); o.start(t); o.stop(t+.2);
+    }else{
+      o.type='triangle'; lp.frequency.value=650;
+      o.frequency.setValueAtTime(220,t); o.frequency.exponentialRampToValueAtTime(70,t+.26);
+      const lfo=ctx.createOscillator(),lg=ctx.createGain(); lfo.frequency.value=14; lg.gain.value=18;
+      lfo.connect(lg); lg.connect(o.frequency); lfo.start(t); lfo.stop(t+.28);
+      g.gain.setValueAtTime(.0001,t); g.gain.exponentialRampToValueAtTime(.28,t+.02); g.gain.exponentialRampToValueAtTime(.0001,t+.3);
+      o.connect(lp); lp.connect(g); g.connect(ctx.destination); o.start(t); o.stop(t+.32);
+    }
+  }catch(e){}
+}
+function bumpRelax(say){
+  bubbleAllTime++;
+  try{ localStorage.setItem('qq_bubble_all', String(bubbleAllTime)); }catch(e){}
+  updateBubbleStats();
+  const pet=document.getElementById('bubblePet');
+  pet.classList.remove('tap'); void pet.offsetWidth; pet.classList.add('tap');
+  if(say) document.getElementById('bubbleSay').textContent=say;
+}
+
+/* ===== 玩具切换 ===== */
+let currentToy='bubble';
+function switchToy(toy){
+  currentToy=toy;
+  document.querySelectorAll('.toy-tab').forEach(b=>b.classList.toggle('on', b.dataset.toy===toy));
+  ['bubble','squishy','muyu'].forEach(t=>{
+    const stage=document.getElementById('toy-'+t);
+    if(stage) stage.style.display = (t===toy?'block':'none');
+  });
+  document.getElementById('bsCount').style.display = (toy==='bubble'?'':'none');
+  const says={bubble:'戳戳气泡，啪啪啪～',squishy:'捏捏蜡壳，咔嚓响～',muyu:'敲敲木鱼，财富多多～'};
+  document.getElementById('bubbleSay').textContent=says[toy];
+}
+
+/* 木鱼敲击声：短促的"笃"，木头共鸣 */
+function playMuyuSound(){
+  if(!bubbleSoundOn) return;
+  try{
+    const AC=window.AudioContext||window.webkitAudioContext; if(!AC) return;
+    bubbleAudio=bubbleAudio||new AC(); const ctx=bubbleAudio,t=ctx.currentTime;
+    if(ctx.state==='suspended') ctx.resume();
+    // 木头敲击：主音 + 一个略高的泛音，快速衰减做出"笃"的闷响
+    [[430,.22],[870,.08]].forEach(([f,vol])=>{
+      const o=ctx.createOscillator(),g=ctx.createGain(),lp=ctx.createBiquadFilter();
+      lp.type='lowpass'; lp.frequency.value=1500;
+      o.type='sine'; o.frequency.setValueAtTime(f,t); o.frequency.exponentialRampToValueAtTime(f*.6,t+.09);
+      g.gain.setValueAtTime(.0001,t); g.gain.exponentialRampToValueAtTime(vol,t+.006); g.gain.exponentialRampToValueAtTime(.0001,t+.2);
+      o.connect(lp); lp.connect(g); g.connect(ctx.destination); o.start(t); o.stop(t+.22);
+    });
+  }catch(e){}
+}
+
+/* 蜡壳脆响：短促的"咔嚓"碎裂声 */
+function playCrackSound(){
+  if(!bubbleSoundOn) return;
+  try{
+    const AC=window.AudioContext||window.webkitAudioContext; if(!AC) return;
+    bubbleAudio=bubbleAudio||new AC(); const ctx=bubbleAudio,t=ctx.currentTime;
+    if(ctx.state==='suspended') ctx.resume();
+    // 用一小段噪声 + 高通，做出"咔嚓"脆裂感
+    const len=Math.floor(ctx.sampleRate*0.05);
+    const buf=ctx.createBuffer(1,len,ctx.sampleRate);
+    const data=buf.getChannelData(0);
+    for(let i=0;i<len;i++){ data[i]=(Math.random()*2-1)*Math.pow(1-i/len,2); }
+    const src=ctx.createBufferSource(); src.buffer=buf;
+    const hp=ctx.createBiquadFilter(); hp.type='highpass'; hp.frequency.value=1800;
+    const g=ctx.createGain();
+    g.gain.setValueAtTime(.0001,t); g.gain.exponentialRampToValueAtTime(.5,t+.005); g.gain.exponentialRampToValueAtTime(.0001,t+.06);
+    src.connect(hp); hp.connect(g); g.connect(ctx.destination); src.start(t); src.stop(t+.07);
+    // 再叠一个高频短音，更像脆壳断裂
+    const o=ctx.createOscillator(),og=ctx.createGain();
+    o.type='square'; o.frequency.setValueAtTime(2100,t); o.frequency.exponentialRampToValueAtTime(700,t+.04);
+    og.gain.setValueAtTime(.0001,t); og.gain.exponentialRampToValueAtTime(.14,t+.004); og.gain.exponentialRampToValueAtTime(.0001,t+.05);
+    o.connect(og); og.connect(ctx.destination); o.start(t); o.stop(t+.06);
+  }catch(e){}
+}
+
+/* ===== 蜡裹脆皮捏捏 ===== */
+const SQUISHIES=[
+  {cls:'sq-strawberry',name:'草莓蜡裹'},
+  {cls:'sq-matcha',name:'抹茶蜡裹'},
+  {cls:'sq-peach',name:'蜜桃蜡裹'},
+  {cls:'sq-bear',name:'小熊蜡裹'}
+];
+const SQUISH_SAYS=['咔嚓！蜡壳碎了一小块～','好脆！捏着哗啦响～','咔啦咔啦，越捏越爽！','再捏一下，蜡片掉渣～'];
+function renderSquishy(){
+  const tray=document.getElementById('squishyTray');
+  tray.innerHTML=SQUISHIES.map(s=>`<div class="squishy"><div class="sq-body squishy-wax ${s.cls}" onpointerdown="squishDown(event,this)" onpointerup="squishUp(this)" onpointercancel="squishUp(this)" onpointerleave="squishUp(this)"><div class="wax-coat"></div><div class="wax-crack"></div><div class="sq-face"><span class="sq-cheek l"></span><span class="sq-eye"></span><span class="sq-eye"></span><span class="sq-cheek r"></span><span class="sq-mouth"></span></div></div><div class="sq-name">${s.name}</div></div>`).join('');
+}
+function squishDown(e,el){
+  e.preventDefault();
+  el.dataset.held='1';
+  el.classList.add('cracked');
+  el.style.transition='transform .08s ease-out';
+  el.style.transform='scale(1.14,.72) translateY(18%)';
+  playCrackSound();
+  bumpRelax(SQUISH_SAYS[Math.floor(Math.random()*SQUISH_SAYS.length)]);
+}
+function squishUp(el){
+  if(el.dataset.held!=='1') return;
+  el.dataset.held='';
+  setTimeout(()=>{ if(el.dataset.held!=='1') el.classList.remove('cracked'); },450);
+  el.style.transition='transform .5s cubic-bezier(.2,1.7,.4,1)';
+  el.style.transform='';
+}
+function squishAll(){
+  const list=Array.prototype.slice.call(document.querySelectorAll('#squishyTray .sq-body'));
+  list.forEach((el,i)=>setTimeout(()=>{
+    el.classList.add('cracked');
+    el.style.transition='transform .08s ease-out'; el.style.transform='scale(1.14,.72) translateY(18%)';
+    playCrackSound(); bumpRelax();
+    setTimeout(()=>{el.classList.remove('cracked');el.style.transition='transform .5s cubic-bezier(.2,1.7,.4,1)';el.style.transform='';},260);
+  },i*200));
+}
+function resetSquishy(){
+  document.querySelectorAll('#squishyTray .sq-body').forEach(el=>{el.dataset.held='';el.style.transition='transform .5s';el.style.transform='';});
+  toast('🧸 捏捏们都弹回来啦！');
+}
+
+/* ===== 财富木鱼 ===== */
+let muyuWealth=0;
+try{ muyuWealth=parseInt(localStorage.getItem('qq_wealth')||'0')||0; }catch(e){ muyuWealth=0; }
+function renderWealth(){
+  const el=document.getElementById('muyuCount');
+  if(el) el.textContent='💰 财富 '+muyuWealth;
+}
+// 敲一下木鱼：敲头动画 + "笃"声 + 财富+1 金光特效
+function knockMuyu(e){
+  const fish=document.getElementById('muyuFish');
+  const mallet=document.getElementById('muyuMallet');
+  const scene=document.getElementById('muyuScene');
+  if(!fish||!scene) return;
+  // 木槌落下、鱼身被敲扁一下，然后弹回
+  if(mallet){ mallet.classList.add('knock'); setTimeout(()=>mallet.classList.remove('knock'),140); }
+  fish.classList.add('hit'); setTimeout(()=>fish.classList.remove('hit'),150);
+  playMuyuSound();
+  // 财富 +1 并记住
+  muyuWealth++;
+  try{ localStorage.setItem('qq_wealth', String(muyuWealth)); }catch(err){}
+  renderWealth();
+  const cnt=document.getElementById('muyuCount');
+  if(cnt){ cnt.classList.remove('bump'); void cnt.offsetWidth; cnt.classList.add('bump'); }
+  // 飘出"财富 +1"
+  const pop=document.createElement('div');
+  pop.className='wealth-pop';
+  pop.textContent='💰 财富 +1';
+  pop.style.left=(30+Math.random()*40)+'%';
+  pop.style.top=(30+Math.random()*18)+'%';
+  scene.appendChild(pop);
+  setTimeout(()=>pop.remove(),1150);
+  // 蹦出几颗小金币
+  for(let i=0;i<5;i++){
+    const c=document.createElement('div');
+    c.className='coin-spark';
+    c.style.left=(46+Math.random()*8)+'%';
+    c.style.top=(46+Math.random()*8)+'%';
+    c.style.setProperty('--cx',(Math.random()*140-70)+'px');
+    c.style.setProperty('--cy',(-50-Math.random()*80)+'px');
+    scene.appendChild(c);
+    setTimeout(()=>c.remove(),850);
+  }
+  bumpRelax('笃～财富 +1！攒起来啦 💰');
+}
+function resetWealth(){
+  muyuWealth=0;
+  try{ localStorage.setItem('qq_wealth','0'); }catch(e){}
+  renderWealth();
+  toast('💰 财富清零啦，重新攒起～');
+}
+
+function toggleBubbleSound(){
+  bubbleSoundOn = !bubbleSoundOn;
+  try{ localStorage.setItem('qq_bubble_sound', bubbleSoundOn?'1':'0'); }catch(e){}
+  const label = bubbleSoundOn ? '🔊 音效开' : '🔇 音效关';
+  document.querySelectorAll('.sound-toggle').forEach(b=>b.textContent=label);
+  document.getElementById('bsSound').textContent = label;
+  if(bubbleSoundOn) playBubblePop(false);
+}
+function openBubble(){
+  document.getElementById('bubbleOverlay').classList.add('open');
+  const label = bubbleSoundOn ? '🔊 音效开' : '🔇 音效关';
+  document.querySelectorAll('.sound-toggle').forEach(b=>b.textContent=label);
+  document.getElementById('bsSound').textContent = label;
+  renderBubbles(); renderSquishy(); renderWealth(); switchToy('bubble');
+}
+function closeBubble(){ document.getElementById('bubbleOverlay').classList.remove('open'); }
+document.getElementById('bubbleOverlay').addEventListener('click', e=>{
+  if(e.target.id==='bubbleOverlay') closeBubble();
+});
+/* ================= 棋艺区 ================= */
+function chessGetRec(k){
+  try{ return JSON.parse(localStorage.getItem('qq_chess_'+k)||'{"win":0,"lose":0,"draw":0}'); }catch(e){ return {win:0,lose:0,draw:0}; }
+}
+function chessSetRec(k,r){ try{ localStorage.setItem('qq_chess_'+k,JSON.stringify(r)); }catch(e){} }
+function chessReward(n){
+  points+=n; saveState(); refreshPoints();
+  toast(`🎉 赢了！积分 +${n}`);
+}
+function openChess(){
+  document.getElementById('chessOverlay').classList.add('open');
+  switchChess(curChess);
+}
+function closeChess(){ document.getElementById('chessOverlay').classList.remove('open'); }
+document.getElementById('chessOverlay').addEventListener('click',e=>{
+  if(e.target.id==='chessOverlay') closeChess();
+});
+let curChess='ttt';
+let chessMode='solo'; // solo=对战曲琦, duo=两人面对面
+let tttReady=false, gmReady=false, chReady=false;
+
+function setChessMode(m){
+  if(chessMode===m) return;
+  chessMode=m;
+  document.getElementById('mode-solo').classList.toggle('on',m==='solo');
+  document.getElementById('mode-duo').classList.toggle('on',m==='duo');
+  // 切换模式即重开当前棋局，避免混着两种规则
+  restartCurrentChess();
+  toast(m==='solo'?'👤 单人模式：和曲琦对战～':'👥 双人模式：两个人轮流下，一人一步！');
+}
+function restartCurrentChess(){
+  if(curChess==='ttt') tttInit();
+  else if(curChess==='gomoku') gmInit();
+  else if(curChess==='chess') chInit();
+}
+function switchChess(g){
+  curChess=g;
+  document.querySelectorAll('.chess-tab').forEach(t=>t.classList.toggle('on',t.dataset.game===g));
+  document.querySelectorAll('.chess-view').forEach(v=>v.classList.toggle('on',v.id==='chessview-'+g));
+  if(g==='ttt'){ if(!tttReady){ tttInit(); tttReady=true; } else tttRender(); }
+  if(g==='gomoku'){ if(!gmReady){ gmInit(); gmReady=true; } else gmRender(); }
+  if(g==='chess'){ if(!chReady){ chInit(); chReady=true; } else chRender(); }
+}
+
+/* ---------- 井字棋 ---------- */
+let tttBoard=Array(9).fill(''), tttOver=false, tttLock=false;
+function tttInit(){
+  tttBoard=Array(9).fill(''); tttOver=false; tttLock=false; tttRender();
+  if(chessMode==='duo'){
+    document.getElementById('tttStatus').innerHTML='<b>玩家1</b> 执 ❤️ 红叉，<b>玩家2</b> 执 🤍 白圈，轮流落子。连成一线就赢！';
+    setTurn('tttTurn',true,'玩家1 先走 ✏️');
+  }else{
+    document.getElementById('tttStatus').innerHTML='你执 <b>❤️ 红叉</b>，曲琦执 <b>🤍 白圈</b>。三人连成一线就赢！';
+    setTurn('tttTurn',true,'轮到你啦');
+  }
+}
+function tttRender(){
+  const b=document.getElementById('tttBoard');
+  b.innerHTML=tttBoard.map((v,i)=>`<button class="ccell" onclick="tttPlay(${i})">${v==='X'?'<span class="cstone x"></span>':v==='O'?'<span class="cstone o"></span>':''}</button>`).join('');
+}
+function tttLines(){ return [[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]]; }
+function tttWinner(bd){
+  for(const l of tttLines()){ if(bd[l[0]]&&bd[l[0]]===bd[l[1]]&&bd[l[1]]===bd[l[2]]) return bd[l[0]]; }
+  return null;
+}
+function setTurn(id,isMe,text){
+  const e=document.getElementById(id); if(!e) return;
+  e.className='turn-badge '+(isMe?'me':'ai'); e.textContent=text;
+}
+function tttPlay(i){
+  if(tttOver||tttLock||tttBoard[i]) return;
+  if(chessMode==='duo'){
+    // 双人：轮流落子，没有 AI
+    const me=tttBoard.filter(v=>v==='X').length<=tttBoard.filter(v=>v==='O').length;
+    const mark=me?'X':'O';
+    tttBoard[i]=mark; tttRender();
+    if(tttEnd(mark)) return;
+    setTurn('tttTurn',true,(mark==='X'?'玩家2':'玩家1')+' 落子 ✏️');
+    return;
+  }
+  // 单人：玩家 X，曲琦 O
+  tttBoard[i]='X'; tttRender();
+  if(tttEnd('X')) return;
+  tttLock=true; setTurn('tttTurn',false,'曲琦在想…');
+  setTimeout(()=>{ const m=tttBest(); if(m>=0){ tttBoard[m]='O'; tttRender(); } tttLock=false; if(!tttEnd('O')) setTurn('tttTurn',true,'轮到你啦'); },380);
+}
+function tttBest(){
+  const empty=tttBoard.map((v,i)=>v?null:i).filter(x=>x!==null);
+  const avail=tttBoard.map((v,i)=>v?null:i).filter(x=>x!==null);
+  // 找自己能赢的
+  for(const i of avail){ tttBoard[i]='O'; const w=tttWinner(tttBoard)==='O'; tttBoard[i]=''; if(w) return i; }
+  // 堵住你
+  for(const i of avail){ tttBoard[i]='X'; const w=tttWinner(tttBoard)==='X'; tttBoard[i]=''; if(w) return i; }
+  // 中心/角优先
+  const order=[4,0,2,6,8,1,3,5,7];
+  for(const i of order) if(!tttBoard[i]) return i;
+  return -1;
+}
+function tttEnd(who){
+  const w=tttWinner(tttBoard);
+  if(w){
+    tttOver=true;
+    if(chessMode==='duo'){
+      const name=w==='X'?'玩家1':'玩家2';
+      document.getElementById('tttStatus').innerHTML=`🎉 <b>${name} 赢啦！</b> 击掌庆祝～`;
+      setTurn('tttTurn',true,name+' 获胜');
+      document.getElementById('tttBoard').classList.add('chess-win');
+      setTimeout(()=>document.getElementById('tttBoard').classList.remove('chess-win'),650);
+      return true;
+    }
+    const r=chessGetRec('ttt');
+    if(w==='X'){ r.win++; chessSetRec('ttt',r); chessReward(5); document.getElementById('tttStatus').innerHTML='🎉 <b>你赢啦！</b> 真棒，+5 积分！'; }
+    else { r.lose++; chessSetRec('ttt',r); document.getElementById('tttStatus').innerHTML='曲琦赢了这局，再来一次一定能赢！'; }
+    tttSyncRec(); document.getElementById('tttBoard').classList.add('chess-win');
+    setTimeout(()=>document.getElementById('tttBoard').classList.remove('chess-win'),650);
+    return true;
+  }
+  if(tttBoard.every(v=>v)){ tttOver=true; const r=chessGetRec('ttt'); r.draw++; chessSetRec('ttt',r); tttSyncRec();
+    document.getElementById('tttStatus').innerHTML='平局！旗鼓相当～'; return true; }
+  return false;
+}
+function tttSyncRec(){ const r=chessGetRec('ttt'); document.getElementById('tttWin').textContent=r.win; document.getElementById('tttLose').textContent=r.lose; document.getElementById('tttDraw').textContent=r.draw; }
+function tttRestart(){ document.getElementById('tttBoard').classList.remove('chess-win'); tttInit(); }
+function tttHint(){
+  if(tttOver||tttLock) return;
+  const m=tttBest(); if(m>=0){ const cells=document.querySelectorAll('#tttBoard .ccell'); if(cells[m]) cells[m].classList.add('hl'); setTimeout(()=>cells[m]&&cells[m].classList.remove('hl'),1400); }
+}
+
+/* ---------- 五子棋 ---------- */
+const GM_N=13;
+let gmBoard=[], gmOver=false, gmLock=false, gmHistory=[];
+function gmInit(){
+  gmBoard=Array(GM_N*GM_N).fill(''); gmOver=false; gmLock=false; gmHistory=[]; gmRender();
+  if(chessMode==='duo'){
+    document.getElementById('gmStatus').innerHTML='<b>玩家1</b> 执 ⚫ 黑子先下，<b>玩家2</b> 执 ⚪ 白子，轮流落子。连成 <b>5 颗</b> 就赢！';
+    setTurn('gmTurn',true,'玩家1 先下 ⚫');
+  }else{
+    document.getElementById('gmStatus').innerHTML='你执 <b>⚫ 黑子</b>，先下。横竖斜连成 <b>5 颗</b> 就赢！';
+    setTurn('gmTurn',true,'轮到你啦');
+  }
+}
+function gmRender(){
+  const b=document.getElementById('gmBoard');
+  let h='';
+  for(let i=0;i<GM_N*GM_N;i++){
+    const x=i%GM_N,y=(i/GM_N)|0;
+    h+=`<button class="ccell ${(x+y)%2?'light':''}" onclick="gmPlay(${i})">${gmBoard[i]==='B'?'<span class="cstone b"></span>':gmBoard[i]==='W'?'<span class="cstone w"></span>':''}</button>`;
+  }
+  b.innerHTML=h;
+}
+function gmWinAt(bd,idx,who){
+  const x=idx%GM_N,y=(idx/GM_N)|0;
+  const dirs=[[1,0],[0,1],[1,1],[1,-1]];
+  for(const [dx,dy] of dirs){
+    let c=1;
+    for(let s=1;s<5;s++){ const nx=x+dx*s,ny=y+dy*s; if(nx<0||ny<0||nx>=GM_N||ny>=GM_N) break; if(bd[ny*GM_N+nx]===who) c++; else break; }
+    for(let s=1;s<5;s++){ const nx=x-dx*s,ny=y-dy*s; if(nx<0||ny<0||nx>=GM_N||ny>=GM_N) break; if(bd[ny*GM_N+nx]===who) c++; else break; }
+    if(c>=5) return true;
+  }
+  return false;
+}
+function gmPlay(i){
+  if(gmOver||gmLock||gmBoard[i]) return;
+  if(chessMode==='duo'){
+    // 双人轮流：黑先，按已落子数奇偶决定谁下
+    const who=gmHistory.length%2===0?'B':'W';
+    gmBoard[i]=who; gmHistory.push(i); gmRender();
+    if(gmWinAt(gmBoard,i,who)){ gmEnd(who==='B'?'B':'W2'); return; }
+    if(gmHistory.length>=GM_N*GM_N){ gmEnd('D'); return; }
+    setTurn('gmTurn',true,(who==='B'?'玩家2 ⚪':'玩家1 ⚫')+' 落子');
+    return;
+  }
+  gmBoard[i]='B'; gmHistory.push(i); gmRender();
+  if(gmWinAt(gmBoard,i,'B')){ gmEnd('B'); return; }
+  if(gmHistory.length>=GM_N*GM_N){ gmEnd('D'); return; }
+  gmLock=true; setTurn('gmTurn',false,'曲琦在想…');
+  setTimeout(()=>{
+    const m=gmBest(); if(m>=0){ gmBoard[m]='W'; gmHistory.push(m); gmRender(); }
+    gmLock=false;
+    if(m>=0&&gmWinAt(gmBoard,m,'W')) gmEnd('W');
+    else setTurn('gmTurn',true,'轮到你啦');
+  },300);
+}
+function gmScoreAt(bd,idx,who){
+  // 评估在 idx 落 who 后的分数: 连子越长越高
+  const x=idx%GM_N,y=(idx/GM_N)|0; let best=0;
+  const dirs=[[1,0],[0,1],[1,1],[1,-1]];
+  for(const [dx,dy] of dirs){
+    let c=1,open=0;
+    for(let s=1;s<6;s++){ const nx=x+dx*s,ny=y+dy*s; if(nx<0||ny<0||nx>=GM_N||ny>=GM_N) break; if(bd[ny*GM_N+nx]===who)c++; else { if(!bd[ny*GM_N+nx])open++; break; } }
+    for(let s=1;s<6;s++){ const nx=x-dx*s,ny=y-dy*s; if(nx<0||ny<0||nx>=GM_N||ny>=GM_N) break; if(bd[ny*GM_N+nx]===who)c++; else { if(!bd[ny*GM_N+nx])open++; break; } }
+    if(c>=5) return 100000;
+    best=Math.max(best, [0,1,10,100,1000,10000][Math.min(c,5)]*(open?2:1));
+  }
+  return best;
+}
+function gmBest(){
+  const empty=gmBoard.map((v,i)=>v?null:i).filter(x=>x!==null);
+  if(!empty.length) return -1;
+  // 只评估已落子附近的空位, 提速
+  let cand=empty.filter(i=>{
+    const x=i%GM_N,y=(i/GM_N)|0;
+    for(let dx=-2;dx<=2;dx++)for(let dy=-2;dy<=2;dy++){const nx=x+dx,ny=y+dy;if(nx>=0&&ny>=0&&nx<GM_N&&ny<GM_N&&gmBoard[ny*GM_N+nx])return true;}
+    return false;
+  });
+  if(!cand.length) cand=empty;
+  let bestScore=-1,bestMove=cand[0];
+  for(const i of cand){
+    // 自己进攻
+    gmBoard[i]='W'; const atk=gmScoreAt(gmBoard,i,'W'); gmBoard[i]='';
+    // 堵对方
+    gmBoard[i]='B'; const def=gmScoreAt(gmBoard,i,'B'); gmBoard[i]='';
+    const score=atk*1.1+def;
+    if(score>bestScore){ bestScore=score; bestMove=i; }
+  }
+  return bestMove;
+}
+function gmEnd(who){
+  gmOver=true;
+  if(chessMode==='duo'){
+    if(who==='B') document.getElementById('gmStatus').innerHTML='🎉 <b>玩家1（黑）连成五子，赢啦！</b>';
+    else if(who==='W2') document.getElementById('gmStatus').innerHTML='🎉 <b>玩家2（白）连成五子，赢啦！</b>';
+    else document.getElementById('gmStatus').innerHTML='棋盘满了，平局～';
+    return;
+  }
+  const r=chessGetRec('gomoku');
+  if(who==='B'){ r.win++; chessSetRec('gomoku',r); chessReward(8); document.getElementById('gmStatus').innerHTML='🎉 <b>你连成五子，赢啦！</b> +8 积分！'; }
+  else if(who==='W'){ r.lose++; chessSetRec('gomoku',r); document.getElementById('gmStatus').innerHTML='曲琦连成五子了，再战一局！'; }
+  else { document.getElementById('gmStatus').innerHTML='棋盘满了，平局～'; }
+  gmSyncRec();
+}
+function gmSyncRec(){ const r=chessGetRec('gomoku'); document.getElementById('gmWin').textContent=r.win; document.getElementById('gmLose').textContent=r.lose; }
+function gmRestart(){ gmInit(); }
+function gmUndo(){
+  if(gmLock||!gmHistory.length) return;
+  // 双人模式悔一步；单人悔到玩家上次落子前（弹掉曲琦和玩家各一步）
+  const steps=chessMode==='duo'?1:(gmHistory.length>=2?2:1);
+  for(let k=0;k<steps;k++){ const i=gmHistory.pop(); if(i!==undefined) gmBoard[i]=''; }
+  gmOver=false; gmRender(); setTurn('gmTurn',true,'轮到你啦');
+  document.getElementById('gmStatus').innerHTML='已悔一步，轮到你啦～';
+}
+
+/* ---------- 国际象棋 ---------- */
+const CH_N=8;
+// 棋子: 小写=白(玩家), 大写=黑(曲琦). K王 Q后 R车 B象 N马 P兵
+const CH_GLYPH={k:'♔',q:'♕',r:'♖',b:'♗',n:'♘',p:'♙',K:'♚',Q:'♛',R:'♜',B:'♝',N:'♞',P:'♟'};
+const CH_VAL={p:1,n:3,b:3,r:5,q:9,k:100};
+let chBoard=[], chTurn='w', chSel=-1, chMoves=[], chOver=false, chLock=false, chHistory=[], chCaptured=0;
+function chInit(){
+  const back=['r','n','b','q','k','b','n','r'];
+  chBoard=Array(64).fill('');
+  // 上方(row0-1)=黑方(玩家对手,大写), 下方(row6-7)=白方(玩家,小写)
+  for(let i=0;i<8;i++){
+    chBoard[i]=back[i].toUpperCase();   // 黑方后排 row0
+    chBoard[8+i]='P';                  // 黑兵 row1
+    chBoard[48+i]='p';                 // 白兵 row6
+    chBoard[56+i]=back[i];             // 白方后排 row7
+  }
+  chTurn='w'; chSel=-1; chMoves=[]; chOver=false; chLock=false; chHistory=[]; chCaptured=0;
+  document.getElementById('chCaptured').textContent='吃子：0';
+  if(chessMode==='duo'){
+    document.getElementById('chStatus').innerHTML='<b>玩家1</b> 执白先走，<b>玩家2</b> 执黑，面对面轮流下。将死对方的王就赢！';
+    setTurn('chTurn',true,'玩家1（白）走棋');
+  }else{
+    document.getElementById('chStatus').innerHTML='点自己的棋子，再点想走到的格子。<b>将死</b>对方的王就赢！';
+    setTurn('chTurn',true,'轮到你啦');
+  }
+  chRender();
+}
+function chRender(){
+  const b=document.getElementById('chBoard'); let h='';
+  for(let i=0;i<64;i++){
+    const x=i%8,y=(i/8)|0, light=(x+y)%2===1;
+    const p=chBoard[i];
+    let cls='ccell '+(light?'light':'dark');
+    if(i===chSel) cls+=' sel';
+    if(chMoves.indexOf(i)>=0) cls+=' hint';
+    const piece=p?`<span class="cpiece ${p===p.toUpperCase()?'bb':'wb'}">${CH_GLYPH[p]}</span>`:'';
+    h+=`<button class="${cls}" onclick="chClick(${i})">${piece}</button>`;
+  }
+  b.innerHTML=h;
+}
+function chOwner(p){ return !p?'':(p===p.toUpperCase()?'b':'w'); }
+function chPseudo(bd,i){
+  const p=bd[i]; if(!p) return [];
+  const t=p.toLowerCase(), side=chOwner(p), x=i%8,y=(i/8)|0, out=[];
+  const push=(nx,ny)=>{ if(nx<0||ny<0||nx>7||ny>7)return false; const j=ny*8+nx; const q=bd[j]; if(!q){out.push(j);return true;} if(chOwner(q)!==side){out.push(j);} return false; };
+  const step=(dx,dy,n)=>{ for(let s=1;s<=n;s++){ const nx=x+dx*s,ny=y+dy*s; if(nx<0||ny<0||nx>7||ny>7)break; const j=ny*8+nx,q=bd[j]; if(!q){out.push(j);}else{ if(chOwner(q)!==side)out.push(j); break; } } };
+  if(t==='p'){
+    const dir=side==='w'?-1:1, start=side==='w'?6:1;
+    const ny=y+dir;
+    if(ny>=0&&ny<8&&!bd[ny*8+x]){ out.push(ny*8+x); if(y===start&&!bd[(y+2*dir)*8+x]) out.push((y+2*dir)*8+x); }
+    for(const dx of [-1,1]){ const nx=x+dx; if(nx>=0&&nx<8&&ny>=0&&ny<8){ const j=ny*8+nx; if(bd[j]&&chOwner(bd[j])!==side) out.push(j); } }
+  } else if(t==='n'){
+    for(const [dx,dy] of [[1,2],[2,1],[-1,2],[-2,1],[1,-2],[2,-1],[-1,-2],[-2,-1]]) push(x+dx,y+dy);
+  } else if(t==='b'){ step(1,1,7);step(-1,1,7);step(1,-1,7);step(-1,-1,7); }
+  else if(t==='r'){ step(1,0,7);step(-1,0,7);step(0,1,7);step(0,-1,7); }
+  else if(t==='q'){ step(1,1,7);step(-1,1,7);step(1,-1,7);step(-1,-1,7);step(1,0,7);step(-1,0,7);step(0,1,7);step(0,-1,7); }
+  else if(t==='k'){
+    for(const [dx,dy] of [[1,1],[1,0],[1,-1],[0,1],[0,-1],[-1,1],[-1,0],[-1,-1]]) push(x+dx,y+dy);
+  }
+  return out;
+}
+function chInCheck(bd,side){
+  let kp=-1; for(let i=0;i<64;i++) if(bd[i]===(side==='w'?'k':'K')){kp=i;break;}
+  if(kp<0) return true;
+  for(let i=0;i<64;i++){ if(bd[i]&&chOwner(bd[i])!==side){ const ms=chPseudo(bd,i); if(ms.indexOf(kp)>=0) return true; } }
+  return false;
+}
+function chLegal(bd,i){
+  const p=bd[i]; if(!p) return [];
+  const side=chOwner(p), res=[];
+  for(const j of chPseudo(bd,i)){
+    const nb=bd.slice(); nb[j]=nb[i]; nb[i]='';
+    if(!chInCheck(nb,side)) res.push(j);
+  }
+  return res;
+}
+function chClick(i){
+  if(chOver||chLock) return;
+  if(chessMode==='solo'&&chTurn!=='w') return; // 单人时只让玩家走白棋
+  const p=chBoard[i];
+  if(chSel>=0&&chMoves.indexOf(i)>=0){ chMove(chSel,i); return; }
+  if(p&&chOwner(p)===chTurn){ chSel=i; chMoves=chLegal(chBoard,i); chRender(); }
+  else { chSel=-1; chMoves=[]; chRender(); }
+}
+function chMove(from,to){
+  const piece=chBoard[from], captured=chBoard[to];
+  chHistory.push({board:chBoard.slice(),turn:chTurn,cap:chCaptured});
+  chBoard[to]=piece; chBoard[from]='';
+  if(piece==='p'&&(to<8||to>=56)) chBoard[to]='q';
+  if(piece==='P'&&(to<8||to>=56)) chBoard[to]='Q';
+  if(captured) chCaptured++;
+  document.getElementById('chCaptured').textContent='吃子：'+chCaptured;
+  chSel=-1; chMoves=[];
+  if(chCheckEnd(to)) return;
+  if(chessMode==='duo'){
+    // 双人：换手，不用 AI
+    chTurn=chTurn==='w'?'b':'w'; chRender();
+    setTurn('chTurn',true,chTurn==='w'?'玩家1（白）走棋':'玩家2（黑）走棋');
+    return;
+  }
+  chTurn='b'; chRender(); setTurn('chTurn',false,'曲琦在想…');
+  chLock=true;
+  setTimeout(()=>{ chAIMove(); chLock=false; },420);
+}
+function chCheckEnd(lastTo){
+  const enemy=chTurn==='w'?'b':'w';
+  const inChk=chInCheck(chBoard,enemy);
+  let anyLegal=false;
+  for(let i=0;i<64;i++){ if(chBoard[i]&&chOwner(chBoard[i])===enemy){ if(chLegal(chBoard,i).length){anyLegal=true;break;} } }
+  chRender();
+  if(inChk&&!anyLegal){ chGameOver(chTurn==='w'?'Bwin':'Wwin'); return true; }
+  if(!inChk&&!anyLegal){ chGameOver('D'); return true; }
+  if(inChk){ document.getElementById('chStatus').innerHTML='⚠️ <b>将军！</b> 对方的王被将了～'; }
+  return false;
+}
+function chGameOver(res){
+  chOver=true;
+  if(chessMode==='duo'){
+    if(res==='Bwin'){ document.getElementById('chStatus').innerHTML='🎉 <b>玩家1（白）将死对方，赢啦！</b>'; setTurn('chTurn',true,'玩家1 获胜'); }
+    else if(res==='Wwin'){ document.getElementById('chStatus').innerHTML='🎉 <b>玩家2（黑）将死对方，赢啦！</b>'; setTurn('chTurn',false,'玩家2 获胜'); }
+    else { document.getElementById('chStatus').innerHTML='和棋～旗鼓相当！'; setTurn('chTurn',true,'和棋'); }
+    chRender(); return;
+  }
+  const r=chessGetRec('chess');
+  if(res==='Bwin'){ r.win++; chessSetRec('chess',r); chessReward(15); document.getElementById('chStatus').innerHTML='🎉 <b>将死！你赢啦！</b> +15 积分！'; setTurn('chTurn',true,'你赢了'); }
+  else if(res==='Wwin'){ r.lose++; chessSetRec('chess',r); document.getElementById('chStatus').innerHTML='曲琦将死了你的王，再来一局！'; setTurn('chTurn',false,'曲琦赢'); }
+  else { r.draw++; chessSetRec('chess',r); document.getElementById('chStatus').innerHTML='和棋～旗鼓相当！'; setTurn('chTurn',true,'和棋'); }
+  chSyncRec(); chRender();
+}
+function chSyncRec(){ const r=chessGetRec('chess'); document.getElementById('chWin').textContent=r.win; document.getElementById('chLose').textContent=r.lose; document.getElementById('chDraw').textContent=r.draw; }
+function chAIMove(){
+  const all=[];
+  for(let i=0;i<64;i++){ if(chBoard[i]&&chOwner(chBoard[i])==='b'){ for(const j of chLegal(chBoard,i)) all.push({from:i,to:j}); } }
+  if(!all.length){ chGameOver('Wwin'); return; }
+  // 评估: 吃子价值高 + 少量随机
+  let best=null,bestScore=-1e9;
+  for(const m of all){
+    const cap=chBoard[m.to];
+    let sc=(cap?CH_VAL[cap.toLowerCase()]*(cap===cap.toUpperCase()?1:-0.1):0);
+    // 中心优先 + 随机
+    const cx=m.to%8,cy=(m.to/8)|0;
+    sc += (3.5-Math.abs(cx-3.5))+(3.5-Math.abs(cy-3.5));
+    sc += Math.random()*1.5;
+    if(sc>bestScore){bestScore=sc;best=m;}
+  }
+  const piece=chBoard[best.from], captured=chBoard[best.to];
+  chBoard[best.to]=piece; chBoard[best.from]='';
+  if(piece==='P'&&(best.to<8||best.to>=56)) chBoard[best.to]='Q';
+  if(captured) chCaptured++;
+  document.getElementById('chCaptured').textContent='吃子：'+chCaptured;
+  chTurn='w';
+  if(chCheckEnd(best.to)) return;
+  setTurn('chTurn',true,'轮到你啦');
+  chRender();
+}
+function chRestart(){ chInit(); }
+function chUndo(){
+  if(chLock||!chHistory.length) return;
+  const s=chHistory.pop(); if(!s) return;
+  chBoard=s.board; chTurn=s.turn; chCaptured=s.cap;
+  document.getElementById('chCaptured').textContent='吃子：'+chCaptured;
+  chSel=-1; chMoves=[]; chOver=false; chRender(); setTurn('chTurn',true,'轮到你啦');
+  document.getElementById('chStatus').innerHTML='已悔一步，轮到你啦～';
+}
+
+// CSS 源头已修复，无需重复注入后半段样式。
+</script>
+</body>
+</html>
