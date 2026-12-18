@@ -1,4 +1,4 @@
-<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>矿策智脑 · 煤炭经营看板</title>
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>矿策智脑 · 煤炭市场研判与经营决策 V2.4</title>
 <style>
 *{box-sizing:border-box}html{color-scheme:dark;--fg:#edf4ff;--dim:#9aadc4;--mut:#8298b2;--line:#233449;--mint:#4ee3d0;--up:#ff8179;--down:#49dfb0;background:#08111e;color:var(--fg);font-family:Inter,"Segoe UI","Microsoft YaHei","Noto Sans CJK SC",sans-serif;font-variant-numeric:tabular-nums}
 body,h1,h2,h3,p{margin:0}button,select,input{font:inherit;color:inherit}button,select{cursor:pointer}button{display:inline-flex;align-items:center;justify-content:center;gap:8px;background:none;border:0;padding:0;font-size:14px;transition:background .15s,color .15s,border .15s}button:hover{color:white}button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid #72efe4;outline-offset:3px}button:disabled{opacity:.45;cursor:default}header{background:#0d1828;border-bottom:1px solid var(--line)}.wrap{width:min(1512px,94%);margin:auto}.bar,.row,nav,.tools,.brand,.between,.group,.stat,.tabs{display:flex;align-items:center}.bar{height:72px;gap:clamp(22px,4.2vw,80px)}.brand{gap:10px;font-size:22px;font-weight:750;letter-spacing:1.5px;white-space:nowrap}.brand svg{width:39px;height:39px}nav{align-self:stretch;gap:clamp(16px,2.6vw,48px)}nav button{font-size:15px;height:100%;color:#aabbd1;white-space:nowrap;position:relative}nav button.active{color:var(--mint);font-weight:600}nav button.active:after{content:'';position:absolute;bottom:0;height:3px;background:var(--mint);width:100%}.tools{margin-left:auto;gap:20px}.demo{color:#ffc87c;font-size:13px;border:1px solid #8c6c3d70;background:#fdb9600d;padding:5px 10px;border-radius:5px;white-space:nowrap}.icon{height:19px;width:19px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;flex:none}.tools button:not(.demo){color:var(--dim)}.between{justify-content:space-between;gap:12px}.title{margin:27px 0 20px}.title .row{gap:14px}h1{font-size:26px;letter-spacing:.5px}.date,.sub,small{color:var(--dim);font-size:13px;font-weight:400}.date{display:flex;align-items:center;gap:8px;font-size:14px}.date .icon{width:16px}.box,.quote{background:#101d2e;border:1px solid var(--line);border-radius:12px;min-width:0}.quotes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin-bottom:18px}.quote{display:block;position:relative;text-align:left;padding:21px 23px;overflow:hidden;background:linear-gradient(115deg,#132338,#0f1c2d)}.quote:hover{border-color:#496078}.quote.selected{border-color:var(--accent);background:linear-gradient(108deg,#12293a,#102033)}.quote .row{gap:9px}.quote b{font-size:17px;letter-spacing:.3px}.quote .sub{margin-top:5px}.quote .dot,.key{display:inline-block;width:8px;height:8px;background:var(--accent);border-radius:50%}.quote .num{margin:14px 0 5px;font:600 34px/1.1 Arial;letter-spacing:-.8px}.quote .num small{margin-left:6px;font:13px "Microsoft YaHei",sans-serif;letter-spacing:0}.delta{font:600 15px Arial;display:flex;gap:10px;align-items:center}.up{color:var(--up)}.down{color:var(--down)}.spark{position:absolute;width:42%;height:68px;right:5%;bottom:20px}.main,.lower{display:grid;grid-template-columns:minmax(0,2.06fr) minmax(335px,1fr);gap:18px}.box{padding:22px 24px}h2{font-size:18px;letter-spacing:.3px}.tabs{gap:3px;background:#0a1422;border-radius:7px;padding:3px}.tabs button{border-radius:5px;color:var(--dim);font-size:13px;padding:6px 13px}.tabs .on{background:#23394e;color:#fff}.chartName{display:flex;gap:14px;align-items:center;flex-wrap:wrap;margin:18px 0 10px;font-size:14px;color:#bdcce0}.chartName b{color:var(--fg);font-weight:500}.key{margin-right:8px}.chart{position:relative;height:clamp(220px,28vh,345px);touch-action:pan-y}.chart canvas{width:100%;height:100%;display:block}.tip{background:#1d3248;border:1px solid #3f556b;position:absolute;top:9px;padding:9px 12px;line-height:1.7;font-size:13px;border-radius:7px;pointer-events:none;box-shadow:0 5px 14px #0003}.legend{display:flex;align-items:center;gap:8px;color:var(--dim);font-size:13px}.legend i{width:20px;height:0;border-top:2px dashed #97abc4}.stats{display:grid;grid-template-columns:repeat(3,1fr);border-top:1px solid var(--line);padding-top:15px;gap:8px;margin-top:8px}.stat{gap:10px;justify-content:center;font-size:14px}.stat+.stat{border-left:1px solid var(--line)}.stat strong{font:600 17px Arial}.mine{display:flex;flex-direction:column;gap:20px}.select{position:relative;display:inline-flex;align-items:center}.select .icon{position:absolute;right:8px;pointer-events:none;width:15px}select{background:#162639;border:1px solid #2b4057;border-radius:6px;appearance:none;padding:7px 29px 7px 12px;font-size:14px}.minefig{display:grid;grid-template-columns:1fr 1fr;gap:19px 16px}.metric span{font-size:14px;color:var(--dim)}.metric b{display:block;font:600 25px Arial;margin-top:6px}.metric small{margin-left:5px}.prog{background:#22384e;height:7px;overflow:hidden;border-radius:5px;margin:10px 0}.prog div{height:100%;background:linear-gradient(90deg,#239caa,#53e7d1);border-radius:inherit}.goal{border-top:1px solid var(--line);padding-top:16px;font-size:14px}.goal b,.accent{color:var(--mint)}.cta{background:var(--mint);color:#062424;font-weight:700;border-radius:7px;padding:13px 18px;font-size:16px;min-height:46px}.cta:hover{background:#78f2df;color:#031b19}.mine .cta{margin-top:auto;width:100%}.lower{margin-top:18px}.lower>.box:first-child{display:grid;grid-template-columns:1fr 1fr;gap:24px}.lower article+article{border-left:1px solid var(--line);padding-left:24px}.horizons{display:flex;justify-content:space-between;gap:10px;margin-top:18px}.horizons strong{display:block;font:600 21px Arial;margin-top:6px}.note{font-size:14px;line-height:1.8;color:#bdcce0;margin-top:13px}.link{color:var(--mint)}footer{padding:20px 0 34px;color:var(--mut);font-size:13px}footer button{color:var(--dim)}.event{gap:10px;display:flex;align-items:flex-start;font-size:14px;margin-top:14px}.event span{color:var(--dim);white-space:nowrap}.event em{font-style:normal;flex:none;font-size:13px;color:var(--mint)}.event div{flex:1}.small{font-size:13px}.plain{padding:10px 16px;border:1px solid #395068;border-radius:7px;color:#dce8f6}.plain:hover{background:#1e3649}
@@ -10,19 +10,58 @@ dialog{border:1px solid #354d65;border-radius:15px;color:var(--fg);background:#1
 @media(max-width:375px){.delta{font-size:12px}.delta span:first-child{display:none}.quote .sub{font-size:12px}.quote{grid-template-columns:45% 26% 29%}.time{display:none}.tabs button{padding:5px 6px}.tools{gap:8px}.brand{font-size:17px}.stat small{font-size:12px}}
 [hidden]{display:none!important}.title{flex-wrap:wrap}.title>.row{flex-wrap:wrap}.mode{display:flex;gap:8px}.mode button{padding:8px 12px;border-radius:6px;background:#152438;color:#aabbd1}.mode .on{color:#61edda;background:#14393c}.tabs{flex-wrap:wrap}.tabs button{padding:6px 10px}.main .box:first-child>.between{flex-wrap:wrap}.select span{display:flex}.spark,.chart{cursor:crosshair}#float{position:fixed;z-index:10;pointer-events:none;background:#23384e;color:white;border:1px solid #50708e;border-radius:7px;padding:8px 12px;font-size:14px;line-height:1.6}#dialog{width:min(1060px,94%);margin:30px auto 50px}#heading{font-size:24px}.dhead{position:static}.dhead button{color:var(--mint)}#body{padding:26px}#body p{font-size:16px;line-height:1.9}.decision button{padding:22px 16px}.minefig{row-gap:22px}#body .minefig{grid-template-columns:repeat(4,1fr)}.info{font-size:16px}.decision b{font-size:24px}.reviewgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin:24px 0}.reviewgrid div{padding:18px;background:#162a40;border-radius:8px}.reviewgrid strong{display:block;font-size:26px;margin-top:8px}a{color:var(--mint)}.quotes .quote small{letter-spacing:0}.read{line-height:1.7;margin:16px 0 0;font-size:14px;color:#bbcde0}.read b{color:var(--mint)}#dialog .subtle{line-height:1.7}.datahead{margin:16px 0 0;color:#b9cada;line-height:1.7;font-size:14px}.chartName{margin:14px 0 4px}.chart{height:clamp(180px,24vh,310px)}
 @media(max-width:710px){#body,.dhead{padding:14px}#body .minefig{grid-template-columns:1fr 1fr}.reviewgrid{gap:6px}.reviewgrid div{padding:9px}.reviewgrid strong{font-size:17px}.decision button{padding:12px 6px}.decision b{font-size:15px}.tabs button{padding:6px 7px}.title .row{gap:10px}#heading{font-size:19px}.sub{font-size:12px}.quote .num{font-size:19px}.quote .delta{font-size:11px}#dialog{margin-top:14px}.chart{height:200px}.date{font-size:13px}.mode{width:100%}.mode button{flex:1}.quote{grid-template-columns:44% 25% 31%}}
-</style></head><body>
-<header><div class="bar wrap"><div class="brand"><svg viewBox="0 0 42 42" fill="none" aria-hidden="true"><path fill="#4ce2d0" d="M1 31 17 5h7L8 31zM12 31 26 9l15 22h-8L26 20l-7 11z"/><path fill="#66aaff" d="M3 34h34l-5 4H9z"/></svg>矿策智脑</div><nav><button class="active" onclick="show('home')">经营看板</button><button onclick="show('market')">市场研判</button><button onclick="show('mine')">煤矿画像</button><button onclick="show('plan')">一矿一策</button><button onclick="show('review')">策略复盘</button></nav><div class="tools"><button class="demo" onclick="show('source')">数据说明</button><button aria-label="切换全屏" title="切换全屏" id="full" data-icon="full"></button></div></div></header>
+#dialog:has(.report){width:min(1240px,94%);background:none;border:none;padding:0}
+#dialog:has(.report) .dhead{background:none;padding:0 0 16px}
+#dialog:has(.report) #body{padding:0}
+.dispatch{width:100%;display:flex;text-align:left;justify-content:space-between;padding:14px 18px;margin:0 0 16px;background:linear-gradient(110deg,#11303c,#112138);border:1px solid #225057;border-radius:10px;color:#d4e8f2;gap:14px}
+.dispatch b,.report .sea{color:var(--mint)}.dispatch b{white-space:nowrap}.dispatch span{flex:1}
+.report{font-size:15px;line-height:1.7;color:#c3d3e5;overflow-wrap:anywhere}
+.report .switch{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:16px}
+.report button.ctrl{padding:8px 15px;background:#15263b;border-radius:7px;color:#bbcee2}
+.report button.ctrl[aria-pressed=true],.report button.ctrl:hover{background:#194446;color:#6df4de}
+.report .pair{display:grid;grid-template-columns:1.35fr 1fr;gap:16px;margin:16px 0}
+.report .pane,.report .lead{background:#101e30;border:1px solid #25394f;padding:22px;border-radius:13px;min-width:0}
+.report .lead{background:radial-gradient(ellipse at 95% 5%,#18505880,transparent 66%),linear-gradient(110deg,#102534,#101f35);padding:26px;display:grid;grid-template-columns:1.6fr 1fr;gap:26px;align-items:center}
+.report .lead h3{font-size:clamp(21px,2vw,30px);margin:8px 0;color:white;line-height:1.45}
+.report .k{font-size:13px;color:var(--mint);letter-spacing:1px;font-weight:600}
+.report h3{color:#eff7ff;font-size:19px;margin:0 0 12px;line-height:1.5}
+.report .numbers{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.report .numbers b{display:block;font-size:29px;color:#f0f6ff;line-height:1.5}
+.report small,.report .muted{color:#a7bdd3;font-size:13px}
+.report .up{color:#ff9084}.report .amber{color:#f7c481}
+.report .line{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px}
+.report .line h3{margin:0}.report .line button{font-size:13px;padding:6px 10px}
+.report .bars{margin:12px 0}
+.report .barrow{display:grid;grid-template-columns:90px 1fr 62px 58px;align-items:center;gap:8px;text-align:left;font-size:15px;width:100%;padding:10px 0;border-bottom:1px solid var(--line)}
+.report .barrow b,.report .barrow span:last-child{text-align:right}
+.report .rail{height:9px;background:#24384f;border-radius:4px}.report .rail i{height:100%;display:block;border-radius:4px;background:linear-gradient(90deg,#328697,#51e9d4)}
+.report .barrow[aria-pressed=true]{color:var(--mint)}
+.report .hint{border-left:3px solid #45cbbd;padding:9px 13px;background:#152c3d;margin:14px 0;font-size:14px}
+.report details{border-top:1px solid #283c52;padding:12px 0;font-size:14px}
+.report summary{cursor:pointer;color:#e5f1ff;font-weight:600}
+.report details div{margin-top:9px;color:#b1c8dd}.report summary span{float:right;color:#95b3ca;font-weight:400}
+.report .district{display:flex;justify-content:space-between;gap:10px;margin-top:14px;padding:12px 0;border-top:1px solid var(--line)}
+.report .district b{color:#f0f7ff;font-size:17px}.report .district div:last-child{text-align:right}
+.report .risk{display:grid;grid-template-columns:repeat(3,1fr);gap:15px;margin:16px 0}
+.report .risk>div{background:#15273b;padding:16px;border-radius:8px}
+.report .price{font-size:26px;color:#fff;font-weight:700;margin:6px 0}
+.report .check{display:grid;grid-template-columns:120px 1fr 90px;gap:12px;border-top:1px solid var(--line);padding:12px 0;align-items:center}
+.report .check b{text-align:right}.report a{display:block;padding:4px 0}
+.report .next{margin-top:16px;display:flex;align-items:center;gap:18px;justify-content:space-between}.report .next button{width:auto;flex:none;margin:0}
+@media(max-width:820px){.report .pair,.report .lead,.report .risk{grid-template-columns:1fr;gap:12px}.report .pane,.report .lead{padding:16px}.report .numbers b{font-size:24px}.report .check{grid-template-columns:1fr auto;gap:4px}.report .check div{grid-column:1/-1;grid-row:2}.report .next{display:grid}.report .next button{width:100%}.dispatch{flex-wrap:wrap;gap:5px;padding:11px 13px}.dispatch span{order:3;flex-basis:100%}.report .barrow{grid-template-columns:72px 1fr 46px 41px;gap:5px;font-size:14px}.report button.ctrl{padding:7px 9px}.report .line button{padding:6px 9px}.report .switch{gap:4px}.report .district b{font-size:15px}.report summary span{font-size:12px}}
+.manager{gap:12px;flex-wrap:wrap;margin-bottom:24px;overflow-wrap:anywhere}.manager .actions{margin:0;flex-wrap:wrap}.manager .cta,.manager .plain{width:auto;max-width:100%;overflow-wrap:anywhere}.profile{margin:22px 0}.profile input{display:block;width:100%;min-width:0;margin-top:8px;padding:12px;background:#091726;border:1px solid #365167;border-radius:8px;color:white}.profile label{min-width:0}.logitem{padding:16px 0;border-bottom:1px solid #304357;overflow-wrap:anywhere}.logitem small{display:block;color:#9ab0c6;margin-top:6px}#mine{max-width:165px}#body{overflow-wrap:anywhere}@media(max-width:620px){.profile{grid-template-columns:1fr}.manager .actions{display:flex;gap:6px}#mine{max-width:115px}}.morning .morningStatus{padding-left:20px;border-left:1px solid #38526a;display:grid;gap:6px;justify-items:start}.morning .morningStatus strong{font-size:30px;color:#fff}.morning .morningStatus strong small{font-size:13px}.morning input[type=date],.morning input[type=time]{padding:8px 12px;border:1px solid #325269;background:#0b1929;border-radius:7px;color:#ddebfa;width:auto}.morning .emptyNode{padding:20px 10px;border:1px dashed #3c526a;border-radius:8px;color:#abc2d8;text-align:center}.markdownReport h3{border-top:1px solid #2d4258;margin:28px 0 12px;padding-top:18px;font-size:20px;color:#7ce2d8}.markdownReport h4{font-size:17px;color:#dcebfc;margin:16px 0 8px}.markdownReport .mdtable{overflow-x:auto;max-width:100%;margin:12px 0}.markdownReport table{width:100%;border-collapse:collapse;font-size:14px}.markdownReport th,.markdownReport td{padding:12px 10px;text-align:left;border-bottom:1px solid #304356;min-width:88px;vertical-align:top}.markdownReport th{background:#1a3347;color:#e2f4fc}.markdownReport a.inlineLink{display:inline;overflow-wrap:anywhere}.settingRow{display:flex;align-items:center;justify-content:space-between;padding:18px 0;border-bottom:1px solid #2a4054;gap:14px}.settingRow small{display:block;color:#9eb3ca;margin-top:6px}.settingRow input[type=checkbox]{width:22px;height:22px;accent-color:#4de1d0;flex:none}.morning .morningStatus .plain{margin:0}@media(max-width:820px){.morning .morningStatus{border-left:0;border-top:1px solid #38526a;padding:12px 0 0}.settingRow{align-items:flex-start}.markdownReport th,.markdownReport td{padding:8px;font-size:13px}}</style></head><body>
+<header><div class="bar wrap"><div class="brand"><svg viewBox="0 0 42 42" fill="none" aria-hidden="true"><path fill="#4ce2d0" d="M1 31 17 5h7L8 31zM12 31 26 9l15 22h-8L26 20l-7 11z"/><path fill="#66aaff" d="M3 34h34l-5 4H9z"/></svg>矿策智脑</div><nav><button class="active" onclick="show('home')">经营看板</button><button onclick="show('market')">市场研判</button><button onclick="show('mine')">煤矿管理</button><button onclick="show('plan')">一矿一策</button><button onclick="show('review')">策略复盘</button></nav><div class="tools"><button class="demo" onclick="show('source')">数据说明</button><button aria-label="切换全屏" title="切换全屏" id="full" data-icon="full"></button></div></div></header><div hidden id="storeNotice" class="info">浏览器无法保存，本次更改仅在当前页面有效。</div>
 <main class="wrap">
 <div class="title between"><div class="row"><h1>煤炭市场总览</h1><span class="date" data-icon="pin">鄂尔多斯</span></div><div class="mode" id="mode"></div></div><section id="quotesdate" style="margin:-7px 0 15px" class="date"></section>
-<section id="quotes" class="quotes" aria-label="选择行情序列"></section>
+<button class="dispatch" onclick="show('market')"><b>每日研究报告</b><span>昨日行情 × 最新天气预报 · 国内及蒙陕动力煤涨跌节点</span><b>进入研判 →</b></button><section id="quotes" class="quotes" aria-label="选择行情序列"></section>
 <div class="main"><section class="box"><div class="between"><h2>价格走势</h2><div id="tabs" class="tabs"></div></div>
 <div class="chartName"><b id="series"></b><span class="sub">元/吨</span><span class="legend"><i></i>区间均价</span></div>
 <div class="chart" id="chart"><canvas id="plot" role="img" aria-label="价格走势"></canvas><div class="tip" hidden></div></div><div class="stats" id="stats"></div><div id="brief" class="read"></div></section>
 <section class="box mine"><div class="between"><h2>经营概况 · 模拟</h2><div class="select"><select id="mine" aria-label="切换煤矿"><option>模拟甲矿</option><option>模拟乙矿</option></select><span data-icon="chev"></span></div></div>
-<div class="minefig" id="metrics"></div><div class="goal" id="progress"></div>
+<div class="between" style="margin:12px 0"><button class="link" onclick="show('addmine')">＋ 新增煤矿</button><button class="link" onclick="show('editmine')">编辑档案</button><button class="link" onclick="show('logs')">交易记录</button></div><div class="minefig" id="metrics"></div><div class="goal" id="progress"></div>
 <div class="between"><span class="subtle" id="version"></span><button class="link" onclick="show('review')" id="pending">查看复盘</button></div>
 <button class="cta" onclick="show('plan')" data-icon="layers">开始本轮经营决策</button></section></div>
-<div class="lower"><section class="box"><article><div class="between"><h2>坑口煤价预测</h2><small>模拟 · 元/吨</small></div><div id="horizons" class="horizons"></div></article><article><div class="between"><h2>市场研判</h2><button class="link" onclick="show('market')">查看依据</button></div><p id="summary" class="note"></p></article></section>
+<div class="lower"><section class="box"><article><div class="between"><h2>坑口煤价预测</h2><small>模拟 · 元/吨</small></div><div id="horizons" class="horizons"></div></article><article><div class="between"><h2>市场研判</h2><button class="link" onclick="show('period')">查看依据</button></div><p id="summary" class="note"></p></article></section>
 <section class="box"><div class="between"><h2>市场事件</h2><small>情景模拟</small></div><div class="event"><span>12/18</span><div>产区部分煤矿计划检修</div><em>供应收紧</em></div><div class="event"><span>12/17</span><div>下游电厂采购节奏放缓</div><em style="color:#eebc78">需求减弱</em></div></section></div>
 <footer class="between"><span>历史报价与模拟行情分开展示。经营决策使用本地模拟规则，未连接实时服务。</span><button onclick="show('source')">数据与演示说明</button></footer></main>
 <div hidden id="float"></div><section class="box" id="dialog" hidden><div class="dhead between"><h2 id="heading"></h2><button onclick="show('home')">返回看板</button></div><div id="body"></div></section>
@@ -66,40 +105,307 @@ $('quotesdate').textContent=(real?'历史回看 · 截至 2025-12-19 · 非实�
 $('quotes').innerHTML=stocks.map(([name,kind,col],i)=>{let a=rows(i,30),v=a.length?last(a)[1]:0,d=a.length>1?v-a[a.length-2][1]:0;return '<button class="quote '+(current===i?'selected':'')+'" aria-pressed="'+(current===i)+'" style="--accent:'+col+'" onclick="current='+i+';render()"><div class="row"><span class="dot"></span><b>'+name+'</b></div><div class="sub">'+(real?['秦皇岛 Q5500 · 周度','汾渭 Q5500 · 日度摘录','同期数据待核实'][i]:kind)+'</div><div class="num">'+(a.length?$num(v)+'<small>元/吨</small>':'—')+'</div><div class="delta '+(d>0?'up':'down')+'">'+(a.length>1?'<span>'+signed(d)+'.00</span><span>'+signed(+(d*100/(v-d)).toFixed(2))+'%</span>':'<small>未计入研判</small>')+'</div><canvas class="spark" id="spark'+i+'"></canvas></button>'}).join('');
 $('tabs').innerHTML=[1,3,5,7,15,20,30].map(d=>'<button class="'+(days===d?'on':'')+'" onclick="days='+d+';render()">'+d+'日</button>').join('');
 let s=stocks[current],a=rows(current).map(p=>p[1]);$('series').innerHTML='<i class="key" style="--accent:'+s[2]+'"></i>'+s[0]+' · '+a.length+' 个报价点';document.querySelector('.legend').style.display=a.length>1?'flex':'none';$('stats').innerHTML=['区间最高','区间最低','报价均值'].map((v,i)=>'<div class="stat"><small>'+v+'</small><strong>'+(a.length?[Math.max(...a),Math.min(...a),a.reduce((x,y)=>x+y)/a.length][i].toFixed(2):'—')+'</strong></div>').join('');
-let z=changes();$('brief').innerHTML='<b>'+z.headline+'</b>　'+z.note+' <button class="link" onclick="show(\'market\')">查看研判</button>';$('summary').textContent=real?'神华外购未核实，无法判断采购端是否同步。历史报价不用于模拟经营。':'价格口径不同，按各自涨跌方向判断，不把三项报价求平均。';draw()}
+let z=changes();$('brief').innerHTML='<b>'+z.headline+'</b>　'+z.note+' <button class="link" onclick="show(\'period\')">查看研判</button>';$('summary').textContent=real?'神华外购未核实，无法判断采购端是否同步。历史报价不用于模拟经营。':'价格口径不同，按各自涨跌方向判断，不把三项报价求平均。';draw()}
 new ResizeObserver(draw).observe($('chart'));window.addEventListener('scroll',()=>$('float').hidden=true)
 function analysisPage(){let z=changes();return '<div class="subtle">'+mode()+' · '+date(1-days)+' 至 '+base()+'</div><h3>'+z.headline+'</h3><div class="info">'+z.note+'</div><div class="reviewgrid">'+stocks.map((s,i)=>'<div><small>'+label(i)+'</small><strong style="color:'+s[2]+'">'+(z.data[i]==null?'—':signed(z.data[i]))+'</strong><small>'+(z.data[i]==null?'数据不足':'变化 · 元/吨')+'</small></div>').join('')+'</div><p>'+(real?'CCTD 反映秦皇岛综合交易价格，CCI 展示另一组市场报价。没有同期神华外购记录，不能据此断定采购端也发生了相同变化。':z.data.length?((Math.sign(z.data[0])===Math.sign(z.data[1])?'两组市场报价方向一致。':'两组市场报价没有同步变化，市场信号存在分歧。')+(z.data[2]>0?'外购价上调，采购端给出的价格更高。':z.data[2]<0?'外购价下调，采购端给出的价格更低。':'外购报价暂未变化。')):'单日报价只能反映当日水平。')+'</p><p>只比较共同报价日之间各自的变化，不直接平均不同口径的价格。本页采用规则归纳，未调用在线 AI。</p><div class="actions">'+go('查看来源','source')+go('切换周期','home')+'</div><h3>下一步 · 模拟经营</h3>'}
-function sourceHTML(){return '<h3>历史实价 · 2025 年 12 月 19 日截面</h3><p>卡片涨跌对比各自上一条报价。小图固定展示近 30 日摘录，大图按自然日筛选。连线帮助阅读，线段之间没有补造报价，悬浮时只吸附已有数据点。</p><p>CCTD 秦皇岛 Q5500，12 月 12 日依据报道周变化倒算。CCI 5500 的部分日期按报道中的前日和上周差额还原。神华外购当期缺数据。</p>'+[['东吴周报 · 11/28','https://pdf.dfcfw.com/pdf/H3_AP202511291790786703_1.pdf'],['东吴周报 · 12/05','https://pdf.dfcfw.com/pdf/H3_AP202512071795562982_1.pdf'],['信达周报 · 12/19','https://daily.hstong.com/news/detail/25122223022892661'],...['1995787527470575618','1998686630481940481','2001948121177280514'].map((id,i)=>['汾渭 CCI · 12/'+[2,10,19,23][i],'https://www.sxcoal.com/news/detail/'+id])].map(([t,u])=>'<p><a target="_blank" rel="noopener" href="'+u+'">'+t+'</a></p>').join('')+'<h3>模拟演示</h3><p>三组示例行情、矿井和事件均为虚构。坑口预测取自项目模拟测试截图。交易过程采用本地规则，刷新后清空，不会执行真实交易。</p>'+go('重置模拟记录','reset')}
-function reviewText(r,s,a){let k=r.kind,off=[-4,0,4][k],old=r.old+off,n=r.next+off;return '<h3>这次卖出了多少？</h3><div class="reviewgrid">'+[['挂牌量',fmt(r.q)+' 吨'],['成交量',fmt(r.n)+' 吨'],['未成交',fmt(r.q-r.n)+' 吨']].map(([t,v])=>'<div><small>'+t+'</small><strong>'+v+'</strong></div>').join('')+'</div><p>本次选择「'+r.title+'」，挂牌价为 '+r.p+' 元/吨。'+(r.n?'成交均价 '+r.price+' 元/吨。':'没有成交。')+'挂牌的煤卖出了 '+r.rate+'%。</p><h3>下一轮会有什么变化？</h3><div class="info">'+(r.old===r.next?'下轮维持原方案。':+r.rate<80?'这次卖出的比例低于演示目标 80%。系统提出小幅降价的方案，方便比较下轮成交情况。成交少也可能与需求、运费有关。':'这次卖出了至少 95%。模拟规则提出小幅提价的方案。')+'<br>「'+r.title+'」原参考价 '+old+' 元/吨，调整方案为 '+n+' 元/吨。</div>'+(r.p!==old?'<p>你本次手动改过价格。下轮调整按原方案参考价计算。</p>':'')+'<p>'+(s.pending?'由你决定是否采用。只改变'+a.name+'下轮的三档参考价，其他矿不受影响。':r.status+' 当前同档参考价为 '+(a.base+s.offset+off)+' 元/吨。')+'</p>'}
+function sourceHTML(){return '<h3>历史实价 · 2025 年 12 月 19 日截面</h3><p>卡片涨跌对比各自上一条报价。小图固定展示近 30 日摘录，大图按自然日筛选。连线帮助阅读，线段之间没有补造报价，悬浮时只吸附已有数据点。</p><p>CCTD 秦皇岛 Q5500，12 月 12 日依据报道周变化倒算。CCI 5500 的部分日期按报道中的前日和上周差额还原。神华外购当期缺数据。</p>'+[['东吴周报 · 11/28','https://pdf.dfcfw.com/pdf/H3_AP202511291790786703_1.pdf'],['东吴周报 · 12/05','https://pdf.dfcfw.com/pdf/H3_AP202512071795562982_1.pdf'],['信达周报 · 12/19','https://daily.hstong.com/news/detail/25122223022892661'],...['1995787527470575618','1998686630481940481','2001948121177280514'].map((id,i)=>['汾渭 CCI · 12/'+[2,10,19,23][i],'https://www.sxcoal.com/news/detail/'+id])].map(([t,u])=>'<p><a target="_blank" rel="noopener" href="'+u+'">'+t+'</a></p>').join('')+'<h3>模拟演示</h3><p>三组示例行情、矿井和事件均为虚构。坑口预测取自项目模拟测试截图。交易过程采用本地规则，浏览器本地保存，不会执行真实交易。</p>'+go('重置模拟记录','reset')}
+function reviewText(r,s,a){let k=r.kind,off=[-4,0,4][k],old=r.old+off,n=r.next+off;return '<h3>这次卖出了多少？</h3><div class="reviewgrid">'+[['挂牌量',fmt(r.q)+' 吨'],['成交量',fmt(r.n)+' 吨'],['未成交',fmt(r.q-r.n)+' 吨']].map(([t,v])=>'<div><small>'+t+'</small><strong>'+v+'</strong></div>').join('')+'</div><p>本次选择「'+r.title+'」，挂牌价为 '+r.p+' 元/吨。'+(r.n?'成交均价 '+r.price+' 元/吨。':'没有成交。')+'挂牌的煤卖出了 '+r.rate+'%。</p><h3>下一轮会有什么变化？</h3><div class="info">'+(r.old===r.next?'下轮维持原方案。':+r.rate<80?'这次卖出的比例低于演示目标 80%。系统提出小幅降价的方案，方便比较下轮成交情况。成交少也可能与需求、运费有关。':'这次卖出了至少 95%。模拟规则提出小幅提价的方案。')+'<br>「'+r.title+'」原参考价 '+old+' 元/吨，调整方案为 '+n+' 元/吨。</div>'+(r.p!==old?'<p>你本次手动改过价格。下轮调整按原方案参考价计算。</p>':'')+'<p>'+(s.pending?'由你决定是否采用。只改变'+safeText(a.name)+'下轮的三档参考价，其他矿不受影响。':r.status+' 当前同档参考价为 '+(a.base+s.offset+off)+' 元/吨。')+'</p>'}
 const mines=[{name:'模拟甲矿',stock:12000,qty:6000,floor:560,base:620,target:50000,sold:36800},{name:'模拟乙矿',stock:8600,qty:4200,floor:580,base:636,target:36000,sold:28440}];
 const fresh=()=>({version:1,offset:0,history:[],pending:null,saved:null,record:null});let states=[fresh(),fresh()];const m=()=>mines[idx],state=()=>states[idx],num=(v,u)=>'<b>'+fmt(v)+'<small>'+u+'</small></b>';
+const storageKey='kc_mines_23',factory=JSON.stringify(mines)
+let savedOK=true
+try{
+ let back=JSON.parse(localStorage.getItem(storageKey))
+ if(back&&back.mines[back.idx]&&!back.mines[back.idx].inactive&&back.states.length===back.mines.length){mines.splice(0,mines.length,...back.mines);states=back.states;idx=back.idx}
+}catch{savedOK=false}
+function persist(){
+ try{localStorage.setItem(storageKey,JSON.stringify({mines,states,idx}));savedOK=true}catch{savedOK=false}
+ $('storeNotice').hidden=savedOK
+}
+function factoryReset(){mines.splice(0,mines.length,...JSON.parse(factory));states=mines.map(fresh);idx=0;plan=1;mineRender();show('home')}
+function pickMine(i){if(!mines[i]||mines[i].inactive)return;idx=i;plan=1;mineRender()}
+function toggleMine(i){
+ if(!mines[i].inactive){
+ if(mines.filter(x=>!x.inactive).length<=1)return alert('请至少保留一座启用的煤矿。')
+ if(!confirm('停用「'+mines[i].name+'」？记录会保留，可随时恢复。'))return
+ mines[i].inactive=true
+ if(idx===i)pickMine(mines.findIndex(x=>!x.inactive))
+ }else{mines[i].inactive=false;pickMine(i)}
+ mineRender();show('mine')
+}
+const managementFields={stock:'当前库存（吨）',qty:'本轮可售（吨）',floor:'挂牌底价（元/吨）',base:'均衡参考价（元/吨）',target:'本月销售目标（吨）',sold:'本月累计已售（吨）'}
+function mineForm(add){
+ let a=add?{}:m()
+ return '<div class="subtle">模拟档案 · 仅保存在当前浏览器，请勿录入敏感经营数据。</div><form onsubmit="saveProfile(event,'+add+')"><div class="fields profile"><label style="grid-column:1/-1">煤矿名称<input id="mineName" required maxlength="24" placeholder="例如：模拟丙矿" value="'+safeText(a.name||'')+'"></label>'+Object.entries(managementFields).map(([k,label])=>'<label>'+label+'<input required type="number" id="field_'+k+'" min="'+(['stock','qty','sold'].includes(k)?0:1)+'" max="999999999" step="1" value="'+(a[k]??'')+'"></label>').join('')+'</div><p>数量与价格填写整数。可售量不能超过库存，均衡参考价至少比底价高 4 元，以便比较三档方案。</p><div id="profileError" class="err" role="alert"></div><div class="actions"><button class="cta" type="submit">保存煤矿</button><button class="plain" type="button" onclick="history.back()">取消</button></div></form>'
+}
+function saveProfile(e,add){
+ e.preventDefault()
+ const a={name:$('mineName').value.trim()},fail=t=>$('profileError').textContent=t
+ if(!a.name||a.name.length>24||mines.some((x,i)=>(add||i!==idx)&&x.name===a.name))return fail('请输入不重复的煤矿名称。')
+ for(let k in managementFields){let n=$('field_'+k).valueAsNumber;if(!Number.isInteger(n)||n<0||n>999999999)return fail('请核对各项数值。');a[k]=n}
+ if(a.qty>a.stock||!a.target||!a.floor||a.base<a.floor+4)return fail('请检查可售量、销售目标和参考价。底价与销售目标必须大于零。')
+ if(add){mines.push(a);states.push(fresh());idx=mines.length-1}
+ else{
+ let s=state(),changed=m().base!==a.base||m().floor!==a.floor
+ if(s.saved&&(a.qty<s.saved.q||changed))return fail('有未完成的挂牌，请先到策略复盘录入结果。')
+ if(changed&&s.pending)return fail('请先在策略复盘中处理待审调价。')
+ if(changed){
+ if(!confirm('修改参考价或底价将重新计算三档方案并重置该矿策略，保留交易记录。继续吗？'))return
+ states[idx]={...fresh(),logs:s.logs||[]}
+ }
+ mines[idx]=a
+ }
+ plan=1;mineRender();show('mine')
+}
+function tradingLog(){
+ let list=state().logs||[]
+ return '<div class="between"><h3>'+safeText(m().name)+' · '+list.length+' 笔模拟交易</h3>'+go('切换煤矿','mine')+'</div>'+(list.length?list.slice().reverse().map(r=>'<div class="logitem"><b>'+r.title+' · 成交率 '+r.rate+'%</b><small>'+new Date(r.time).toLocaleString('zh-CN')+'</small><p>挂牌 '+fmt(r.q)+' 吨 × '+fmt(r.p)+' 元/吨　｜　成交 '+fmt(r.n)+' 吨'+(r.n?' × '+fmt(r.price)+' 元/吨':'')+'　｜　未成交 '+fmt(r.q-r.n)+' 吨</p></div>').join(''):'<p>完成模拟挂牌并录入结果后，交易会保存在这里。</p>')+go('查看本矿复盘','review','cta')
+}
+function minePage(){
+ let inactive=mines.map((x,i)=>x.inactive?'<div class="between logitem">'+safeText(x.name)+btn('重新启用','toggleMine('+i+')')+'</div>':'').join('')
+ return '<div class="between manager"><div class="actions">'+mines.map((x,i)=>x.inactive?'':btn(safeText(x.name),'pickMine('+i+');show(\'mine\')',idx===i?'cta':'plain')).join('')+'</div>'+go('＋ 新增煤矿','addmine','cta')+'</div><div class="between manager"><h3>'+safeText(m().name)+'</h3><div class="actions">'+go('编辑档案','editmine')+btn('停用','toggleMine(idx)')+'</div></div><div class="minefig">'+metrics()+'</div><div class="goal">'+$('progress').innerHTML+'</div><p>库存与销量按档案展示，模拟交易单独记账，不自动扣减库存。数据仅保存在当前浏览器。</p><div class="actions">'+(m().qty?go('比较挂牌方案','plan','cta'):go('补充可售量','editmine','cta'))+go('交易记录 · '+(state().logs||[]).length,'logs')+go('策略复盘','review')+'</div>'+(inactive?'<details style="margin-top:24px"><summary>已停用煤矿</summary>'+inactive+'</details>':'')+'<div style="margin-top:30px">'+go('恢复演示数据','reset')+'</div>'
+}
+
 function metrics(){let a=m();return [['当前库存',a.stock,'吨'],['本轮可售',a.qty,'吨'],['挂牌底价',a.floor,'元/吨'],['历史挂牌参考价',a.base,'元/吨']].map(([k,v,u])=>'<div class="metric"><span>'+k+'</span>'+num(v,u)+'</div>').join('')}
-function mineRender(){let a=m(),s=state(),rate=(100*a.sold/a.target).toFixed(1);$('metrics').innerHTML=metrics();$('progress').innerHTML='<div class="between"><span>本月销售进度</span><b>'+rate+'%</b></div><div class="prog"><div style="width:'+rate+'%"></div></div><div class="between sub"><span>已售 '+fmt(a.sold)+' 吨</span><span>目标 '+fmt(a.target)+' 吨</span></div>';$('version').textContent='当前策略版本   V'+s.version+'.0';$('pending').textContent=s.pending?'查看待审方案':'查看复盘';$('mine').selectedIndex=idx}
-$('mine').onchange=e=>{idx=e.target.selectedIndex;plan=1;mineRender()};
+function mineRender(){persist();$('mine').innerHTML=mines.map((x,i)=>x.inactive?'':'<option value="'+i+'">'+safeText(x.name)+'</option>').join('');let a=m(),s=state(),rate=(100*a.sold/a.target).toFixed(1);$('metrics').innerHTML=metrics();$('progress').innerHTML='<div class="between"><span>本月销售进度</span><b>'+rate+'%</b></div><div class="prog"><div style="width:'+Math.min(100,rate)+'%"></div></div><div class="between sub"><span>已售 '+fmt(a.sold)+' 吨</span><span>目标 '+fmt(a.target)+' 吨</span></div>';$('version').textContent='当前策略版本   V'+s.version+'.0';$('pending').textContent=s.pending?'查看待审方案':'查看复盘';$('mine').value=String(idx)}
+$('mine').onchange=e=>{pickMine(Number(e.target.value))};
 $('horizons').innerHTML=['744.03','754.87','755.28'].map((n,i)=>'<div><small>'+[1,5,10][i]+' 日后</small><strong>'+n+'</strong></div>').join('');
 const btn=(t,cmd,c='plain')=>'<button class="'+c+'" onclick="'+cmd+'">'+t+'</button>',go=(t,v,c)=>btn(t,"show('"+v+"')",c);
-function choices(){let a=m();return ['优先成交','均衡挂牌','试探高价'].map((title,i)=>({title,p:a.base+state().offset+[-4,0,4][i],q:a.qty*[1,.85,.7][i]}))}
-function show(v){
-let s=state(),a=m(),rec=s.record,html='',heading='',pick=choices()[plan],tag='<div class="subtle">'+a.name+'　·　模拟决策　·　本地规则 V'+s.version+'.0</div>';
+function choices(){let a=m();return ['优先成交','均衡挂牌','试探高价'].map((title,i)=>({title,p:a.base+state().offset+[-4,0,4][i],q:a.qty?Math.max(1,Math.floor(a.qty*[1,.85,.7][i])):0}))}
+const shiftDay=(day,n)=>new Date(Date.parse(day+'T00:00:00Z')+86400000*n).toISOString().slice(0,10)
+const priorDay=()=>shiftDay(new Date(Date.now()+28800000).toISOString().slice(0,10),-1)
+const safeText=x=>String(x).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
+const seriesNames={cci:'CCI 北方港',cctd:'CCTD 北方港',mysteel:'Mysteel 秦港',mine:'鄂尔多斯坑口',purchase:'神华外购',stock:'北方三港库存',burn:'电厂日耗',rail:'大秦线运量',imports:'进口到岸价'}
+const unitFor=k=>k==='stock'?'万吨':['burn','rail'].includes(k)?'万吨/日':k==='imports'?'美元/吨':'元/吨'
+function validateDay(data,sample=false){
+ if(!data||!/^\d{4}-\d\d-\d\d$/.test(data.date)||shiftDay(data.date,0)!==data.date||(!sample&&data.date>priorDay()))throw Error('请选择昨日或更早的有效数据日期')
+ let out={date:data.date,items:{}}
+ for(let k of Object.keys(seriesNames)){
+ let x=data.items?.[k];if(!x)continue;
+ if(!Number.isFinite(x.value)||x.value<=0||!(x.change==null||Number.isFinite(x.change))||typeof x.source!=='string'||!x.source.trim())throw Error(seriesNames[k]+' 数值或来源不完整')
+ let date=x.date||data.date
+ if(!/^\d{4}-\d\d-\d\d$/.test(date)||shiftDay(date,0)!==date||date>data.date)throw Error('存在超出分析日的报价')
+ out.items[k]={value:x.value,change:x.change??null,date,source:x.source.slice(0,120)}
+ }
+ if(!Object.keys(out.items).length)throw Error('未识别到数据，请按模板导入')
+ return out
+}
+function readNote(t,sample=false){
+ let m=t.match(/^#\s*(\d{4})年(\d{1,2})月(\d{1,2})日/m)
+ if(!m)throw Error('报告标题需包含年月日')
+ const date=[m[1],m[2].padStart(2,'0'),m[3].padStart(2,'0')].join('-'),items={}
+ for(let ln of t.split('\n')){
+ if(!ln.trim().startsWith('|'))continue
+ const [a,b,c,d,e,f]=ln.trim().split('|').slice(1).map(v=>v.trim())
+ let k,price,change,source,day=date
+ if(/^Q5500 (北方港|秦皇岛港)$/.test(a)){
+ k=['cci','cctd','mysteel'].find(n=>b.toLowerCase().startsWith(n));price=c;change=d;source=b+' · '+e
+ let stamp=f?.match(/^(\d+)月(\d+)日/);if(!stamp||+stamp[1]!==+m[2]||+stamp[2]!==+m[3])continue
+ }else if(a==='鄂尔多斯'&&b==='Q5500'&&c==='CCTD'){k='mine';price=d;change=e;source=c+' · '+f}
+ else if(a==='北方三港库存合计'){k='stock';price=b;change=c;source=d}
+ else if(a==='CCI进口5500到岸价'){let u=c.match(/(\d+)月(\d+)日/);if(!u)continue;day=m[1]+'-'+u[1].padStart(2,'0')+'-'+u[2].padStart(2,'0');k='imports';price=b;source=d}
+ if(!k||!/^\d+(\.\d+)?(万元|元|万吨|美元)/.test(price)||price.includes('万元'))continue
+ if(items[k])throw Error('同一指标有多行，请按模板核对')
+ items[k]={value:parseFloat(price),change:/^[+-]?\d+(\.\d+)?(元|万吨|$)/.test(change||'')?parseFloat(change):null,date:day,source}
+ }
+ return validateDay({date,items},sample)
+}
+function judge(x){
+ const current=k=>x.items[k]?.date===x.date?x.items[k]:null
+ let ports=['cci','cctd','mysteel'].map(current).filter(Boolean),ds=ports.filter(a=>a.change!=null).map(a=>a.change),vs=ports.map(a=>a.value)
+ let up=[],down=[],watch=[],dir=ds.length<2?null:ds.every(d=>d>0)?1:ds.every(d=>d<0)?-1:0
+ let title=dir===null?'同日涨跌数据不足':dir===1?'港口报价同步上涨':dir===-1?'港口报价同步下降':ds.every(d=>d===0)?'港口报价持平':'港口报价方向不一'
+ const spread=vs.length>=2?Math.round((Math.max(...vs)-Math.min(...vs))*100)/100:null
+ for(let [k,sign,yes,no] of [['stock',-1,'港口库存下降，关注可售货源','港口库存回升，供应压力可能缓解'],['burn',1,'电厂日耗上升，观察补库需求','电厂日耗下降，采购可能放缓'],['rail',-1,'铁路运量下降，到港供应可能收紧','铁路运量恢复，关注到港增量'],['purchase',1,'外购价上调，采购端报价走强','外购价下调，采购端报价走弱']]){
+ let d=current(k)?.change;if(d==null){watch.push(seriesNames[k]);continue}
+ if(d)(d*sign>0?up:down).push((d*sign>0?yes:no)+'（'+signed(d)+' '+unitFor(k)+'）')
+ }
+ let mine=current('mine')?.change
+ let local=mine==null?'本地坑口涨跌缺失，暂不能确定港口走势是否传到矿区。':dir&&Math.sign(mine)===dir?'鄂尔多斯坑口与港口同向，仍需核对本矿成交和运费。':dir?'坑口与港口未同步，先查拉运、煤质和本矿库存。':'请单独核对坑口成交，港口信号尚不明确。'
+ let signal=dir===1&&up.length&&!down.length?1:dir===-1&&down.length&&!up.length?-1:0
+ let outlook=signal===1?'短期偏强，关注去库能否延续':signal===-1?'短期偏弱，关注需求能否恢复':'方向待确认，暂不外推价格'
+ return {title,spread,local,ds,up,down,watch,signal,outlook}
+}
+const exampleDay=readNote("# 2026年12月17日 国内动力煤多机构数据对比与市场走势分析报告\n\n---\n\n## 一、当日数据总览表\n\n### 1.1 三大权威机构核心报价汇总\n\n| 数据维度 | 机构 | 数值 | 日涨跌 | 口径说明 | 数据时点 |\n|:---|:---|:---|:---|:---|:---|\n| Q5500 北方港 | CCI（汾渭） | 1046元/吨 | +7元 | 现货成交价加权 | 12月17日 |\n| Q5500 北方港 | CCTD（中国煤炭市场网） | 1051元/吨 | +9元 | 环渤海现货参考价 | 12月17日 |\n| Q5500 秦皇岛港 | Mysteel（我的钢铁网） | 1053元/吨 | +10元 | 秦港单一规格平仓价（S<0.6, A<18, V<28, MT<8, 山西产） | 12月17日 17:30 |\n| Q5500 北方港 | 钢之家（补充） | 1060-1080元/吨 | +15元 | 贸易商报价区间 | 12月17日 |\n| Q5000 北方港 | CCI | 931元/吨 | +7元 | 现货成交价加权 | 12月17日 |\n| Q5000 北方港 | CCTD | 939元/吨 | +10元 | 环渤海现货参考价 | 12月17日 |\n| Q4500 北方港 | CCI | 808元/吨 | +7元 | 现货成交价加权 | 12月17日 |\n| Q4500 北方港 | CCTD | 816元/吨 | +9元 | 环渤海现货参考价 | 12月17日 |\n\n### 1.2 主产地坑口价\n\n| 产地 | 热值 | 机构 | 价格 | 日涨跌 | 备注 |\n|:---|:---|:---|:---|:---|:---|\n| 鄂尔多斯 | Q5500 | CCTD | 825元/吨 | +5元 | 代表性矿点加权 |\n| 鄂尔多斯 | Q5500 | Mysteel | 800-860元/吨（含税） | — | 覆盖更广矿区样本，安检高压+降雪影响 |\n| 榆林 | Q5500 | Mysteel | 846元/吨（榆阳神树畔矿样本） | 日环比持平，周环比+9元 | 府谷区域Q5500报750-910元/吨 |\n| 榆林 | Q5800 | CCTD | 895元/吨 | +10元 | 非电煤品种 |\n| 晋北 | Q5500 | CCTD | 865元/吨 | +10元 | — |\n\n### 1.3 进口煤参考数据\n\n| 品种 | 价格 | 数据时点 | 来源 |\n|:---|:---|:---|:---|\n| CCI进口5500到岸价 | 141美元/吨 | 12月14日（⚠️当日数据缺失） | 煤炭资源网 |\n| CCI进口3800到岸价 | 95美元/吨 | 12月14日（⚠️当日数据缺失） | 煤炭资源网 |\n| 印尼Q3800 FOB | 约82美元/吨 | 12月17日市场反馈 | 市场资讯 |\n| 澳煤Q5500 FOB | 约115美元/吨 | 12月17日市场反馈 | 市场资讯 |\n\n> **⚠️ 缺失标注**：CCI进口煤指数12月17日当日具体数值未能从公开渠道实时获取，上表为最近可得的参考数据。进口煤到岸成本与内贸煤价差极窄甚至倒挂，边际补充能力受限。\n\n### 1.4 港口库存与运力\n\n| 指标 | 数值 | 日变化 | 来源 |\n|:---|:---|:---|:---|\n| 北方三港库存合计 | 2179万吨 | -26万吨 | 钢之家 |\n| 其中：秦皇岛 | 555万吨 | -2万吨 | 钢之家 |\n| 其中：曹妃甸 | 1177万吨 | -7万吨 | 钢之家 |\n| 其中：京唐港 | 447万吨 | -17万吨 | 钢之家 |\n| 5000大卡北方港报价 | 960-975元/吨 | +15元 | 钢之家 |\n",true);
+let serverDays=[];let dailyStore={},dayView=priorDay(),demoDay=false
+try{for(let x of JSON.parse(localStorage.getItem('kc_daily_22')||'[]')){let z=validateDay(x);dailyStore[z.date]=z}}catch{}
+function dailyPage(){
+ let x=demoDay?exampleDay:dailyStore[dayView],r=x&&judge(x),day=demoDay?exampleDay.date:dayView
+ let range=shiftDay(day,1)+' 至 '+shiftDay(day,3)
+ const top='<div class="report"><div class="switch">'+chip('每日研究报告',false,"show('market')")+chip('行情分析',true,'pickDay(priorDay())')+chip('原报告案例',false,'researchTab(false)')+chip('看板周期分析',false,'show("period")'.replaceAll('"',"'"))+'</div>'
+ let controls=`<div class="line" style="margin-bottom:16px"><div class="row" style="flex-wrap:wrap"><label>行情日 <input aria-label="行情日期" style="width:auto;padding:7px" type="date" max="${priorDay()}" value="${day}" onchange="if(this.value)pickDay(this.value)"></label><button class="ctrl" onclick="pickDay(priorDay())">回到昨日</button></div><div class="row" style="flex-wrap:wrap"><button class="ctrl" onclick="$('readDay').click()">导入日报</button><input id="readDay" hidden type="file" accept=".json,.md,.txt" onchange="importDay(this.files[0])"><button class="ctrl" onclick="demoDay=true;refreshDay()">用样例试算</button></div></div><div class="muted" id="dayMsg" role="status">北京时间 · 每日分析前一日资料 · ${demoDay?'样例试算，未核实，不计入历史':dailyStore[day]?'已载入资料 · 规则计算，来源待核实':'等待昨日资料或选择历史日期'} · 仅供参考</div>`
+ let archives=[...new Set([...Object.keys(dailyStore),...serverDays])].sort().reverse().slice(0,30)
+ if(archives.length)controls+='<div class="switch" style="margin-top:12px">'+archives.map(d=>chip(d,!demoDay&&day===d,"pickDay('"+d+"')")).join('')+'</div>'
+ let guide='<details style="margin-top:18px"><summary>数据要求与研判方法</summary><div>自动读取 daily/日期.json。支持导入标准 JSON 或同版式 Markdown 日报。Markdown 仅提取能明确识别的 Q5500 港口、鄂尔多斯 CCTD、三港库存和进口报价，不读取报告原结论。手动导入只保存在本浏览器。<br>至少两家港口日变化同向且其余有变化数据的机构均同向，再有至少一项同向驱动且无相反驱动，才提示偏强或偏弱。未填报项不投票。库存和运量下降、日耗和外购价上升计为支撑，反向计为压力。此规则未经真实回测，不能推算精确价格。不同规格不直接平均。</div></details>'
+ if(!x)return top+controls+`<div class="lead" style="margin-top:18px"><div><div class="k">${day}　/　Q5500</div><h3>当日数据尚未到齐</h3>可导入机构报价，或用历史样例体验从数据到判断的过程。缺报期间，煤矿画像和模拟挂牌仍可使用。</div><button class="cta" onclick="demoDay=true;refreshDay()">查看试算过程 →</button></div>`+guide+go('继续模拟经营','mine','plain')+'</div>'
+ const facts=Object.entries(seriesNames).map(([k,n])=>{let v=x.items[k],ok=v?.date===day;return `<div class="check"><strong>${n}</strong><div>${v?safeText(v.source)+' · '+v.date+' · '+unitFor(k):'本期缺报'}</div><b class="${ok?'sea':'amber'}">${v?fmt(v.value)+'<br><small>'+(ok?(v.change==null?'无涨跌':signed(v.change)):'旧值已排除')+'</small>':'—'}</b></div>`}).join('')
+ let review='尚无后续同口径数据，待验证。'
+ const next=!demoDay&&dailyStore[shiftDay(day,1)]
+ if(next&&r.signal){
+ let dif=['cci','cctd','mysteel'].flatMap(k=>{let a=x.items[k],b=next.items[k];return a?.date===day&&a.change!=null&&b?.date===next.date&&a.source===b.source?[b.value-a.value]:[]})
+ if(dif.length>=2)review='次日已有 '+dif.length+' 项同来源港口报价。'+(dif.every(d=>Math.sign(d)===r.signal)?'方向均与推演一致。':dif.every(d=>Math.sign(d)===-r.signal)?'方向均与推演相反。':'信号未完全一致。')+'仅为历史规则回放，不能作为事前预测成绩。'
+ }
+ if(!r.signal)review='本期未给出明确方向，不计入方向验证。'
+ return top+controls+`<div class="lead" style="margin-top:14px"><div><div class="k">${day}　/　${demoDay?'样例 · ':''}Q5500 研判</div><h3>${r.title}</h3>${r.local}</div><div class="numbers"><div>有效涨跌<b>${r.ds.length} / 3</b><small>家机构</small></div><div>报价极差<b>${r.spread??'—'}</b><small>元/吨 · 口径有别</small></div></div></div>
+<div class="pair"><div class="pane"><h3 class="up">上涨支撑</h3>${r.up.join('<br>')||'暂无明确支撑信号'}</div><div class="pane"><h3 class="sea">下行压力</h3>${r.down.join('<br>')||'暂无明确压力信号'}</div></div>
+<div class="pane"><div class="k">${range}　/　条件推演</div><h3>${r.outlook}</h3>${r.signal>0?'若库存回升、运量恢复或成交跟不上报价，需重新评估上涨判断。':r.signal<0?'若库存转降或电厂补库加快，需重新评估下行判断。':'等待港口报价与供需变化相互印证。'}<div class="hint">待补充的日变化　${r.watch.join('、')||'四项均有记录'}</div><b>次日复核</b>　${review}</div>
+<div class="pane" style="margin-top:16px"><h3>机构报价与供需依据</h3>${facts}${guide}</div><div class="pane next"><div>报告不自动修改挂牌价，下一步核对本矿库存与底价。</div>${go('查看煤矿画像 →','mine','cta')}</div></div>`
+}
+function refreshDay(){if(location.hash==='#daily')$('body').innerHTML=dailyPage()}
+async function pickDay(day){
+ dayView=day;demoDay=false;refreshDay()
+ if(/^\d{4}-\d\d-\d\d$/.test(day)&&day<priorDay()&&location.protocol!=='file:'){
+ let nxt=shiftDay(day,1)
+ if(!dailyStore[nxt])fetch('./daily/'+nxt+'.json',{cache:'no-store'}).then(r=>r.json()).then(validateDay).then(x=>{if(x.date===nxt){dailyStore[nxt]=x;if(day===dayView&&!demoDay)refreshDay()}}).catch(()=>{})
+ }
+ if(!/^\d{4}-\d\d-\d\d$/.test(day)||day>priorDay()||location.protocol==='file:'||dailyStore[day])return
+ try{let res=await fetch('./daily/'+day+'.json',{cache:'no-store',signal:typeof AbortSignal.timeout==='function'?AbortSignal.timeout(5500):undefined});if(!res.ok)throw Error();let data=validateDay(await res.json());if(data.date!==day)throw Error();dailyStore[day]=data;if(!demoDay&&dayView===day)refreshDay()}catch{if(!demoDay&&dayView===day&&$('dayMsg'))$('dayMsg').textContent='未取得该日有效数据，可导入日报或试算。仅供参考。'}
+}
+async function importDay(file){
+ if(!file)return
+ try{if(file.size>1000000)throw Error('请选择 1 MB 以内的日报');let t=(await file.text()).trim(),x=t.startsWith('{')?validateDay(JSON.parse(t)):readNote(t)
+ if(dailyStore[x.date]&&!confirm('替换本浏览器中 '+x.date+' 的记录？'))return
+ dailyStore[x.date]=x;dayView=x.date;demoDay=false;refreshDay()
+ try{localStorage.setItem('kc_daily_22',JSON.stringify(Object.values(dailyStore).sort((a,b)=>b.date.localeCompare(a.date)).slice(0,90)))}catch{$('dayMsg').textContent='已导入，仅本次页面有效。'}
+ }catch(e){$('dayMsg').textContent='导入未完成，'+e.message}
+}
+
+const reportRefs="<a target=\"_blank\" rel=\"noopener noreferrer\" href=\"https://www.coalchina.org.cn/index.php?a=show&catid=33&id=163799\">CCTD环渤海动力煤现货参考价日评（2026年12月17日） - 中国煤炭工业协会</a><a target=\"_blank\" rel=\"noopener noreferrer\" href=\"https://coal.mysteel.com/a/26121711/72EC6199ADCE3502.html\">Mysteel日评：12月17日动力煤市场看涨预期浓厚，港口价格强势上涨 - 我的钢铁网</a><a target=\"_blank\" rel=\"noopener noreferrer\" href=\"https://coal.mysteel.com/m/26121717/786390C70570BFAF.html\">12月17日(17:30)秦皇岛港动力煤价格行情 - 我的钢铁网</a><a target=\"_blank\" rel=\"noopener noreferrer\" href=\"https://finance.sina.com.cn/money/future/indu/2026-12-17/doc-inkekxit1634985.shtml\">专家观点：五天连涨！寒潮助推日耗抬升 电煤这轮涨价还能走多远？ - 新浪财经</a><a target=\"_blank\" rel=\"noopener noreferrer\" href=\"https://www.100ppi.com/news/detail-20261217-6650610.html\">PriceSeek提醒：12月16日动力煤CCI指数全线上涨 - 生意社</a><a target=\"_blank\" rel=\"noopener noreferrer\" href=\"https://www.steelhome.com/detailspage.php?nid=4814101&ntype=n\">钢之家：12月17日北方港口煤炭信息汇总 - 钢之家钢铁网</a><a target=\"_blank\" rel=\"noopener noreferrer\" href=\"https://coal.mysteel.com/m/26121709/FB755EFDE5490404.html\">12月17日榆林市场动力煤价格行情 - 我的钢铁网</a><a target=\"_blank\" rel=\"noopener noreferrer\" href=\"https://coal.mysteel.com/a/26121717/499D8D7824573F31.html\">Mysteel：12月17日（17:30）陕北市场动力煤价格行情 - 我的钢铁网</a><a target=\"_blank\" rel=\"noopener noreferrer\" href=\"https://www.21jingji.com/article/20261217/herald/c4710906d0fc0ce96f7743ecec11bc5c.html\">冷暖急转推升用电负荷煤炭迎阶段性需求高峰 - 21经济网</a><a target=\"_blank\" rel=\"noopener noreferrer\" href=\"https://www.china5e.com/weekly/news-1213418-1.html\">进口煤僵持不下：外盘不肯降，电厂不想追 - 中国能源网</a>";
+const quoteSets={
+ 5500:[['CCI',1046,7,'北方港成交加权，反映买方实际接受的价格。'],['CCTD',1051,9,'环渤海现货参考，样本范围与单港报价有别。'],['Mysteel',1053,10,'秦皇岛港 17:30 平仓价，限定山西产及硫分、灰分等规格。']],
+ 5000:[['CCI',931,7,'北方港现货成交加权。'],['CCTD',939,10,'环渤海现货参考价。']],
+ 4500:[['CCI',808,7,'北方港现货成交加权。'],['CCTD',816,9,'环渤海现货参考价。']]
+};
+const chip=(t,on,action)=>'<button class="ctrl" aria-pressed="'+on+'" onclick="'+action+'">'+t+'</button>';
+function compareCoal(q,i=0){
+ const set=quoteSets[q],a=set[i];
+ return '<div class="line"><h3>北方港报价对比</h3><div class="row" style="gap:4px">'+[5500,5000,4500].map(x=>chip('Q'+x,q===x,'swapCoal('+x+')')).join('')+'</div></div><div class="muted" style="margin-top:12px">12 月 17 日　·　条长表示日涨幅（0 至 10 元/吨）</div><div class="bars">'+set.map(([name,v,d,note],j)=>'<button class="barrow" aria-pressed="'+(i===j)+'" onclick="swapCoal('+q+','+j+')" title="'+note+'"><strong>'+name+'</strong><span class="rail"><i style="width:'+d*10+'%"></i></span><b>'+fmt(v)+'</b><span class="up">+'+d+'</span></button>').join('')+'</div><div class="hint"><b>'+a[0]+' · '+fmt(a[1])+' 元/吨</b>　'+a[3]+'</div>同一热值，最高与最低相差 '+(set[set.length-1][1]-set[0][1])+' 元/吨。'+(q===5500?'三家当日同涨，幅度不同。钢之家另报 1,060–1,080 元/吨，属贸易商报价区间，单独参考。':'报告仅列两家同热值数据，未补算其他机构报价。')+'<div class="muted">点选机构查看口径。不同口径不直接求平均。</div>'
+}
+function swapCoal(q,i=0){$('coal').innerHTML=compareCoal(q,i);$('coal').querySelector('.barrow[aria-pressed=true]').focus({preventScroll:true})}
+function evidence(list){return list.map(([x,y,z])=>'<details><summary><span>'+y+'</span>'+x+'</summary><div>'+z+'</div></details>').join('')}
+function research(quick=false){
+ const top='<div class="report"><div class="switch">'+chip('每日研究报告',false,"show('market')")+chip('行情分析',false,"show('daily')")+chip('原报告案例',!quick,'researchTab(false)')+chip('看板周期分析',quick,'researchTab(true)')+'</div>';
+ if(quick)return top+'<div class="pane">'+analysisPage()+go('查看煤矿经营条件','mine','cta')+'</div></div>';
+ return top+`
+<div class="lead"><div><div class="k">2026.12.17　 /　 动力煤市场日报 · 报告节选</div>
+<h3>港口报价齐涨，矿上也要跟涨吗？</h3>
+报告认为，天气和运输限制使到港煤量减少，短期报价偏强。但买方对高价的接受度有限。鄂尔多斯矿方还需核对实际成交、拉运条件和本矿库存。</div>
+<div class="numbers"><div>北方三港库存<b>2,179</b><small>万吨 · 日减 26</small></div><div>鄂尔多斯坑口<b>825</b><small>元/吨 · CCTD Q5500</small></div></div></div>
+<div class="muted" style="margin-top:10px">独立案例 · 数据与观点来自所提供的研报，未逐项核验。未在线调用 AI，不随看板日期切换，仅供参考。</div>
+<div class="pair"><div class="pane" id="coal">${compareCoal(5500)}</div>
+<div class="pane"><h3>从港口看回矿区</h3><div class="muted">产地坑口参考 · Q5500 · 元/吨</div>
+<div class="district"><div>鄂尔多斯<br><small>CCTD 代表矿点</small></div><div><b>825</b>　<span class="up">+5</span><br><small>Mysteel 含税区间 800–860</small></div></div>
+<div class="district"><div>榆林<br><small>Mysteel 单矿样本</small></div><div><b>846</b>　持平<br><small>榆阳神树畔矿</small></div></div>
+<div class="district"><div>晋北<br><small>CCTD</small></div><div><b>865</b>　<span class="up">+10</span></div></div>
+<div class="hint">825 落在 800–860 之间。一个是代表矿点价格，一个是多个矿区的范围，两者并不矛盾。</div>
+${evidence([['外购与进口煤','部分缺报','报告提及外购价上调，未列神华当日具体价格。CCI 进口 Q5500 到岸价为 12 月 14 日的 141 美元/吨，不能充当 17 日新报价。']])}</div></div>
+<div class="pair"><div class="pane"><h3 class="up">哪些因素支撑上涨？</h3>
+${evidence([['港口可售煤减少','供应','报告列示秦皇岛、曹妃甸、京唐港库存分别下降 2、7、17 万吨。还需结合调入量判断库存下降的原因。'],['寒潮带动用煤','需求','报告提到沿海电厂日耗上升，需继续观察气温变化和实际采购量。'],['产地发运受限','运输','安检、降雪和封路可能影响到港供应，也可能令部分矿区库存积压。']])}</div>
+<div class="pane"><h3 class="sea">哪些因素限制涨幅？</h3>${evidence([['买方减少追价','成交','报价上涨后若成交量回落，高报价就未必能转化为实际成交。'],['长协保障供应','库存','有长期合同覆盖的电厂可能只补少量现货，港口库存与电厂库存要分开看。'],['保供力度变化','政策','若运力和供应恢复，港口缺货对价格的支撑可能减弱。']])}</div></div>
+<div class="pane"><div class="line"><h3>未来三天，哪些变化值得跟踪？</h3><span class="amber">12.18 — 12.20　报告情景推演</span></div>
+<div class="risk"><div>秦皇岛港 · Q5500<div class="price">1,050–1,080</div><small>元/吨 · 震荡偏强</small></div><div>鄂尔多斯 · Q5500<div class="price">800–870</div><small>元/吨 · 含税坑口区间</small></div><div>榆林 · Q5500<div class="price">840–860</div><small>元/吨 · 窄幅波动</small></div></div>
+<div class="line" id="scenarios">${['寒潮延续','运力恢复','采购转弱'].map((x,i)=>chip(x,i===0,'scenario('+i+')')).join('')}</div><div id="meaning" aria-live="polite" class="hint">${outlooks[0]}</div><small>切换情景查看判断依据。区间来自原报告，不随点击重新预测。</small></div>
+<div class="pane" style="margin-top:16px"><h3>回看 12 月的判断</h3><div class="muted" style="margin-bottom:12px">按原报告截至 12 月 17 日的记录整理，未用作模型准确率统计。</div>
+${[['12.01–04','预期高位僵持，报告记录月初港价在 1,010–1,020 元/吨附近。','基本相符'],['12.10–18','预计出现月内高点。17 日仍在上涨，是否为月内高点需月底再看。','待确认'],['蒙陕坑口','原判断为抗跌难涨，但鄂尔多斯代表矿点上涨 5 元，需复查运输影响。','部分偏差'],['12.19 以后','预计重心回落，需补充后续同口径成交记录。','待验证']].map(([x,y,z])=>'<div class="check"><strong>'+x+'</strong><div>'+y+'</div><b class="'+(z==='基本相符'?'sea':'amber')+'">'+z+'</b></div>').join('')}
+<details><summary>报告来源与数据说明</summary><div>《国内动力煤多机构数据对比与市场走势分析报告》 · 2026 年 12 月 17 日。下列链接由原报告列出，可能需要登录。\n${reportRefs}</div></details></div>
+<div class="pane next"><div><h3>换到本矿，能卖多少？</h3>先核对库存、底价和本轮可售量。接下来是独立模拟，报告价格不会写入挂牌方案。</div><button class="cta" onclick="show('mine')">比较两座矿 →</button></div></div>`
+}
+const outlooks=['寒潮若持续，先看电厂补库和实际成交是否一起增加。若只有卖方提价，仍需谨慎判断。','若大秦线日运量回升至报告关注的 120 万吨以上，观察到港量和库存能否恢复。矿区道路畅通后也要重新核对拉运计划。','若报价继续上升、成交量却萎缩，原先的偏强判断可能失效。优先核查客户实际接货意愿。'];
+function scenario(i){$('meaning').textContent=outlooks[i];$('scenarios').querySelectorAll('button').forEach((b,j)=>b.setAttribute('aria-pressed',i===j))}
+function researchTab(q){demoDay=true;history.replaceState(null,'',q?'#period':'#daily');$('body').innerHTML=research(q);window.scrollTo(0,0)}
+
+const morningKey='kc_morning_24',scheduleKey='kc_morning_schedule_24'
+const cnToday=()=>shiftDay(priorDay(),1)
+let morningReports={},schedule={enabled:true,time:'08:30',notice:true},morningDate=cnToday(),morningSample=false
+try{let a=JSON.parse(localStorage.getItem(morningKey)||'{}');if(a&&typeof a==='object'&&!Array.isArray(a))morningReports=a;let b=JSON.parse(localStorage.getItem(scheduleKey)||'null');if(b&&/^([01]\d|2[0-3]):[0-5]\d$/.test(b.time))schedule={enabled:!!b.enabled,time:b.time,notice:!!b.notice}}catch{}
+function morningNav(active){return '<div class="switch">'+[['每日研究报告',"show('market')",'morning'],['行情分析',"show('daily')",'daily'],['推送设置',"show('schedule')",'schedule']].map(([name,fn,id])=>chip(name,id===active,fn)).join('')+'</div>'}
+const sampleReport={issue:'2026-12-18',data:'2026-12-17',title:'动力煤市场研究报告 · 历史样例',text:"# 国内及蒙陕动力煤每日研究报告\n## 核心结论\n12月17日的报告认为，北方港 Q5500 报价同步上行，短期可能继续震荡偏强；鄂尔多斯坑口价较前期预期略强。买方高价承接和运输恢复情况仍需要观察。\n## 昨日多机构行情\n| 指标 | 报告数值 | 日涨跌 | 日期与口径 |\n|---|---|---|---|\n| CCI | 1,046 元/吨 | +7 | 12/17，北方港 Q5500 |\n| CCTD | 1,051 元/吨 | +9 | 12/17，北方港 Q5500 |\n| Mysteel | 1,053 元/吨 | +10 | 12/17，秦港单一规格 Q5500 |\n| 鄂尔多斯 CCTD | 825 元/吨 | +5 | 12/17，坑口 Q5500 |\n| 鄂尔多斯 Mysteel | 800–860 元/吨 | 未列 | 12/17，含税坑口区间 |\n| 神华站台外购 | 当日具体数值缺失 | 报告提及上调 | 需要补充同口径报价 |\n| 北方三港库存 | 2,179 万吨 | -26 万吨 | 12/17，钢之家 |\n> 报价均为所提供报告中的历史案例数据，未独立核验。不同口径不可直接平均。\n## 最新天气与运输影响\n原报告提及 12 月 17–20 日雨雪冰冻过程、用电需求升高和部分道路运输受限。前者可能支持电厂用煤需求，后者可能限制产地发运，并令矿区库存积压。样例尚无可独立核对的气象预报发布时刻及官方预报链接，故只保留为待确认因素。实际晨报需要引用中央气象台、中国气象局或地方气象部门的最新预报及发布时间。\n## 供需及多空因素\n- 上涨支撑：港口库存下降、运输受限、寒潮导致用煤需求变化。\n- 下行压力：电厂对高价现货的接受度有限，长协供应稳定；天气转暖、运力恢复可能削弱供应收缩。\n## 国内动力煤未来涨跌节点\n| 日期 | 条件方向 | 参考区间及依据 | 反向条件 |\n|---|---|---|---|\n| 12/18–12/20 | 震荡偏强 | 秦港 Q5500 1,050–1,080 元/吨，库存与发运约束 | 运力恢复、成交转弱 |\n| 12/21以后 | 回落风险待观察 | 原报告提出 19 日后可能回落，尚无可靠后续数据 | 寒潮延续或到港量继续下降 |\n## 蒙陕坑口未来涨跌节点\n| 日期 | 条件方向 | 参考区间及依据 | 反向条件 |\n|---|---|---|---|\n| 12/18–12/20 | 稳中偏强、分化 | 鄂尔多斯 Q5500 含税 800–870 元/吨，榆林 Q5500 840–860 元/吨（原报告情景） | 路况改善、库存变化、成交不足 |\n| 12/21以后 | 待确认 | 逐矿核对道路恢复、客户提货及实际坑口成交 | 后续寒潮预报变化 |\n## 历史研判验证\n原报告记录 12 月上旬港价走势基本符合先前预期，12 月中旬坑口上涨强于原判断。未保存可独立核验的事前预测快照，后续涨跌节点保持待验证。\n## 风险与数据缺口\n研究区间属于情景推演，不能代替实际成交或直接确定本矿挂牌价格。需补充最新权威天气预报、神华外购日期与口径、同口径成交和后续库存、铁路运量。\n## 引用来源\n以下为用户报告列出的来源链接，可能需要登录，未逐项独立验证。\n- [CCTD 动力煤现货参考价日评｜中国煤炭工业协会](https://www.coalchina.org.cn/index.php?a=show&catid=33&id=163799)\n- [Mysteel 秦皇岛港动力煤价格行情](https://coal.mysteel.com/m/26121717/786390C70570BFAF.html)\n- [Mysteel 动力煤市场日评](https://coal.mysteel.com/a/26121711/72EC6199ADCE3502.html)\n- [钢之家北方港口煤炭信息](https://www.steelhome.com/detailspage.php?nid=4814101&ntype=n)\n"}
+function validReport(t,date){
+ if(typeof t!=='string'||t.trim().length<80||t.length>180000)throw Error('请导入包含正文的 Markdown/TXT 报告（180 KB 文本以内）')
+ if(!/^\d{4}-\d\d-\d\d$/.test(date)||shiftDay(date,0)!==date||date>cnToday())throw Error('报告日期无效或尚未到达')
+ return {issue:date,data:shiftDay(date,-1),title:(t.match(/^#\s+(.+)$/m)?.[1]||'国内及蒙陕动力煤每日研究报告').slice(0,150),text:t}
+}
+function mdInline(s){
+ let esc=safeText(s)
+ return esc.replace(/\[([^\]\n]+)\]\((https?:\/\/[^\s)]+)\)/g,(_,name,url)=>'<a class="inlineLink" target="_blank" rel="noopener noreferrer" href="'+url+'">'+name+'</a>')
+ .replace(/\*\*([^*]+)\*\*/g,'<strong>$1</strong>').replace(/`([^`]+)`/g,'<span class="codeword">$1</span>')
+}
+function prettyMarkdown(t){
+ let lines=t.split(/\r?\n/),out='',i=0,skipTitle=true
+ while(i<lines.length){let l=lines[i].trim()
+ if(!l||/^[-*_]{3,}$/.test(l)){i++;continue}
+ if(l.startsWith('|')){
+ let rows=[];while(i<lines.length&&lines[i].trim().startsWith('|')){let row=lines[i++].trim().replace(/^\||\|$/g,'').split('|').map(c=>c.trim());if(!row.every(c=>/^:?-{2,}:?$/.test(c)))rows.push(row)}
+ if(rows.length)out+='<div class="mdtable"><table>'+rows.map((r,i)=>'<tr>'+r.map(c=>'<'+(i?'td':'th')+'>'+mdInline(c)+'</'+(i?'td':'th')+'>').join('')+'</tr>').join('')+'</table></div>';continue
+ }
+ let h=l.match(/^(#{1,6})\s+(.*)$/)
+ if(h){if(h[1].length===1&&skipTitle){skipTitle=false}else out+='<h'+(h[1].length<=2?'3':'4')+'>'+mdInline(h[2])+'</h'+(h[1].length<=2?'3':'4')+'>'}
+ else if(l.startsWith('>'))out+='<div class="hint">'+mdInline(l.replace(/^>\s*/,''))+'</div>'
+ else out+='<p>'+mdInline(l.replace(/^[-*]\s+/, '• '))+'</p>'
+ i++
+ }
+ return out
+}
+function chosenMorning(date){if(!date||date>cnToday())return;morningDate=date;morningSample=false;show('market')}
+function displaySample(){morningSample=true;show('market')}
+function reportPrompt(){let a=document.createElement('a');a.href=URL.createObjectURL(new Blob(["矿策智脑｜每日动力煤市场研究报告（北京时间）\n\n你是面向鄂尔多斯煤炭生产与销售团队的动力煤市场研究助手。以北京时间今天为研判起点，以昨日已发布的市场数据为行情基准。最新气象预报可以使用今天生成时点之前发布的内容。主动检索并核对权威机构数据，形成每日研究报告。\n\n一、数据核对\n优先核对中国煤炭市场网 CCTD、汾渭 CCI、Mysteel、神华或国家能源集团公开外购报价，分别列明机构、日期、煤种及热值、含税与交付口径、地区、价格、涨跌及来源链接。补充鄂尔多斯、榆林、晋北坑口价，全国与沿海供需、港口库存、铁路发运、进口煤和最新政策。无当日资料时写明缺失，引用旧值须写明实际日期，不能当作昨日新报价。不得把不同口径价格直接平均。\n\n二、天气\n引用中国气象局、中央气象台及相关地方气象部门最新公开预报。列出预报发布时间、影响地区、预计起止日期、寒潮或雨雪、高温、道路运输及港口作业可能受到的影响。分别分析天气对电厂用煤需求、煤矿生产与发运的正反两方面影响。不要把预报描述成已经发生的事实。\n\n三、多机构共识与分歧\n从涨跌方向、价差、统计范围和实际成交验证共识与分歧。列出支撑上涨和压制价格的因子，说明证据和作用链路、尚待验证的假设。\n\n四、未来走势与拐点\n从今日起，分别预测国内动力煤主要市场（以明确的北方港Q5500口径为代表）和蒙陕动力煤坑口（分别说明鄂尔多斯、榆林）。未来约7–15天按天气、供应、库存、运力、采购周期划分可能的涨跌节点，每段写清开始和结束日期、偏强/偏弱/震荡/待确认、依据、可观察的触发及反向条件。没有可靠依据时不填具体价位或精确拐点，写明不确定性。任何区间和节点都是情景研判，不保证兑现。\n\n五、复盘\n读取此前已归档的原始报告，使用后来公布的同口径数据逐个验证到期节点，标注兑现、部分偏差、未兑现、待验证。若原报告不可得，标注无可验证记录，严禁事后补写历史预测。\n\n六、结论\n一句话总结，列出销售晨会应重点关注的三个信号、上行下行风险和数据局限。报告不得声称来自未使用的模型或数据源，不提供确定交易指令。所有重要来源注明实际数据时点和可打开的原始链接。无证据的来源不要编造。\n\n输出一份 Markdown 日报。标题首行使用“# YYYY-MM-DD 国内及蒙陕动力煤每日研究报告”（YYYY-MM-DD 为报告发布日）。依次包含“## 核心结论”“## 昨日多机构行情”“## 最新天气与运输影响”“## 供需及多空因素”“## 国内动力煤未来涨跌节点”“## 蒙陕坑口未来涨跌节点”“## 历史研判验证”“## 风险与数据缺口”“## 引用来源”。节点使用表格列出日期范围、方向、依据、反向条件。若数据不足，保持空缺并说明原因。\n"],{type:'text/plain;charset=utf-8'}));a.download='矿策智脑_每日报告生成指令.txt';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}
+async function readMorning(f){
+ if(!f)return
+ try{if(f.size>550000)throw Error('文件太大')
+ let t=await f.text(),m=t.match(/^#\s*(\d{4})[-年](\d{1,2})[-月](\d{1,2})日?/m)
+ let detected=m?[m[1],m[2].padStart(2,'0'),m[3].padStart(2,'0')].join('-'):null
+ let date=$('morningDay').value
+ if(detected&&detected!==date&&!confirm('文件标题日期 '+detected+'，当前选择 '+date+'。确认按当前选择归档？'))return
+ let r=validReport(t,date)
+ if(morningReports[date]&&!confirm('确认替换 '+date+' 的本地报告？'))return
+ morningReports[date]=r;morningDate=date;morningSample=false
+ try{localStorage.setItem(morningKey,JSON.stringify(morningReports))}catch{show('market');$('morningMessage').textContent='已导入本页，浏览器存储不可用。请保留原文件。';return}
+ show('market')
+ }catch(e){$('morningMessage').textContent='导入失败：'+e.message}
+}
+function removeMorning(){if(!morningReports[morningDate]||!confirm('删除当前浏览器中 '+morningDate+' 的报告？原文件不受影响。'))return;delete morningReports[morningDate];try{localStorage.setItem(morningKey,JSON.stringify(morningReports))}catch{}show('market')}
+function morningPage(){
+ let today=cnToday(),sample=morningSample,r=sample?sampleReport:morningReports[morningDate],todayReport=!!morningReports[today],dates=Object.keys(morningReports).sort().reverse()
+ let status=todayReport?'今日报告已导入':'今日报告尚未生成'
+ return '<div class="report morning">'+morningNav('morning')+
+ `<div class="lead"><div><div class="k">动力煤每日研究　·　北京时间 ${today}</div><h3>从今天起，市场怎么走？</h3>昨日报价、最新天气与供需变化交叉分析，分别追踪国内动力煤与蒙陕坑口可能的涨跌节点。</div><div class="morningStatus"><span class="subtle">每日晨报计划</span><strong>${schedule.enabled?schedule.time:'已暂停'} <small>（UTC+8）</small></strong><span class="amber">${status} · 自动任务未部署</span>${go('调整推送设置','schedule')}</div></div>
+ <div class="pane" style="margin:16px 0"><div class="line"><div class="row" style="flex-wrap:wrap"><label>研报发布日 <input id="morningDay" type="date" value="${morningDate}" max="${today}" onchange="chosenMorning(this.value)"></label><button class="ctrl" onclick="chosenMorning(cnToday())">今日</button></div><div class="row" style="flex-wrap:wrap"><button class="ctrl" onclick="$('morningFile').click()">导入研究报告</button><input id="morningFile" hidden type="file" accept=".md,.txt" onchange="readMorning(this.files[0])"><button class="ctrl" onclick="displaySample()">历史样例</button><button class="ctrl" onclick="reportPrompt()">报告生成指令</button></div></div><div id="morningMessage" role="status" class="muted" style="margin-top:10px">导入 Markdown 可按报告日期回看。数据、气象预报和预测区间均以报告引用为准。</div>${dates.length?'<div class="switch" style="margin:12px 0 0">'+dates.slice(0,45).map(d=>chip(d,!sample&&d===morningDate,"chosenMorning('"+d+"')")).join('')+'</div>':''}</div>`+
+ (r?`<div class="pane"><div class="line"><div><div class="k">${sample?'历史样例 · 12月17日报告节选，预测从18日起':'本地导入 · '+morningDate}</div><h3>${safeText(r.title)}</h3></div>${sample?'':btn('删除本地报告','removeMorning()')}</div><div class="hint">${sample?'引用来自用户提供的历史报告，尚未独立核验。以下为条件情景，并非实际发生或实时生成的预测。':'报告由用户导入，来源与日期须核对，行情预测仅为条件推演，不直接改变挂牌参数。'}</div><div class="markdownReport">${prettyMarkdown(r.text)}</div></div>`:`<div class="pair"><div class="pane"><h3>国内动力煤 · 港口及主要市场</h3><div class="emptyNode">等待报告输入<br><small>按日期分段展示上涨、回落、震荡及触发条件</small></div></div><div class="pane"><h3>蒙陕动力煤 · 坑口</h3><div class="emptyNode">等待报告输入<br><small>分别研判鄂尔多斯、榆林及运输影响</small></div></div></div><div class="pane"><h3>每日报告包括</h3><div class="risk"><div>昨日多机构行情<br><small>CCI、CCTD、Mysteel、神华外购</small></div><div>最新权威天气预报<br><small>发布时间、影响期、区域与运输</small></div><div>未来涨跌节点<br><small>分时段、触发条件、原判断验证</small></div></div><div class="hint">当前版本提供报告阅读、导入、归档和推送计划设置；未启动自动搜索、人工智能生成或实际消息推送。</div><div class="actions"><button class="cta" onclick="displaySample()">查看历史研报样例</button>${go('使用行情分析','daily')}</div></div>`)+
+ '<div class="pane next"><div>研判为经营决策提供参考，挂牌仍须结合煤矿画像和人工确认。</div>'+go('进入煤矿管理','mine','cta')+'</div></div>'
+}
+function settingsPage(){return '<div class="report morning">'+morningNav('schedule')+`<div class="pane"><h3>每日研究报告推送</h3><p class="muted">设置每天的报告发布计划（北京时间）。本版只保存设置，服务端自动采集和推送尚未接入。</p><form onsubmit="storeSchedule(event)"><div class="scheduleFields"><label class="settingRow"><div><b>每日发布计划</b><small>每日生成并归档昨日市场数据、最新天气及未来走势</small></div><input type="checkbox" id="schedEnabled" ${schedule.enabled?'checked':''}></label><label class="settingRow"><div><b>报告发布时间</b><small>Asia/Shanghai · UTC+8</small></div><input id="schedTime" type="time" value="${schedule.time}" required></label><label class="settingRow"><div><b>站内新报告提醒（计划）</b><small>上线服务后，本平台提醒；不发送微信或邮件</small></div><input type="checkbox" id="schedNotice" ${schedule.notice?'checked':''}></label></div><div class="hint">服务状态　配置模式 · 未部署后台任务</div><div id="schedMessage" role="status" class="muted"></div><div class="actions"><button type="submit" class="cta">保存设置</button><button type="button" class="plain" onclick="show('market')">返回晨报</button></div></form></div></div>`}
+function storeSchedule(e){e.preventDefault();let time=$('schedTime').value;if(!/^([01]\d|2[0-3]):[0-5]\d$/.test(time)){$('schedMessage').textContent='请选择有效时间';return}schedule={enabled:$('schedEnabled').checked,time,notice:$('schedNotice').checked};try{localStorage.setItem(scheduleKey,JSON.stringify(schedule));$('schedMessage').textContent='设置已保存到本机。实际推送尚未启动。'}catch{$('schedMessage').textContent='浏览器限制存储，设置仅本次有效。'}}
+
+function show(v){let periodOnly=v==='period';
+let s=state(),a=m(),rec=s.record,html='',heading='',pick=choices()[plan],tag='<div class="subtle">'+safeText(a.name)+'　·　模拟决策　·　本地规则 V'+s.version+'.0</div>';
+if(v==='review'){}if(v==='period'){v='daily';}
 if(v==='home'){document.querySelector('main').hidden=false;$('dialog').hidden=true;highlight(v);render();window.scrollTo(0,0);return}
-if(v==='source'){heading='模拟数据说明';html=sourceHTML()}
-if(v==='reset'){heading='重置演示';html='<p>将清除本页两个模拟矿的临时记录、待审方案和版本变更。</p><div class="actions">'+btn('确认重置','location.reload()','cta')+go('取消','source')+'</div>'}
-if(v==='market'){heading='三项行情综合研判';html=analysisPage()+go('查看煤矿经营条件','mine','cta')}
-if(v==='mine'){heading='煤矿画像';html='<div class="actions" style="margin:0 0 20px">'+mines.map((x,i)=>btn(x.name,'idx='+i+';plan=1;mineRender();show(\'mine\')',idx===i?'cta':'plain')).join('')+'</div><div class="minefig">'+metrics()+'</div><div class="goal" style="margin-top:20px">'+$('progress').innerHTML+'</div><p>这里展示的是本轮开始前的库存和销量。模拟成交不会扣减库存，调整方案只影响当前煤矿的下一轮报价。</p><div class="actions">'+go('比较三种挂牌方案','plan','cta')+'</div>'}
-if(v==='plan'){heading='一矿一策 · 比较挂牌方案';html=tag+'<div class="info">本轮按本矿历史挂牌参考价和经营约束模拟，未使用在线预测，仅供参考。底价 '+a.floor+' 元/吨，本轮可售 '+fmt(a.qty)+' 吨。</div><div class="decision">'+choices().map((x,i)=>btn(x.title+'<b>'+x.p+' 元/吨</b><small>'+fmt(x.q)+' 吨</small>',"plan="+i+";show('plan')",plan===i?'chosen':'')).join('')+'</div><p>选择方案后可调整挂牌价和数量。</p>'+fields('挂牌价（元/吨）','挂牌量（吨）',pick.p,pick.q)+'<div class="err" role="alert" id="error"></div><div class="actions">'+(s.pending?go('先处理上轮待审方案','review','cta'):btn('确认模拟挂牌','confirmPlan()','cta'))+go('切换煤矿','mine')+'</div>'}
+if(v==='market'){heading='市场研判 · 每日研究报告';html=morningPage()}
+if(v==='schedule'){heading='市场研判 · 推送设置';html=settingsPage()}
+if(v==='source'){heading='看板数据说明';html=sourceHTML()}
+if(v==='reset'){heading='重置演示';html='<p>将清除本浏览器内新增的煤矿、经营修改和全部模拟交易，恢复甲乙两矿。不会删除日报。</p><div class="actions">'+btn('确认重置','factoryReset()','cta')+go('取消','source')+'</div>'}
+if(v==='daily'){heading='行情分析';html=periodOnly?research(true):dailyPage();if(!periodOnly){demoDay=false;dayView=priorDay();html=dailyPage();queueMicrotask(()=>{if(!demoDay)pickDay(priorDay())})}}
+if(v==='mine'){heading='煤矿管理';html=minePage()}
+if(v==='editmine'||v==='addmine'){heading=v==='addmine'?'新增煤矿':'编辑煤矿';html=mineForm(v==='addmine')}
+if(v==='logs'){heading='交易记录';html=tradingLog()}
+if(v==='plan'&&!a.qty){heading='暂无可售库存';html=go('修改可售量','editmine','cta')+go('切换煤矿','mine')}
+else if(v==='plan'){heading='一矿一策 · 比较挂牌方案';html=tag+'<div class="info">本轮按本矿历史挂牌参考价和经营约束模拟，未使用在线预测，仅供参考。底价 '+a.floor+' 元/吨，本轮可售 '+fmt(a.qty)+' 吨。</div><div class="decision">'+choices().map((x,i)=>btn(x.title+'<b>'+x.p+' 元/吨</b><small>'+fmt(x.q)+' 吨</small>',"plan="+i+";show('plan')",plan===i?'chosen':'')).join('')+'</div><p>选择方案后可调整挂牌价和数量。</p>'+fields('挂牌价（元/吨）','挂牌量（吨）',pick.p,pick.q)+'<div class="err" role="alert" id="error"></div><div class="actions">'+(s.pending?go('先处理上轮待审方案','review','cta'):btn('确认模拟挂牌','confirmPlan()','cta'))+go('切换煤矿','mine')+'</div>'}
 if(v==='outcome'){heading='录入模拟成交结果';let r=s.saved;html=tag+'<div class="info">'+r.title+'　挂牌 '+r.p+' 元/吨，'+fmt(r.q)+' 吨</div><p>已填入一组部分成交样例。可修改成交量来观察复盘结论的变化，未成交时填 0 吨。</p>'+fields('成交均价（元/吨）','成交量（吨）',r.p,Math.floor(r.q*.72))+'<div class="err" id="error" role="alert"></div><div class="actions">'+btn('生成规则复盘','reviewResult()','cta')+go('返回调整','plan')+'</div>'}
 if(v==='review'){heading='效果追踪与策略复盘';html=tag;if(s.saved){html+='<p>本轮已确认模拟挂牌，等待录入成交结果。</p>'+go('继续录入结果','outcome','cta')}else if(!rec){html+='<div class="info">本矿还没有完成的模拟交易。选择挂牌方案，录入成交结果后，在这里查看调整依据。</div>'+go('开始模拟决策','plan','cta')}else{html+=reviewText(rec,s,a)+'<div class="actions">'+(s.pending?btn('下轮采用新价格','applyChange()','cta')+btn('保持原价','decline()'):go('查看下一轮方案','plan','cta')+(s.history.length?btn('回退上一版本','rollback()'):''))+'</div>'}}
-$('heading').textContent=heading;$('body').innerHTML=html;document.querySelector('main').hidden=true;$('dialog').hidden=false;highlight(v);window.scrollTo(0,0)}
+if(v==='review')html+='<div style="margin-top:20px">'+go('查看交易记录','logs')+'</div>';$('heading').textContent=heading;$('body').innerHTML=html;document.querySelector('main').hidden=true;$('dialog').hidden=false;highlight(v);window.scrollTo(0,0)}
 function fields(a,b,p,q){return '<div class="fields"><label>'+a+'<input type="number" step="0.01" id="p" value="'+p+'"></label><label>'+b+'<input type="number" id="q" value="'+q+'"></label></div>'}
-function confirmPlan(){let p=$('p').valueAsNumber,q=$('q').valueAsNumber;if(!(p>=m().floor&&Number.isFinite(p)&&$('p').validity.valid&&Number.isInteger(q)&&q>0&&q<=Math.min(m().qty,m().stock))){$('error').textContent='请检查底价和可售量。价格最多两位小数，数量须为正整数。';return}state().saved={p,q,title:choices()[plan].title};show('outcome')}
+function confirmPlan(){let p=$('p').valueAsNumber,q=$('q').valueAsNumber;if(!(p>=m().floor&&Number.isFinite(p)&&$('p').validity.valid&&Number.isInteger(q)&&q>0&&q<=Math.min(m().qty,m().stock))){$('error').textContent='请检查底价和可售量。价格最多两位小数，数量须为正整数。';return}state().saved={p,q,title:choices()[plan].title};persist();show('outcome')}
 function reviewResult(){let s=state(),r=s.saved,price=$('p').valueAsNumber,n=$('q').valueAsNumber;if(!(Number.isInteger(n)&&n>=0&&n<=r.q&&(!n||price>=r.p&&$('p').validity.valid))){$('error').textContent='模拟竞价的成交均价不能低于挂牌价，成交量应为 0 至挂牌量之间的整数。';return}
-let rate=n/r.q,d=rate<.8?-2:rate>=.95?1:0,reason=d<0?'成交率低于 80%，按演示规则，下一轮将均衡挂牌价下调 2 元/吨。':d>0?'成交率达到 95%，按演示规则，下一轮将均衡挂牌价上调 1 元/吨。':'成交率在 80% 至 95% 之间，本轮维持参数。',old=m().base+s.offset,next=Math.max(m().floor+4,Math.min(m().base+20,old+d));s.pending=old===next?null:{next};s.record={...r,kind:choices().findIndex(x=>x.title===r.title),n,price,rate:(rate*100).toFixed(1),old,next,reason:old===next&&d?'参数已达到演示边界，保持原价。':reason,status:s.pending?'候选待审批。审批前不影响下轮，同一页面内仅对'+m().name+'生效。':'参数未变，无须审批。'};s.saved=null;mineRender();show('review')}
+let rate=n/r.q,d=rate<.8?-2:rate>=.95?1:0,reason=d<0?'成交率低于 80%，按演示规则，下一轮将均衡挂牌价下调 2 元/吨。':d>0?'成交率达到 95%，按演示规则，下一轮将均衡挂牌价上调 1 元/吨。':'成交率在 80% 至 95% 之间，本轮维持参数。',old=m().base+s.offset,next=Math.max(m().floor+4,Math.min(m().base+20,old+d));s.pending=old===next?null:{next};s.record={...r,kind:choices().findIndex(x=>x.title===r.title),n,price,rate:(rate*100).toFixed(1),old,next,reason:old===next&&d?'参数已达到演示边界，保持原价。':reason,status:s.pending?'候选待审批。审批前不影响下轮，同一页面内仅对'+safeText(m().name)+'生效。':'参数未变，无须审批。'};(s.logs??=[]).push({...s.record,time:Date.now()});s.saved=null;mineRender();show('review')}
 function applyChange(){let s=state();if(!s.pending)return;s.history.push({version:s.version,offset:s.offset,record:{...s.record}});s.offset=s.pending.next-m().base;s.version++;s.pending=null;s.record.status='已启用 V'+s.version+'.0，其他煤矿未变。';mineRender();show('review')}
 function decline(){let s=state();s.pending=null;s.record.status='下一轮继续按原价模拟。';mineRender();show('review')}
 function rollback(){let s=state(),x=s.history.pop();if(!x)return;Object.assign(s,x);s.record.status='本次调整已撤销，恢复 V'+s.version+'.0。';mineRender();show('review')}
-function highlight(v){document.querySelectorAll('nav button').forEach((b,i)=>b.classList.toggle('active',['home','market','mine','plan','review'][i]===(v==='outcome'?'plan':v)))}
+function highlight(v){document.querySelectorAll('nav button').forEach((b,i)=>b.classList.toggle('active',['home','market','mine','plan','review'][i]===(v==='outcome'?'plan':['editmine','addmine','logs'].includes(v)?'mine':['daily','schedule','period'].includes(v)?'market':v)))}
 const openPage=show;show=function(v){if(location.hash!=='#'+v)history.pushState(null,'','#'+v);openPage(v)};
-function restore(){let v=location.hash.slice(1);openPage(['market','mine','plan','review','source','reset'].includes(v)||v==='outcome'&&state().saved?v:'home')}
+function restore(){let v=location.hash.slice(1);openPage(['logs','editmine','addmine','market','daily','schedule','period','mine','plan','review','source','reset'].includes(v)||v==='outcome'&&state().saved?v:'home')}
 window.onpopstate=restore;
 render();mineRender();restore()
+if(location.protocol==='https:'||location.protocol==='http:')fetch('./daily/archive.json',{cache:'no-store'}).then(r=>r.json()).then(a=>{serverDays=a.filter(d=>typeof d==='string'&&/^\d{4}-\d\d-\d\d$/.test(d)&&d<=priorDay());if(location.hash==='#daily'&&!demoDay)refreshDay()}).catch(()=>{})
+let lastDate=priorDay()
+setInterval(()=>{if(priorDay()!==lastDate){lastDate=priorDay();if(location.hash==='#daily'&&!demoDay)pickDay(lastDate)}else if(location.hash==='#daily'&&!demoDay&&dayView===lastDate&&!dailyStore[lastDate])pickDay(lastDate)},300000)
 </script></body></html>
